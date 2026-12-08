@@ -243,7 +243,11 @@ Das Plugin stellt **MediathekViewWeb** als **Untertitel-Downloader** für **Epis
 1. **Download-Historie:** Die MediathekView-ID aus der Historie wird bei MediathekViewWeb nach den Untertiteln abgefragt.
 2. **Eingebettete Metadaten:** Die in `.mkv`/`.strm` eingebettete Untertitel-URL wird direkt angeboten.
 3. **ID aus den eingebetteten Metadaten:** wird bei MediathekViewWeb nach den Untertiteln abgefragt.
-4. **Suche** in MediathekViewWeb nach Titel, Thema und Episodennummer. Als Thema werden bei Episoden nacheinander das vom Metadatenprovider an der Serie gespeicherte Mediathek-Thema, der Serienname und der Name des Serienordners versucht. Diese Treffer werden als Teiltreffer angeboten und nicht genutzt, wenn in der Bibliothek eine perfekte Übereinstimmung verlangt wird – das ist in Jellyfin standardmäßig aktiv, die automatische Aufgabe nutzt Teiltreffer also nur, wenn die Option abgeschaltet wird.
+4. **Suche** in MediathekViewWeb nach Titel, Thema und Episodennummer – jeweils erst mit Thema, dann nur nach dem Titel (falls das Thema in der Mediathek anders heißt, z. B. „Hubert und Staller“ statt „Hubert ohne Staller“):
+    1. mit Originaltitel und Original-Thema aus den eingebetteten Metadaten (falls vorhanden),
+    2. mit dem Namen aus Jellyfin. Als Thema werden bei Episoden nacheinander das vom Metadatenprovider an der Serie gespeicherte Mediathek-Thema, der Serienname und der Name des Serienordners versucht.
+
+   Diese Treffer werden als Teiltreffer angeboten und nicht genutzt, wenn in der Bibliothek eine perfekte Übereinstimmung verlangt wird – das ist in Jellyfin standardmäßig aktiv, die automatische Aufgabe nutzt Teiltreffer also nur, wenn die Option abgeschaltet wird.
 
 **Hinweise:**
 *   Die Untertitel-URL wird immer in die MediathekViewDL-Metadaten eingebettet, auch wenn *Untertitel herunterladen* deaktiviert ist (gilt für neue Downloads).

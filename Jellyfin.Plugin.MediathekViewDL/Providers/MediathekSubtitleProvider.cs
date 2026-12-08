@@ -137,36 +137,33 @@ public sealed class MediathekSubtitleProvider : ISubtitleProvider, IDisposable
         }
 
         var isEpisode = request.ContentType == VideoContentType.Episode;
-        IEnumerable<string?> topics = isEpisode ? GetSeriesTopics(request) : [null];
-        foreach (var topic in topics.Where(t => !isEpisode || !string.IsNullOrWhiteSpace(t)).Distinct(StringComparer.OrdinalIgnoreCase))
+
+        // 4a. Title and topic from the embedded metadata (the original MediathekView values).
+        if (embedded is not null)
         {
-            var results = await _resolver.SearchItemsAsync(
-                new MediathekItemLookup
-                {
-                    Path = request.MediaPath,
-                    Name = request.Name,
-                    IsEpisode = isEpisode,
-                    SeasonNumber = isEpisode ? request.ParentIndexNumber : null,
-                    EpisodeNumber = isEpisode ? request.IndexNumber : null,
-                    SeriesTopic = topic,
-                },
+            var embeddedMatches = await SearchPartialMatchesAsync(
+                request.MediaPath,
+                embedded.OriginalTitle,
+                [embedded.OriginalTopic],
+                embedded.SeasonNumber ?? request.ParentIndexNumber,
+                embedded.EpisodeNumber ?? request.IndexNumber,
+                language,
                 cancellationToken).ConfigureAwait(false);
-
-            var matches = results
-                .Select(r => (Item: r, Url: GetWebVttUrl(r.SubtitleUrls)))
-                .Where(r => r.Url is not null)
-                .DistinctBy(r => r.Url)
-                .Select(r => CreateInfo(r.Url!, r.Item.Topic, r.Item.OriginalTitle, r.Item.Channel, r.Item.Timestamp, language, false))
-                .ToList();
-
-            _logger.LogDebug("Subtitle search for {Path}: search '{Name}' (topic '{Topic}') found {Count} entries, {VttCount} with WebVTT", request.MediaPath, request.Name, topic, results.Count, matches.Count);
-            if (matches.Count > 0)
+            if (embeddedMatches.Count > 0)
             {
-                return matches;
+                return embeddedMatches;
             }
         }
 
-        return [];
+        // 4b. Name and series topics from Jellyfin.
+        return await SearchPartialMatchesAsync(
+            request.MediaPath,
+            request.Name,
+            isEpisode ? GetSeriesTopics(request) : [],
+            isEpisode ? request.ParentIndexNumber : null,
+            isEpisode ? request.IndexNumber : null,
+            language,
+            cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc />
@@ -203,6 +200,61 @@ public sealed class MediathekSubtitleProvider : ISubtitleProvider, IDisposable
     {
         return !string.IsNullOrWhiteSpace(url)
                && (url.EndsWith(".vtt", StringComparison.OrdinalIgnoreCase) || url.Contains("webvtt", StringComparison.OrdinalIgnoreCase));
+    }
+
+    /// <summary>
+    /// Searches MediathekViewWeb for partial matches: first with each topic, then by title alone
+    /// (the topic can differ from the series name, e.g. "Hubert und Staller" vs. "Hubert ohne Staller").
+    /// </summary>
+    private async Task<IReadOnlyList<RemoteSubtitleInfo>> SearchPartialMatchesAsync(
+        string? path,
+        string? name,
+        IEnumerable<string?> topics,
+        int? seasonNumber,
+        int? episodeNumber,
+        string language,
+        CancellationToken cancellationToken)
+    {
+        var searchTopics = topics
+            .Where(t => !string.IsNullOrWhiteSpace(t))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+        // Without a topic only the title can be searched for.
+        if (!string.IsNullOrWhiteSpace(name))
+        {
+            searchTopics.Add(null);
+        }
+
+        foreach (var topic in searchTopics)
+        {
+            var results = await _resolver.SearchItemsAsync(
+                new MediathekItemLookup
+                {
+                    Path = path,
+                    Name = name,
+                    IsEpisode = topic is not null,
+                    SeasonNumber = seasonNumber,
+                    EpisodeNumber = episodeNumber,
+                    SeriesTopic = topic,
+                },
+                cancellationToken).ConfigureAwait(false);
+
+            var matches = results
+                .Select(r => (Item: r, Url: GetWebVttUrl(r.SubtitleUrls)))
+                .Where(r => r.Url is not null)
+                .DistinctBy(r => r.Url)
+                .Select(r => CreateInfo(r.Url!, r.Item.Topic, r.Item.OriginalTitle, r.Item.Channel, r.Item.Timestamp, language, false))
+                .ToList();
+
+            _logger.LogDebug("Subtitle search for {Path}: search '{Name}' (topic '{Topic}') found {Count} entries, {VttCount} with WebVTT", path, name, topic, results.Count, matches.Count);
+            if (matches.Count > 0)
+            {
+                return matches;
+            }
+        }
+
+        return [];
     }
 
     private IEnumerable<string?> GetSeriesTopics(SubtitleSearchRequest request)

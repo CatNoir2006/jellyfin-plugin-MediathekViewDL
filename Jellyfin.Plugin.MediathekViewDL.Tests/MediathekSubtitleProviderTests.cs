@@ -110,11 +110,11 @@ public sealed class MediathekSubtitleProviderTests : IDisposable
         _historyMock.Setup(h => h.GetByDownloadPathAsync(MediaPath)).ReturnsAsync(new DownloadHistoryEntry { ItemId = id, DownloadPath = MediaPath });
     }
 
-    private void SetupEmbedded(string? id, string? subtitleUrl)
+    private void SetupEmbedded(string? id, string? subtitleUrl, string title = "Folge 5: Zerrissen", string topic = "Tatort")
     {
         _embeddedReaderMock
             .Setup(r => r.ReadAsync(MediaPath, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new MediaMetadata { Id = id ?? string.Empty, SubtitleUrl = subtitleUrl, OriginalTitle = "Folge 5: Zerrissen", OriginalTopic = "Tatort" });
+            .ReturnsAsync(new MediaMetadata { Id = id ?? string.Empty, SubtitleUrl = subtitleUrl, OriginalTitle = title, OriginalTopic = topic });
     }
 
     [Fact]
@@ -214,6 +214,72 @@ public sealed class MediathekSubtitleProviderTests : IDisposable
         var result = Assert.Single(results);
         Assert.False(result.IsHashMatch);
         _resolverMock.Verify(r => r.SearchItemsAsync(It.Is<MediathekItemLookup>(l => l.SeriesTopic == "Tatort (1970)"), It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task Search_ShouldSearchWithEmbeddedTitleAndTopicFirst_WhenEmbeddedMetadataExists()
+    {
+        // Arrange
+        SetupEmbedded(null, null, "Folge 111: Waidgerecht (S07/E11)", "Hubert und Staller");
+        _resolverMock
+            .Setup(r => r.SearchItemsAsync(It.Is<MediathekItemLookup>(l => l.SeriesTopic == "Hubert und Staller"), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { SearchResult("a", Vtt()) });
+
+        // Act
+        var results = (await _provider.Search(Request(), CancellationToken.None)).ToList();
+
+        // Assert
+        var result = Assert.Single(results);
+        Assert.False(result.IsHashMatch);
+        _resolverMock.Verify(
+            r => r.SearchItemsAsync(It.Is<MediathekItemLookup>(l => l.Name == "Folge 111: Waidgerecht (S07/E11)" && l.IsEpisode), It.IsAny<CancellationToken>()),
+            Times.Once);
+        _resolverMock.Verify(r => r.SearchItemsAsync(It.Is<MediathekItemLookup>(l => l.Name == "Zerrissen"), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task Search_ShouldSearchWithJellyfinData_WhenEmbeddedSearchFindsNothing()
+    {
+        // Arrange
+        SetupEmbedded(null, null, "Folge 111: Waidgerecht (S07/E11)", "Hubert und Staller");
+        _resolverMock
+            .Setup(r => r.SearchItemsAsync(It.Is<MediathekItemLookup>(l => l.Name == "Zerrissen" && l.SeriesTopic == "Tatort"), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { SearchResult("a", Vtt()) });
+
+        // Act
+        var results = (await _provider.Search(Request(), CancellationToken.None)).ToList();
+
+        // Assert
+        Assert.Single(results);
+        _resolverMock.Verify(
+            r => r.SearchItemsAsync(It.Is<MediathekItemLookup>(l => l.Name == "Folge 111: Waidgerecht (S07/E11)" && l.SeriesTopic == "Hubert und Staller"), It.IsAny<CancellationToken>()),
+            Times.Once);
+        _resolverMock.Verify(
+            r => r.SearchItemsAsync(It.Is<MediathekItemLookup>(l => l.Name == "Folge 111: Waidgerecht (S07/E11)" && l.SeriesTopic == null && !l.IsEpisode), It.IsAny<CancellationToken>()),
+            Times.Once);
+    }
+
+    [Fact]
+    public async Task Search_ShouldSearchByTitleOnly_WhenTopicSearchesFindNothing()
+    {
+        // Arrange
+        MediathekItemLookup? lookup = null;
+        _resolverMock
+            .Setup(r => r.SearchItemsAsync(It.Is<MediathekItemLookup>(l => l.SeriesTopic == null), It.IsAny<CancellationToken>()))
+            .Callback<MediathekItemLookup, CancellationToken>((l, _) => lookup = l)
+            .ReturnsAsync(new[] { SearchResult("a", Vtt()) });
+
+        // Act
+        var results = (await _provider.Search(Request(), CancellationToken.None)).ToList();
+
+        // Assert
+        Assert.Single(results);
+        Assert.NotNull(lookup);
+        Assert.Equal("Zerrissen", lookup.Name);
+        Assert.False(lookup.IsEpisode);
+        Assert.Equal(2, lookup.SeasonNumber);
+        Assert.Equal(5, lookup.EpisodeNumber);
+        _resolverMock.Verify(r => r.SearchItemsAsync(It.Is<MediathekItemLookup>(l => l.SeriesTopic == "Tatort"), It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]
