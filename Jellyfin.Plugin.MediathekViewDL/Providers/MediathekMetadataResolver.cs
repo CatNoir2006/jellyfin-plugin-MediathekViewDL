@@ -550,6 +550,7 @@ public sealed partial class MediathekMetadataResolver : IMediathekMetadataResolv
             SeasonNumber = parsed.SeasonNumber,
             EpisodeNumber = parsed.EpisodeNumber,
             AbsoluteEpisodeNumber = parsed.AbsoluteEpisodeNumber,
+            SubtitleUrls = item.SubtitleUrls,
             Source = source,
         };
     }

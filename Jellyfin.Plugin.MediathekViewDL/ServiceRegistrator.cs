@@ -18,6 +18,7 @@ using MediaBrowser.Controller;
 using MediaBrowser.Controller.Channels;
 using MediaBrowser.Controller.LiveTv;
 using MediaBrowser.Controller.Plugins;
+using MediaBrowser.Controller.Subtitles;
 using MediathekView.Api;
 using MediathekView.Api.External;
 using Microsoft.EntityFrameworkCore;
@@ -91,6 +92,9 @@ namespace Jellyfin.Plugin.MediathekViewDL
             // Metadata providers (the providers themselves are discovered by Jellyfin)
             serviceCollection.AddTransient<IEmbeddedMetadataReader, EmbeddedMetadataReader>();
             serviceCollection.AddSingleton<IMediathekMetadataResolver, MediathekMetadataResolver>();
+
+            // Subtitle provider: unlike metadata providers, Jellyfin resolves ISubtitleProvider via DI
+            serviceCollection.AddSingleton<ISubtitleProvider, MediathekSubtitleProvider>();
         }
     }
 }

@@ -120,6 +120,29 @@ public sealed class MediathekMetadataResolverTests : IDisposable
     }
 
     [Fact]
+    public async Task ResolveItemAsync_ShouldIncludeSubtitleUrls_WhenResolvedViaApi()
+    {
+        // Arrange
+        const string path = "/media/Tatort/S02E05 - Zerrissen.mkv";
+        var subtitles = new List<SubtitleUrlDto>
+        {
+            new() { Url = "https://example.org/sub.xml", Type = SubtitleType.TTML },
+            new() { Url = "https://example.org/sub.vtt", Type = SubtitleType.WEBVTT },
+        };
+        _historyMock.Setup(h => h.GetByDownloadPathAsync(path)).ReturnsAsync(new DownloadHistoryEntry { ItemId = "hist-id", DownloadPath = path });
+        _apiClientMock
+            .Setup(a => a.GetEntryByIdAsync("hist-id", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Item("Folge 5: Zerrissen (S02/E05)", id: "hist-id") with { SubtitleUrls = subtitles });
+
+        // Act
+        var result = await _resolver.ResolveItemAsync(new MediathekItemLookup { Path = path, IsEpisode = true }, CancellationToken.None);
+
+        // Assert
+        Assert.NotNull(result);
+        Assert.Equal(subtitles, result.SubtitleUrls);
+    }
+
+    [Fact]
     public async Task ResolveItemAsync_ShouldFallBackToEmbeddedMetadata_WhenApiNoLongerKnowsTheEntry()
     {
         // Arrange
