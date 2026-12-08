@@ -10,6 +10,7 @@ using Jellyfin.Plugin.MediathekViewDL.Data;
 using Jellyfin.Plugin.MediathekViewDL.Providers;
 using Jellyfin.Plugin.MediathekViewDL.Services.Metadata;
 using MediaBrowser.Common.Extensions;
+using MediaBrowser.Controller.Library;
 using MediaBrowser.Controller.Providers;
 using MediaBrowser.Controller.Subtitles;
 using MediathekView.Api.External;
@@ -54,6 +55,7 @@ public sealed class MediathekSubtitleProviderTests : IDisposable
             _embeddedReaderMock.Object,
             _apiClientMock.Object,
             _resolverMock.Object,
+            new Mock<ILibraryManager>().Object,
             httpClientFactoryMock.Object,
             new Mock<ILogger<MediathekSubtitleProvider>>().Object);
     }
@@ -193,6 +195,25 @@ public sealed class MediathekSubtitleProviderTests : IDisposable
         Assert.Equal(2, lookup.SeasonNumber);
         Assert.Equal(5, lookup.EpisodeNumber);
         Assert.True(lookup.IsEpisode);
+    }
+
+    [Fact]
+    public async Task Search_ShouldTryFolderNameAsTopic_WhenSeriesNameFindsNothing()
+    {
+        // Arrange
+        var request = Request();
+        request.SeriesName = "Tatort (1970)";
+        _resolverMock
+            .Setup(r => r.SearchItemsAsync(It.Is<MediathekItemLookup>(l => l.SeriesTopic == "Tatort"), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { SearchResult("a", Vtt()) });
+
+        // Act
+        var results = (await _provider.Search(request, CancellationToken.None)).ToList();
+
+        // Assert
+        var result = Assert.Single(results);
+        Assert.False(result.IsHashMatch);
+        _resolverMock.Verify(r => r.SearchItemsAsync(It.Is<MediathekItemLookup>(l => l.SeriesTopic == "Tatort (1970)"), It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]

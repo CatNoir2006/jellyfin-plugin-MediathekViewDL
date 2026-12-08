@@ -11,8 +11,11 @@ using Jellyfin.Plugin.MediathekViewDL.Data;
 using Jellyfin.Plugin.MediathekViewDL.Services.Metadata;
 using MediaBrowser.Common.Extensions;
 using MediaBrowser.Common.Net;
+using MediaBrowser.Controller.Entities.TV;
+using MediaBrowser.Controller.Library;
 using MediaBrowser.Controller.Providers;
 using MediaBrowser.Controller.Subtitles;
+using MediaBrowser.Model.Entities;
 using MediaBrowser.Model.Providers;
 using MediathekView.Api.Exceptions;
 using MediathekView.Api.External;
@@ -32,7 +35,8 @@ namespace Jellyfin.Plugin.MediathekViewDL.Providers;
 /// <item><description>ID from the download history → subtitle url from MediathekViewWeb (exact match).</description></item>
 /// <item><description>Subtitle url from the embedded metadata (exact match).</description></item>
 /// <item><description>ID from the embedded metadata → subtitle url from MediathekViewWeb (exact match).</description></item>
-/// <item><description>Search on MediathekViewWeb by title, topic and episode number (partial matches).</description></item>
+/// <item><description>Search on MediathekViewWeb by title, topic and episode number (partial matches). For episodes the topic
+/// stored at the series by the metadata provider, the series name and the series folder name are tried in this order.</description></item>
 /// </list>
 /// Subtitle providers are resolved by Jellyfin via DI, so this class must be registered in <see cref="ServiceRegistrator"/>.
 /// </remarks>
@@ -47,6 +51,7 @@ public sealed class MediathekSubtitleProvider : ISubtitleProvider, IDisposable
     private readonly IEmbeddedMetadataReader _embeddedMetadataReader;
     private readonly IMediathekViewApiClient _apiClient;
     private readonly IMediathekMetadataResolver _resolver;
+    private readonly ILibraryManager _libraryManager;
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly ILogger<MediathekSubtitleProvider> _logger;
 
@@ -60,6 +65,7 @@ public sealed class MediathekSubtitleProvider : ISubtitleProvider, IDisposable
     /// <param name="embeddedMetadataReader">The reader for metadata embedded into downloaded files.</param>
     /// <param name="apiClient">The MediathekViewWeb API client.</param>
     /// <param name="resolver">The metadata resolver used for the search.</param>
+    /// <param name="libraryManager">The library manager, used to find the series of an episode.</param>
     /// <param name="httpClientFactory">The http client factory.</param>
     /// <param name="logger">The logger.</param>
     public MediathekSubtitleProvider(
@@ -67,6 +73,7 @@ public sealed class MediathekSubtitleProvider : ISubtitleProvider, IDisposable
         IEmbeddedMetadataReader embeddedMetadataReader,
         IMediathekViewApiClient apiClient,
         IMediathekMetadataResolver resolver,
+        ILibraryManager libraryManager,
         IHttpClientFactory httpClientFactory,
         ILogger<MediathekSubtitleProvider> logger)
     {
@@ -74,6 +81,7 @@ public sealed class MediathekSubtitleProvider : ISubtitleProvider, IDisposable
         _embeddedMetadataReader = embeddedMetadataReader;
         _apiClient = apiClient;
         _resolver = resolver;
+        _libraryManager = libraryManager;
         _httpClientFactory = httpClientFactory;
         _logger = logger;
     }
@@ -101,6 +109,7 @@ public sealed class MediathekSubtitleProvider : ISubtitleProvider, IDisposable
         // 1. ID from the download history → ask MediathekViewWeb.
         var historyEntry = await _historyRepository.GetByDownloadPathAsync(request.MediaPath).ConfigureAwait(false);
         var entry = await GetEntryAsync(historyEntry?.ItemId, cancellationToken).ConfigureAwait(false);
+        _logger.LogDebug("Subtitle search for {Path}: history ID {Id}, API entry found: {Found}", request.MediaPath, historyEntry?.ItemId, entry is not null);
         if (GetWebVttUrl(entry?.SubtitleUrls) is { } historyUrl)
         {
             return [CreateInfo(historyUrl, entry!.Topic, entry.Title, entry.Channel, entry.Timestamp, language, true)];
@@ -108,6 +117,7 @@ public sealed class MediathekSubtitleProvider : ISubtitleProvider, IDisposable
 
         // 2. Subtitle url from the embedded metadata.
         var embedded = await _embeddedMetadataReader.ReadAsync(request.MediaPath, cancellationToken).ConfigureAwait(false);
+        _logger.LogDebug("Subtitle search for {Path}: embedded ID {Id}, embedded subtitle {Url}", request.MediaPath, embedded?.Id, embedded?.SubtitleUrl);
         if (embedded is not null && IsWebVttUrl(embedded.SubtitleUrl))
         {
             return [CreateInfo(embedded.SubtitleUrl!, embedded.OriginalTopic, embedded.OriginalTitle, embedded.Channel, embedded.Timestamp, language, true)];
@@ -127,24 +137,36 @@ public sealed class MediathekSubtitleProvider : ISubtitleProvider, IDisposable
         }
 
         var isEpisode = request.ContentType == VideoContentType.Episode;
-        var results = await _resolver.SearchItemsAsync(
-            new MediathekItemLookup
-            {
-                Path = request.MediaPath,
-                Name = request.Name,
-                IsEpisode = isEpisode,
-                SeasonNumber = isEpisode ? request.ParentIndexNumber : null,
-                EpisodeNumber = isEpisode ? request.IndexNumber : null,
-                SeriesTopic = isEpisode ? request.SeriesName : null,
-            },
-            cancellationToken).ConfigureAwait(false);
+        IEnumerable<string?> topics = isEpisode ? GetSeriesTopics(request) : [null];
+        foreach (var topic in topics.Where(t => !isEpisode || !string.IsNullOrWhiteSpace(t)).Distinct(StringComparer.OrdinalIgnoreCase))
+        {
+            var results = await _resolver.SearchItemsAsync(
+                new MediathekItemLookup
+                {
+                    Path = request.MediaPath,
+                    Name = request.Name,
+                    IsEpisode = isEpisode,
+                    SeasonNumber = isEpisode ? request.ParentIndexNumber : null,
+                    EpisodeNumber = isEpisode ? request.IndexNumber : null,
+                    SeriesTopic = topic,
+                },
+                cancellationToken).ConfigureAwait(false);
 
-        return results
-            .Select(r => (Item: r, Url: GetWebVttUrl(r.SubtitleUrls)))
-            .Where(r => r.Url is not null)
-            .DistinctBy(r => r.Url)
-            .Select(r => CreateInfo(r.Url!, r.Item.Topic, r.Item.OriginalTitle, r.Item.Channel, r.Item.Timestamp, language, false))
-            .ToList();
+            var matches = results
+                .Select(r => (Item: r, Url: GetWebVttUrl(r.SubtitleUrls)))
+                .Where(r => r.Url is not null)
+                .DistinctBy(r => r.Url)
+                .Select(r => CreateInfo(r.Url!, r.Item.Topic, r.Item.OriginalTitle, r.Item.Channel, r.Item.Timestamp, language, false))
+                .ToList();
+
+            _logger.LogDebug("Subtitle search for {Path}: search '{Name}' (topic '{Topic}') found {Count} entries, {VttCount} with WebVTT", request.MediaPath, request.Name, topic, results.Count, matches.Count);
+            if (matches.Count > 0)
+            {
+                return matches;
+            }
+        }
+
+        return [];
     }
 
     /// <inheritdoc />
@@ -181,6 +203,16 @@ public sealed class MediathekSubtitleProvider : ISubtitleProvider, IDisposable
     {
         return !string.IsNullOrWhiteSpace(url)
                && (url.EndsWith(".vtt", StringComparison.OrdinalIgnoreCase) || url.Contains("webvtt", StringComparison.OrdinalIgnoreCase));
+    }
+
+    private IEnumerable<string?> GetSeriesTopics(SubtitleSearchRequest request)
+    {
+        // Same topic sources as the episode metadata provider: the MediathekView topic stored at the series, then the
+        // series name and the folder name (the Jellyfin series name can differ from the topic, e.g. when it comes from TMDB).
+        var episode = string.IsNullOrWhiteSpace(request.MediaPath) ? null : _libraryManager.FindByPath(request.MediaPath, false) as Episode;
+        yield return episode?.Series?.GetProviderId(MediathekProviderConstants.TopicKey);
+        yield return request.SeriesName;
+        yield return MediathekMetadataResolver.GetSeriesFolderName(request.MediaPath);
     }
 
     private async Task<ResultItemDto?> GetEntryAsync(string? id, CancellationToken cancellationToken)
