@@ -97,6 +97,18 @@ public sealed class MediathekSubtitleProvider : ISubtitleProvider, IDisposable
     {
         ArgumentNullException.ThrowIfNull(request);
 
+        _logger.LogDebug(
+            "Subtitle search for {Path}: type {ContentType}, name '{Name}', series '{SeriesName}', S{Season}E{Episode}, language {Language}/{TwoLetter}, perfect match {IsPerfectMatch}",
+            request.MediaPath,
+            request.ContentType,
+            request.Name,
+            request.SeriesName,
+            request.ParentIndexNumber,
+            request.IndexNumber,
+            request.Language,
+            request.TwoLetterISOLanguageName,
+            request.IsPerfectMatch);
+
         // The Mediathek only offers German subtitles.
         if (!_germanLanguageCodes.Contains(request.TwoLetterISOLanguageName, StringComparer.OrdinalIgnoreCase)
             && !_germanLanguageCodes.Contains(request.Language, StringComparer.OrdinalIgnoreCase))
