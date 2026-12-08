@@ -4,6 +4,7 @@ using System.Net.Http;
 using Jellyfin.Plugin.MediathekViewDL.Channels;
 using Jellyfin.Plugin.MediathekViewDL.Configuration;
 using Jellyfin.Plugin.MediathekViewDL.Data;
+using Jellyfin.Plugin.MediathekViewDL.Providers;
 using Jellyfin.Plugin.MediathekViewDL.Services;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Clients;
@@ -86,6 +87,10 @@ namespace Jellyfin.Plugin.MediathekViewDL
             serviceCollection.AddSingleton<IDownloadQueueManager, DownloadQueueManager>();
             serviceCollection.AddSingleton<IUrlValidationService, UrlValidationService>();
             serviceCollection.AddTransient<INfoService, NfoService>();
+
+            // Metadata providers (the providers themselves are discovered by Jellyfin)
+            serviceCollection.AddTransient<IEmbeddedMetadataReader, EmbeddedMetadataReader>();
+            serviceCollection.AddSingleton<IMediathekMetadataResolver, MediathekMetadataResolver>();
         }
     }
 }

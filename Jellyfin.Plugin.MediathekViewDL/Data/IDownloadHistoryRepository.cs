@@ -118,4 +118,21 @@ public interface IDownloadHistoryRepository
     /// <param name="limit">The maximum number of entries to return.</param>
     /// <returns>A collection of download history entries.</returns>
     Task<IEnumerable<DownloadHistoryEntry>> GetRecentHistoryAsync(int limit);
+
+    /// <summary>
+    /// Gets the most recent download history entry whose download path matches the given file path.
+    /// Only entries with a MediathekView item ID are considered.
+    /// </summary>
+    /// <param name="downloadPath">The full path of the downloaded file.</param>
+    /// <returns>The history entry, or null if not found.</returns>
+    Task<DownloadHistoryEntry?> GetByDownloadPathAsync(string downloadPath);
+
+    /// <summary>
+    /// Gets the most recent download history entries whose download path is located inside the given directory
+    /// (including sub directories). Only entries with a MediathekView item ID are considered.
+    /// </summary>
+    /// <param name="directoryPath">The directory path.</param>
+    /// <param name="limit">The maximum number of entries to return.</param>
+    /// <returns>The history entries, newest first.</returns>
+    Task<IReadOnlyList<DownloadHistoryEntry>> GetByDirectoryAsync(string directoryPath, int limit);
 }

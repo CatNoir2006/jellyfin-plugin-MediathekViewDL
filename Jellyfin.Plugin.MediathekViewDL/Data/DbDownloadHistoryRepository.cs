@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
@@ -153,6 +154,47 @@ public class DbDownloadHistoryRepository : IDownloadHistoryRepository
         return await context.DownloadHistory
             .AsNoTracking()
             .FirstOrDefaultAsync(e => e.ItemId == itemId && e.SubscriptionId == subscriptionId)
+            .ConfigureAwait(false);
+    }
+
+    /// <inheritdoc />
+    public async Task<DownloadHistoryEntry?> GetByDownloadPathAsync(string downloadPath)
+    {
+        if (string.IsNullOrWhiteSpace(downloadPath))
+        {
+            return null;
+        }
+
+        using var scope = _scopeFactory.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<MediathekViewDlDbContext>();
+
+        return await context.DownloadHistory
+            .AsNoTracking()
+            .Where(e => e.DownloadPath == downloadPath && e.ItemId != string.Empty)
+            .OrderByDescending(e => e.Id)
+            .FirstOrDefaultAsync()
+            .ConfigureAwait(false);
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<DownloadHistoryEntry>> GetByDirectoryAsync(string directoryPath, int limit)
+    {
+        if (string.IsNullOrWhiteSpace(directoryPath) || limit <= 0)
+        {
+            return [];
+        }
+
+        var prefix = Path.TrimEndingDirectorySeparator(directoryPath) + Path.DirectorySeparatorChar;
+
+        using var scope = _scopeFactory.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<MediathekViewDlDbContext>();
+
+        return await context.DownloadHistory
+            .AsNoTracking()
+            .Where(e => e.DownloadPath.StartsWith(prefix) && e.ItemId != string.Empty)
+            .OrderByDescending(e => e.Id)
+            .Take(limit)
+            .ToListAsync()
             .ConfigureAwait(false);
     }
 

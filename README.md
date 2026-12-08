@@ -17,6 +17,7 @@ Dieses Plugin integriert die [MediathekViewWeb-API](https://mediathekviewweb.de/
     *   [Abonnements (Automatische Downloads)](#-abonnements-automatische-downloads)
     *   [Downloads](#-downloads)
     *   [Logs](#-logs)
+    *   [Metadatenprovider](#-metadatenprovider)
 *   [🧠 Funktionsweise](#-funktionsweise)
 *   [❤️ Danksagung & Disclaimer](#-danksagung--disclaimer)
 
@@ -28,7 +29,7 @@ Dieses Plugin integriert die [MediathekViewWeb-API](https://mediathekviewweb.de/
 | :--- | :--- |
 | **🔎 Suche & Abos** | • **Automatische Downloads:** Neue Episoden Ihrer Lieblingssendungen werden sofort geladen.<br>• **Manuelle Suche:** Durchsuchen Sie die gesamte Mediathek direkt in Jellyfin.<br>• **Smart Filters:** Filtern nach Thema, Sender oder Titel. |
 | **💾 Download-Manager** | • **Zentrale Übersicht:** Neuer Tab für aktive Downloads, Historie und Warteschlange.<br>• **Kontrolle:** Downloads pausieren, abbrechen oder priorisieren.<br>• **Duplikat-Schutz:** Eine lokale Datenbank verhindert doppelte Downloads. |
-| **📂 Organisation** | • **Metadaten (NFO):** Generiert NFO-Dateien für perfekte Integration in Jellyfin/Kodi.<br>• **Streaming (.strm):** Optional nur verknüpfen statt herunterladen (spart Speicher).<br>• **Extras:** Separate Steuerung für Trailer, Interviews und Bonusmaterial.<br>• **MediathekViewDL-Metadaten:** Betten einen JSON-Block mit ID, Download-URL, Video-URLs, Untertitel-URL, Originaltitel, Original-Topic, Staffel-/Episodennummer (sowie absoluter Episodennummer) und Beschreibung in `.mkv`-Dateien (Matroska via ffmpeg) bzw. als Kommentar in `.strm`-Dateien ein. |
+| **📂 Organisation** | • **Metadaten (NFO):** Generiert NFO-Dateien für perfekte Integration in Jellyfin/Kodi.<br>• **Streaming (.strm):** Optional nur verknüpfen statt herunterladen (spart Speicher).<br>• **Extras:** Separate Steuerung für Trailer, Interviews und Bonusmaterial.<br>• **MediathekViewDL-Metadaten:** Betten einen JSON-Block mit ID, Download-URL, Video-URLs, Untertitel-URL, Originaltitel, Original-Topic, Staffel-/Episodennummer (sowie absoluter Episodennummer) Beschreibung, Sender, Sendedatum, Dauer und Website-URL in `.mkv`-Dateien (Matroska via ffmpeg) bzw. als Kommentar in `.strm`-Dateien ein.<br>• **Metadatenprovider:** MediathekViewWeb lässt sich in den Bibliothekseinstellungen als Metadatenquelle für Serien, Episoden und Filme auswählen – ganz ohne NFO-Dateien. |
 
 ---
 
@@ -208,6 +209,27 @@ Zeigt die Server-Logs an, gefiltert auf Plugin-Einträge.
 *   **Auto-Update (5s):** Aktualisiert den Log-Inhalt alle 5 Sekunden automatisch.
 *   **Kopieren:** Kopiert alle sichtbaren (gefilterten) Einträge in die Zwischenablage.
 *   **Doppelklick:** Kopiert einen einzelnen Log-Eintrag (inkl. Stack-Trace) in die Zwischenablage.
+
+### 🏷️ Metadatenprovider
+(Jellyfin: *Dashboard → Bibliotheken → Bibliothek verwalten*)
+
+Das Plugin stellt **MediathekViewWeb** als Metadatenquelle für **Serien**, **Episoden** und **Filme** bereit. Damit erhalten Inhalte auch ohne lokale `.nfo`-Dateien Titel, Beschreibung, Sendedatum, Sender und Staffel-/Episodennummer – z. B. wenn TMDB & Co. eine Sendung nicht kennen.
+
+**Aktivieren:** In den Einstellungen der Bibliothek unter *Metadaten-Downloader* den Eintrag **MediathekViewWeb** für den jeweiligen Typ (Serie, Episode, Film) anhaken. Standardmäßig steht er am Ende der Liste und füllt damit nur Felder, die andere Provider leer gelassen haben. Wird er nach oben geschoben, haben seine Daten Vorrang.
+
+**So wird ein Eintrag gefunden** (Episoden & Filme, in dieser Reihenfolge):
+1. **Download-Historie / ID:** Die MediathekView-ID aus der Download-Historie des Plugins (über den Dateipfad) oder aus der Provider-ID des Elements (z. B. aus einer NFO) wird über die MediathekViewWeb-API abgefragt.
+2. **Eingebettete Metadaten:** Die beim Download in `.mkv`/`.strm` eingebetteten Metadaten werden gelesen – funktioniert auch, wenn ein Beitrag nicht mehr in der Mediathek verfügbar ist.
+3. **Suche:** Für Dateien, die nicht über das Plugin geladen wurden, wird in MediathekViewWeb nach Thema (Serienname) und Titel gesucht und über Staffel/Episode bzw. Titelähnlichkeit abgeglichen. Die Suche entfällt, wenn ein anderer Provider das Element bereits erkannt hat (TMDB-, IMDb- oder TVDB-ID vorhanden).
+
+**Serien** erhalten das Thema als Namen und den Sender als Studio. Das Thema wird zusätzlich als Provider-ID gespeichert und von den Episoden für die Suche verwendet.
+
+**Weitere Funktionen:**
+*   **Externe ID:** Die MediathekView-ID wird im Metadaten-Editor angezeigt und kann dort bearbeitet werden.
+*   **Externer Link:** Elemente erhalten einen Link zur Sendungsseite in der Mediathek des Senders (bzw. eine MediathekViewWeb-Suche, falls keine Seite bekannt ist).
+*   **Identifizieren:** Serien und Filme können über *Identifizieren* manuell einem MediathekViewWeb-Thema bzw. -Eintrag zugeordnet werden (Jellyfin bietet *Identifizieren* nicht für Episoden an).
+*   **Filme:** Das Sendedatum wird bei Filmen nicht als Erscheinungsdatum/-jahr übernommen, da es nichts über das Produktionsjahr aussagt.
+*   Bilder werden (noch) nicht bereitgestellt, da MediathekViewWeb keine liefert.
 
 ---
 

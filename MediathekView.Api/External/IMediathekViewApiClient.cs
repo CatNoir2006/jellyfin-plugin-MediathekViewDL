@@ -21,6 +21,15 @@ public interface IMediathekViewApiClient
     Task<QueryResultDto> SearchAsync(ApiQueryDto apiQueryDto, CancellationToken cancellationToken);
 
     /// <summary>
+    /// Gets a single entry from the MediathekViewWeb API by its ID (via the <c>/api/entries</c> endpoint).
+    /// </summary>
+    /// <param name="id">The MediathekViewWeb ID of the entry.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The entry, or <c>null</c> if the API does not know (anymore) an entry with this ID.</returns>
+    /// <exception cref="MediathekView.Api.Exceptions.MediathekException">Thrown when an error occurs while calling the API.</exception>
+    Task<ResultItemDto?> GetEntryByIdAsync(string id, CancellationToken cancellationToken);
+
+    /// <summary>
     /// Validates the given or configured MediathekViewWeb server URL by calling its stats health endpoint.
     /// The server must respond with status code 200 and the body "Server is up and running".
     /// </summary>

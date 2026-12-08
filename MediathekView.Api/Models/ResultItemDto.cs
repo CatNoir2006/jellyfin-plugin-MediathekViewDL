@@ -51,6 +51,11 @@ public record ResultItemDto
     public long? Size { get; init; }
 
     /// <summary>
+    /// Gets the URL of the broadcaster's website for this item, if available.
+    /// </summary>
+    public string? WebsiteUrl { get; init; }
+
+    /// <summary>
     /// Gets the list of video URLs.
     /// </summary>
     public required IReadOnlyList<VideoUrlDto> VideoUrls { get; init; }

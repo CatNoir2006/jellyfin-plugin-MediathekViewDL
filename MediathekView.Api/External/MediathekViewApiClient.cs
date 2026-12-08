@@ -67,6 +67,11 @@ public class MediathekViewApiClient : IMediathekViewApiClient
     private string SearchEndpoint => BuildApiEndpoint("/query");
 
     /// <summary>
+    /// Gets the entries (lookup by ID) endpoint, derived from the configured API base URL.
+    /// </summary>
+    private string EntriesEndpoint => BuildApiEndpoint("/entries");
+
+    /// <summary>
     /// Gets the stream size endpoint, derived from the configured API base URL.
     /// </summary>
     private string StreamSizeEndpoint => BuildApiEndpoint("/content-length?url=");
@@ -268,6 +273,72 @@ public class MediathekViewApiClient : IMediathekViewApiClient
         {
             _logger.LogError(ex, "An unexpected error occurred while calling the MediathekViewWeb API");
             throw new MediathekApiException("An unexpected error occurred while calling the MediathekViewWeb API", ex);
+        }
+    }
+
+    /// <inheritdoc />
+    public async Task<ResultItemDto?> GetEntryByIdAsync(string id, CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(id))
+        {
+            return null;
+        }
+
+        try
+        {
+            var json = JsonSerializer.Serialize(new[] { id });
+            _logger.LogDebug("Requesting MediathekViewWeb entry with ID {Id}", id);
+
+            var response = await _resiliencePolicy.ExecuteAsync(
+                async ct =>
+                {
+                    using var content = new StringContent(json, Encoding.UTF8, "application/json");
+                    return await _httpClient.PostAsync(EntriesEndpoint, content, ct).ConfigureAwait(false);
+                },
+                cancellationToken).ConfigureAwait(false);
+
+            using (response)
+            {
+                if (!response.IsSuccessStatusCode)
+                {
+                    _logger.LogError("Entries API request failed with status code {StatusCode}", response.StatusCode);
+                    throw new MediathekApiException($"Entries API request failed with status code {response.StatusCode}", response.StatusCode);
+                }
+
+                var responseStream = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
+                var apiResult = await JsonSerializer.DeserializeAsync<ApiResult>(responseStream, _jsonSerializerOptions, cancellationToken).ConfigureAwait(false);
+
+                if (apiResult?.Result == null)
+                {
+                    throw new MediathekParsingException("Failed to deserialize entries API result or result was null.");
+                }
+
+                var resultItem = apiResult.Result.Results?.FirstOrDefault(r => r is not null);
+                if (resultItem is null)
+                {
+                    _logger.LogDebug("MediathekViewWeb does not know an entry with ID {Id}", id);
+                    return null;
+                }
+
+                // The entries endpoint does not return the ID, so it is restored from the request.
+                resultItem.Id = id;
+                return resultItem.ToDto(!_optionsMonitor.CurrentValue.AllowHttp);
+            }
+        }
+        catch (HttpRequestException ex)
+        {
+            _logger.LogError(ex, "A network error occurred while calling the MediathekViewWeb entries API");
+            throw new MediathekConnectionException("A network error occurred while calling the MediathekViewWeb entries API", ex);
+        }
+        catch (JsonException ex)
+        {
+            _logger.LogError(ex, "A parsing error occurred while deserializing the MediathekViewWeb entries API response");
+            throw new MediathekParsingException("A parsing error occurred while deserializing the MediathekViewWeb entries API response", ex);
+        }
+        catch (Exception ex) when (ex is not MediathekException and not OperationCanceledException)
+        {
+            _logger.LogError(ex, "An unexpected error occurred while calling the MediathekViewWeb entries API");
+            throw new MediathekApiException("An unexpected error occurred while calling the MediathekViewWeb entries API", ex);
         }
     }
 

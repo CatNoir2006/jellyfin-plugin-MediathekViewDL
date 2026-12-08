@@ -154,6 +154,7 @@ public static class DtoConverter
             Timestamp = DateTimeOffset.FromUnixTimeSeconds(resultItem.Timestamp),
             Duration = TimeSpan.FromSeconds(resultItem.Duration),
             Size = resultItem.Size,
+            WebsiteUrl = string.IsNullOrWhiteSpace(resultItem.UrlWebsite) ? null : resultItem.UrlWebsite,
             VideoUrls = videoUrls,
             SubtitleUrls = subtitleUrls,
             ExternalIds = new List<ExternalId>() // Populate if available, currently not provided by API (ZDF has IMDb, but it's not contained in MediathekViewApi)
