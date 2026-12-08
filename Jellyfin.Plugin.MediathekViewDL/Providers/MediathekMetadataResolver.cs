@@ -10,7 +10,6 @@ using FuzzySharp;
 using Jellyfin.Plugin.MediathekViewDL.Data;
 using Jellyfin.Plugin.MediathekViewDL.Services.Media;
 using Jellyfin.Plugin.MediathekViewDL.Services.Metadata;
-using MediathekView.Api.Converters;
 using MediathekView.Api.Exceptions;
 using MediathekView.Api.External;
 using MediathekView.Api.Models;
@@ -573,7 +572,6 @@ public sealed partial class MediathekMetadataResolver : IMediathekMetadataResolv
             SeasonNumber = metadata.SeasonNumber ?? parsed.SeasonNumber,
             EpisodeNumber = metadata.EpisodeNumber ?? parsed.EpisodeNumber,
             AbsoluteEpisodeNumber = metadata.AbsoluteEpisodeNumber ?? parsed.AbsoluteEpisodeNumber,
-            SubtitleUrls = DtoConverter.ExtractSubtitleUrls(metadata.SubtitleUrl),
             Source = MediathekMetadataSource.Embedded,
         };
     }

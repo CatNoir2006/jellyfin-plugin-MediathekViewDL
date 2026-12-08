@@ -239,12 +239,14 @@ Das Plugin stellt **MediathekViewWeb** als **Untertitel-Downloader** für **Epis
 
 **Aktivieren:** In den Einstellungen der Bibliothek unter *Untertitel-Downloader* den Eintrag **MediathekViewWeb** anhaken und als Sprache *Deutsch* auswählen.
 
-**So wird ein Eintrag gefunden** (gleiche Reihenfolge wie beim Metadatenprovider):
-1. **Download-Historie / ID** bzw. 2. **eingebettete Metadaten:** Sicherer Treffer. In der Suche wird er als Treffer über die MediathekView-ID angezeigt und wird auch geliefert, wenn in der Bibliothek eine perfekte Übereinstimmung verlangt wird.
-3. **Suche** nach Thema/Titel (Abgleich über Staffel/Episode bzw. Titelähnlichkeit, bei manueller Suche zusätzlich über die Laufzeit): Nicht garantiert und wird daher nie verwendet, wenn ein perfekter Treffer verlangt wird.
+**So werden Untertitel gefunden** (in dieser Reihenfolge):
+1. **Download-Historie:** Die MediathekView-ID aus der Historie wird bei MediathekViewWeb nach den Untertiteln abgefragt.
+2. **Eingebettete Metadaten:** Die in `.mkv`/`.strm` eingebettete Untertitel-URL wird direkt angeboten.
+3. **ID aus den eingebetteten Metadaten:** wird bei MediathekViewWeb nach den Untertiteln abgefragt.
+4. **Suche** in MediathekViewWeb nach Titel, Thema und Episodennummer. Diese Treffer werden als Teiltreffer angeboten und nicht genutzt, wenn in der Bibliothek eine perfekte Übereinstimmung verlangt wird.
 
 **Hinweise:**
-*   Es werden ausschließlich **WebVTT**-Untertitel (`.vtt`) geliefert und nicht konvertiert. Jellyfin akzeptiert TTML nicht als externe Untertitel; Beiträge, die nur TTML-Untertitel anbieten, liefern daher keinen Treffer.
+*   Es werden ausschließlich **WebVTT**-Untertitel (`.vtt`) geliefert und nicht konvertiert, da Jellyfin TTML nicht als externe Untertitel akzeptiert.
 *   Die Mediathek bietet nur deutsche Untertitel an – für andere Sprachen gibt der Provider keine Ergebnisse zurück.
 *   Für Elemente des virtuellen Kanals *Mediathek (Virtual)* greift der Untertitelprovider nicht.
 

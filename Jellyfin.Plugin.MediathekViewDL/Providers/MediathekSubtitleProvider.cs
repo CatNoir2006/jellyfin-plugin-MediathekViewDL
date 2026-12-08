@@ -7,64 +7,72 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using Jellyfin.Plugin.MediathekViewDL.Data;
+using Jellyfin.Plugin.MediathekViewDL.Services.Metadata;
 using MediaBrowser.Common.Extensions;
 using MediaBrowser.Common.Net;
 using MediaBrowser.Controller.Providers;
 using MediaBrowser.Controller.Subtitles;
 using MediaBrowser.Model.Providers;
+using MediathekView.Api.Exceptions;
+using MediathekView.Api.External;
 using MediathekView.Api.Models;
+using MediathekView.Api.Models.ResourceItem;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging;
 
 namespace Jellyfin.Plugin.MediathekViewDL.Providers;
 
 /// <summary>
-/// Jellyfin subtitle provider that offers the WebVTT subtitles of the German public broadcasters
-/// (via MediathekViewWeb) for movies and episodes.
+/// Jellyfin subtitle provider that offers the WebVTT subtitles from MediathekViewWeb for movies and episodes.
 /// </summary>
 /// <remarks>
-/// The Mediathek entry is resolved via <see cref="IMediathekMetadataResolver"/>: download history /
-/// provider id / embedded metadata give a sure match, the fuzzy search is only used as a fallback
-/// (and never when Jellyfin requires a perfect match).
-/// Only WebVTT is offered, as Jellyfin does not accept TTML files as external subtitles.
-/// Unlike the metadata providers, subtitle providers are not discovered by Jellyfin and must be
-/// registered in the DI container (see <see cref="ServiceRegistrator"/>).
+/// Lookup order:
+/// <list type="number">
+/// <item><description>ID from the download history → subtitle url from MediathekViewWeb (exact match).</description></item>
+/// <item><description>Subtitle url from the embedded metadata (exact match).</description></item>
+/// <item><description>ID from the embedded metadata → subtitle url from MediathekViewWeb (exact match).</description></item>
+/// <item><description>Search on MediathekViewWeb by title, topic and episode number (partial matches).</description></item>
+/// </list>
+/// Subtitle providers are resolved by Jellyfin via DI, so this class must be registered in <see cref="ServiceRegistrator"/>.
 /// </remarks>
 public sealed class MediathekSubtitleProvider : ISubtitleProvider, IDisposable
 {
-    /// <summary>
-    /// The subtitle format that is returned to Jellyfin.
-    /// </summary>
-    public const string SubtitleFormat = "vtt";
-
+    private const string SubtitleFormat = "vtt";
     private const string DefaultLanguage = "deu";
-    private const int MaxSearchResults = 5;
-    private const int MaxCacheEntries = 1000;
 
     private static readonly string[] _germanLanguageCodes = ["de", "deu", "ger"];
-    private static readonly TimeSpan _minRuntimeTolerance = TimeSpan.FromMinutes(2);
 
-    private static readonly MemoryCacheEntryOptions _cacheOptions = new()
-    {
-        SlidingExpiration = TimeSpan.FromHours(6),
-        Size = 1,
-    };
-
+    private readonly IDownloadHistoryRepository _historyRepository;
+    private readonly IEmbeddedMetadataReader _embeddedMetadataReader;
+    private readonly IMediathekViewApiClient _apiClient;
     private readonly IMediathekMetadataResolver _resolver;
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly ILogger<MediathekSubtitleProvider> _logger;
 
-    // Subtitle id -> download info. The ids are opaque hashes, so GetSubtitles only downloads urls this provider found itself.
-    private readonly MemoryCache _subtitleCache = new(new MemoryCacheOptions { SizeLimit = MaxCacheEntries });
+    // Subtitle id -> url. The ids are opaque hashes, so GetSubtitles only downloads urls this provider found itself.
+    private readonly MemoryCache _urlCache = new(new MemoryCacheOptions { SizeLimit = 1000 });
 
     /// <summary>
     /// Initializes a new instance of the <see cref="MediathekSubtitleProvider"/> class.
     /// </summary>
-    /// <param name="resolver">The resolver used to find the Mediathek entry of a library item.</param>
+    /// <param name="historyRepository">The download history repository.</param>
+    /// <param name="embeddedMetadataReader">The reader for metadata embedded into downloaded files.</param>
+    /// <param name="apiClient">The MediathekViewWeb API client.</param>
+    /// <param name="resolver">The metadata resolver used for the search.</param>
     /// <param name="httpClientFactory">The http client factory.</param>
     /// <param name="logger">The logger.</param>
-    public MediathekSubtitleProvider(IMediathekMetadataResolver resolver, IHttpClientFactory httpClientFactory, ILogger<MediathekSubtitleProvider> logger)
+    public MediathekSubtitleProvider(
+        IDownloadHistoryRepository historyRepository,
+        IEmbeddedMetadataReader embeddedMetadataReader,
+        IMediathekViewApiClient apiClient,
+        IMediathekMetadataResolver resolver,
+        IHttpClientFactory httpClientFactory,
+        ILogger<MediathekSubtitleProvider> logger)
     {
+        _historyRepository = historyRepository;
+        _embeddedMetadataReader = embeddedMetadataReader;
+        _apiClient = apiClient;
         _resolver = resolver;
         _httpClientFactory = httpClientFactory;
         _logger = logger;
@@ -82,77 +90,78 @@ public sealed class MediathekSubtitleProvider : ISubtitleProvider, IDisposable
         ArgumentNullException.ThrowIfNull(request);
 
         // The Mediathek only offers German subtitles.
-        if (!IsGermanRequest(request))
+        if (!_germanLanguageCodes.Contains(request.TwoLetterISOLanguageName, StringComparer.OrdinalIgnoreCase)
+            && !_germanLanguageCodes.Contains(request.Language, StringComparer.OrdinalIgnoreCase))
         {
             return [];
         }
 
         var language = string.IsNullOrWhiteSpace(request.Language) ? DefaultLanguage : request.Language;
-        var lookup = CreateLookup(request);
 
-        // 1. Sure match: download history, provider id or embedded metadata.
-        var exact = await _resolver.ResolveItemAsync(lookup with { AllowSearch = false }, cancellationToken).ConfigureAwait(false);
-        if (exact is not null)
+        // 1. ID from the download history → ask MediathekViewWeb.
+        var historyEntry = await _historyRepository.GetByDownloadPathAsync(request.MediaPath).ConfigureAwait(false);
+        var entry = await GetEntryAsync(historyEntry?.ItemId, cancellationToken).ConfigureAwait(false);
+        if (GetWebVttUrl(entry?.SubtitleUrls) is { } historyUrl)
         {
-            if (GetWebVttUrl(exact) is null && exact.Source == MediathekMetadataSource.Embedded && !string.IsNullOrWhiteSpace(exact.Id))
-            {
-                // The embedded metadata only contains a subtitle url if subtitles were downloaded: ask the API by ID.
-                exact = await ResolveByIdAsync(exact.Id, cancellationToken).ConfigureAwait(false) ?? exact;
-            }
-
-            var url = GetWebVttUrl(exact);
-            if (url is null)
-            {
-                _logger.LogDebug("Mediathek entry {Id} of {Path} has no WebVTT subtitle", exact.Id, request.MediaPath);
-                return [];
-            }
-
-            return [ToRemoteSubtitleInfo(exact, url, language, isExactMatch: true)];
+            return [CreateInfo(historyUrl, entry!.Topic, entry.Title, entry.Channel, entry.Timestamp, language, true)];
         }
 
-        // 2. Fallback: fuzzy search (not guaranteed to be the right entry).
+        // 2. Subtitle url from the embedded metadata.
+        var embedded = await _embeddedMetadataReader.ReadAsync(request.MediaPath, cancellationToken).ConfigureAwait(false);
+        if (embedded is not null && IsWebVttUrl(embedded.SubtitleUrl))
+        {
+            return [CreateInfo(embedded.SubtitleUrl!, embedded.OriginalTopic, embedded.OriginalTitle, embedded.Channel, embedded.Timestamp, language, true)];
+        }
+
+        // 3. ID from the embedded metadata → ask MediathekViewWeb.
+        entry = await GetEntryAsync(embedded?.Id, cancellationToken).ConfigureAwait(false);
+        if (GetWebVttUrl(entry?.SubtitleUrls) is { } embeddedIdUrl)
+        {
+            return [CreateInfo(embeddedIdUrl, entry!.Topic, entry.Title, entry.Channel, entry.Timestamp, language, true)];
+        }
+
+        // 4. Search on MediathekViewWeb (partial matches only).
         if (request.IsPerfectMatch)
         {
             return [];
         }
 
-        var candidates = await _resolver.SearchItemsAsync(lookup, cancellationToken).ConfigureAwait(false);
-        return candidates
-            .Where(c => IsRuntimeMatch(request.RuntimeTicks, c.Duration))
-            .Select(c => (Item: c, Url: GetWebVttUrl(c)))
-            .Where(c => c.Url is not null)
-            .DistinctBy(c => c.Url)
-            .Take(MaxSearchResults)
-            .Select(c => ToRemoteSubtitleInfo(c.Item, c.Url!, language, isExactMatch: false))
+        var isEpisode = request.ContentType == VideoContentType.Episode;
+        var results = await _resolver.SearchItemsAsync(
+            new MediathekItemLookup
+            {
+                Path = request.MediaPath,
+                Name = request.Name,
+                IsEpisode = isEpisode,
+                SeasonNumber = isEpisode ? request.ParentIndexNumber : null,
+                EpisodeNumber = isEpisode ? request.IndexNumber : null,
+                SeriesTopic = isEpisode ? request.SeriesName : null,
+            },
+            cancellationToken).ConfigureAwait(false);
+
+        return results
+            .Select(r => (Item: r, Url: GetWebVttUrl(r.SubtitleUrls)))
+            .Where(r => r.Url is not null)
+            .DistinctBy(r => r.Url)
+            .Select(r => CreateInfo(r.Url!, r.Item.Topic, r.Item.OriginalTitle, r.Item.Channel, r.Item.Timestamp, language, false))
             .ToList();
     }
 
     /// <inheritdoc />
     public async Task<SubtitleResponse> GetSubtitles(string id, CancellationToken cancellationToken)
     {
-        if (string.IsNullOrWhiteSpace(id) || !_subtitleCache.TryGetValue(id, out CachedSubtitle? subtitle) || subtitle is null)
+        if (!_urlCache.TryGetValue(id, out CachedSubtitle? subtitle) || subtitle is null)
         {
-            throw new ResourceNotFoundException($"Unknown or expired MediathekViewWeb subtitle id '{id}'. Please search for subtitles again.");
+            throw new ResourceNotFoundException($"Unknown or expired subtitle id '{id}'. Please search for subtitles again.");
         }
-
-        _logger.LogInformation("Downloading Mediathek subtitle from {Url}", subtitle.Url);
 
         var client = _httpClientFactory.CreateClient(NamedClient.Default);
-        using var response = await client.GetAsync(new Uri(subtitle.Url), cancellationToken).ConfigureAwait(false);
-        response.EnsureSuccessStatusCode();
-        var content = await response.Content.ReadAsByteArrayAsync(cancellationToken).ConfigureAwait(false);
-
-        if (!IsWebVtt(content))
-        {
-            throw new InvalidDataException($"The subtitle downloaded from '{subtitle.Url}' is not a valid WebVTT file.");
-        }
+        var content = await client.GetByteArrayAsync(new Uri(subtitle.Url), cancellationToken).ConfigureAwait(false);
 
         return new SubtitleResponse
         {
             Format = SubtitleFormat,
             Language = subtitle.Language,
-            IsForced = false,
-            IsHearingImpaired = false,
             Stream = new MemoryStream(content),
         };
     }
@@ -160,119 +169,53 @@ public sealed class MediathekSubtitleProvider : ISubtitleProvider, IDisposable
     /// <inheritdoc />
     public void Dispose()
     {
-        _subtitleCache.Dispose();
+        _urlCache.Dispose();
     }
 
-    /// <summary>
-    /// Determines whether the given content is a WebVTT file (optionally prefixed by a BOM / whitespace).
-    /// </summary>
-    /// <param name="content">The raw content.</param>
-    /// <returns>True if the content starts with the WEBVTT signature.</returns>
-    internal static bool IsWebVtt(byte[] content)
+    private static string? GetWebVttUrl(IEnumerable<SubtitleUrlDto>? subtitleUrls)
     {
-        if (content.Length == 0)
+        return subtitleUrls?.FirstOrDefault(s => s.Type == SubtitleType.WEBVTT)?.Url;
+    }
+
+    private static bool IsWebVttUrl(string? url)
+    {
+        return !string.IsNullOrWhiteSpace(url)
+               && (url.EndsWith(".vtt", StringComparison.OrdinalIgnoreCase) || url.Contains("webvtt", StringComparison.OrdinalIgnoreCase));
+    }
+
+    private async Task<ResultItemDto?> GetEntryAsync(string? id, CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(id))
         {
-            return false;
+            return null;
         }
 
-        var text = Encoding.UTF8.GetString(content, 0, Math.Min(content.Length, 64)).TrimStart('﻿', ' ', '\t', '\r', '\n');
-        return text.StartsWith("WEBVTT", StringComparison.Ordinal);
-    }
-
-    /// <summary>
-    /// Checks whether the runtime of the library item matches the duration of a Mediathek entry.
-    /// </summary>
-    /// <param name="runtimeTicks">The runtime of the library item, if known.</param>
-    /// <param name="duration">The duration of the Mediathek entry, if known.</param>
-    /// <returns>True if both match (max. 10 %, at least 2 minutes difference) or one of them is unknown.</returns>
-    internal static bool IsRuntimeMatch(long? runtimeTicks, TimeSpan? duration)
-    {
-        if (runtimeTicks is not > 0 || duration is not { } entryDuration || entryDuration <= TimeSpan.Zero)
+        try
         {
-            return true;
+            return await _apiClient.GetEntryByIdAsync(id, cancellationToken).ConfigureAwait(false);
         }
-
-        var runtime = TimeSpan.FromTicks(runtimeTicks.Value);
-        var tolerance = TimeSpan.FromTicks(Math.Max(_minRuntimeTolerance.Ticks, runtime.Ticks / 10));
-        return (runtime - entryDuration).Duration() <= tolerance;
-    }
-
-    private static string? GetWebVttUrl(MediathekItemMetadata metadata)
-    {
-        return metadata.SubtitleUrls.FirstOrDefault(s => s.Type == SubtitleType.WEBVTT)?.Url;
-    }
-
-    private static bool IsGermanRequest(SubtitleSearchRequest request)
-    {
-        if (string.IsNullOrWhiteSpace(request.Language) && string.IsNullOrWhiteSpace(request.TwoLetterISOLanguageName))
+        catch (MediathekException ex)
         {
-            return true;
+            _logger.LogWarning(ex, "Could not look up MediathekViewWeb entry {Id}", id);
+            return null;
         }
-
-        return _germanLanguageCodes.Contains(request.TwoLetterISOLanguageName, StringComparer.OrdinalIgnoreCase)
-               || _germanLanguageCodes.Contains(request.Language, StringComparer.OrdinalIgnoreCase);
     }
 
-    private static MediathekItemLookup CreateLookup(SubtitleSearchRequest request)
+    private RemoteSubtitleInfo CreateInfo(string url, string? topic, string? title, string? channel, DateTimeOffset? date, string language, bool isExactMatch)
     {
-        var isEpisode = request.ContentType == VideoContentType.Episode;
-        return new MediathekItemLookup
-        {
-            Path = request.MediaPath,
-            Name = request.Name,
-            SeasonNumber = isEpisode ? request.ParentIndexNumber : null,
-            EpisodeNumber = isEpisode ? request.IndexNumber : null,
-            IsEpisode = isEpisode,
-            SeriesTopic = isEpisode
-                ? (string.IsNullOrWhiteSpace(request.SeriesName) ? MediathekMetadataResolver.GetSeriesFolderName(request.MediaPath) : request.SeriesName)
-                : null,
-            ProviderIds = MediathekProviderHelper.Copy(request.ProviderIds),
-            AllowSearch = true,
-        };
-    }
-
-    private static string CreateSubtitleId(string url, string language)
-    {
-        var hash = SHA256.HashData(Encoding.UTF8.GetBytes(language + "|" + url));
-        return Convert.ToHexString(hash, 0, 16);
-    }
-
-    private Task<MediathekItemMetadata?> ResolveByIdAsync(string id, CancellationToken cancellationToken)
-    {
-        var lookup = new MediathekItemLookup
-        {
-            ProviderIds = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase) { [MediathekProviderConstants.IdKey] = id },
-            AllowSearch = false,
-        };
-        return _resolver.ResolveItemAsync(lookup, cancellationToken);
-    }
-
-    private RemoteSubtitleInfo ToRemoteSubtitleInfo(MediathekItemMetadata metadata, string url, string language, bool isExactMatch)
-    {
-        var id = CreateSubtitleId(url, language);
-        _subtitleCache.Set(id, new CachedSubtitle(url, language), _cacheOptions);
-
-        var name = string.IsNullOrWhiteSpace(metadata.Topic) || string.Equals(metadata.Topic, metadata.OriginalTitle, StringComparison.OrdinalIgnoreCase)
-            ? metadata.OriginalTitle
-            : $"{metadata.Topic} - {metadata.OriginalTitle}";
+        var id = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(language + "|" + url)), 0, 16);
+        _urlCache.Set(id, new CachedSubtitle(url, language), new MemoryCacheEntryOptions { SlidingExpiration = TimeSpan.FromHours(6), Size = 1 });
 
         return new RemoteSubtitleInfo
         {
             Id = id,
             ProviderName = Name,
-            Name = name,
+            Name = string.IsNullOrWhiteSpace(topic) ? title : $"{topic} - {title}",
             Format = SubtitleFormat,
             ThreeLetterISOLanguageName = language,
-            Author = metadata.Channel,
-            Comment = isExactMatch
-                ? "Sicherer Treffer (MediathekView-ID)"
-                : "Treffer über Titelsuche (nicht garantiert)",
-            DateCreated = metadata.Timestamp?.UtcDateTime,
+            Author = channel,
+            DateCreated = date?.UtcDateTime,
             IsHashMatch = isExactMatch,
-            Forced = false,
-            HearingImpaired = false,
-            AiTranslated = false,
-            MachineTranslated = false,
         };
     }
 

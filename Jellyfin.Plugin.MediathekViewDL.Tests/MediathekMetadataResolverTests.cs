@@ -143,32 +143,6 @@ public sealed class MediathekMetadataResolverTests : IDisposable
     }
 
     [Fact]
-    public async Task ResolveItemAsync_ShouldDeriveWebVttUrl_WhenEmbeddedMetadataContainsArdTtmlUrl()
-    {
-        // Arrange
-        const string path = "/media/Tatort/S02E05 - Zerrissen.mkv";
-        _historyMock.Setup(h => h.GetByDownloadPathAsync(path)).ReturnsAsync((DownloadHistoryEntry?)null);
-        _embeddedReaderMock.Setup(r => r.ReadAsync(path, It.IsAny<CancellationToken>())).ReturnsAsync(new MediaMetadata
-        {
-            Id = "emb-id",
-            OriginalTitle = "Zerrissen",
-            OriginalTopic = "Tatort",
-            Timestamp = DateTimeOffset.UnixEpoch,
-            SubtitleUrl = "https://api.ardmediathek.de/player-service/subtitle/ebutt/urn:ard:subtitle:abc123",
-        });
-
-        // Act
-        var result = await _resolver.ResolveItemAsync(new MediathekItemLookup { Path = path, IsEpisode = true, AllowSearch = false }, CancellationToken.None);
-
-        // Assert
-        Assert.NotNull(result);
-        Assert.Equal(MediathekMetadataSource.Embedded, result.Source);
-        Assert.Contains(result.SubtitleUrls, s => s.Type == SubtitleType.TTML);
-        Assert.Contains(result.SubtitleUrls, s => s.Type == SubtitleType.WEBVTT
-            && s.Url == "https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:abc123.vtt");
-    }
-
-    [Fact]
     public async Task ResolveItemAsync_ShouldFallBackToEmbeddedMetadata_WhenApiNoLongerKnowsTheEntry()
     {
         // Arrange
