@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using MediathekView.Api.Models.ResourceItem;
 
 namespace Jellyfin.Plugin.MediathekViewDL.Providers;
 
@@ -67,6 +69,11 @@ public sealed record MediathekItemMetadata
     /// Gets the absolute episode number.
     /// </summary>
     public int? AbsoluteEpisodeNumber { get; init; }
+
+    /// <summary>
+    /// Gets the subtitle urls (all known formats) of the entry.
+    /// </summary>
+    public IReadOnlyList<SubtitleUrlDto> SubtitleUrls { get; init; } = [];
 
     /// <summary>
     /// Gets the source the metadata was resolved from.

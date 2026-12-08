@@ -18,6 +18,7 @@ Dieses Plugin integriert die [MediathekViewWeb-API](https://mediathekviewweb.de/
     *   [Downloads](#-downloads)
     *   [Logs](#-logs)
     *   [Metadatenprovider](#-metadatenprovider)
+    *   [Untertitelprovider](#-untertitelprovider)
 *   [🧠 Funktionsweise](#-funktionsweise)
 *   [❤️ Danksagung & Disclaimer](#-danksagung--disclaimer)
 
@@ -29,7 +30,7 @@ Dieses Plugin integriert die [MediathekViewWeb-API](https://mediathekviewweb.de/
 | :--- | :--- |
 | **🔎 Suche & Abos** | • **Automatische Downloads:** Neue Episoden Ihrer Lieblingssendungen werden sofort geladen.<br>• **Manuelle Suche:** Durchsuchen Sie die gesamte Mediathek direkt in Jellyfin.<br>• **Smart Filters:** Filtern nach Thema, Sender oder Titel. |
 | **💾 Download-Manager** | • **Zentrale Übersicht:** Neuer Tab für aktive Downloads, Historie und Warteschlange.<br>• **Kontrolle:** Downloads pausieren, abbrechen oder priorisieren.<br>• **Duplikat-Schutz:** Eine lokale Datenbank verhindert doppelte Downloads. |
-| **📂 Organisation** | • **Metadaten (NFO):** Generiert NFO-Dateien für perfekte Integration in Jellyfin/Kodi.<br>• **Streaming (.strm):** Optional nur verknüpfen statt herunterladen (spart Speicher).<br>• **Extras:** Separate Steuerung für Trailer, Interviews und Bonusmaterial.<br>• **MediathekViewDL-Metadaten:** Betten einen JSON-Block mit ID, Download-URL, Video-URLs, Untertitel-URL, Originaltitel, Original-Topic, Staffel-/Episodennummer (sowie absoluter Episodennummer) Beschreibung, Sender, Sendedatum, Dauer und Website-URL in `.mkv`-Dateien (Matroska via ffmpeg) bzw. als Kommentar in `.strm`-Dateien ein.<br>• **Metadatenprovider:** MediathekViewWeb lässt sich in den Bibliothekseinstellungen als Metadatenquelle für Serien, Episoden und Filme auswählen – ganz ohne NFO-Dateien. |
+| **📂 Organisation** | • **Metadaten (NFO):** Generiert NFO-Dateien für perfekte Integration in Jellyfin/Kodi.<br>• **Streaming (.strm):** Optional nur verknüpfen statt herunterladen (spart Speicher).<br>• **Extras:** Separate Steuerung für Trailer, Interviews und Bonusmaterial.<br>• **MediathekViewDL-Metadaten:** Betten einen JSON-Block mit ID, Download-URL, Video-URLs, Untertitel-URL, Originaltitel, Original-Topic, Staffel-/Episodennummer (sowie absoluter Episodennummer) Beschreibung, Sender, Sendedatum, Dauer und Website-URL in `.mkv`-Dateien (Matroska via ffmpeg) bzw. als Kommentar in `.strm`-Dateien ein.<br>• **Metadatenprovider:** MediathekViewWeb lässt sich in den Bibliothekseinstellungen als Metadatenquelle für Serien, Episoden und Filme auswählen – ganz ohne NFO-Dateien.<br>• **Untertitelprovider:** MediathekViewWeb steht als Untertitel-Downloader zur Verfügung und liefert die WebVTT-Untertitel der Sender für Filme und Episoden. |
 
 ---
 
@@ -230,6 +231,22 @@ Das Plugin stellt **MediathekViewWeb** als Metadatenquelle für **Serien**, **Ep
 *   **Identifizieren:** Serien und Filme können über *Identifizieren* manuell einem MediathekViewWeb-Thema bzw. -Eintrag zugeordnet werden (Jellyfin bietet *Identifizieren* nicht für Episoden an).
 *   **Filme:** Das Sendedatum wird bei Filmen nicht als Erscheinungsdatum/-jahr übernommen, da es nichts über das Produktionsjahr aussagt.
 *   Bilder werden (noch) nicht bereitgestellt, da MediathekViewWeb keine liefert.
+
+### 💬 Untertitelprovider
+(Jellyfin: *Dashboard → Bibliotheken → Bibliothek verwalten → Untertitel-Downloads*)
+
+Das Plugin stellt **MediathekViewWeb** als **Untertitel-Downloader** für **Episoden** und **Filme** bereit. Damit lassen sich die Untertitel der Sender nachträglich über Jellyfin laden – automatisch (geplante Aufgabe *Fehlende Untertitel herunterladen*) oder manuell über *Untertitel bearbeiten → Suchen*.
+
+**Aktivieren:** In den Einstellungen der Bibliothek unter *Untertitel-Downloader* den Eintrag **MediathekViewWeb** anhaken und als Sprache *Deutsch* auswählen.
+
+**So wird ein Eintrag gefunden** (gleiche Reihenfolge wie beim Metadatenprovider):
+1. **Download-Historie / ID** bzw. 2. **eingebettete Metadaten:** Sicherer Treffer. In der Suche wird er als Treffer über die MediathekView-ID angezeigt und wird auch geliefert, wenn in der Bibliothek eine perfekte Übereinstimmung verlangt wird.
+3. **Suche** nach Thema/Titel (Abgleich über Staffel/Episode bzw. Titelähnlichkeit, bei manueller Suche zusätzlich über die Laufzeit): Nicht garantiert und wird daher nie verwendet, wenn ein perfekter Treffer verlangt wird.
+
+**Hinweise:**
+*   Es werden ausschließlich **WebVTT**-Untertitel (`.vtt`) geliefert und nicht konvertiert. Jellyfin akzeptiert TTML nicht als externe Untertitel; Beiträge, die nur TTML-Untertitel anbieten, liefern daher keinen Treffer.
+*   Die Mediathek bietet nur deutsche Untertitel an – für andere Sprachen gibt der Provider keine Ergebnisse zurück.
+*   Für Elemente des virtuellen Kanals *Mediathek (Virtual)* greift der Untertitelprovider nicht.
 
 ---
 

@@ -241,10 +241,11 @@ public static class DtoConverter
 
     /// <summary>
     /// Extracts additional Subtitle Types from the Main Subtitle Url.
+    /// For known broadcasters (ARD, ZDF, KiKA) the alternative formats (e.g. WebVTT for a TTML url) are derived.
     /// </summary>
     /// <param name="subtitle">The SubtitleURL.</param>
-    /// <returns>A list of subtitle URls.</returns>
-    private static List<SubtitleUrlDto> ExtractSubtitleUrls(string subtitle)
+    /// <returns>A list of subtitle URls, including the given url itself.</returns>
+    public static IReadOnlyList<SubtitleUrlDto> ExtractSubtitleUrls(string? subtitle)
     {
         var subtitleUrls = new List<SubtitleUrlDto>();
 
