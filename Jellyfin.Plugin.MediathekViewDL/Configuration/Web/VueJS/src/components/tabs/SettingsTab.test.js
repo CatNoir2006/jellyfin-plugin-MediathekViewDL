@@ -1,0 +1,101 @@
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { mount, flushPromises } from '@vue/test-utils'
+
+// SettingsTab reads window.Dashboard once when the module is loaded, so it has to exist before the import.
+const pickerState = vi.hoisted(() => {
+    const state = { selectedPath: '/neuer/pfad', lastHeader: null, closed: 0 }
+    globalThis.window.Dashboard = {
+        alert: () => {},
+        confirm: () => {},
+        DirectoryBrowser: class {
+            show(options) {
+                state.lastHeader = options.header
+                options.callback(state.selectedPath)
+            }
+
+            close() {
+                state.closed += 1
+            }
+        }
+    }
+    return state
+})
+
+vi.mock('../../utils/ApiService.js', () => ({
+    default: {
+        getPluginConfig: vi.fn().mockResolvedValue({
+            Paths: {
+                DefaultDownloadPath: '',
+                DefaultSubscriptionShowPath: '/alt/serien',
+                DefaultSubscriptionMoviePath: '',
+                DefaultManualShowPath: '',
+                DefaultManualMoviePath: '',
+                TempDownloadPath: ''
+            },
+            Download: {},
+            Search: {},
+            Network: {},
+            Maintenance: {},
+            SubscriptionDefaults: {}
+        }),
+        updatePluginConfig: vi.fn().mockResolvedValue({}),
+        notifyConfigChanged: vi.fn().mockResolvedValue({})
+    }
+}))
+
+import SettingsTab from './SettingsTab.vue'
+
+const findPathRow = (wrapper, labelText) => {
+    const field = wrapper.findAll('.field').find(f => f.find('.field-label').exists() && f.find('.field-label').text().includes(labelText))
+    expect(field, `Feld "${labelText}" nicht gefunden`).toBeTruthy()
+    return { input: field.find('input'), button: field.find('button') }
+}
+
+describe('SettingsTab', () => {
+    beforeEach(() => {
+        pickerState.selectedPath = '/neuer/pfad'
+        pickerState.lastHeader = null
+        pickerState.closed = 0
+    })
+
+    afterEach(() => {
+        document.body.innerHTML = ''
+    })
+
+    it.each([
+        ['Globaler Standard Download Pfad', 'Globalen Standard Download Pfad wählen'],
+        ['Standard Serien Pfad (Abo)', 'Standard Serien Pfad (Abo) wählen'],
+        ['Temporärer Download Pfad', 'Temporären Download Pfad wählen']
+    ])('SelectPath_ShouldSetPickedDirectory_For %s', async (label, header) => {
+        // Arrange
+        const wrapper = mount(SettingsTab, { attachTo: document.body })
+        await flushPromises()
+        const { input, button } = findPathRow(wrapper, label)
+
+        // Act
+        await button.trigger('click')
+        await flushPromises()
+
+        // Assert
+        expect(pickerState.lastHeader).toBe(header)
+        expect(pickerState.closed).toBe(1)
+        expect(input.element.value).toBe('/neuer/pfad')
+        wrapper.unmount()
+    })
+
+    it('SelectPath_ShouldKeepValue_WhenPickerReturnsNoPath', async () => {
+        // Arrange
+        pickerState.selectedPath = ''
+        const wrapper = mount(SettingsTab, { attachTo: document.body })
+        await flushPromises()
+        const { input, button } = findPathRow(wrapper, 'Standard Serien Pfad (Abo)')
+
+        // Act
+        await button.trigger('click')
+        await flushPromises()
+
+        // Assert
+        expect(input.element.value).toBe('/alt/serien')
+        wrapper.unmount()
+    })
+})
