@@ -162,4 +162,45 @@ public class MediaMetadataFactoryTests
         // Assert
         Assert.Equal("Original Topic", metadata.OriginalTopic);
     }
+
+    [Fact]
+    public void Create_ShouldPopulateChannelTimestampDurationAndWebsite()
+    {
+        // Arrange
+        var item = BuildItem() with
+        {
+            Timestamp = new System.DateTimeOffset(2024, 1, 21, 20, 15, 0, System.TimeSpan.Zero),
+            WebsiteUrl = "https://www.ardmediathek.de/video/abc",
+        };
+
+        // Act
+        var metadata = MediaMetadataFactory.Create(item, "https://example.com/video-1080.mp4");
+
+        // Assert
+        Assert.Equal("ARD", metadata.Channel);
+        Assert.Equal(item.Timestamp, metadata.Timestamp);
+        Assert.Equal(45 * 60, metadata.DurationSeconds);
+        Assert.Equal("https://www.ardmediathek.de/video/abc", metadata.WebsiteUrl);
+    }
+
+    [Fact]
+    public void Create_ShouldLeaveOptionalFieldsEmpty_WhenApiProvidesNoValues()
+    {
+        // Arrange
+        var item = BuildItem() with
+        {
+            Channel = string.Empty,
+            Timestamp = default,
+            Duration = System.TimeSpan.Zero,
+        };
+
+        // Act
+        var metadata = MediaMetadataFactory.Create(item, "https://example.com/video-1080.mp4");
+
+        // Assert
+        Assert.Null(metadata.Channel);
+        Assert.Null(metadata.Timestamp);
+        Assert.Null(metadata.DurationSeconds);
+        Assert.Null(metadata.WebsiteUrl);
+    }
 }

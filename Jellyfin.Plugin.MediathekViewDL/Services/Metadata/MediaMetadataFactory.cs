@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Jellyfin.Plugin.MediathekViewDL.Services.Media;
@@ -43,6 +44,10 @@ public static class MediaMetadataFactory
             EpisodeNumber = videoInfo?.EpisodeNumber,
             AbsoluteEpisodeNumber = videoInfo?.AbsoluteEpisodeNumber,
             Description = item.Description,
+            Channel = string.IsNullOrWhiteSpace(item.Channel) ? null : item.Channel,
+            Timestamp = item.Timestamp == default ? null : item.Timestamp,
+            DurationSeconds = item.Duration > TimeSpan.Zero ? (long)item.Duration.TotalSeconds : null,
+            WebsiteUrl = item.WebsiteUrl,
         };
     }
 }

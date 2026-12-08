@@ -1074,6 +1074,127 @@ namespace Jellyfin.Plugin.MediathekViewDL.Tests
             Assert.Contains("did not respond within", ex.Message, StringComparison.Ordinal);
         }
 
+        [Fact]
+        public async Task GetEntryByIdAsync_ShouldPostIdArrayToEntriesEndpoint_AndRestoreId()
+        {
+            // Arrange
+            HttpRequestMessage? capturedRequest = null;
+            string? capturedBody = null;
+            const string responseJson = "{\"result\":{\"results\":[{\"channel\":\"ARD\",\"topic\":\"Tatort\",\"title\":\"Zerrissen\","
+                + "\"description\":\"Beschreibung\",\"timestamp\":1705864500,\"duration\":5400,\"size\":100,"
+                + "\"url_website\":\"https://www.ardmediathek.de/video/abc\",\"url_subtitle\":\"\","
+                + "\"url_video\":\"https://example.com/video.mp4\",\"url_video_low\":\"\",\"url_video_hd\":\"\"}]},\"err\":null}";
+
+            var mockHttpMessageHandler = new Mock<HttpMessageHandler>();
+            mockHttpMessageHandler
+                .Protected()
+                .Setup<Task<HttpResponseMessage>>(
+                    "SendAsync",
+                    ItExpr.IsAny<HttpRequestMessage>(),
+                    ItExpr.IsAny<CancellationToken>())
+                .Returns(async (HttpRequestMessage req, CancellationToken _) =>
+                {
+                    capturedRequest = req;
+                    capturedBody = req.Content == null ? null : await req.Content.ReadAsStringAsync().ConfigureAwait(false);
+                    return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(responseJson) };
+                });
+
+            var httpClient = new HttpClient(mockHttpMessageHandler.Object);
+            var optionsMonitor = new TestOptionsMonitor(new MediathekViewApiClientOptions { ApiBaseUrl = "https://mvw.example.com/" });
+            var client = new MediathekViewApiClient(httpClient, new Mock<ILogger<MediathekViewApiClient>>().Object, optionsMonitor);
+
+            // Act
+            var result = await client.GetEntryByIdAsync("abc/123=", CancellationToken.None);
+
+            // Assert
+            Assert.NotNull(capturedRequest);
+            Assert.Equal(HttpMethod.Post, capturedRequest!.Method);
+            Assert.Equal("https://mvw.example.com/api/entries", capturedRequest.RequestUri!.ToString());
+            Assert.Equal("[\"abc/123=\"]", capturedBody);
+            Assert.NotNull(result);
+            Assert.Equal("abc/123=", result!.Id);
+            Assert.Equal("Tatort", result.Topic);
+            Assert.Equal("Zerrissen", result.Title);
+            Assert.Equal("ARD", result.Channel);
+            Assert.Equal("https://www.ardmediathek.de/video/abc", result.WebsiteUrl);
+            Assert.Equal(TimeSpan.FromSeconds(5400), result.Duration);
+            Assert.Equal(DateTimeOffset.FromUnixTimeSeconds(1705864500), result.Timestamp);
+            Assert.Equal("https://example.com/video.mp4", Assert.Single(result.VideoUrls).Url);
+        }
+
+        [Fact]
+        public async Task GetEntryByIdAsync_ShouldReturnNull_WhenApiDoesNotKnowTheId()
+        {
+            // Arrange
+            var mockHttpMessageHandler = new Mock<HttpMessageHandler>();
+            mockHttpMessageHandler
+                .Protected()
+                .Setup<Task<HttpResponseMessage>>(
+                    "SendAsync",
+                    ItExpr.IsAny<HttpRequestMessage>(),
+                    ItExpr.IsAny<CancellationToken>())
+                .ReturnsAsync(() => new HttpResponseMessage(HttpStatusCode.OK)
+                {
+                    Content = new StringContent("{\"result\":{\"results\":[]},\"err\":null}")
+                });
+
+            var client = new MediathekViewApiClient(
+                new HttpClient(mockHttpMessageHandler.Object),
+                new Mock<ILogger<MediathekViewApiClient>>().Object,
+                new TestOptionsMonitor(new MediathekViewApiClientOptions()));
+
+            // Act
+            var result = await client.GetEntryByIdAsync("unknown", CancellationToken.None);
+
+            // Assert
+            Assert.Null(result);
+        }
+
+        [Fact]
+        public async Task GetEntryByIdAsync_ShouldNotCallApi_WhenIdIsEmpty()
+        {
+            // Arrange
+            var mockHttpMessageHandler = new Mock<HttpMessageHandler>();
+            var client = new MediathekViewApiClient(
+                new HttpClient(mockHttpMessageHandler.Object),
+                new Mock<ILogger<MediathekViewApiClient>>().Object,
+                new TestOptionsMonitor(new MediathekViewApiClientOptions()));
+
+            // Act
+            var result = await client.GetEntryByIdAsync(" ", CancellationToken.None);
+
+            // Assert
+            Assert.Null(result);
+            mockHttpMessageHandler.Protected().Verify(
+                "SendAsync",
+                Times.Never(),
+                ItExpr.IsAny<HttpRequestMessage>(),
+                ItExpr.IsAny<CancellationToken>());
+        }
+
+        [Fact]
+        public async Task GetEntryByIdAsync_ShouldThrowMediathekApiException_WhenApiReturns400()
+        {
+            // Arrange
+            var mockHttpMessageHandler = new Mock<HttpMessageHandler>();
+            mockHttpMessageHandler
+                .Protected()
+                .Setup<Task<HttpResponseMessage>>(
+                    "SendAsync",
+                    ItExpr.IsAny<HttpRequestMessage>(),
+                    ItExpr.IsAny<CancellationToken>())
+                .ReturnsAsync(() => new HttpResponseMessage(HttpStatusCode.BadRequest));
+
+            var client = new MediathekViewApiClient(
+                new HttpClient(mockHttpMessageHandler.Object),
+                new Mock<ILogger<MediathekViewApiClient>>().Object,
+                new TestOptionsMonitor(new MediathekViewApiClientOptions()));
+
+            // Act + Assert
+            await Assert.ThrowsAsync<MediathekApiException>(
+                async () => await client.GetEntryByIdAsync("abc", CancellationToken.None).ConfigureAwait(false));
+        }
+
         private sealed class TestOptionsMonitor : IOptionsMonitor<MediathekViewApiClientOptions>
         {
             private readonly MediathekViewApiClientOptions _options;

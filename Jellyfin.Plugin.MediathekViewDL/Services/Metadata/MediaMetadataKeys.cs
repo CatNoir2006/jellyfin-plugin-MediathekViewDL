@@ -24,6 +24,11 @@ public static class MediaMetadataKeys
         Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
     };
 
+    private static readonly JsonSerializerOptions _deserializerOptions = new()
+    {
+        PropertyNameCaseInsensitive = true,
+    };
+
     /// <summary>
     /// Serializes the given <see cref="MediaMetadata"/> to a single-line JSON string.
     /// </summary>
@@ -33,5 +38,27 @@ public static class MediaMetadataKeys
     {
         ArgumentNullException.ThrowIfNull(metadata);
         return JsonSerializer.Serialize(metadata, _serializerOptions);
+    }
+
+    /// <summary>
+    /// Tries to deserialize a <see cref="MediaMetadata"/> JSON string as written by <see cref="Serialize"/>.
+    /// </summary>
+    /// <param name="json">The JSON string.</param>
+    /// <returns>The metadata, or <c>null</c> if the string is empty or not valid metadata JSON.</returns>
+    public static MediaMetadata? TryDeserialize(string? json)
+    {
+        if (string.IsNullOrWhiteSpace(json))
+        {
+            return null;
+        }
+
+        try
+        {
+            return JsonSerializer.Deserialize<MediaMetadata>(json.Trim(), _deserializerOptions);
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
     }
 }

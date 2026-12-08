@@ -44,6 +44,7 @@ EnableEfDesign=true dotnet tool run dotnet-ef migrations add <Name> --project Je
 - **Plugin entry:** `Plugin.cs` (BasePlugin<PluginConfiguration>)
 - **DI:** `ServiceRegistrator.cs` (IPluginServiceRegistrator)
 - **Scheduled download task:** `Tasks/DownloadScheduledTask.cs`
+- **Metadata providers (issue #208):** `Providers/` — `IRemoteMetadataProvider` for Episode/Movie/Series, `IExternalId`, `IExternalUrlProvider` (discovered by Jellyfin, no DI registration). The lookup logic lives in `MediathekMetadataResolver` (registered in `ServiceRegistrator.cs`): ID from download history / provider IDs → `/api/entries`, then embedded metadata (`Services/Metadata/EmbeddedMetadataReader.cs`), then a fuzzy search.
 - **Config:** `Configuration/PluginConfiguration.cs` — uses grouped settings classes (`SearchSettings`, `DownloadSettings`, etc.)
 - **Database:** EF Core SQLite via `MediathekViewDlDbContext`
 - **Vue.js UI:** `Configuration/Web/VueJS/` — compiled output is an embedded resource (gitignored), built as Vite library with CSS injected inline

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Text.Json.Serialization;
 
@@ -73,4 +74,28 @@ public class MediaMetadata
     /// </summary>
     [JsonPropertyName("description")]
     public string Description { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Gets or sets the broadcaster / channel of the item (e.g. ARD, ZDF).
+    /// </summary>
+    [JsonPropertyName("channel")]
+    public string? Channel { get; set; }
+
+    /// <summary>
+    /// Gets or sets the broadcast timestamp of the item.
+    /// </summary>
+    [JsonPropertyName("timestamp")]
+    public DateTimeOffset? Timestamp { get; set; }
+
+    /// <summary>
+    /// Gets or sets the duration of the item in seconds.
+    /// </summary>
+    [JsonPropertyName("duration")]
+    public long? DurationSeconds { get; set; }
+
+    /// <summary>
+    /// Gets or sets the URL of the broadcaster's website for the item, if available.
+    /// </summary>
+    [JsonPropertyName("websiteUrl")]
+    public string? WebsiteUrl { get; set; }
 }
