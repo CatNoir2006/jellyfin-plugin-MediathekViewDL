@@ -47,6 +47,12 @@ public sealed class MediathekSubtitleProvider : ISubtitleProvider, IDisposable
 
     private static readonly string[] _germanLanguageCodes = ["de", "deu", "ger"];
 
+    /// <summary>
+    /// The largest length difference between a search hit and the file that still counts as the same
+    /// cut: MediathekView rounds to the second, and the quality variants of one broadcast differ by a few.
+    /// </summary>
+    internal static readonly TimeSpan MaxLengthGap = TimeSpan.FromSeconds(30);
+
     private readonly IDownloadHistoryRepository _historyRepository;
     private readonly IEmbeddedMetadataReader _embeddedMetadataReader;
     private readonly IMediathekViewApiClient _apiClient;
@@ -137,6 +143,7 @@ public sealed class MediathekSubtitleProvider : ISubtitleProvider, IDisposable
         }
 
         var isEpisode = request.ContentType == VideoContentType.Episode;
+        var runtime = GetRuntime(request);
 
         // 4a. Title and topic from the embedded metadata (the original MediathekView values).
         if (embedded is not null)
@@ -148,6 +155,7 @@ public sealed class MediathekSubtitleProvider : ISubtitleProvider, IDisposable
                 embedded.SeasonNumber ?? request.ParentIndexNumber,
                 embedded.EpisodeNumber ?? request.IndexNumber,
                 language,
+                runtime,
                 cancellationToken).ConfigureAwait(false);
             if (embeddedMatches.Count > 0)
             {
@@ -163,6 +171,7 @@ public sealed class MediathekSubtitleProvider : ISubtitleProvider, IDisposable
             isEpisode ? request.ParentIndexNumber : null,
             isEpisode ? request.IndexNumber : null,
             language,
+            runtime,
             cancellationToken).ConfigureAwait(false);
     }
 
@@ -213,6 +222,7 @@ public sealed class MediathekSubtitleProvider : ISubtitleProvider, IDisposable
         int? seasonNumber,
         int? episodeNumber,
         string language,
+        TimeSpan? runtime,
         CancellationToken cancellationToken)
     {
         var searchTopics = topics
@@ -240,9 +250,14 @@ public sealed class MediathekSubtitleProvider : ISubtitleProvider, IDisposable
                 },
                 cancellationToken).ConfigureAwait(false);
 
+            // A subtitle is timed to its own cut: an entry of another length (a different edit, the
+            // audio-described version, a trailer) would run out of step with the file. The closest
+            // length comes first.
             var matches = results
                 .Select(r => (Item: r, Url: GetWebVttUrl(r.SubtitleUrls)))
                 .Where(r => r.Url is not null)
+                .Where(r => !IsOtherCut(r.Item.Duration, runtime))
+                .OrderBy(r => LengthGap(r.Item.Duration, runtime))
                 .DistinctBy(r => r.Url)
                 .Select(r => CreateInfo(r.Url!, r.Item.Topic, r.Item.OriginalTitle, r.Item.Channel, r.Item.Timestamp, language, false))
                 .ToList();
@@ -255,6 +270,25 @@ public sealed class MediathekSubtitleProvider : ISubtitleProvider, IDisposable
         }
 
         return [];
+    }
+
+    /// <summary>
+    /// Tells whether a search hit is of another cut than the file, judged by length. Unknown lengths
+    /// count as the same cut.
+    /// </summary>
+    /// <param name="hit">The hit's length.</param>
+    /// <param name="file">The file's length.</param>
+    /// <returns>True when they differ by more than <see cref="MaxLengthGap"/>.</returns>
+    internal static bool IsOtherCut(TimeSpan? hit, TimeSpan? file) => LengthGap(hit, file) > MaxLengthGap;
+
+    private static TimeSpan LengthGap(TimeSpan? hit, TimeSpan? file) =>
+        hit is { } h && file is { } f && h > TimeSpan.Zero && f > TimeSpan.Zero ? (h - f).Duration() : TimeSpan.Zero;
+
+    private TimeSpan? GetRuntime(SubtitleSearchRequest request)
+    {
+        var ticks = request.RuntimeTicks
+            ?? (string.IsNullOrWhiteSpace(request.MediaPath) ? null : _libraryManager.FindByPath(request.MediaPath, false)?.RunTimeTicks);
+        return ticks is > 0 ? TimeSpan.FromTicks(ticks.Value) : null;
     }
 
     private IEnumerable<string?> GetSeriesTopics(SubtitleSearchRequest request)

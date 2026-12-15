@@ -196,9 +196,13 @@ public class SubscriptionProcessor : ISubscriptionProcessor
             {
                 var suffixParts = new List<string>();
 
+                // MediathekView's timestamps are UTC: the viewer knows the programme by its German
+                // time (20:15, not 18-15 in summer), and just after midnight by its German date.
+                var airTime = BroadcastTime.ToGermanTime(item.Timestamp);
+
                 if (subscription.Metadata.AppendDateToTitle)
                 {
-                    var dateStr = item.Timestamp.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+                    var dateStr = airTime.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
                     if (!tempVideoInfo.Title.Contains(dateStr, StringComparison.OrdinalIgnoreCase))
                     {
                         suffixParts.Add(dateStr);
@@ -208,7 +212,7 @@ public class SubscriptionProcessor : ISubscriptionProcessor
                 if (subscription.Metadata.AppendTimeToTitle)
                 {
                     // using HH-mm because : is invalid in filenames
-                    var timeStr = item.Timestamp.ToString("HH-mm", CultureInfo.InvariantCulture);
+                    var timeStr = airTime.ToString("HH-mm", CultureInfo.InvariantCulture);
                     if (!tempVideoInfo.Title.Contains(timeStr, StringComparison.OrdinalIgnoreCase))
                     {
                         suffixParts.Add(timeStr);
