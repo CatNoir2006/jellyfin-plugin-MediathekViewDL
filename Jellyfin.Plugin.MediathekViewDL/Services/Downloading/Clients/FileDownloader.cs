@@ -4,7 +4,9 @@ using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 using Jellyfin.Plugin.MediathekViewDL.Configuration;
+using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Helpers;
 using Jellyfin.Plugin.MediathekViewDL.Services.Metadata;
+using MediaBrowser.Controller;
 using Microsoft.Extensions.Logging;
 using Polly;
 using Polly.Retry;
@@ -19,6 +21,7 @@ public class FileDownloader : IFileDownloader
     private readonly ILogger<FileDownloader> _logger;
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly IConfigurationProvider _configurationProvider;
+    private readonly IServerApplicationPaths _appPaths;
 
     private static readonly AsyncRetryPolicy<HttpResponseMessage> _resiliencePolicy = Policy
         .Handle<HttpRequestException>()
@@ -31,11 +34,13 @@ public class FileDownloader : IFileDownloader
     /// <param name="logger">The logger.</param>
     /// <param name="httpClientFactory">The http client factory.</param>
     /// <param name="configurationProvider">The configuration provider.</param>
-    public FileDownloader(ILogger<FileDownloader> logger, IHttpClientFactory httpClientFactory, IConfigurationProvider configurationProvider)
+    /// <param name="appPaths">The application paths (fallback location for temporary files).</param>
+    public FileDownloader(ILogger<FileDownloader> logger, IHttpClientFactory httpClientFactory, IConfigurationProvider configurationProvider, IServerApplicationPaths appPaths)
     {
         _logger = logger;
         _httpClientFactory = httpClientFactory;
         _configurationProvider = configurationProvider;
+        _appPaths = appPaths;
     }
 
     /// <summary>
@@ -81,6 +86,7 @@ public class FileDownloader : IFileDownloader
 
         _logger.LogInformation("Starting download of '{FileUrl}' to '{DestinationPath}'", fileUrl, destinationPath);
 
+        string? partialPath = null;
         try
         {
             var directory = Path.GetDirectoryName(destinationPath);
@@ -155,8 +161,14 @@ public class FileDownloader : IFileDownloader
             var receivedBytes = 0L;
             Memory<byte> buffer = new byte[8192];
 
+            // Written to a temporary file first and moved into place only when complete: the
+            // DownloadManager skips files that already exist, so a file left half-written by a dropped
+            // connection was taken as "already there" by every later run and stayed broken for good.
+            // Named like the video downloads' temporary files, so the cleanup task finds leftovers.
+            partialPath = TempFileHelper.GetTempFilePath(destinationPath, Path.GetExtension(destinationPath), _configurationProvider, _appPaths, _logger);
+
 #pragma warning disable CA2007 // Do not await a Task
-            await using (var fileStream = new FileStream(destinationPath, FileMode.Create, FileAccess.Write, FileShare.None))
+            await using (var fileStream = new FileStream(partialPath, FileMode.Create, FileAccess.Write, FileShare.None))
             {
                 var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
 
@@ -181,6 +193,14 @@ public class FileDownloader : IFileDownloader
             }
 #pragma warning restore CA2007 // Do not await a Task
 
+            // The server may close the connection early without an error.
+            if (totalBytes != -1 && receivedBytes != totalBytes)
+            {
+                _logger.LogError("Download of '{FileUrl}' broke off after {Received} of {Total} bytes.", fileUrl, receivedBytes, totalBytes);
+                return false;
+            }
+
+            File.Move(partialPath, destinationPath, overwrite: true);
             _logger.LogInformation("Successfully downloaded '{DestinationPath}'.", destinationPath);
             return true;
         }
@@ -197,18 +217,27 @@ public class FileDownloader : IFileDownloader
         catch (OperationCanceledException)
         {
             _logger.LogWarning("Download of '{FileUrl}' to '{DestinationPath}' was cancelled.", fileUrl, destinationPath);
-            // Clean up partially downloaded file
-            if (File.Exists(destinationPath))
-            {
-                File.Delete(destinationPath);
-            }
-
             return false;
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "An unexpected error occurred during download of '{FileUrl}': {Message}", fileUrl, ex.Message);
             return false;
+        }
+        finally
+        {
+            // Whatever went wrong, no partial file is left behind.
+            if (partialPath is not null && File.Exists(partialPath))
+            {
+                try
+                {
+                    File.Delete(partialPath);
+                }
+                catch (IOException ex)
+                {
+                    _logger.LogWarning(ex, "Could not delete the partial file '{Path}'.", partialPath);
+                }
+            }
         }
     }
 

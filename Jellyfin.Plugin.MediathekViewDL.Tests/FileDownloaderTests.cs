@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using Jellyfin.Plugin.MediathekViewDL.Configuration;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Clients;
 using Jellyfin.Plugin.MediathekViewDL.Services.Metadata;
+using MediaBrowser.Controller;
 using Microsoft.Extensions.Logging;
 using Moq;
 using Moq.Protected;
@@ -40,7 +41,9 @@ public class FileDownloaderTests : IDisposable
         var client = new HttpClient(_httpMessageHandlerMock.Object);
         _httpClientFactoryMock.Setup(x => x.CreateClient(It.IsAny<string>())).Returns(client);
 
-        _downloader = new FileDownloader(_loggerMock.Object, _httpClientFactoryMock.Object, _configProviderMock.Object);
+        var appPathsMock = new Mock<IServerApplicationPaths>();
+        appPathsMock.SetupGet(p => p.TempDirectory).Returns(Path.GetTempPath());
+        _downloader = new FileDownloader(_loggerMock.Object, _httpClientFactoryMock.Object, _configProviderMock.Object, appPathsMock.Object);
         _tempDir = Path.Combine(Path.GetTempPath(), $"MediathekViewDL_Tests_{Guid.NewGuid():N}");
         Directory.CreateDirectory(_tempDir);
     }
@@ -254,5 +257,64 @@ public class FileDownloaderTests : IDisposable
         Assert.True(result);
         var content = await File.ReadAllTextAsync(path);
         Assert.Equal(TestUrl, content);
+    }
+
+    [Fact]
+    public async Task DownloadFileAsync_ShouldFailAndLeaveNoFile_WhenTheServerClosesEarly()
+    {
+        // Arrange - 17 bytes arrive, 117 were announced.
+        var content = "test file content"u8.ToArray();
+        var path = Path.Combine(_tempDir, "subtitle.vtt");
+        var response = new HttpResponseMessage(HttpStatusCode.OK) { Content = new StreamContent(new MemoryStream(content)) };
+        response.Content.Headers.ContentLength = content.Length + 100;
+        _httpMessageHandlerMock.Protected()
+            .Setup<Task<HttpResponseMessage>>("SendAsync", ItExpr.Is<HttpRequestMessage>(r => r.RequestUri == new Uri(TestUrl)), ItExpr.IsAny<CancellationToken>())
+            .ReturnsAsync(response);
+
+        // Act
+        var result = await _downloader.DownloadFileAsync(TestUrl, path, null, CancellationToken.None);
+
+        // Assert - nothing a later run would skip as "already there".
+        Assert.False(result);
+        Assert.Empty(Directory.GetFiles(_tempDir));
+    }
+
+    [Fact]
+    public async Task DownloadFileAsync_ShouldFailAndLeaveNoFile_WhenTheConnectionDropsMidway()
+    {
+        // Arrange - the body stream breaks off after the first bytes.
+        var path = Path.Combine(_tempDir, "subtitle.vtt");
+        var response = new HttpResponseMessage(HttpStatusCode.OK) { Content = new StreamContent(new BreakingStream("WEBVTT\n\n00:00"u8.ToArray())) };
+        _httpMessageHandlerMock.Protected()
+            .Setup<Task<HttpResponseMessage>>("SendAsync", ItExpr.Is<HttpRequestMessage>(r => r.RequestUri == new Uri(TestUrl)), ItExpr.IsAny<CancellationToken>())
+            .ReturnsAsync(response);
+
+        // Act
+        var result = await _downloader.DownloadFileAsync(TestUrl, path, null, CancellationToken.None);
+
+        // Assert
+        Assert.False(result);
+        Assert.Empty(Directory.GetFiles(_tempDir));
+    }
+
+    /// <summary>
+    /// A response body that delivers some bytes and then fails like a dropped connection.
+    /// </summary>
+    private sealed class BreakingStream(byte[] firstBytes) : MemoryStream(firstBytes)
+    {
+        public override int Read(byte[] buffer, int offset, int count)
+        {
+            var read = base.Read(buffer, offset, count);
+            return read > 0 ? read : throw new IOException("Connection reset by peer");
+        }
+
+        public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
+        {
+            var read = base.Read(buffer.Span);
+            return read > 0 ? ValueTask.FromResult(read) : throw new IOException("Connection reset by peer");
+        }
+
+        public override Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken)
+            => ReadAsync(buffer.AsMemory(offset, count), cancellationToken).AsTask();
     }
 }
