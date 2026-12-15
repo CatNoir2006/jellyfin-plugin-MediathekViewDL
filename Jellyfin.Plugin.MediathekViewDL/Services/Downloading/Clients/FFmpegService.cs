@@ -82,7 +82,7 @@ public class FFmpegService : IFFmpegService
         _logger.LogInformation("Extracting audio from '{Input}' to '{Output}' with language '{Lang}'", videoUrl, outputAudioPath, languageCode);
 
         // Build ffmpeg arguments
-        var args = new List<string>
+        var args = new List<string>(FFmpegTransfer.ReconnectArguments(videoUrl))
         {
             "-i",
             videoUrl,
@@ -117,7 +117,7 @@ public class FFmpegService : IFFmpegService
         args.Add(outputAudioPath);
 
         var res = await ExecuteFFmpegAsync(args, cancellationToken, false, progress).ConfigureAwait(false);
-        return res.ExitCode == 0;
+        return res.ExitCode == 0 && IsCompleteTransfer(res.Error, videoUrl);
     }
 
     /// <inheritdoc />
@@ -283,6 +283,7 @@ public class FFmpegService : IFFmpegService
             args.Add(readRate.ToString(CultureInfo.InvariantCulture));
         }
 
+        args.AddRange(FFmpegTransfer.ReconnectArguments(url));
         args.Add("-i");
         args.Add(url);
 
@@ -308,9 +309,29 @@ public class FFmpegService : IFFmpegService
                 "FFmpeg download failed with exit code {ExitCode}. Error output (last 2000 chars): {Error}",
                 res.ExitCode,
                 res.Error?.Length > 2000 ? res.Error[^2000..] : res.Error);
+            return false;
         }
 
-        return res.ExitCode == 0;
+        return IsCompleteTransfer(res.Error, url);
+    }
+
+    /// <summary>
+    /// Checks that ffmpeg got the whole source: it exits with code 0 even when the connection broke
+    /// off midway, see <see cref="FFmpegTransfer"/>.
+    /// </summary>
+    private bool IsCompleteTransfer(string? ffmpegOutput, string url)
+    {
+        if (FFmpegTransfer.FindShortfall(ffmpegOutput) is not (TimeSpan expected, TimeSpan reached))
+        {
+            return true;
+        }
+
+        _logger.LogWarning(
+            "The transfer from '{Url}' broke off at {Reached} of {Expected}; discarding the incomplete file. The next run tries again.",
+            url,
+            reached,
+            expected);
+        return false;
     }
 
     /// <inheritdoc />
