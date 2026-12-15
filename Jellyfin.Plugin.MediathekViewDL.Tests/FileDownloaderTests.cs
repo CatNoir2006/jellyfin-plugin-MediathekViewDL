@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using Jellyfin.Plugin.MediathekViewDL.Configuration;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Clients;
 using Jellyfin.Plugin.MediathekViewDL.Services.Metadata;
+using MediaBrowser.Controller;
 using Microsoft.Extensions.Logging;
 using Moq;
 using Moq.Protected;
@@ -40,7 +41,9 @@ public class FileDownloaderTests : IDisposable
         var client = new HttpClient(_httpMessageHandlerMock.Object);
         _httpClientFactoryMock.Setup(x => x.CreateClient(It.IsAny<string>())).Returns(client);
 
-        _downloader = new FileDownloader(_loggerMock.Object, _httpClientFactoryMock.Object, _configProviderMock.Object);
+        var appPathsMock = new Mock<IServerApplicationPaths>();
+        appPathsMock.SetupGet(p => p.TempDirectory).Returns(Path.GetTempPath());
+        _downloader = new FileDownloader(_loggerMock.Object, _httpClientFactoryMock.Object, _configProviderMock.Object, appPathsMock.Object);
         _tempDir = Path.Combine(Path.GetTempPath(), $"MediathekViewDL_Tests_{Guid.NewGuid():N}");
         Directory.CreateDirectory(_tempDir);
     }

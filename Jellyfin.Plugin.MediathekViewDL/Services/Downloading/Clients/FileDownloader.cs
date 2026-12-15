@@ -1,11 +1,12 @@
 using System;
-using System.Globalization;
 using System.IO;
 using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 using Jellyfin.Plugin.MediathekViewDL.Configuration;
+using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Helpers;
 using Jellyfin.Plugin.MediathekViewDL.Services.Metadata;
+using MediaBrowser.Controller;
 using Microsoft.Extensions.Logging;
 using Polly;
 using Polly.Retry;
@@ -20,6 +21,7 @@ public class FileDownloader : IFileDownloader
     private readonly ILogger<FileDownloader> _logger;
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly IConfigurationProvider _configurationProvider;
+    private readonly IServerApplicationPaths _appPaths;
 
     private static readonly AsyncRetryPolicy<HttpResponseMessage> _resiliencePolicy = Policy
         .Handle<HttpRequestException>()
@@ -32,11 +34,13 @@ public class FileDownloader : IFileDownloader
     /// <param name="logger">The logger.</param>
     /// <param name="httpClientFactory">The http client factory.</param>
     /// <param name="configurationProvider">The configuration provider.</param>
-    public FileDownloader(ILogger<FileDownloader> logger, IHttpClientFactory httpClientFactory, IConfigurationProvider configurationProvider)
+    /// <param name="appPaths">The application paths (fallback location for temporary files).</param>
+    public FileDownloader(ILogger<FileDownloader> logger, IHttpClientFactory httpClientFactory, IConfigurationProvider configurationProvider, IServerApplicationPaths appPaths)
     {
         _logger = logger;
         _httpClientFactory = httpClientFactory;
         _configurationProvider = configurationProvider;
+        _appPaths = appPaths;
     }
 
     /// <summary>
@@ -157,10 +161,11 @@ public class FileDownloader : IFileDownloader
             var receivedBytes = 0L;
             Memory<byte> buffer = new byte[8192];
 
-            // Written next to the destination first and moved into place only when complete: the
+            // Written to a temporary file first and moved into place only when complete: the
             // DownloadManager skips files that already exist, so a file left half-written by a dropped
             // connection was taken as "already there" by every later run and stayed broken for good.
-            partialPath = destinationPath + "." + Guid.NewGuid().ToString("N", CultureInfo.InvariantCulture) + ".part";
+            // Named like the video downloads' temporary files, so the cleanup task finds leftovers.
+            partialPath = TempFileHelper.GetTempFilePath(destinationPath, Path.GetExtension(destinationPath), _configurationProvider, _appPaths, _logger);
 
 #pragma warning disable CA2007 // Do not await a Task
             await using (var fileStream = new FileStream(partialPath, FileMode.Create, FileAccess.Write, FileShare.None))
