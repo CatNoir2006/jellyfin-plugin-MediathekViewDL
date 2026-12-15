@@ -100,7 +100,7 @@ public class FFmpegTransferTests
         var args = FFmpegTransfer.ReconnectArguments(url);
 
         // Assert
-        Assert.Equal(["-reconnect", "1", "-reconnect_delay_max", "30"], args);
+        Assert.Equal(["-reconnect", "1", "-reconnect_on_network_error", "1", "-reconnect_delay_max", "30"], args);
         Assert.DoesNotContain("-reconnect_streamed", args);
     }
 
@@ -115,5 +115,46 @@ public class FFmpegTransferTests
 
         // Assert
         Assert.Empty(args);
+    }
+
+    [Fact]
+    public void WithReadTimeout_AddsTheTimeoutBeforeEveryWebInput_AndLeavesLocalInputsAlone()
+    {
+        // Arrange - a German video on disk and a language version from the broadcaster.
+        string[] args = ["-i", "/media/Film.mkv", "-reconnect", "1", "-i", "https://example.org/en.mp4", "-map", "1:a", "-metadata:s:a:0", "source=https://example.org/en.mp4", "out.mkv"];
+
+        // Act
+        var result = FFmpegTransfer.WithReadTimeout(args, probe: false);
+
+        // Assert
+        Assert.Equal(
+            ["-i", "/media/Film.mkv", "-reconnect", "1", "-rw_timeout", FFmpegTransfer.ReadTimeoutMicroseconds, "-i", "https://example.org/en.mp4", "-map", "1:a", "-metadata:s:a:0", "source=https://example.org/en.mp4", "out.mkv"],
+            result);
+    }
+
+    [Fact]
+    public void WithReadTimeout_AddsTheTimeoutBeforeAProbedUrl()
+    {
+        // Arrange - ffprobe takes its input without "-i".
+        string[] args = ["-v", "error", "-show_entries", "format=duration", "-of", "json", "https://example.org/video.mp4"];
+
+        // Act
+        var result = FFmpegTransfer.WithReadTimeout(args, probe: true);
+
+        // Assert
+        Assert.Equal(["-v", "error", "-show_entries", "format=duration", "-of", "json", "-rw_timeout", FFmpegTransfer.ReadTimeoutMicroseconds, "https://example.org/video.mp4"], result);
+    }
+
+    [Fact]
+    public void WithReadTimeout_LeavesArgumentsAlone_WhenATimeoutIsSetAlready()
+    {
+        // Arrange
+        string[] args = ["-rw_timeout", "5000000", "-i", "https://example.org/video.mp4", "out.mkv"];
+
+        // Act
+        var result = FFmpegTransfer.WithReadTimeout(args, probe: false);
+
+        // Assert
+        Assert.Equal(args, result);
     }
 }

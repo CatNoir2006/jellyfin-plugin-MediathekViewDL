@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Text.RegularExpressions;
 
 namespace Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Clients;
@@ -24,6 +25,44 @@ internal static class FFmpegTransfer
     private static readonly Regex DurationRegex = new(@"Duration:\s+(\d{2}:\d{2}:\d{2}\.\d+)", RegexOptions.Compiled);
     private static readonly Regex TimeRegex = new(@"time=(\d{2}:\d{2}:\d{2}\.\d+)", RegexOptions.Compiled);
 
+    /// <summary>How long a network read may wait for data before ffmpeg gives up on it (microseconds).</summary>
+    internal const string ReadTimeoutMicroseconds = "30000000";
+
+    /// <summary>
+    /// Adds a read timeout in front of every HTTP(S) input. Without one, ffmpeg and ffprobe wait for
+    /// a connection that stalls (stays open, sends nothing) for ever - not even a SIGTERM ends them -
+    /// and the download, the subscription run or the queue slot hangs until Jellyfin restarts. With
+    /// it, a stalled read fails after 30 s; downloads with <see cref="ReconnectArguments"/> then
+    /// resume where they stopped, everything else fails and is tried again later.
+    /// </summary>
+    /// <param name="args">The ffmpeg or ffprobe arguments.</param>
+    /// <param name="probe">Whether these are ffprobe arguments (input given without "-i").</param>
+    /// <returns>The arguments with the timeout added; unchanged when one is set already.</returns>
+    internal static IReadOnlyList<string> WithReadTimeout(IEnumerable<string> args, bool probe)
+    {
+        var list = args.ToList();
+        if (list.Contains("-rw_timeout"))
+        {
+            return list;
+        }
+
+        var result = new List<string>(list.Count + 4);
+        for (var i = 0; i < list.Count; i++)
+        {
+            var isInputFlag = list[i] == "-i" && i + 1 < list.Count && IsHttp(list[i + 1]);
+            var isBareProbeInput = probe && IsHttp(list[i]) && (i == 0 || list[i - 1] != "-i");
+            if (isInputFlag || isBareProbeInput)
+            {
+                result.Add("-rw_timeout");
+                result.Add(ReadTimeoutMicroseconds);
+            }
+
+            result.Add(list[i]);
+        }
+
+        return result;
+    }
+
     /// <summary>
     /// Input options that make ffmpeg resume an HTTP(S) source where it left off (a Range request)
     /// when the connection breaks, instead of ending the file there.
@@ -32,8 +71,7 @@ internal static class FFmpegTransfer
     /// <returns>The options to put before <c>-i</c>; empty for anything but HTTP(S).</returns>
     internal static IReadOnlyList<string> ReconnectArguments(string url)
     {
-        if (!url.StartsWith("http://", StringComparison.OrdinalIgnoreCase)
-            && !url.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+        if (!IsHttp(url))
         {
             return [];
         }
@@ -41,7 +79,8 @@ internal static class FFmpegTransfer
         // Only for sources with a known size (the broadcasters' MP4 files and HLS segments):
         // -reconnect_streamed is left off on purpose, it would restart a chunked stream from
         // the beginning and duplicate what was already written.
-        return ["-reconnect", "1", "-reconnect_delay_max", "30"];
+        // -reconnect_on_network_error: a read that timed out (see WithReadTimeout) is resumed too.
+        return ["-reconnect", "1", "-reconnect_on_network_error", "1", "-reconnect_delay_max", "30"];
     }
 
     /// <summary>
@@ -83,4 +122,8 @@ internal static class FFmpegTransfer
         var tolerance = TimeSpan.FromTicks(Math.Max(MinimumTolerance.Ticks, (long)(expected.Ticks * RelativeTolerance)));
         return expected - last > tolerance ? (expected, last) : null;
     }
+
+    private static bool IsHttp(string value) =>
+        value.StartsWith("http://", StringComparison.OrdinalIgnoreCase)
+        || value.StartsWith("https://", StringComparison.OrdinalIgnoreCase);
 }

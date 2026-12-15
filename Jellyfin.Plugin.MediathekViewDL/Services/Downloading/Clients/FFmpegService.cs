@@ -355,7 +355,7 @@ public class FFmpegService : IFFmpegService
             CreateNoWindow = true
         };
 
-        foreach (var arg in args)
+        foreach (var arg in FFmpegTransfer.WithReadTimeout(args, useProbe))
         {
             startInfo.ArgumentList.Add(arg);
         }
