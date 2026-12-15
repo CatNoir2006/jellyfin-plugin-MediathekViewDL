@@ -249,6 +249,8 @@ Das Plugin stellt **MediathekViewWeb** als **Untertitel-Downloader** für **Epis
 
    Diese Treffer werden als Teiltreffer angeboten und nicht genutzt, wenn in der Bibliothek eine perfekte Übereinstimmung verlangt wird – das ist in Jellyfin standardmäßig aktiv, die automatische Aufgabe nutzt Teiltreffer also nur, wenn die Option abgeschaltet wird.
 
+   Treffer, deren Länge mehr als 30 Sekunden von der Datei abweicht (andere Schnittfassung, Hörfassung, Trailer), werden dabei nicht angeboten - ihre Untertitel liefen versetzt. Die übrigen kommen nach Nähe der Länge sortiert, der passendste zuerst.
+
 **Hinweise:**
 *   Die Untertitel-URL wird immer in die MediathekViewDL-Metadaten eingebettet, auch wenn *Untertitel herunterladen* deaktiviert ist (gilt für neue Downloads).
 *   Es werden ausschließlich **WebVTT**-Untertitel (`.vtt`) geliefert und nicht konvertiert, da Jellyfin TTML nicht als externe Untertitel akzeptiert.
