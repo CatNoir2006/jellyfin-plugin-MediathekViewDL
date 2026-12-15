@@ -292,6 +292,28 @@ public class DownloadQueueManagerTests : IDisposable
     }
 
     [Fact]
+    public void QueueJob_ShouldQueueTheSameJobOnce_WhenTwoRunsQueueItAtTheSameTime()
+    {
+        // Arrange - the scheduled task and a manual run find the same item at the same moment.
+        var manager = CreateManager(maxParallelDownloads: 1);
+        var jobs = SetupBlockingJobs();
+        using var start = new Barrier(8);
+
+        // Act
+        Parallel.For(0, 8, new ParallelOptions { MaxDegreeOfParallelism = 8 }, _ =>
+        {
+            var job = CreateJobWithFile("A", "/media/Show/S01E01.mkv");
+            start.SignalAndWait();
+            manager.QueueJob(job);
+        });
+
+        // Assert
+        Assert.Single(manager.GetActiveDownloads());
+
+        jobs.FinishA.SetResult();
+    }
+
+    [Fact]
     public async Task QueueJob_ShouldQueueTheSameItemAgain_OnceTheFirstJobHasFinished()
     {
         // Arrange
