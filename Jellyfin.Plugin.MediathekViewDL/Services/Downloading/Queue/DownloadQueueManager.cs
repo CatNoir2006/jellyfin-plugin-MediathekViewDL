@@ -27,7 +27,12 @@ public sealed class DownloadQueueManager : IDownloadQueueManager, IDisposable
     private readonly IConfigurationProvider _configurationProvider;
     private readonly CancellationTokenSource _shutdownCts = new();
     private readonly Task _queueProcessor;
+    private readonly object _scanLock = new();
     private DynamicSemaphore? _semaphore;
+
+    // Set once the library scan for the current batch of downloads was queued, cleared when the next
+    // job starts (guarded by _scanLock).
+    private bool _scanQueuedForBatch;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="DownloadQueueManager"/> class.
@@ -300,9 +305,38 @@ public sealed class DownloadQueueManager : IDownloadQueueManager, IDisposable
         }
     }
 
+    /// <summary>
+    /// Tells whether no download is queued or running any more and this job is the one to queue the
+    /// library scan. A job's status turns "finished" before its history is written and the queue is
+    /// checked: two jobs ending close together both found the queue drained afterwards and queued a
+    /// scan each.
+    /// </summary>
+    /// <returns>True for exactly one job per drained batch.</returns>
+    private bool ClaimScanForBatch()
+    {
+        lock (_scanLock)
+        {
+            var drained = _activeDownloads.Values.All(d => d.Status != DownloadStatus.Queued
+                && d.Status != DownloadStatus.Downloading
+                && d.Status != DownloadStatus.Processing);
+            if (!drained || _scanQueuedForBatch)
+            {
+                return false;
+            }
+
+            _scanQueuedForBatch = true;
+            return true;
+        }
+    }
+
     private async Task ExecuteDownloadAsync(ActiveDownload download)
     {
-        download.Status = DownloadStatus.Downloading;
+        lock (_scanLock)
+        {
+            download.Status = DownloadStatus.Downloading;
+            _scanQueuedForBatch = false;
+        }
+
         _logger.LogInformation("Starting execution of download job '{Title}' (ID: {Id}).", download.Job.Title, download.Id);
 
         using var scope = _scopeFactory.CreateScope();
@@ -343,9 +377,7 @@ public sealed class DownloadQueueManager : IDownloadQueueManager, IDisposable
 
                 // Only trigger a scan when no downloads are queued or still running.
                 if (_configurationProvider.ConfigurationOrNull?.Download.ScanLibraryAfterDownload == true
-                    && _activeDownloads.Values.All(d => d.Status != DownloadStatus.Queued
-                        && d.Status != DownloadStatus.Downloading
-                        && d.Status != DownloadStatus.Processing))
+                    && ClaimScanForBatch())
                 {
                     _logger.LogInformation("Triggering library scan (all downloads finished).");
                     libraryManager.QueueLibraryScan();
