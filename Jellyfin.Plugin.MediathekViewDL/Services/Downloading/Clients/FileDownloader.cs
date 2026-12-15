@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.IO;
 using System.Net.Http;
 using System.Threading;
@@ -81,6 +82,7 @@ public class FileDownloader : IFileDownloader
 
         _logger.LogInformation("Starting download of '{FileUrl}' to '{DestinationPath}'", fileUrl, destinationPath);
 
+        string? partialPath = null;
         try
         {
             var directory = Path.GetDirectoryName(destinationPath);
@@ -155,8 +157,13 @@ public class FileDownloader : IFileDownloader
             var receivedBytes = 0L;
             Memory<byte> buffer = new byte[8192];
 
+            // Written next to the destination first and moved into place only when complete: the
+            // DownloadManager skips files that already exist, so a file left half-written by a dropped
+            // connection was taken as "already there" by every later run and stayed broken for good.
+            partialPath = destinationPath + "." + Guid.NewGuid().ToString("N", CultureInfo.InvariantCulture) + ".part";
+
 #pragma warning disable CA2007 // Do not await a Task
-            await using (var fileStream = new FileStream(destinationPath, FileMode.Create, FileAccess.Write, FileShare.None))
+            await using (var fileStream = new FileStream(partialPath, FileMode.Create, FileAccess.Write, FileShare.None))
             {
                 var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
 
@@ -181,6 +188,14 @@ public class FileDownloader : IFileDownloader
             }
 #pragma warning restore CA2007 // Do not await a Task
 
+            // The server may close the connection early without an error.
+            if (totalBytes != -1 && receivedBytes != totalBytes)
+            {
+                _logger.LogError("Download of '{FileUrl}' broke off after {Received} of {Total} bytes.", fileUrl, receivedBytes, totalBytes);
+                return false;
+            }
+
+            File.Move(partialPath, destinationPath, overwrite: true);
             _logger.LogInformation("Successfully downloaded '{DestinationPath}'.", destinationPath);
             return true;
         }
@@ -197,18 +212,27 @@ public class FileDownloader : IFileDownloader
         catch (OperationCanceledException)
         {
             _logger.LogWarning("Download of '{FileUrl}' to '{DestinationPath}' was cancelled.", fileUrl, destinationPath);
-            // Clean up partially downloaded file
-            if (File.Exists(destinationPath))
-            {
-                File.Delete(destinationPath);
-            }
-
             return false;
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "An unexpected error occurred during download of '{FileUrl}': {Message}", fileUrl, ex.Message);
             return false;
+        }
+        finally
+        {
+            // Whatever went wrong, no partial file is left behind.
+            if (partialPath is not null && File.Exists(partialPath))
+            {
+                try
+                {
+                    File.Delete(partialPath);
+                }
+                catch (IOException ex)
+                {
+                    _logger.LogWarning(ex, "Could not delete the partial file '{Path}'.", partialPath);
+                }
+            }
         }
     }
 
