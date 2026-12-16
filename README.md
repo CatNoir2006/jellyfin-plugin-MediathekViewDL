@@ -52,7 +52,7 @@ Die einfachste Methode. Updates erfolgen automatisch über Jellyfin.
 
 ### 🧪 Beta-Repository (Entwicklungsstand)
 
-Wer die neuesten Änderungen vom `master`-Branch testen möchte, kann statt des stabilen Repositorys das Beta-Repository eintragen. Bei jedem Push auf `master` wird automatisch eine neue Beta-Version gebaut; als Changelog dienen die Commit-Messages.
+Wer die neuesten Änderungen vom `master`-Branch testen möchte, kann statt des stabilen Repositorys das Beta-Repository eintragen. Nach jedem gemergten Pull Request wird automatisch eine neue Beta-Version gebaut; als Changelog dienen PR-Titel und Commit-Message.
 
 ```url
 https://raw.githubusercontent.com/CatNoir2006/jellyfin-plugin-manifest/main/manifest-beta.json
