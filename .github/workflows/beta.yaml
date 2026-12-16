@@ -10,14 +10,12 @@ name: '🧪 Beta Release'
 # Versionsschema:
 # - Ist die Version in build.yaml höher als die letzte Beta (manifest-beta.json)
 #   und das neueste Stable-Release (manifest.json), wird sie unverändert genutzt.
-#   Manuelle Änderungen (z. B. für ein richtiges Release) werden also nie überschrieben.
-# - Sonst wird die letzte Zahl der höchsten bekannten Version um eins erhöht und
-#   die neue Version direkt nach dem Merge als eigener Commit in build.yaml auf
-#   master geschrieben.
+# - Sonst wird die letzte Zahl der höchsten bekannten Version um eins erhöht.
+# - build.yaml auf master wird dabei NIE verändert (master ist geschützt). Für ein
+#   Stable-Release die Version wie gewohnt manuell per PR erhöhen.
 #
 # Hinweis: Bewusst "push" statt "pull_request_target" (GitHub schränkt letzteres
-# auf öffentlichen Repos standardmäßig ein). Der Bump-Commit des Workflows löst
-# keinen neuen Lauf aus, da Pushes mit GITHUB_TOKEN keine Workflows starten.
+# auf öffentlichen Repos standardmäßig ein).
 
 on:
   push:
@@ -52,11 +50,12 @@ jobs:
     if: github.repository == 'CatNoir2006/jellyfin-plugin-MediathekViewDL'
 
     steps:
-      - name: 'Checkout Plugin Repo (master)'
+      - name: 'Checkout Plugin Repo'
         uses: actions/checkout@v4
         with:
-          ref: master
-          fetch-depth: 20
+          # Genau den Commit bauen, der den Lauf ausgelöst hat (passt zu Tag und Changelog)
+          ref: ${{ github.sha }}
+          fetch-depth: 1
           path: plugin-repo
 
       - name: 'Checkout Manifest Repo'
@@ -116,10 +115,8 @@ jobs:
 
           if floor is None or build_version > floor:
               version = build_version
-              bump = False
           else:
               version = floor[:3] + (floor[3] + 1,)
-              bump = True
           beta_version = '.'.join(str(p) for p in version)
 
           # Changelog aus der Commit-Message des Merges
@@ -147,34 +144,9 @@ jobs:
           with open('changelog.txt', 'w') as f:
               f.write(changelog)
 
-          print(f"Beta-Version: {beta_version} (Bump-Commit nötig: {bump})")
+          print(f"Beta-Version: {beta_version} (build.yaml: {'.'.join(map(str, build_version))})")
           with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
               f.write(f"version={beta_version}\n")
-              f.write(f"bump={'true' if bump else 'false'}\n")
-
-      - name: 'Commit Version Bump to master'
-        id: bump
-        working-directory: plugin-repo
-        env:
-          BETA_VERSION: ${{ steps.meta.outputs.version }}
-          NEEDS_BUMP: ${{ steps.meta.outputs.bump }}
-        run: |
-          set -euo pipefail
-          if [ "$NEEDS_BUMP" = "true" ]; then
-            git config user.name 'github-actions[bot]'
-            git config user.email 'github-actions[bot]@users.noreply.github.com'
-            # Nur die Versionszeile ersetzen, Rest der build.yaml bleibt unverändert
-            sed -i -E "s/^version:.*/version: \"$BETA_VERSION\"/" build.yaml
-            git add build.yaml
-            git commit -m "chore: Version auf $BETA_VERSION erhöhen [skip ci]"
-            # Falls master zwischenzeitlich weitergelaufen ist: rebasen und erneut versuchen
-            for i in 1 2 3; do
-              if git push origin HEAD:master; then break; fi
-              git pull --rebase origin master
-              [ "$i" = 3 ] && exit 1
-            done
-          fi
-          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: 'Prepare build.yaml for JPRM'
         shell: python
@@ -205,7 +177,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ARTIFACT: ${{ steps.jprm.outputs.artifact }}
-          BUILD_SHA: ${{ steps.bump.outputs.sha }}
+          BUILD_SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
           # Tag "beta" auf den aktuellen Commit setzen
