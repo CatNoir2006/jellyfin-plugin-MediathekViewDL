@@ -50,6 +50,17 @@ Die einfachste Methode. Updates erfolgen automatisch über Jellyfin.
         ```
 4.  Installieren Sie das Plugin nun über den **Katalog** und starten Sie Jellyfin neu.
 
+### 🧪 Beta-Repository (Entwicklungsstand)
+
+Wer die neuesten Änderungen vom `master`-Branch testen möchte, kann statt des stabilen Repositorys das Beta-Repository eintragen. Bei jedem Push auf `master` wird automatisch eine neue Beta-Version gebaut; als Changelog dienen die Commit-Messages.
+
+```url
+https://raw.githubusercontent.com/CatNoir2006/jellyfin-plugin-manifest/main/manifest-beta.json
+```
+
+> [!WARNING]
+> Beta-Versionen sind nicht ausgiebig getestet und können Fehler enthalten. Tragen Sie nach Möglichkeit **nur eines** der beiden Repositories ein, da Jellyfin sonst immer die höchste Versionsnummer aus beiden installiert.
+
 ### 🛠️ Manuell (Für Entwickler)
 <details>
 <summary><strong>🔽 Details</strong></summary>
