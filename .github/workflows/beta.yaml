@@ -2,25 +2,23 @@
 
 name: '🧪 Beta Release'
 
-# Baut nach jedem gemergten PR nach master eine Beta-Version des Plugins, lädt sie
-# in das rollierende Pre-Release "beta" hoch und trägt sie in manifest-beta.json im
-# Manifest-Repo ein. Changelog = PR-Titel + Squash-Commit-Message.
+# Baut nach jedem Push auf master (z. B. einem gemergten PR) eine Beta-Version des
+# Plugins, lädt sie in das rollierende Pre-Release "beta" hoch und trägt sie in
+# manifest-beta.json im Manifest-Repo ein. Changelog = Commit-Message des Merges
+# (bei Squash-Merges: PR-Titel inkl. "(#Nr)" + Beschreibung).
 #
 # Versionsschema:
 # - Ist die Version in build.yaml höher als die letzte Beta (manifest-beta.json)
 #   und das neueste Stable-Release (manifest.json), wird sie unverändert genutzt.
-#   Manuelle Änderungen (z. B. für ein richtiges Release) werden also nie überschrieben.
-# - Sonst wird die letzte Zahl der höchsten bekannten Version um eins erhöht und
-#   die neue Version direkt nach dem Merge als eigener Commit in build.yaml auf
-#   master geschrieben.
+# - Sonst wird die letzte Zahl der höchsten bekannten Version um eins erhöht.
+# - build.yaml auf master wird dabei NIE verändert (master ist geschützt). Für ein
+#   Stable-Release die Version wie gewohnt manuell per PR erhöhen.
 #
-# Hinweis: pull_request_target wird genutzt, damit Secrets auch bei PRs aus Forks
-# verfügbar sind. Es wird ausschließlich der master-Branch (nach dem Merge)
-# ausgecheckt, nie Code aus einem offenen PR.
+# Hinweis: Bewusst "push" statt "pull_request_target" (GitHub schränkt letzteres
+# auf öffentlichen Repos standardmäßig ein).
 
 on:
-  pull_request_target:
-    types: [closed]
+  push:
     branches:
       - master
     paths-ignore:
@@ -48,17 +46,16 @@ jobs:
   beta:
     name: 'Build & Publish Beta'
     runs-on: ubuntu-latest
-    # Nur für gemergte PRs (oder manuell) und nicht in Forks (dort fehlt MANIFEST_PAT)
-    if: >-
-      github.repository == 'CatNoir2006/jellyfin-plugin-MediathekViewDL' &&
-      (github.event_name == 'workflow_dispatch' || github.event.pull_request.merged == true)
+    # Nicht in Forks ausführen (dort fehlt MANIFEST_PAT)
+    if: github.repository == 'CatNoir2006/jellyfin-plugin-MediathekViewDL'
 
     steps:
-      - name: 'Checkout Plugin Repo (master)'
+      - name: 'Checkout Plugin Repo'
         uses: actions/checkout@v4
         with:
-          ref: master
-          fetch-depth: 20
+          # Genau den Commit bauen, der den Lauf ausgelöst hat (passt zu Tag und Changelog)
+          ref: ${{ github.sha }}
+          fetch-depth: 1
           path: plugin-repo
 
       - name: 'Checkout Manifest Repo'
@@ -85,12 +82,11 @@ jobs:
         id: meta
         shell: python
         env:
-          PR_TITLE: ${{ github.event.pull_request.title }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          MERGE_SHA: ${{ github.event.pull_request.merge_commit_sha }}
+          MERGE_SHA: ${{ github.sha }}
         run: |
           import json
           import os
+          import re
           import subprocess
           import yaml
 
@@ -119,13 +115,11 @@ jobs:
 
           if floor is None or build_version > floor:
               version = build_version
-              bump = False
           else:
               version = floor[:3] + (floor[3] + 1,)
-              bump = True
           beta_version = '.'.join(str(p) for p in version)
 
-          # Changelog: PR-Titel + Squash-Commit-Message
+          # Changelog aus der Commit-Message des Merges
           merge_sha = os.environ.get('MERGE_SHA') or 'HEAD'
           try:
               message = subprocess.run(
@@ -134,50 +128,25 @@ jobs:
           except subprocess.CalledProcessError:
               message = ''
 
-          title = os.environ.get('PR_TITLE', '').strip()
-          number = os.environ.get('PR_NUMBER', '').strip()
           lines = message.splitlines()
-          if title:
-              heading = f"{title} (#{number})" if number else title
-              # Erste Zeile der Squash-Message ist bei GitHub meist der PR-Titel
-              body = '\n'.join(lines[1:]).strip() if lines and title in lines[0] else message
-          else:
-              heading = lines[0] if lines else 'Beta-Build'
-              body = '\n'.join(lines[1:]).strip()
+          heading = lines[0].strip() if lines else 'Beta-Build'
+          body = '\n'.join(lines[1:]).strip()
+
+          # Klassischer Merge-Commit: "Merge pull request #N from user/branch" + Leerzeile + PR-Titel
+          m = re.match(r'Merge pull request #(\d+)', heading)
+          if m and body:
+              body_lines = body.splitlines()
+              heading = f"{body_lines[0].strip()} (#{m.group(1)})"
+              body = '\n'.join(body_lines[1:]).strip()
 
           changelog = heading if not body else f"{heading}\n\n{body}"
 
           with open('changelog.txt', 'w') as f:
               f.write(changelog)
 
-          print(f"Beta-Version: {beta_version} (Bump-Commit nötig: {bump})")
+          print(f"Beta-Version: {beta_version} (build.yaml: {'.'.join(map(str, build_version))})")
           with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
               f.write(f"version={beta_version}\n")
-              f.write(f"bump={'true' if bump else 'false'}\n")
-
-      - name: 'Commit Version Bump to master'
-        id: bump
-        working-directory: plugin-repo
-        env:
-          BETA_VERSION: ${{ steps.meta.outputs.version }}
-          NEEDS_BUMP: ${{ steps.meta.outputs.bump }}
-        run: |
-          set -euo pipefail
-          if [ "$NEEDS_BUMP" = "true" ]; then
-            git config user.name 'github-actions[bot]'
-            git config user.email 'github-actions[bot]@users.noreply.github.com'
-            # Nur die Versionszeile ersetzen, Rest der build.yaml bleibt unverändert
-            sed -i -E "s/^version:.*/version: \"$BETA_VERSION\"/" build.yaml
-            git add build.yaml
-            git commit -m "chore: Version auf $BETA_VERSION erhöhen [skip ci]"
-            # Falls master zwischenzeitlich weitergelaufen ist: rebasen und erneut versuchen
-            for i in 1 2 3; do
-              if git push origin HEAD:master; then break; fi
-              git pull --rebase origin master
-              [ "$i" = 3 ] && exit 1
-            done
-          fi
-          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: 'Prepare build.yaml for JPRM'
         shell: python
@@ -208,7 +177,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ARTIFACT: ${{ steps.jprm.outputs.artifact }}
-          BUILD_SHA: ${{ steps.bump.outputs.sha }}
+          BUILD_SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
           # Tag "beta" auf den aktuellen Commit setzen
