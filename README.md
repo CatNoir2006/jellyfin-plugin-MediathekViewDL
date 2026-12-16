@@ -50,6 +50,17 @@ Die einfachste Methode. Updates erfolgen automatisch über Jellyfin.
         ```
 4.  Installieren Sie das Plugin nun über den **Katalog** und starten Sie Jellyfin neu.
 
+### 🧪 Beta-Repository (Entwicklungsstand)
+
+Wer die neuesten Änderungen vom `master`-Branch testen möchte, kann statt des stabilen Repositorys das Beta-Repository eintragen. Nach jedem Push auf `master` (z. B. einem gemergten Pull Request) wird automatisch eine neue Beta-Version gebaut; als Changelog dient die Commit-Message (bei Squash-Merges also PR-Titel und Beschreibung).
+
+```url
+https://raw.githubusercontent.com/CatNoir2006/jellyfin-plugin-manifest/main/manifest-beta.json
+```
+
+> [!WARNING]
+> Beta-Versionen sind nicht ausgiebig getestet und können Fehler enthalten. Tragen Sie nach Möglichkeit **nur eines** der beiden Repositories ein, da Jellyfin sonst immer die höchste Versionsnummer aus beiden installiert.
+
 ### 🛠️ Manuell (Für Entwickler)
 <details>
 <summary><strong>🔽 Details</strong></summary>
@@ -248,6 +259,8 @@ Das Plugin stellt **MediathekViewWeb** als **Untertitel-Downloader** für **Epis
     2. mit dem Namen aus Jellyfin. Als Thema werden bei Episoden nacheinander das vom Metadatenprovider an der Serie gespeicherte Mediathek-Thema, der Serienname und der Name des Serienordners versucht.
 
    Diese Treffer werden als Teiltreffer angeboten und nicht genutzt, wenn in der Bibliothek eine perfekte Übereinstimmung verlangt wird – das ist in Jellyfin standardmäßig aktiv, die automatische Aufgabe nutzt Teiltreffer also nur, wenn die Option abgeschaltet wird.
+
+   Treffer, deren Länge mehr als 30 Sekunden von der Datei abweicht (andere Schnittfassung, Hörfassung, Trailer), werden dabei nicht angeboten - ihre Untertitel liefen versetzt. Die übrigen kommen nach Nähe der Länge sortiert, der passendste zuerst.
 
 **Hinweise:**
 *   Die Untertitel-URL wird immer in die MediathekViewDL-Metadaten eingebettet, auch wenn *Untertitel herunterladen* deaktiviert ist (gilt für neue Downloads).

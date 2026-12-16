@@ -241,7 +241,56 @@ public class DownloadQueueManagerTests : IDisposable
             TimeSpan.FromSeconds(10),
             "download B finished");
 
+        // The status flips to Finished before the history is written and the scan is queued, so
+        // wait for the scan itself instead of checking the instant the status changed - under load
+        // that check could run first and fail although the scan followed a moment later.
+        await WaitForConditionAsync(
+            () => _libraryManagerMock.Invocations.Any(i => i.Method.Name == nameof(ILibraryManager.QueueLibraryScan)),
+            TimeSpan.FromSeconds(10),
+            "library scan queued");
+
         // Assert — the scan is triggered exactly once, after all running downloads finished.
+        _libraryManagerMock.Verify(l => l.QueueLibraryScan(), Times.Once);
+    }
+
+    [Fact]
+    public async Task ExecuteDownloadAsync_ScanLibraryAfterDownload_ShouldQueueOneScan_WhenTwoDownloadsEndTogether()
+    {
+        // Arrange - download A is still writing its history when download B finishes, so both see
+        // the queue drained afterwards.
+        var manager = CreateManager(maxParallelDownloads: 2);
+        var jobs = SetupBlockingJobs();
+        var historyOfAWritten = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        _historyRepositoryMock
+            .Setup(r => r.AddAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<Guid>(), "A.mkv", It.IsAny<string>(), It.IsAny<string?>()))
+            .Returns(historyOfAWritten.Task);
+        _historyRepositoryMock
+            .Setup(r => r.AddAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<Guid>(), "B.mkv", It.IsAny<string>(), It.IsAny<string?>()))
+            .Returns(Task.CompletedTask);
+
+        var jobA = CreateJob("A");
+        jobA.DownloadItems.Add(new DownloadItem { SourceUrl = "https://example.org/a.mp4", DestinationPath = "A.mkv" });
+        var jobB = CreateJob("B");
+        jobB.DownloadItems.Add(new DownloadItem { SourceUrl = "https://example.org/b.mp4", DestinationPath = "B.mkv" });
+        manager.QueueJob(jobA);
+        manager.QueueJob(jobB);
+        await Task.WhenAll(jobs.StartedA.Task, jobs.StartedB.Task).WaitAsync(TimeSpan.FromSeconds(10));
+
+        // Act - A finishes and waits on its history; B finishes and queues the scan; then A goes on.
+        jobs.FinishA.SetResult();
+        jobs.FinishB.SetResult();
+        await WaitForConditionAsync(
+            () => _libraryManagerMock.Invocations.Any(i => i.Method.Name == nameof(ILibraryManager.QueueLibraryScan)),
+            TimeSpan.FromSeconds(10),
+            "library scan queued by B");
+        historyOfAWritten.SetResult();
+        await WaitForConditionAsync(
+            () => _historyRepositoryMock.Invocations.Count(i => i.Method.Name == nameof(IDownloadHistoryRepository.AddAsync)) == 2,
+            TimeSpan.FromSeconds(10),
+            "both histories written");
+        await Task.Delay(200);
+
+        // Assert
         _libraryManagerMock.Verify(l => l.QueueLibraryScan(), Times.Once);
     }
 
@@ -271,5 +320,87 @@ public class DownloadQueueManagerTests : IDisposable
         // Assert — download B starts while A is still running, without a restart.
         await jobs.StartedB.Task.WaitAsync(TimeSpan.FromSeconds(10));
         Assert.Equal(2, Volatile.Read(ref jobs.CurrentCount));
+    }
+
+    [Fact]
+    public async Task QueueJob_ShouldNotQueueTheSameJobTwice_WhileItIsStillPending()
+    {
+        // Arrange
+        var manager = CreateManager(maxParallelDownloads: 1);
+        var jobs = SetupBlockingJobs();
+        manager.QueueJob(CreateJobWithFile("A", "/media/Show/S01E01.mkv"));
+        await jobs.StartedA.Task.WaitAsync(TimeSpan.FromSeconds(10));
+
+        // Act - the same subscription runs again while the job is running and finds the item again.
+        manager.QueueJob(CreateJobWithFile("A", "/media/Show/S01E01.mkv"));
+
+        // Assert
+        Assert.Single(manager.GetActiveDownloads());
+
+        jobs.FinishA.SetResult();
+    }
+
+    [Fact]
+    public void QueueJob_ShouldQueueTheSameJobOnce_WhenTwoRunsQueueItAtTheSameTime()
+    {
+        // Arrange - the scheduled task and a manual run find the same item at the same moment.
+        var manager = CreateManager(maxParallelDownloads: 1);
+        var jobs = SetupBlockingJobs();
+        using var start = new Barrier(8);
+
+        // Act
+        Parallel.For(0, 8, new ParallelOptions { MaxDegreeOfParallelism = 8 }, _ =>
+        {
+            var job = CreateJobWithFile("A", "/media/Show/S01E01.mkv");
+            start.SignalAndWait();
+            manager.QueueJob(job);
+        });
+
+        // Assert
+        Assert.Single(manager.GetActiveDownloads());
+
+        jobs.FinishA.SetResult();
+    }
+
+    [Fact]
+    public async Task QueueJob_ShouldQueueTheSameItemAgain_OnceTheFirstJobHasFinished()
+    {
+        // Arrange
+        var manager = CreateManager(maxParallelDownloads: 1);
+        var jobs = SetupBlockingJobs();
+        manager.QueueJob(CreateJobWithFile("A", "/media/Show/S01E01.mkv"));
+        await jobs.StartedA.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        jobs.FinishA.SetResult();
+        await WaitForConditionAsync(
+            () => manager.GetActiveDownloads().All(d => d.Status == DownloadStatus.Finished),
+            TimeSpan.FromSeconds(10),
+            "the first download finished");
+
+        // Act - e.g. the user deleted the file and downloads it again.
+        manager.QueueJob(CreateJobWithFile("A", "/media/Show/S01E01.mkv"));
+
+        // Assert
+        Assert.Equal(2, manager.GetActiveDownloads().Count());
+    }
+
+    [Fact]
+    public void PlannedPaths_ShouldTellJobsOfTheSameItemWithOtherFilesApart()
+    {
+        // Arrange
+        var video = CreateJobWithFile("A", "/media/Film/Film.mkv");
+        var audio = CreateJobWithFile("A", "/media/Film/Film.eng.mka");
+
+        // Act
+        var overlaps = DownloadQueueManager.PlannedPaths(video).Overlaps(DownloadQueueManager.PlannedPaths(audio));
+
+        // Assert
+        Assert.False(overlaps);
+    }
+
+    private static DownloadJob CreateJobWithFile(string title, string destinationPath)
+    {
+        var job = CreateJob(title);
+        job.DownloadItems.Add(new DownloadItem { SourceUrl = "https://example.org/video.mp4", DestinationPath = destinationPath });
+        return job;
     }
 }

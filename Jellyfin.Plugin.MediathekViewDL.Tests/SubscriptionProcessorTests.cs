@@ -610,5 +610,43 @@ namespace Jellyfin.Plugin.MediathekViewDL.Tests
             _downloadQueueManagerMock.Verify(x => x.QueueJob(It.IsAny<DownloadJob>(), subscription.Id), Times.Once);
             Assert.NotEqual(default, subscription.LastDownloadedTimestamp);
         }
-    }
+    
+        [Fact]
+        public async Task GetEligibleItemsAsync_ShouldAppendGermanBroadcastTime_NotUtc()
+        {
+            // Arrange: 18:15 UTC on 5 July is 20:15 in Germany (summer time).
+            var subscription = new Subscription
+            {
+                Name = "TestSub",
+                Metadata = new MetadataSettings { AppendDateToTitle = true, AppendTimeToTitle = true }
+            };
+            var item = new ResultItem
+            {
+                Id = "1",
+                Title = "Nachrichten",
+                UrlVideo = "http://test.com/video.mp4",
+                Timestamp = new DateTimeOffset(2024, 7, 5, 18, 15, 0, TimeSpan.Zero).ToUnixTimeSeconds()
+            };
+            var resultChannels = new ResultChannels
+            {
+                Results = new Collection<ResultItem> { item },
+                QueryInfo = new QueryInfo { TotalResults = 1 }
+            };
+            _apiClientMock.Setup(x => x.SearchAsync(It.IsAny<ApiQueryDto>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(resultChannels.ToDto(new ApiQueryDto(), false));
+            _videoParserMock.Setup(x => x.ParseVideoInfo(It.IsAny<string>(), It.IsAny<string>()))
+                .Returns(new VideoInfo { Title = "Nachrichten", Language = "deu" });
+
+            // Act
+            var eligible = new List<(ResultItemDto Item, VideoInfo VideoInfo)>();
+            await foreach (var entry in _processor.GetEligibleItemsAsync(subscription, CancellationToken.None))
+            {
+                eligible.Add(entry);
+            }
+
+            // Assert
+            var (_, info) = Assert.Single(eligible);
+            Assert.Equal("Nachrichten - 2024-07-05 20-15", info.Title);
+        }
+}
 }

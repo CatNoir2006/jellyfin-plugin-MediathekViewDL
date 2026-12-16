@@ -198,6 +198,30 @@ public sealed class MediathekSubtitleProviderTests : IDisposable
     }
 
     [Fact]
+    public async Task Search_ShouldLeaveOutOtherCuts_AndOfferTheClosestLengthFirst()
+    {
+        // Arrange: the file runs 88:00; one hit is another cut (95 min), two are the same broadcast.
+        MediathekItemMetadata Hit(string title, TimeSpan duration, string url) =>
+            new() { Id = title, Name = title, OriginalTitle = title, Topic = "Tatort", Duration = duration, SubtitleUrls = [Vtt(url)] };
+        _resolverMock
+            .Setup(r => r.SearchItemsAsync(It.IsAny<MediathekItemLookup>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[]
+            {
+                Hit("Fassung 95", TimeSpan.FromMinutes(95), "https://example.org/95.vtt"),
+                Hit("Fassung 88:20", TimeSpan.FromSeconds(88 * 60 + 20), "https://example.org/8820.vtt"),
+                Hit("Fassung 88:02", TimeSpan.FromSeconds(88 * 60 + 2), "https://example.org/8802.vtt"),
+            });
+        var request = Request();
+        request.RuntimeTicks = TimeSpan.FromMinutes(88).Ticks;
+
+        // Act
+        var results = (await _provider.Search(request, CancellationToken.None)).ToList();
+
+        // Assert
+        Assert.Equal(new[] { "Tatort - Fassung 88:02", "Tatort - Fassung 88:20" }, results.Select(r => r.Name));
+    }
+
+    [Fact]
     public async Task Search_ShouldTryFolderNameAsTopic_WhenSeriesNameFindsNothing()
     {
         // Arrange

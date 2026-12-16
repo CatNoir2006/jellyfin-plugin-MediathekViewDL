@@ -22,12 +22,18 @@ public sealed class DownloadQueueManager : IDownloadQueueManager, IDisposable
     private readonly ConcurrentDictionary<Guid, ActiveDownload> _activeDownloads = new();
     private readonly Channel<ActiveDownload> _queueChannel;
     private readonly object _semaphoreLock = new();
+    private readonly object _queueLock = new();
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly ILogger<DownloadQueueManager> _logger;
     private readonly IConfigurationProvider _configurationProvider;
     private readonly CancellationTokenSource _shutdownCts = new();
     private readonly Task _queueProcessor;
+    private readonly object _scanLock = new();
     private DynamicSemaphore? _semaphore;
+
+    // Set once the library scan for the current batch of downloads was queued, cleared when the next
+    // job starts (guarded by _scanLock).
+    private bool _scanQueuedForBatch;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="DownloadQueueManager"/> class.
@@ -76,22 +82,52 @@ public sealed class DownloadQueueManager : IDownloadQueueManager, IDisposable
     {
         CleanupOldDownloads();
 
-        var activeDownload = new ActiveDownload { Job = job, Status = DownloadStatus.Queued, SubscriptionId = subscriptionId };
-
-        if (_activeDownloads.TryAdd(activeDownload.Id, activeDownload))
+        lock (_queueLock)
         {
-            if (_queueChannel.Writer.TryWrite(activeDownload))
+            // A job reaches the download history only once it has finished: the duplicate check of a
+            // subscription run cannot see jobs that are still waiting or running, so running the same
+            // subscription again (or a manual download of the same item) queued them a second time.
+            var plannedPaths = PlannedPaths(job);
+            var pending = _activeDownloads.Values.FirstOrDefault(d =>
+                d.Status is DownloadStatus.Queued or DownloadStatus.Downloading or DownloadStatus.Processing
+                && string.Equals(d.Job.ItemId, job.ItemId, StringComparison.Ordinal)
+                && PlannedPaths(d.Job).Overlaps(plannedPaths));
+            if (pending is not null)
             {
-                _logger.LogInformation("Queued download job '{Title}' (ID: {Id}).", job.Title, activeDownload.Id);
+                _logger.LogInformation("Not queueing '{Title}' again: it is still in the queue (ID: {Id}).", job.Title, pending.Id);
+                return;
             }
-            else
+
+            var activeDownload = new ActiveDownload { Job = job, Status = DownloadStatus.Queued, SubscriptionId = subscriptionId };
+
+            if (_activeDownloads.TryAdd(activeDownload.Id, activeDownload))
             {
-                _logger.LogError("Failed to write download job '{Title}' (ID: {Id}) to channel.", job.Title, activeDownload.Id);
-                activeDownload.Status = DownloadStatus.Failed;
-                activeDownload.ErrorMessage = "Internal error: Queue full or closed.";
+                if (_queueChannel.Writer.TryWrite(activeDownload))
+                {
+                    _logger.LogInformation("Queued download job '{Title}' (ID: {Id}).", job.Title, activeDownload.Id);
+                }
+                else
+                {
+                    _logger.LogError("Failed to write download job '{Title}' (ID: {Id}) to channel.", job.Title, activeDownload.Id);
+                    activeDownload.Status = DownloadStatus.Failed;
+                    activeDownload.ErrorMessage = "Internal error: Queue full or closed.";
+                }
             }
         }
     }
+
+    /// <summary>
+    /// The files a job writes (or replaces). Two jobs for the same item write the same files; jobs
+    /// for the same item with other files (e.g. another audio track) are no duplicates.
+    /// </summary>
+    /// <param name="job">The job.</param>
+    /// <returns>The paths.</returns>
+    internal static HashSet<string> PlannedPaths(DownloadJob job) =>
+        job.DownloadItems
+            .SelectMany(i => new[] { i.DestinationPath, i.ReplaceFilePath })
+            .OfType<string>()
+            .Where(p => p.Length > 0)
+            .ToHashSet(StringComparer.Ordinal);
 
     private void CleanupOldDownloads()
     {
@@ -300,9 +336,38 @@ public sealed class DownloadQueueManager : IDownloadQueueManager, IDisposable
         }
     }
 
+    /// <summary>
+    /// Tells whether no download is queued or running any more and this job is the one to queue the
+    /// library scan. A job's status turns "finished" before its history is written and the queue is
+    /// checked: two jobs ending close together both found the queue drained afterwards and queued a
+    /// scan each.
+    /// </summary>
+    /// <returns>True for exactly one job per drained batch.</returns>
+    private bool ClaimScanForBatch()
+    {
+        lock (_scanLock)
+        {
+            var drained = _activeDownloads.Values.All(d => d.Status != DownloadStatus.Queued
+                && d.Status != DownloadStatus.Downloading
+                && d.Status != DownloadStatus.Processing);
+            if (!drained || _scanQueuedForBatch)
+            {
+                return false;
+            }
+
+            _scanQueuedForBatch = true;
+            return true;
+        }
+    }
+
     private async Task ExecuteDownloadAsync(ActiveDownload download)
     {
-        download.Status = DownloadStatus.Downloading;
+        lock (_scanLock)
+        {
+            download.Status = DownloadStatus.Downloading;
+            _scanQueuedForBatch = false;
+        }
+
         _logger.LogInformation("Starting execution of download job '{Title}' (ID: {Id}).", download.Job.Title, download.Id);
 
         using var scope = _scopeFactory.CreateScope();
@@ -343,9 +408,7 @@ public sealed class DownloadQueueManager : IDownloadQueueManager, IDisposable
 
                 // Only trigger a scan when no downloads are queued or still running.
                 if (_configurationProvider.ConfigurationOrNull?.Download.ScanLibraryAfterDownload == true
-                    && _activeDownloads.Values.All(d => d.Status != DownloadStatus.Queued
-                        && d.Status != DownloadStatus.Downloading
-                        && d.Status != DownloadStatus.Processing))
+                    && ClaimScanForBatch())
                 {
                     _logger.LogInformation("Triggering library scan (all downloads finished).");
                     libraryManager.QueueLibraryScan();

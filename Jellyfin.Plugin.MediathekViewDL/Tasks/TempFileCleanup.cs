@@ -74,19 +74,26 @@ public class TempFileCleanup : IScheduledTask
             directoriesToScan.Add(_appPaths.TempDirectory);
         }
 
-        // ToDo: Update to use the new Split Paths for Shows and Movies.
         if (config != null)
         {
-            // 2. Configured Plugin Temp Directory
-            if (!string.IsNullOrWhiteSpace(config.Paths.TempDownloadPath))
+            // 2. Configured plugin temp directory, and 3. the download directories: without a temp
+            // directory, TempFileHelper puts temporary files next to their destination, so an
+            // interrupted download leaves them in the library. The defaults for shows and movies are
+            // where subscriptions without a path of their own write to.
+            foreach (var path in new[]
             {
-                directoriesToScan.Add(config.Paths.TempDownloadPath);
-            }
-
-            // 3. Default Download Directory (if no temp dir configured, temp files might be here)
-            if (!string.IsNullOrWhiteSpace(config.Paths.DefaultDownloadPath))
+                config.Paths.TempDownloadPath,
+                config.Paths.DefaultDownloadPath,
+                config.Paths.DefaultSubscriptionShowPath,
+                config.Paths.DefaultSubscriptionMoviePath,
+                config.Paths.DefaultManualShowPath,
+                config.Paths.DefaultManualMoviePath,
+            })
             {
-                directoriesToScan.Add(config.Paths.DefaultDownloadPath);
+                if (!string.IsNullOrWhiteSpace(path))
+                {
+                    directoriesToScan.Add(path);
+                }
             }
 
             // 4. Subscription Download Directories
@@ -114,7 +121,8 @@ public class TempFileCleanup : IScheduledTask
             {
                 if (Directory.Exists(dir))
                 {
-                    var files = Directory.GetFiles(dir, "*.mvdl-tmp", SearchOption.AllDirectories);
+                    // One unreadable folder in a library must not stop the whole scan of it.
+                    var files = Directory.GetFiles(dir, "*.mvdl-tmp", new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true });
                     foreach (var file in files)
                     {
                         if (cancellationToken.IsCancellationRequested)
