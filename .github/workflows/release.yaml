@@ -24,8 +24,9 @@ jobs:
   build-and-upload:
     name: 'Build & Upload to Release'
     runs-on: ubuntu-latest
-    # Das rollierende Beta-Pre-Release (beta.yaml) soll keinen Stable-Release auslösen
-    if: github.event_name != 'release' || !github.event.release.prerelease
+    # Das rollierende Beta-Release (Tag "beta", siehe beta.yaml) soll keinen Stable-Release auslösen.
+    # Bewusst nicht auf "prerelease" prüfen: reguläre Releases werden ebenfalls als Pre-Release erstellt.
+    if: github.event_name != 'release' || github.event.release.tag_name != 'beta'
     outputs:
       artifact_path: ${{ steps.jprm.outputs.artifact }}
       artifact_name: ${{ steps.get_filename.outputs.ASSET_FILENAME }}
