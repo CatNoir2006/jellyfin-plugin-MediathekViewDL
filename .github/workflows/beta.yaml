@@ -1,0 +1,317 @@
+# yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
+
+name: '🧪 Beta Release'
+
+# Baut nach jedem gemergten PR nach master eine Beta-Version des Plugins, lädt sie
+# in das rollierende Pre-Release "beta" hoch und trägt sie in manifest-beta.json im
+# Manifest-Repo ein. Changelog = PR-Titel + Squash-Commit-Message.
+#
+# Versionsschema:
+# - Ist die Version in build.yaml höher als die letzte Beta (manifest-beta.json)
+#   und das neueste Stable-Release (manifest.json), wird sie unverändert genutzt.
+#   Manuelle Änderungen (z. B. für ein richtiges Release) werden also nie überschrieben.
+# - Sonst wird die letzte Zahl der höchsten bekannten Version um eins erhöht und
+#   die neue Version direkt nach dem Merge als eigener Commit in build.yaml auf
+#   master geschrieben.
+#
+# Hinweis: pull_request_target wird genutzt, damit Secrets auch bei PRs aus Forks
+# verfügbar sind. Es wird ausschließlich der master-Branch (nach dem Merge)
+# ausgecheckt, nie Code aus einem offenen PR.
+
+on:
+  pull_request_target:
+    types: [closed]
+    branches:
+      - master
+    paths-ignore:
+      - '**/*.md'
+  workflow_dispatch:
+
+env:
+  MANIFEST_REPO: 'CatNoir2006/jellyfin-plugin-manifest'
+  STABLE_MANIFEST_FILE: 'manifest.json'
+  BETA_MANIFEST_FILE: 'manifest-beta.json'
+  BETA_TAG: 'beta'
+  PLUGIN_GUID: 'a31b415a-5264-419d-b152-8c8192a54994'
+  PLUGIN_NAME: 'MediathekViewDL'
+  # Anzahl der Beta-Versionen, die im Manifest (und als Release-Asset) behalten werden
+  KEEP_VERSIONS: '5'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: beta-release
+  cancel-in-progress: false
+
+jobs:
+  beta:
+    name: 'Build & Publish Beta'
+    runs-on: ubuntu-latest
+    # Nur für gemergte PRs (oder manuell) und nicht in Forks (dort fehlt MANIFEST_PAT)
+    if: >-
+      github.repository == 'CatNoir2006/jellyfin-plugin-MediathekViewDL' &&
+      (github.event_name == 'workflow_dispatch' || github.event.pull_request.merged == true)
+
+    steps:
+      - name: 'Checkout Plugin Repo (master)'
+        uses: actions/checkout@v4
+        with:
+          ref: master
+          fetch-depth: 20
+          path: plugin-repo
+
+      - name: 'Checkout Manifest Repo'
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.MANIFEST_REPO }}
+          token: ${{ secrets.MANIFEST_PAT }}
+          path: manifest-repo
+
+      - name: 'Setup .NET'
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: 'Setup Python'
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: 'Install Python Dependencies'
+        run: pip install pyyaml
+
+      - name: 'Determine Beta Version & Changelog'
+        id: meta
+        shell: python
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          MERGE_SHA: ${{ github.event.pull_request.merge_commit_sha }}
+        run: |
+          import json
+          import os
+          import subprocess
+          import yaml
+
+          def parse(v):
+              return tuple(int(p) for p in str(v).split('.'))
+
+          def pad(v):
+              return v + (0,) * (4 - len(v))
+
+          def load_versions(file_name):
+              try:
+                  with open(os.path.join('manifest-repo', file_name)) as f:
+                      for plugin in json.load(f):
+                          if plugin.get('guid') == os.environ['PLUGIN_GUID']:
+                              return [parse(v['version']) for v in plugin.get('versions', [])]
+              except (FileNotFoundError, json.JSONDecodeError):
+                  pass
+              return []
+
+          with open('plugin-repo/build.yaml') as f:
+              build_config = yaml.safe_load(f)
+
+          build_version = pad(parse(build_config['version']))
+          known = [pad(v) for v in load_versions(os.environ['STABLE_MANIFEST_FILE']) + load_versions(os.environ['BETA_MANIFEST_FILE'])]
+          floor = max(known) if known else None
+
+          if floor is None or build_version > floor:
+              version = build_version
+              bump = False
+          else:
+              version = floor[:3] + (floor[3] + 1,)
+              bump = True
+          beta_version = '.'.join(str(p) for p in version)
+
+          # Changelog: PR-Titel + Squash-Commit-Message
+          merge_sha = os.environ.get('MERGE_SHA') or 'HEAD'
+          try:
+              message = subprocess.run(
+                  ['git', '-C', 'plugin-repo', 'log', '-1', '--format=%B', merge_sha],
+                  capture_output=True, text=True, check=True).stdout.strip()
+          except subprocess.CalledProcessError:
+              message = ''
+
+          title = os.environ.get('PR_TITLE', '').strip()
+          number = os.environ.get('PR_NUMBER', '').strip()
+          lines = message.splitlines()
+          if title:
+              heading = f"{title} (#{number})" if number else title
+              # Erste Zeile der Squash-Message ist bei GitHub meist der PR-Titel
+              body = '\n'.join(lines[1:]).strip() if lines and title in lines[0] else message
+          else:
+              heading = lines[0] if lines else 'Beta-Build'
+              body = '\n'.join(lines[1:]).strip()
+
+          changelog = heading if not body else f"{heading}\n\n{body}"
+
+          with open('changelog.txt', 'w') as f:
+              f.write(changelog)
+
+          print(f"Beta-Version: {beta_version} (Bump-Commit nötig: {bump})")
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+              f.write(f"version={beta_version}\n")
+              f.write(f"bump={'true' if bump else 'false'}\n")
+
+      - name: 'Commit Version Bump to master'
+        id: bump
+        working-directory: plugin-repo
+        env:
+          BETA_VERSION: ${{ steps.meta.outputs.version }}
+          NEEDS_BUMP: ${{ steps.meta.outputs.bump }}
+        run: |
+          set -euo pipefail
+          if [ "$NEEDS_BUMP" = "true" ]; then
+            git config user.name 'github-actions[bot]'
+            git config user.email 'github-actions[bot]@users.noreply.github.com'
+            # Nur die Versionszeile ersetzen, Rest der build.yaml bleibt unverändert
+            sed -i -E "s/^version:.*/version: \"$BETA_VERSION\"/" build.yaml
+            git add build.yaml
+            git commit -m "chore: Version auf $BETA_VERSION erhöhen [skip ci]"
+            # Falls master zwischenzeitlich weitergelaufen ist: rebasen und erneut versuchen
+            for i in 1 2 3; do
+              if git push origin HEAD:master; then break; fi
+              git pull --rebase origin master
+              [ "$i" = 3 ] && exit 1
+            done
+          fi
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: 'Prepare build.yaml for JPRM'
+        shell: python
+        env:
+          BETA_VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          import os
+          import yaml
+
+          with open('plugin-repo/build.yaml') as f:
+              build_config = yaml.safe_load(f)
+          with open('changelog.txt') as f:
+              build_config['changelog'] = f.read()
+          build_config['version'] = os.environ['BETA_VERSION']
+          with open('plugin-repo/build.yaml', 'w') as f:
+              yaml.dump(build_config, f, sort_keys=False, allow_unicode=True)
+
+      - name: 'Build Jellyfin Plugin using JPRM'
+        id: jprm
+        uses: oddstr13/jellyfin-plugin-repository-manager@v1.1.1
+        with:
+          path: plugin-repo
+          version: ${{ steps.meta.outputs.version }}
+          dotnet-target: 'net10.0'
+
+      - name: 'Upload to Beta Pre-Release'
+        id: upload
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ARTIFACT: ${{ steps.jprm.outputs.artifact }}
+          BUILD_SHA: ${{ steps.bump.outputs.sha }}
+        run: |
+          set -euo pipefail
+          # Tag "beta" auf den aktuellen Commit setzen
+          if gh api "repos/$GITHUB_REPOSITORY/git/refs/tags/$BETA_TAG" >/dev/null 2>&1; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/$BETA_TAG" -f sha="$BUILD_SHA" -F force=true >/dev/null
+          else
+            gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$BETA_TAG" -f sha="$BUILD_SHA" >/dev/null
+          fi
+
+          # Rollierendes Pre-Release anlegen, falls es noch nicht existiert
+          if ! gh release view "$BETA_TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create "$BETA_TAG" -R "$GITHUB_REPOSITORY" --prerelease \
+              --title "Beta (master)" \
+              --notes "Automatische Beta-Builds vom master-Branch. Nicht für den produktiven Einsatz gedacht."
+          fi
+
+          gh release upload "$BETA_TAG" "$ARTIFACT" -R "$GITHUB_REPOSITORY" --clobber
+
+          ASSET_NAME=$(basename "$ARTIFACT")
+          CHECKSUM=$(md5sum "$ARTIFACT" | cut -d' ' -f1)
+          echo "asset_name=$ASSET_NAME" >> "$GITHUB_OUTPUT"
+          echo "checksum=$CHECKSUM" >> "$GITHUB_OUTPUT"
+
+      - name: 'Update Beta Manifest'
+        id: manifest
+        shell: python
+        env:
+          BETA_VERSION: ${{ steps.meta.outputs.version }}
+          ASSET_NAME: ${{ steps.upload.outputs.asset_name }}
+          CHECKSUM: ${{ steps.upload.outputs.checksum }}
+        run: |
+          import json
+          import os
+          import yaml
+          from datetime import datetime, timezone
+
+          manifest_file = os.path.join('manifest-repo', os.environ['BETA_MANIFEST_FILE'])
+          plugin_guid = os.environ['PLUGIN_GUID']
+          keep = int(os.environ['KEEP_VERSIONS'])
+          repo = os.environ['GITHUB_REPOSITORY']
+          tag = os.environ['BETA_TAG']
+          asset_name = os.environ['ASSET_NAME']
+
+          with open('plugin-repo/build.yaml') as f:
+              build_config = yaml.safe_load(f)
+          with open('changelog.txt') as f:
+              changelog = f.read()
+
+          new_version = {
+              "version": os.environ['BETA_VERSION'],
+              "changelog": changelog,
+              "timestamp": datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
+              "sourceUrl": f"https://github.com/{repo}/releases/download/{tag}/{asset_name}",
+              "checksum": os.environ['CHECKSUM'],
+              "targetAbi": build_config.get('targetAbi', 'unknown'),
+          }
+
+          try:
+              with open(manifest_file) as f:
+                  manifest = json.load(f)
+          except (FileNotFoundError, json.JSONDecodeError):
+              manifest = []
+
+          plugin = next((p for p in manifest if p.get('guid') == plugin_guid), None)
+          if plugin is None:
+              plugin = {"guid": plugin_guid, "versions": []}
+              manifest.append(plugin)
+
+          plugin['category'] = build_config.get('category', 'General')
+          plugin['name'] = build_config.get('name', 'Unknown Plugin')
+          plugin['description'] = build_config.get('description', '')
+          plugin['owner'] = build_config.get('owner', 'Unknown Owner')
+          plugin['overview'] = build_config.get('overview', '')
+
+          versions = [v for v in plugin.get('versions', []) if v.get('version') != new_version['version']]
+          versions.insert(0, new_version)
+          removed = versions[keep:]
+          plugin['versions'] = versions[:keep]
+
+          with open(manifest_file, 'w') as f:
+              json.dump(manifest, f, indent=4, ensure_ascii=False)
+              f.write('\n')
+
+          # Asset-Namen der entfernten Versionen für das Aufräumen merken
+          old_assets = [v['sourceUrl'].rsplit('/', 1)[-1] for v in removed if f"/releases/download/{tag}/" in v.get('sourceUrl', '')]
+          with open('old_assets.txt', 'w') as f:
+              f.write('\n'.join(old_assets))
+
+      - name: 'Commit and Push Beta Manifest'
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: 'ci: Update beta manifest for ${{ env.PLUGIN_NAME }} v${{ steps.meta.outputs.version }}'
+          commit_user_name: 'github-actions[bot]'
+          commit_user_email: 'github-actions[bot]@users.noreply.github.com'
+          repository: 'manifest-repo'
+          file_pattern: ${{ env.BETA_MANIFEST_FILE }}
+
+      - name: 'Delete old Beta Assets'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          while IFS= read -r asset; do
+            [ -z "$asset" ] && continue
+            echo "Lösche altes Asset: $asset"
+            gh release delete-asset "$BETA_TAG" "$asset" -R "$GITHUB_REPOSITORY" -y || true
+          done < old_assets.txt
