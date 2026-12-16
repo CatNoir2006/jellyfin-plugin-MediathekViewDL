@@ -172,7 +172,7 @@ Das Herzstück des Plugins. Hier definieren Sie, was regelmäßig gesucht wird.
 | **Min. / Max. Datum** | Filtert Ergebnisse anhand des Sendedatums. |
 | **Nur Serien herunterladen** | Lädt nur Inhalte, bei denen Staffel und Episode (SxxExx) erkannt wurden (`EnforceSeriesParsing`). |
 | **Absolute Nummerierung erlauben** | Erlaubt Episoden wie "Episode 5" statt "S01E05". (Nur aktiv wenn "Nur Serien" aktiv). |
-| **Metadaten (.nfo) erstellen** | Generiert NFO-Dateien mit Beschreibungen und Tags für Jellyfin/Kodi. |
+| **Metadaten (.nfo) erstellen** | Generiert NFO-Dateien mit Beschreibungen und Tags für Jellyfin/Kodi. Bei Folgen steht das Sendedatum (deutsche Zeit) als `<aired>` darin; Jellyfin zeigt es als Ausstrahlungsdatum. |
 | **Originalsprache (ISO)** | Setzt einen ISO-Sprachcode (z.B. 'eng'), wenn der Inhalt als Originalversion erkannt wird. |
 | **Streaming (.strm) verwenden** | Speichert keine Videodatei, sondern nur eine Textdatei, die auf den Online-Stream verweist. |
 | **Vollständiges Video für sek. Audio** | Lädt das komplette Video, auch wenn es eine andere Sprache als Deutsch hat (sonst nur Audio-Extrakt). (Nicht bei .strm). |
@@ -188,6 +188,9 @@ Das Herzstück des Plugins. Hier definieren Sie, was regelmäßig gesucht wird.
 | **Min. / Max. Auflösung** | Legt den zulässigen Auflösungsbereich fest (2160p/4K bis 144p). Streams außerhalb des Bereichs werden übersprungen. Für jeden Stream wird die reale Auflösung per ffmpeg ermittelt (verlangsamt den Scan leicht; prüft automatisch, ob die URL noch gültig ist). |
 | ↳ **Streng** | Überspringt Streams, deren Auflösung nicht ermittelt werden konnte. Andernfalls wird eine Schätzung anhand der Ziel-Qualität (1080p/720p/480p) verwendet. (Nur aktiv wenn Min. oder Max. Auflösung gesetzt). |
 | **Datum/Uhrzeit im Titel** | Hängt das Datum oder die Uhrzeit an den Titel an (ideal für News/Daily). |
+| **Episodennummer dreistellig** | Dateinamen mit `S2026E005` statt `S2026E05`, für Sendungen mit mehr als 99 Folgen pro Staffel. Standardmäßig aus. |
+| **Aus dem Titel entfernen** | Entfernt feste Textteile **nur aus dem Episodentitel in der .nfo** (den Jellyfin anzeigt), z.B. „Die Trödel-Show mit Horst Lichter“ bei *Bares für Rares*. Der Dateiname behält den Titel so, wie der Sender ihn liefert. Ein Eintrag pro Zeile; der Text wird samt Trennzeichen (` - `, ` \| `, `: `) entfernt. |
+| **Zusatz am Dateinamen** | Fester Text, der **nur an den Dateinamen** angehängt wird, nie an den NFO-Titel – z.B. ` - Die Trödel-Show mit Horst Lichter`, damit alle Dateinamen gleich enden. Endet der Titel schon mit dem Text, wird er nicht doppelt angehängt. |
 | **Abo prüfen (Dry Run)** | Testet die Sucheinstellungen, ohne Dateien herunterzuladen. |
 
 </details>

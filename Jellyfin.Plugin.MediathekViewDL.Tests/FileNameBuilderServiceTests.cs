@@ -61,6 +61,89 @@ namespace Jellyfin.Plugin.MediathekViewDL.Tests
             Assert.DoesNotContain("?", sanitized);
         }
 
+        private FileNameBuilderService CreateServiceWithDownloadPath()
+        {
+            var config = new PluginConfiguration();
+            config.Paths.DefaultDownloadPath = "/tmp/downloads";
+            _configProviderMock.Setup(x => x.ConfigurationOrNull).Returns(config);
+            return new FileNameBuilderService(_loggerMock.Object, _configProviderMock.Object, _libraryManagerMock.Object);
+        }
+
+        private static VideoInfo CreateEpisode(string title, int episode) => new()
+        {
+            Title = title,
+            Language = "deu",
+            SeasonNumber = 2026,
+            EpisodeNumber = episode,
+            IsShow = true
+        };
+
+        [Fact]
+        public void GenerateDownloadPaths_ShouldUseTwoDigitEpisodes_ByDefault()
+        {
+            // Arrange
+            var service = CreateServiceWithDownloadPath();
+            var subscription = new Subscription { Name = "Bares" };
+
+            // Act
+            var paths = service.GenerateDownloadPaths(CreateEpisode("Folge", 5), subscription, DownloadContext.Subscription);
+
+            // Assert
+            Assert.Equal("S2026E05 - Folge.mkv", Path.GetFileName(paths.MainFilePath));
+        }
+
+        [Fact]
+        public void GenerateDownloadPaths_ShouldUseThreeDigitEpisodes_WhenEnabled()
+        {
+            // Arrange
+            var service = CreateServiceWithDownloadPath();
+            var subscription = new Subscription { Name = "Bares", Metadata = new MetadataSettings { ThreeDigitEpisodeNumbers = true } };
+
+            // Act
+            var paths = service.GenerateDownloadPaths(CreateEpisode("Folge", 5), subscription, DownloadContext.Subscription);
+
+            // Assert
+            Assert.Equal("S2026E005 - Folge.mkv", Path.GetFileName(paths.MainFilePath));
+            Assert.Equal("S2026E005 - Folge.nfo", Path.GetFileName(paths.NfoFilePath));
+        }
+
+        [Fact]
+        public void GenerateDownloadPaths_ShouldAppendFileNameSuffix_ToFilesOnly()
+        {
+            // Arrange
+            var service = CreateServiceWithDownloadPath();
+            var subscription = new Subscription
+            {
+                Name = "Bares",
+                Metadata = new MetadataSettings { ThreeDigitEpisodeNumbers = true, FileNameSuffix = " - Die Trödel-Show mit Horst Lichter" }
+            };
+            var episode = CreateEpisode("Wer setzt sich ins Eis?", 223);
+
+            // Act
+            var paths = service.GenerateDownloadPaths(episode, subscription, DownloadContext.Subscription);
+
+            // Assert
+            Assert.Equal("S2026E223 - Wer setzt sich ins Eis_ - Die Trödel-Show mit Horst Lichter.mkv", Path.GetFileName(paths.MainFilePath));
+            Assert.Equal("S2026E223 - Wer setzt sich ins Eis_ - Die Trödel-Show mit Horst Lichter.nfo", Path.GetFileName(paths.NfoFilePath));
+            Assert.Equal("Wer setzt sich ins Eis?", episode.Title);
+        }
+
+        [Theory]
+        [InlineData("Wer setzt sich ins Eis?", " - Die Trödel-Show mit Horst Lichter", "Wer setzt sich ins Eis? - Die Trödel-Show mit Horst Lichter")]
+        [InlineData("Wer setzt sich ins Eis? - Die Trödel-Show mit Horst Lichter", " - Die Trödel-Show mit Horst Lichter", "Wer setzt sich ins Eis? - Die Trödel-Show mit Horst Lichter")]
+        [InlineData("Wer setzt sich ins Eis? - die trödel-show mit horst lichter", " - Die Trödel-Show mit Horst Lichter", "Wer setzt sich ins Eis? - die trödel-show mit horst lichter")]
+        [InlineData("Titel", "- Die Trödel-Show mit Horst Lichter", "Titel - Die Trödel-Show mit Horst Lichter")]
+        [InlineData("Titel", null, "Titel")]
+        [InlineData("Titel", "", "Titel")]
+        public void AppendFileNameSuffix_ShouldAppendOnce(string title, string? suffix, string expected)
+        {
+            // Arrange / Act
+            var result = FileNameBuilderService.AppendFileNameSuffix(title, suffix);
+
+            // Assert
+            Assert.Equal(expected, result);
+        }
+
         [Fact]
         public void GenerateDownloadPaths_ShouldReturnValidPaths_ForSimpleVideo()
         {
