@@ -22,6 +22,7 @@ public sealed class DownloadQueueManager : IDownloadQueueManager, IDisposable
     private readonly ConcurrentDictionary<Guid, ActiveDownload> _activeDownloads = new();
     private readonly Channel<ActiveDownload> _queueChannel;
     private readonly object _semaphoreLock = new();
+    private readonly object _queueLock = new();
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly ILogger<DownloadQueueManager> _logger;
     private readonly IConfigurationProvider _configurationProvider;
@@ -81,22 +82,52 @@ public sealed class DownloadQueueManager : IDownloadQueueManager, IDisposable
     {
         CleanupOldDownloads();
 
-        var activeDownload = new ActiveDownload { Job = job, Status = DownloadStatus.Queued, SubscriptionId = subscriptionId };
-
-        if (_activeDownloads.TryAdd(activeDownload.Id, activeDownload))
+        lock (_queueLock)
         {
-            if (_queueChannel.Writer.TryWrite(activeDownload))
+            // A job reaches the download history only once it has finished: the duplicate check of a
+            // subscription run cannot see jobs that are still waiting or running, so running the same
+            // subscription again (or a manual download of the same item) queued them a second time.
+            var plannedPaths = PlannedPaths(job);
+            var pending = _activeDownloads.Values.FirstOrDefault(d =>
+                d.Status is DownloadStatus.Queued or DownloadStatus.Downloading or DownloadStatus.Processing
+                && string.Equals(d.Job.ItemId, job.ItemId, StringComparison.Ordinal)
+                && PlannedPaths(d.Job).Overlaps(plannedPaths));
+            if (pending is not null)
             {
-                _logger.LogInformation("Queued download job '{Title}' (ID: {Id}).", job.Title, activeDownload.Id);
+                _logger.LogInformation("Not queueing '{Title}' again: it is still in the queue (ID: {Id}).", job.Title, pending.Id);
+                return;
             }
-            else
+
+            var activeDownload = new ActiveDownload { Job = job, Status = DownloadStatus.Queued, SubscriptionId = subscriptionId };
+
+            if (_activeDownloads.TryAdd(activeDownload.Id, activeDownload))
             {
-                _logger.LogError("Failed to write download job '{Title}' (ID: {Id}) to channel.", job.Title, activeDownload.Id);
-                activeDownload.Status = DownloadStatus.Failed;
-                activeDownload.ErrorMessage = "Internal error: Queue full or closed.";
+                if (_queueChannel.Writer.TryWrite(activeDownload))
+                {
+                    _logger.LogInformation("Queued download job '{Title}' (ID: {Id}).", job.Title, activeDownload.Id);
+                }
+                else
+                {
+                    _logger.LogError("Failed to write download job '{Title}' (ID: {Id}) to channel.", job.Title, activeDownload.Id);
+                    activeDownload.Status = DownloadStatus.Failed;
+                    activeDownload.ErrorMessage = "Internal error: Queue full or closed.";
+                }
             }
         }
     }
+
+    /// <summary>
+    /// The files a job writes (or replaces). Two jobs for the same item write the same files; jobs
+    /// for the same item with other files (e.g. another audio track) are no duplicates.
+    /// </summary>
+    /// <param name="job">The job.</param>
+    /// <returns>The paths.</returns>
+    internal static HashSet<string> PlannedPaths(DownloadJob job) =>
+        job.DownloadItems
+            .SelectMany(i => new[] { i.DestinationPath, i.ReplaceFilePath })
+            .OfType<string>()
+            .Where(p => p.Length > 0)
+            .ToHashSet(StringComparer.Ordinal);
 
     private void CleanupOldDownloads()
     {
