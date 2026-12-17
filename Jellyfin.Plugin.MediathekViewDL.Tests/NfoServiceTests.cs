@@ -66,6 +66,9 @@ namespace Jellyfin.Plugin.MediathekViewDL.Tests
                 Assert.NotNull(dateAdded);
                 Assert.Equal("2023-01-01 00:00:00", dateAdded);
                 
+                // Aired (German date)
+                Assert.Equal("2023-01-01", root.Element("aired")?.Value);
+
                 // UniqueID
                 var uniqueId = root.Element("uniqueid");
                 Assert.NotNull(uniqueId);
@@ -76,6 +79,39 @@ namespace Jellyfin.Plugin.MediathekViewDL.Tests
             {
                 if (File.Exists(nfoPath)) File.Delete(nfoPath);
                 if (File.Exists(tempFile)) File.Delete(tempFile);
+            }
+        }
+
+        [Theory]
+        [InlineData(2023, 7, 10, 22, 30, "2023-07-11")] // 00:30 CEST
+        [InlineData(2023, 1, 10, 23, 15, "2023-01-11")] // 00:15 CET
+        [InlineData(2023, 1, 10, 19, 15, "2023-01-10")] // 20:15 CET
+        public void CreateNfo_Episode_ShouldWriteTheGermanBroadcastDateAsAired(int year, int month, int day, int hour, int minute, string expected)
+        {
+            // Arrange
+            var nfoPath = Path.Combine(Path.GetTempPath(), $"aired-{Guid.NewGuid():N}.nfo");
+            var dto = new NfoDTO
+            {
+                FilePath = nfoPath,
+                Title = "Folge",
+                Show = "Sendung",
+                Season = 2023,
+                Episode = 1,
+                Id = "1",
+                AirDate = new DateTime(year, month, day, hour, minute, 0, DateTimeKind.Utc)
+            };
+
+            try
+            {
+                // Act
+                _nfoService.CreateNfo(dto);
+
+                // Assert
+                Assert.Equal(expected, XDocument.Load(nfoPath).Root?.Element("aired")?.Value);
+            }
+            finally
+            {
+                if (File.Exists(nfoPath)) File.Delete(nfoPath);
             }
         }
 
@@ -123,6 +159,9 @@ namespace Jellyfin.Plugin.MediathekViewDL.Tests
                 var dateAdded = root.Element("dateadded")?.Value;
                 Assert.NotNull(dateAdded);
                 Assert.Equal("2023-05-20 20:15:00", dateAdded);
+
+                // A film's broadcast date says nothing about when it was made: no <aired>.
+                Assert.Null(root.Element("aired"));
             }
             finally
             {

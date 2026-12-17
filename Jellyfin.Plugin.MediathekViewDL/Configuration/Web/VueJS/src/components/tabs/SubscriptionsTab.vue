@@ -116,12 +116,12 @@ defineExpose({ refresh: fetchSubscriptions })
 </script>
 
 <template>
-  <div class="card">
+  <div class="card" data-tour="subs-card">
     <div class="header-row">
       <h2>Abo Verwaltung</h2>
       <div class="header-actions">
         <button class="btn btn-secondary" @click="triggerDownloads" :disabled="loading">Downloads manuell starten</button>
-        <button class="btn btn-primary" @click="onEdit()" :disabled="loading">Neues Abo</button>
+        <button class="btn btn-primary" @click="onEdit()" :disabled="loading" data-tour="subs-new">Neues Abo</button>
       </div>
     </div>
 
@@ -168,8 +168,8 @@ defineExpose({ refresh: fetchSubscriptions })
 </template>
 
 <style scoped>
-.header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-.header-actions { display: flex; gap: 10px; }
+.header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
+.header-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 .subscriptions-list { display: grid; gap: 10px; }
 .subscription-item {
   display: flex;

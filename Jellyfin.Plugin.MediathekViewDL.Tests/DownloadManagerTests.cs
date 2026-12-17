@@ -21,6 +21,7 @@ public class DownloadManagerTests
     private readonly Mock<INfoService> _nfoServiceMock;
     private readonly Mock<IFileDownloader> _fileDownloaderMock;
     private readonly Mock<IUrlValidationService> _validationServiceMock;
+    private readonly Mock<IHlsLiveStreamDetector> _liveStreamDetectorMock = new();
     private readonly DownloadManager _downloadManager;
 
     public DownloadManagerTests()
@@ -43,7 +44,8 @@ public class DownloadManagerTests
             _loggerMock.Object,
             _nfoServiceMock.Object,
             new[] { handler.Object },
-            _validationServiceMock.Object);
+            _validationServiceMock.Object,
+            _liveStreamDetectorMock.Object);
     }
 
     private static DownloadJob CreateJob(string sourceUrl, string destPath, DownloadType type = DownloadType.SubtitleDownload)
@@ -162,5 +164,45 @@ public class DownloadManagerTests
         {
             File.Delete(destPath);
         }
+    }
+
+    [Fact]
+    public async Task ExecuteJobAsync_ShouldUseZdfsOtherServer_WhenTheFileIsGoneOnOne()
+    {
+        // Arrange
+        const string Dead = "https://rodlzdf-a.akamaihd.net/de/zdf/24/10/video_3360k_p36v17.mp4";
+        const string Mirror = "https://nrodlzdf-a.akamaihd.net/de/zdf/24/10/video_3360k_p36v17.mp4";
+        var job = CreateJob(Dead, "/tmp/nonexistent/test.mkv", DownloadType.FFmpegDownload);
+        _validationServiceMock.Setup(v => v.ValidateUrlAsync(Dead, It.IsAny<CancellationToken>())).ReturnsAsync(false);
+        _validationServiceMock.Setup(v => v.ValidateUrlAsync(Mirror, It.IsAny<CancellationToken>())).ReturnsAsync(true);
+
+        // Act
+        var result = await _downloadManager.ExecuteJobAsync(job, new Progress<double>(), CancellationToken.None);
+
+        // Assert
+        Assert.True(result.Success);
+        _fileDownloaderMock.As<IDownloadHandler>().Verify(
+            h => h.ExecuteAsync(It.Is<DownloadItem>(i => i.SourceUrl == Mirror), It.IsAny<DownloadJob>(), It.IsAny<IProgress<double>>(), It.IsAny<CancellationToken>()),
+            Times.Once);
+    }
+
+    [Fact]
+    public async Task ExecuteJobAsync_ShouldSkipALiveStream_WithoutRecordingIt()
+    {
+        // Arrange - an announced programme still points at the broadcaster's live stream.
+        const string Live = "https://example.org/live/master.m3u8";
+        var job = CreateJob(Live, "/tmp/nonexistent/test.mkv", DownloadType.FFmpegDownload);
+        _validationServiceMock.Setup(v => v.ValidateUrlAsync(Live, It.IsAny<CancellationToken>())).ReturnsAsync(true);
+        _liveStreamDetectorMock.Setup(d => d.IsLiveStreamAsync(Live, It.IsAny<CancellationToken>())).ReturnsAsync(true);
+
+        // Act
+        var result = await _downloadManager.ExecuteJobAsync(job, new Progress<double>(), CancellationToken.None);
+
+        // Assert - failed (not in the history), so the next run tries again.
+        Assert.False(result.Success);
+        Assert.Contains("Livestream", Assert.Single(result.ItemResults).ErrorMessage);
+        _fileDownloaderMock.As<IDownloadHandler>().Verify(
+            h => h.ExecuteAsync(It.IsAny<DownloadItem>(), It.IsAny<DownloadJob>(), It.IsAny<IProgress<double>>(), It.IsAny<CancellationToken>()),
+            Times.Never);
     }
 }

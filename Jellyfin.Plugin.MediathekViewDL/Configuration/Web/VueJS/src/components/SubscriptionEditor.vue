@@ -64,6 +64,9 @@ watch(() => props.subscription, (newVal) => {
         copy.Download.SelectionOrder = copy.Download.SelectionOrder || 'HighestToLowest'
         copy.Download.StrictResolution = copy.Download.StrictResolution ?? false
         copy.Download.SkipVideoQualityProbing = copy.Download.SkipVideoQualityProbing ?? true
+        copy.Metadata.TitleRemovals = copy.Metadata.TitleRemovals ?? ''
+        copy.Metadata.ThreeDigitEpisodeNumbers = copy.Metadata.ThreeDigitEpisodeNumbers ?? false
+        copy.Metadata.FileNameSuffix = copy.Metadata.FileNameSuffix ?? ''
         editedSub.value = copy
         // Reset active tab when a new subscription is opened
         activeTab.value = 'basic'
@@ -149,17 +152,17 @@ function updateDate(target, field, value) {
             </header>
 
             <div class="editor-tabs">
-                <button class="tab-btn" :class="{ active: activeTab === 'basic' }" @click="activeTab = 'basic'">Allgemein</button>
-                <button class="tab-btn" :class="{ active: activeTab === 'search' }" @click="activeTab = 'search'">Suche</button>
-                <button class="tab-btn" :class="{ active: activeTab === 'download' }" @click="activeTab = 'download'">Download</button>
-                <button class="tab-btn" :class="{ active: activeTab === 'series' }" @click="activeTab = 'series'">Serien</button>
-                <button class="tab-btn" :class="{ active: activeTab === 'metadata' }" @click="activeTab = 'metadata'">Metadaten</button>
-                <button class="tab-btn" :class="{ active: activeTab === 'accessibility' }" @click="activeTab = 'accessibility'">Barrierefreiheit</button>
+                <button class="tab-btn" :class="{ active: activeTab === 'basic' }" @click="activeTab = 'basic'" data-tour="editor-tab-basic">Allgemein</button>
+                <button class="tab-btn" :class="{ active: activeTab === 'search' }" @click="activeTab = 'search'" data-tour="editor-tab-search">Suche</button>
+                <button class="tab-btn" :class="{ active: activeTab === 'download' }" @click="activeTab = 'download'" data-tour="editor-tab-download">Download</button>
+                <button class="tab-btn" :class="{ active: activeTab === 'series' }" @click="activeTab = 'series'" data-tour="editor-tab-series">Serien</button>
+                <button class="tab-btn" :class="{ active: activeTab === 'metadata' }" @click="activeTab = 'metadata'" data-tour="editor-tab-metadata">Metadaten</button>
+                <button class="tab-btn" :class="{ active: activeTab === 'accessibility' }" @click="activeTab = 'accessibility'" data-tour="editor-tab-accessibility">Barrierefreiheit</button>
             </div>
 
             <div class="editor-content">
                 <!-- Allgemein Tab -->
-                <div v-if="activeTab === 'basic'" class="tab-pane">
+                <div v-if="activeTab === 'basic'" class="tab-pane" data-tour="editor-basic">
                     <div class="field">
                         <label>Name (Serienname)</label>
                         <input v-model="editedSub.Name" type="text" class="field-input" placeholder="z.B. Tatort" required>
@@ -193,6 +196,7 @@ function updateDate(target, field, value) {
 
                 <!-- Suche Tab -->
                 <div v-if="activeTab === 'search'" class="tab-pane">
+                    <div data-tour="editor-criteria">
                     <h3>Suchanfragen</h3>
                     <div v-for="(query, idx) in editedSub.Search.Criteria" :key="idx" class="query-row">
                         <div class="query-fields">
@@ -227,6 +231,7 @@ function updateDate(target, field, value) {
                         <option v-for="topic in availableTopics" :key="topic" :value="topic" />
                     </datalist>
                     <button @click="addQuery" class="btn btn-secondary">Anfrage hinzufügen</button>
+                    </div>
 
                     <hr>
                     <div class="grid-2">
@@ -253,6 +258,7 @@ function updateDate(target, field, value) {
 
                 <!-- Download Tab -->
                 <div v-if="activeTab === 'download'" class="tab-pane">
+                    <div data-tour="editor-download-main">
                     <div class="field">
                         <label>Download Pfad (Optional)</label>
                         <div class="input-with-btn">
@@ -266,6 +272,7 @@ function updateDate(target, field, value) {
                             <input v-model="editedSub.Download.UseStreamingUrlFiles" type="checkbox"> Streaming-URL-Dateien (.strm) verwenden
                         </label>
                         <p class="field-desc">Verwendet Streaming-URL-Dateien (.strm) anstelle des Herunterladens der tatsächlichen Videodateien. Es werden keine Videodateien gespeichert, die Videos werden von ARD/ZDF direkt gestreamt. Untertitel sind hiervon nicht betroffen.</p>
+                    </div>
                     </div>
                     <div v-if="!editedSub.Download.UseStreamingUrlFiles" class="sub-options">
                         <div class="checkbox-field">
@@ -406,6 +413,22 @@ function updateDate(target, field, value) {
                         </label>
                         <p class="field-desc">Behält den Originaltitel bei und entfernt keine Informationen wie (AD), Gebärdensprache oder Episodennummern aus dem Titel.</p>
                     </div>
+                    <div class="checkbox-field">
+                        <label>
+                            <input v-model="editedSub.Metadata.ThreeDigitEpisodeNumbers" type="checkbox"> Episodennummer dreistellig
+                        </label>
+                        <p class="field-desc">Dateinamen mit <code>S2026E005</code> statt <code>S2026E05</code> – für Sendungen mit mehr als 99 Folgen pro Staffel.</p>
+                    </div>
+                    <div v-if="!editedSub.Metadata.KeepOriginalTitle" class="field">
+                        <label class="field-label">Aus dem Titel entfernen</label>
+                        <textarea v-model="editedSub.Metadata.TitleRemovals" class="field-input" rows="3" placeholder="z.B. Die Trödel-Show mit Horst Lichter"></textarea>
+                        <p class="field-desc">Entfernt den Text <strong>nur aus dem Episodentitel in der .nfo</strong> – das ist der Titel, den Jellyfin anzeigt. Der Dateiname ist davon nicht betroffen und behält den Titel so, wie der Sender ihn liefert. Ein Eintrag pro Zeile; der Text wird samt Trennzeichen (" - ", " | ", ": ") entfernt, Groß-/Kleinschreibung egal. Gilt für neue Downloads.</p>
+                    </div>
+                    <div class="field">
+                        <label class="field-label">Zusatz am Dateinamen</label>
+                        <input v-model="editedSub.Metadata.FileNameSuffix" type="text" class="field-input" placeholder="z.B.  - Die Trödel-Show mit Horst Lichter">
+                        <p class="field-desc">Wird <strong>nur an den Dateinamen</strong> angehängt, nie an den Titel in der .nfo – so enden alle Dateinamen gleich. Endet der Titel schon mit diesem Text, wird er nicht noch einmal angehängt. Leerzeichen und Trennzeichen am Anfang gehören zum Zusatz, z.B. <code> - Die Trödel-Show mit Horst Lichter</code>.</p>
+                    </div>
                 </div>
 
                 <!-- Barrierefreiheit Tab -->
@@ -427,8 +450,8 @@ function updateDate(target, field, value) {
 
             <footer class="editor-footer">
                 <button @click="cancel" class="btn btn-secondary">Abbrechen</button>
-                <button @click="$emit('test', editedSub)" class="btn btn-secondary">Abo prüfen (Dry Run)</button>
-                <button @click="save" class="btn btn-primary">Abo Speichern</button>
+                <button @click="$emit('test', editedSub)" class="btn btn-secondary" data-tour="editor-test">Abo prüfen (Dry Run)</button>
+                <button @click="save" class="btn btn-primary" data-tour="editor-save">Abo Speichern</button>
             </footer>
         </div>
     </div>

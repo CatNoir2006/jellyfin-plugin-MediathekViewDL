@@ -10,7 +10,7 @@ Dieses Plugin integriert die [MediathekViewWeb-API](https://mediathekviewweb.de/
 
 *   [✨ Features](#-features)
 *   [🚀 Installation](#-installation)
-*   [🧙 Einrichtungs-Assistent](#-einrichtungs-assistent)
+*   [🧭 Einrichtungs-Tour](#-einrichtungs-tour)
 *   [⚙️ Konfiguration & Nutzung](#-konfiguration--nutzung)
     *   [Manuelle Suche](#-manuelle-suche)
     *   [Allgemeine Einstellungen](#-allgemeine-einstellungen)
@@ -83,19 +83,15 @@ https://raw.githubusercontent.com/CatNoir2006/jellyfin-plugin-manifest/main/mani
 
 ---
 
-## 🧙 Einrichtungs-Assistent
+## 🧭 Einrichtungs-Tour
 
-Bei einer **Neuinstallation** öffnet sich nach dem ersten Aufruf der Konfigurationsseite automatisch ein Einrichtungs-Assistent, der Sie in sieben kurzen Schritten durch die wichtigsten Einstellungen führt:
+Bei einer **Neuinstallation** startet beim ersten Aufruf der Konfigurationsseite automatisch eine geführte Tour. Sie arbeitet direkt in der normalen Oberfläche statt in einem eigenen Fenster: Sie wechselt in den passenden Tab, klappt den richtigen Einstellungs-Abschnitt auf, hebt das jeweilige Feld hervor und erklärt es in einer Sprechblase. Die hervorgehobenen Felder können Sie dabei gleich ausfüllen.
 
-1. **Willkommen** – Kurze Einführung in das Plugin.
-2. **Standard-Pfade** – Legen Sie fest, wo Serien, Filme und ggf. temporäre Downloads gespeichert werden.
-3. **Speicher sparen** – Wählen Sie, ob neue Abos standardmäßig als `.strm`-Streamlinks statt als kompletter Videodatei gespeichert werden sollen (spart Speicher, benötigt aber Internet beim Abspielen).
-4. **Live-TV (optional)** – Fügt den Zapp Tuner und/oder den Zapp Guide-Provider zur Jellyfin-Live-TV-Verwaltung hinzu.
-5. **Erstes Abo (optional)** – Legt direkt ein erstes Abonnement mit Sender und Suchbegriff an.
-6. **Tab-Tour** – Erklärt die fünf Tabs der Konfigurationsseite (Suche, Einstellungen, Abos, Downloads, Logs).
-7. **Fertig** – Speichert den Status und schließt den Assistenten.
+1. **Einstellungen** – Standard-Pfade für Abos und manuelle Downloads, optionaler Zwischenspeicher, `.strm`-Streamlinks als Standard für neue Abos, Untertitel und Live-TV (Zapp Tuner und Guide-Provider). Mit **Speichern & weiter** werden die Einstellungen gespeichert.
+2. **Erstes Abo** – Öffnet den echten Abo-Editor und erklärt Name, Suchanfragen, Speicherort, den Dry Run und das Speichern. Dieser Teil lässt sich überspringen.
+3. **Rundgang** – Kurzer Blick auf die Abo-Liste, die Suche, die Downloads und die Logs.
 
-Den Assistenten können Sie jederzeit über die Schaltfläche **🧙 Einrichtungs-Assistent** im Kopfbereich der Konfigurationsseite erneut starten – auch nachdem Sie ihn bereits abgeschlossen oder übersprungen haben. Der Status wird in der Plugin-Konfiguration (`WizardCompleted`) gespeichert.
+Die Tour lässt sich jederzeit beenden und über die Schaltfläche **🧭 Einrichtungs-Tour** im Kopfbereich der Konfigurationsseite erneut starten. Ob sie schon gelaufen ist, steht in der Plugin-Konfiguration (`WizardCompleted`).
 
 ---
 
@@ -172,7 +168,7 @@ Das Herzstück des Plugins. Hier definieren Sie, was regelmäßig gesucht wird.
 | **Min. / Max. Datum** | Filtert Ergebnisse anhand des Sendedatums. |
 | **Nur Serien herunterladen** | Lädt nur Inhalte, bei denen Staffel und Episode (SxxExx) erkannt wurden (`EnforceSeriesParsing`). |
 | **Absolute Nummerierung erlauben** | Erlaubt Episoden wie "Episode 5" statt "S01E05". (Nur aktiv wenn "Nur Serien" aktiv). |
-| **Metadaten (.nfo) erstellen** | Generiert NFO-Dateien mit Beschreibungen und Tags für Jellyfin/Kodi. |
+| **Metadaten (.nfo) erstellen** | Generiert NFO-Dateien mit Beschreibungen und Tags für Jellyfin/Kodi. Bei Folgen steht das Sendedatum (deutsche Zeit) als `<aired>` darin; Jellyfin zeigt es als Ausstrahlungsdatum. |
 | **Originalsprache (ISO)** | Setzt einen ISO-Sprachcode (z.B. 'eng'), wenn der Inhalt als Originalversion erkannt wird. |
 | **Streaming (.strm) verwenden** | Speichert keine Videodatei, sondern nur eine Textdatei, die auf den Online-Stream verweist. |
 | **Vollständiges Video für sek. Audio** | Lädt das komplette Video, auch wenn es eine andere Sprache als Deutsch hat (sonst nur Audio-Extrakt). (Nicht bei .strm). |
@@ -188,6 +184,9 @@ Das Herzstück des Plugins. Hier definieren Sie, was regelmäßig gesucht wird.
 | **Min. / Max. Auflösung** | Legt den zulässigen Auflösungsbereich fest (2160p/4K bis 144p). Streams außerhalb des Bereichs werden übersprungen. Für jeden Stream wird die reale Auflösung per ffmpeg ermittelt (verlangsamt den Scan leicht; prüft automatisch, ob die URL noch gültig ist). |
 | ↳ **Streng** | Überspringt Streams, deren Auflösung nicht ermittelt werden konnte. Andernfalls wird eine Schätzung anhand der Ziel-Qualität (1080p/720p/480p) verwendet. (Nur aktiv wenn Min. oder Max. Auflösung gesetzt). |
 | **Datum/Uhrzeit im Titel** | Hängt das Datum oder die Uhrzeit an den Titel an (ideal für News/Daily). |
+| **Episodennummer dreistellig** | Dateinamen mit `S2026E005` statt `S2026E05`, für Sendungen mit mehr als 99 Folgen pro Staffel. Standardmäßig aus. |
+| **Aus dem Titel entfernen** | Entfernt feste Textteile **nur aus dem Episodentitel in der .nfo** (den Jellyfin anzeigt), z.B. „Die Trödel-Show mit Horst Lichter“ bei *Bares für Rares*. Der Dateiname behält den Titel so, wie der Sender ihn liefert. Ein Eintrag pro Zeile; der Text wird samt Trennzeichen (` - `, ` \| `, `: `) entfernt. |
+| **Zusatz am Dateinamen** | Fester Text, der **nur an den Dateinamen** angehängt wird, nie an den NFO-Titel – z.B. ` - Die Trödel-Show mit Horst Lichter`, damit alle Dateinamen gleich enden. Endet der Titel schon mit dem Text, wird er nicht doppelt angehängt. |
 | **Abo prüfen (Dry Run)** | Testet die Sucheinstellungen, ohne Dateien herunterzuladen. |
 
 </details>
@@ -201,6 +200,8 @@ Behalten Sie den Überblick über laufende und vergangene Downloads.
 
 *   **Aktive Downloads:** Zeigt den aktuellen Fortschritt, Status und Geschwindigkeit. Laufende Downloads können hier abgebrochen werden.
 *   **Historie:** Eine Liste der erfolgreich abgeschlossenen Downloads.
+*   **Livestreams:** Zeigt eine Sendung noch auf einen Livestream statt auf eine Aufzeichnung (typisch für angekündigte Sport-Übertragungen), wird sie übersprungen statt endlos mitgeschnitten – sonst würde sie die Warteschlange blockieren. Der nächste Abo-Lauf versucht es erneut; nach der Sendung steht meist die Aufzeichnung bereit.
+*   **ZDF-Server:** ZDF liefert dieselben Dateien über zwei Server (`rodlzdf` und `nrodlzdf`). Fehlt eine Datei auf einem davon, wird derselbe Pfad auf dem anderen versucht.
 
 ### 📋 Logs
 (Tab: *Logs*)

@@ -317,7 +317,11 @@ public class SubscriptionProcessor : ISubscriptionProcessor
 
                 downloadJob.NfoMetadata = new NfoDTO()
                 {
-                    Title = tempVideoInfo.Title,
+                    // "Aus dem Titel entfernen" applies to the NFO title only - the episode title
+                    // Jellyfin shows. The file name keeps the title as the broadcaster sent it.
+                    Title = subscription.Metadata.KeepOriginalTitle
+                        ? tempVideoInfo.Title
+                        : TitleCleanup.RemoveParts(tempVideoInfo.Title, subscription.Metadata.TitleRemovals),
                     Description = item.Description,
                     Show = tempVideoInfo.SeasonNumber.HasValue ? topic : string.Empty,
                     Season = tempVideoInfo.SeasonNumber,

@@ -251,6 +251,8 @@ jobs:
           plugin['description'] = build_config.get('description', '')
           plugin['owner'] = build_config.get('owner', 'Unknown Owner')
           plugin['overview'] = build_config.get('overview', '')
+          if build_config.get('imageUrl'):
+              plugin['imageUrl'] = build_config['imageUrl']
 
           versions = [v for v in plugin.get('versions', []) if v.get('version') != new_version['version']]
           versions.insert(0, new_version)
