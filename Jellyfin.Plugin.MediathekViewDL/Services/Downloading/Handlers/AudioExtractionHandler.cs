@@ -61,6 +61,7 @@ public class AudioExtractionHandler : IDownloadHandler
                 itemInfo.Language,
                 itemInfo.Language != "deu",
                 itemInfo.HasAudiodescription,
+                AudioTrackTitle.For(itemInfo),
                 progress,
                 cancellationToken).ConfigureAwait(false);
 

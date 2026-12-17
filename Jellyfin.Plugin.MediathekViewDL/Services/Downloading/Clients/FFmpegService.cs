@@ -63,7 +63,7 @@ public class FFmpegService : IFFmpegService
     }
 
     /// <inheritdoc />
-    public async Task<bool> ExtractAudioFromWebAsync(string videoUrl, string outputAudioPath, string languageCode, bool setOriginalLanguageTag, bool isAudioDescription, IProgress<double> progress, CancellationToken cancellationToken)
+    public async Task<bool> ExtractAudioFromWebAsync(string videoUrl, string outputAudioPath, string languageCode, bool setOriginalLanguageTag, bool isAudioDescription, string? trackTitle, IProgress<double> progress, CancellationToken cancellationToken)
     {
         try
         {
@@ -92,6 +92,12 @@ public class FFmpegService : IFFmpegService
             "-metadata:s:a:0",
             $"language={languageCode}"
         };
+
+        if (!string.IsNullOrWhiteSpace(trackTitle))
+        {
+            args.Add("-metadata:s:a:0");
+            args.Add($"title={trackTitle}");
+        }
 
         var dispositions = new List<string>();
 

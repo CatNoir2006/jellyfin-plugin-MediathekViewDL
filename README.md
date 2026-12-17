@@ -172,7 +172,7 @@ Das Herzstück des Plugins. Hier definieren Sie, was regelmäßig gesucht wird.
 | **Originalsprache (ISO)** | Setzt einen ISO-Sprachcode (z.B. 'eng'), wenn der Inhalt als Originalversion erkannt wird. |
 | **Streaming (.strm) verwenden** | Speichert keine Videodatei, sondern nur eine Textdatei, die auf den Online-Stream verweist. |
 | **Vollständiges Video für sek. Audio** | Lädt das komplette Video, auch wenn es eine andere Sprache als Deutsch hat (sonst nur Audio-Extrakt). (Nicht bei .strm). |
-| **Nur diese Sprachen laden** | ISO-Codes, getrennt mit Komma oder Leerzeichen (`deu, eng`; `de`/`en` gehen auch). Die Oberfläche speichert sie als Liste. Fassungen in anderen Sprachen werden übersprungen – auch deutsche, wenn `deu` fehlt. Leer: alle Sprachen. |
+| **Nur diese Sprachen laden** | ISO-Codes, getrennt mit Komma oder Leerzeichen (`deu, eng`; `de`/`en` gehen auch). Die Oberfläche speichert sie als Liste. Fassungen in anderen Sprachen werden übersprungen – auch deutsche, wenn `deu` fehlt. Originalfassungen ohne bekannte Sprache haben den Code `und`. Leer: alle Sprachen. |
 | **Nicht-Episoden als Extras** | Behandelt Videos ohne Episodennummer als Bonusmaterial. |
 | ↳ **Trailer speichern** | Speichert Trailer. |
 | ↳ **Interviews speichern** | Speichert Interviews. |
@@ -180,7 +180,7 @@ Das Herzstück des Plugins. Hier definieren Sie, was regelmäßig gesucht wird.
 | ↳ **Extras als Stream (.strm)** | Speichert Extras nur als Verknüpfung (spart Speicher). |
 | **Audiodeskription erlauben** | Lädt auch Versionen mit Bildbeschreibung herunter. |
 | **Gebärdensprache erlauben** | Lädt auch Versionen mit Gebärdensprache herunter. |
-| **Klare Sprache erlauben** | Lädt auch Fassungen in klarer Sprache, wie die Audiodeskription als zusätzliche Tonspur (`Titel [KS].deu.mka`). Standardmäßig aus. |
+| **Klare Sprache erlauben** | Lädt auch Fassungen in klarer Sprache, wie die Audiodeskription als zusätzliche Tonspur (`Titel [KS].deu.mka`, in Jellyfin als „Klare Sprache“ benannt). Standardmäßig aus – bisher wurden solche Fassungen immer geladen, bei bestehenden Abos also bei Bedarf einschalten. |
 | **Erweiterte Duplikaterkennung** | Scannt das Zielverzeichnis physisch nach vorhandenen Dateien (SxxExx), um Doppelte zu vermeiden. |
 | **Bevorzugte Reihenfolge** | Legt fest, welche Auflösung bevorzugt wird: *Höchste zuerst* (Standard) oder *Niedrigste zuerst* (spart Speicherplatz). |
 | **Min. / Max. Auflösung** | Legt den zulässigen Auflösungsbereich fest (2160p/4K bis 144p). Streams außerhalb des Bereichs werden übersprungen. Für jeden Stream wird die reale Auflösung per ffmpeg ermittelt (verlangsamt den Scan leicht; prüft automatisch, ob die URL noch gültig ist). |

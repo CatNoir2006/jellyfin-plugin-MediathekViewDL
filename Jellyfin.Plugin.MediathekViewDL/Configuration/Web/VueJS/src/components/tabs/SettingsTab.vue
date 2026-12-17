@@ -91,6 +91,7 @@ const defAppendTimeToTitle = ref(false)
 // Subscription Defaults - Accessibility
 const defAllowAudioDesc = ref(false)
 const defAllowSignLanguage = ref(false)
+const defAllowClearLanguage = ref(false)
 
 // Live TV (Zapp tuner / guide provider already registered in Jellyfin?)
 const zappTunerActive = ref(false)
@@ -186,6 +187,7 @@ async function loadConfig() {
 
     defAllowAudioDesc.value = defAccess.AllowAudioDescription ?? false
     defAllowSignLanguage.value = defAccess.AllowSignLanguage ?? false
+    defAllowClearLanguage.value = defAccess.AllowClearLanguage ?? false
 
   } catch (e) {
     console.error('Failed to load config', e)
@@ -274,7 +276,8 @@ async function saveConfig() {
       },
       AccessibilitySettings: {
         AllowAudioDescription: defAllowAudioDesc.value,
-        AllowSignLanguage: defAllowSignLanguage.value
+        AllowSignLanguage: defAllowSignLanguage.value,
+        AllowClearLanguage: defAllowClearLanguage.value
       }
     }
 
@@ -789,6 +792,10 @@ defineExpose({ save: saveConfig })
           <div class="checkbox-field">
             <label><input v-model="defAllowSignLanguage" type="checkbox"> Gebärdensprache erlauben</label>
             <p class="field-desc">Lädt auch Inhalte mit Gebärdensprache herunter. (sofern verfügbar).</p>
+          </div>
+          <div class="checkbox-field">
+            <label><input v-model="defAllowClearLanguage" type="checkbox"> Klare Sprache erlauben</label>
+            <p class="field-desc">Lädt auch Fassungen in klarer Sprache, als zusätzliche Tonspur (sofern verfügbar).</p>
           </div>
         </div>
       </details>
