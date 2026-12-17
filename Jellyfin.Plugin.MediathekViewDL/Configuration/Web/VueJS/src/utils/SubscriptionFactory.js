@@ -8,7 +8,8 @@ export const SubscriptionFactory = {
       MinDurationMinutes: defaults.SearchSettings?.MinDurationMinutes || null,
       MaxDurationMinutes: defaults.SearchSettings?.MaxDurationMinutes || null,
       MinBroadcastDate: null,
-      MaxBroadcastDate: null
+      MaxBroadcastDate: null,
+      BroadcastWeekdays: []
     },
     Download: {
       DownloadPath: '',
