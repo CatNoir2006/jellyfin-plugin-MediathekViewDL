@@ -135,12 +135,16 @@ public class FileNameBuilderService : IFileNameBuilderService
         string fileNamePart = videoInfo switch
         {
             _ when subscription.Metadata.KeepOriginalTitle => string.Empty,
+            { IsShow: true, HasSeasonEpisodeNumbering: true } when subscription.Metadata.ThreeDigitEpisodeNumbers => $"S{videoInfo.SeasonNumber!.Value:D2}E{videoInfo.EpisodeNumber!.Value:D3}",
             { IsShow: true, HasSeasonEpisodeNumbering: true } => $"S{videoInfo.SeasonNumber!.Value:D2}E{videoInfo.EpisodeNumber!.Value:D2}",
             { IsShow: true, HasAbsoluteNumbering: true } => $"{videoInfo.AbsoluteEpisodeNumber!.Value:D3}",
             _ => string.Empty
         };
 
-        fileNamePart = string.IsNullOrWhiteSpace(fileNamePart) ? videoInfo.Title : $"{fileNamePart} - {videoInfo.Title}";
+        // The suffix belongs to the file name only; the NFO keeps the bare title. A title that
+        // already ends with it (the broadcaster sent it along) does not get it a second time.
+        var title = AppendFileNameSuffix(videoInfo.Title, subscription.Metadata.FileNameSuffix);
+        fileNamePart = string.IsNullOrWhiteSpace(fileNamePart) ? title : $"{fileNamePart} - {title}";
 
         if (targetType != FileType.Subtitle)
         {
@@ -181,6 +185,24 @@ public class FileNameBuilderService : IFileNameBuilderService
 
         string sanitizedTitle = SanitizeFileName(fileNamePart);
         return sanitizedTitle;
+    }
+
+    /// <summary>
+    /// Appends the subscription's file name suffix to a title, unless the title already ends with it.
+    /// </summary>
+    /// <param name="title">The title.</param>
+    /// <param name="suffix">The configured suffix, e.g. " - Die Trödel-Show mit Horst Lichter".</param>
+    /// <returns>The title with the suffix.</returns>
+    internal static string AppendFileNameSuffix(string title, string? suffix)
+    {
+        var trimmed = suffix?.TrimEnd();
+        if (string.IsNullOrWhiteSpace(trimmed) || title.TrimEnd().EndsWith(trimmed.Trim(), StringComparison.OrdinalIgnoreCase))
+        {
+            return title;
+        }
+
+        // "- Die Trödel-Show" typed without the leading space would stick to the title.
+        return char.IsWhiteSpace(trimmed[0]) ? title + trimmed : title + " " + trimmed;
     }
 
     /// <summary>

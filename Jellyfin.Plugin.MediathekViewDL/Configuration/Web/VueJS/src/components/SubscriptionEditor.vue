@@ -64,6 +64,9 @@ watch(() => props.subscription, (newVal) => {
         copy.Download.SelectionOrder = copy.Download.SelectionOrder || 'HighestToLowest'
         copy.Download.StrictResolution = copy.Download.StrictResolution ?? false
         copy.Download.SkipVideoQualityProbing = copy.Download.SkipVideoQualityProbing ?? true
+        copy.Metadata.TitleRemovals = copy.Metadata.TitleRemovals ?? ''
+        copy.Metadata.ThreeDigitEpisodeNumbers = copy.Metadata.ThreeDigitEpisodeNumbers ?? false
+        copy.Metadata.FileNameSuffix = copy.Metadata.FileNameSuffix ?? ''
         editedSub.value = copy
         // Reset active tab when a new subscription is opened
         activeTab.value = 'basic'
@@ -409,6 +412,22 @@ function updateDate(target, field, value) {
                             <input v-model="editedSub.Metadata.KeepOriginalTitle" type="checkbox"> Originaltitel beibehalten
                         </label>
                         <p class="field-desc">Behält den Originaltitel bei und entfernt keine Informationen wie (AD), Gebärdensprache oder Episodennummern aus dem Titel.</p>
+                    </div>
+                    <div class="checkbox-field">
+                        <label>
+                            <input v-model="editedSub.Metadata.ThreeDigitEpisodeNumbers" type="checkbox"> Episodennummer dreistellig
+                        </label>
+                        <p class="field-desc">Dateinamen mit <code>S2026E005</code> statt <code>S2026E05</code> – für Sendungen mit mehr als 99 Folgen pro Staffel.</p>
+                    </div>
+                    <div v-if="!editedSub.Metadata.KeepOriginalTitle" class="field">
+                        <label class="field-label">Aus dem Titel entfernen</label>
+                        <textarea v-model="editedSub.Metadata.TitleRemovals" class="field-input" rows="3" placeholder="z.B. Die Trödel-Show mit Horst Lichter"></textarea>
+                        <p class="field-desc">Entfernt den Text <strong>nur aus dem Episodentitel in der .nfo</strong> – das ist der Titel, den Jellyfin anzeigt. Der Dateiname ist davon nicht betroffen und behält den Titel so, wie der Sender ihn liefert. Ein Eintrag pro Zeile; der Text wird samt Trennzeichen (" - ", " | ", ": ") entfernt, Groß-/Kleinschreibung egal. Gilt für neue Downloads.</p>
+                    </div>
+                    <div class="field">
+                        <label class="field-label">Zusatz am Dateinamen</label>
+                        <input v-model="editedSub.Metadata.FileNameSuffix" type="text" class="field-input" placeholder="z.B.  - Die Trödel-Show mit Horst Lichter">
+                        <p class="field-desc">Wird <strong>nur an den Dateinamen</strong> angehängt, nie an den Titel in der .nfo – so enden alle Dateinamen gleich. Endet der Titel schon mit diesem Text, wird er nicht noch einmal angehängt. Leerzeichen und Trennzeichen am Anfang gehören zum Zusatz, z.B. <code> - Die Trödel-Show mit Horst Lichter</code>.</p>
                     </div>
                 </div>
 

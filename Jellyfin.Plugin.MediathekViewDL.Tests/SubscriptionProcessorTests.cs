@@ -80,6 +80,47 @@ namespace Jellyfin.Plugin.MediathekViewDL.Tests
         }
 
         [Fact]
+        public async Task GetJobsForSubscriptionAsync_ShouldRemoveTitlePartsFromNfoTitleOnly()
+        {
+            // Arrange
+            var subscription = new Subscription
+            {
+                Name = "Bares für Rares - die tägliche Show",
+                Metadata = new MetadataSettings { CreateNfo = true, TitleRemovals = "Die Trödel-Show mit Horst Lichter" }
+            };
+            var item = new ResultItem
+            {
+                Id = "123",
+                Title = "Wer setzt sich ins Eis? - Die Trödel-Show mit Horst Lichter",
+                UrlVideo = "http://test.com/video.mp4"
+            };
+            var resultChannels = new ResultChannels
+            {
+                Results = new Collection<ResultItem> { item },
+                QueryInfo = new QueryInfo { TotalResults = 1 }
+            };
+            _apiClientMock
+                .Setup(x => x.SearchAsync(It.IsAny<ApiQueryDto>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(resultChannels.ToDto(new ApiQueryDto(), false));
+            _videoParserMock
+                .Setup(x => x.ParseVideoInfo(It.IsAny<string>(), It.IsAny<string>()))
+                .Returns(new VideoInfo { Title = item.Title, Language = "deu", SeasonNumber = 2026, EpisodeNumber = 223, IsShow = true });
+            VideoInfo? fileNameInfo = null;
+            _fileNameBuilderServiceMock
+                .Setup(x => x.GenerateDownloadPaths(It.IsAny<VideoInfo>(), It.IsAny<Subscription>(), It.IsAny<DownloadContext>(), It.IsAny<FileType?>()))
+                .Callback((VideoInfo v, Subscription _, DownloadContext _, FileType? _) => fileNameInfo ??= v)
+                .Returns(new DownloadPaths { DirectoryPath = "/tmp", MainFilePath = "/tmp/video.mkv", NfoFilePath = "/tmp/video.nfo" });
+
+            // Act
+            var jobs = await _processor.GetJobsForSubscriptionAsync(subscription, false, CancellationToken.None);
+
+            // Assert: the NFO title loses the part, the file name keeps the broadcaster's title.
+            var job = Assert.Single(jobs);
+            Assert.Equal("Wer setzt sich ins Eis?", job.NfoMetadata?.Title);
+            Assert.Equal("Wer setzt sich ins Eis? - Die Trödel-Show mit Horst Lichter", fileNameInfo?.Title);
+        }
+
+        [Fact]
         public async Task GetJobsForSubscriptionAsync_ShouldReturnJob_WhenNewItemFound()
         {
             // Arrange
