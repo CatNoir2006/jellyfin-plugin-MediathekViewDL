@@ -92,6 +92,10 @@ const defAppendTimeToTitle = ref(false)
 const defAllowAudioDesc = ref(false)
 const defAllowSignLanguage = ref(false)
 
+// Live TV (Zapp tuner / guide provider already registered in Jellyfin?)
+const zappTunerActive = ref(false)
+const zappGuideActive = ref(false)
+
 // Maintenance
 const enableStrmCleanup = ref(false)
 const allowDownloadOnUnknownDiskSpace = ref(false)
@@ -284,9 +288,11 @@ async function saveConfig() {
      if (Dashboard) Dashboard.alert('Einstellungen gespeichert.')
      // Notify parent to refresh config
      emit('config-saved')
+     return true
   } catch (e) {
     console.error('Failed to save config', e)
     if (Dashboard) Dashboard.alert('Fehler beim Speichern der Einstellungen.')
+    return false
   } finally {
     saving.value = false
   }
@@ -401,6 +407,7 @@ async function setupTuner() {
   try {
     if (Dashboard) Dashboard.showLoadingMsg()
     await ApiService.addTunerHost({ Type: 'zapp', Url: 'zapp', FriendlyName: 'Zapp (MediathekView)', TunerCount: 0 })
+    zappTunerActive.value = true
     if (Dashboard) { Dashboard.hideLoadingMsg(); Dashboard.alert('Zapp Tuner erfolgreich hinzugefügt.') }
   } catch (e) {
     if (Dashboard) Dashboard.hideLoadingMsg()
@@ -413,6 +420,7 @@ async function setupGuide() {
   try {
     if (Dashboard) Dashboard.showLoadingMsg()
     await ApiService.addListingProvider({ Type: 'zapp', Id: 'zapp_guide', Name: 'Zapp (MediathekView)' })
+    zappGuideActive.value = true
     if (Dashboard) { Dashboard.hideLoadingMsg(); Dashboard.alert('Zapp Guide Provider erfolgreich hinzugefügt.') }
   } catch (e) {
     if (Dashboard) Dashboard.hideLoadingMsg()
@@ -421,9 +429,24 @@ async function setupGuide() {
   }
 }
 
+async function loadLiveTvState() {
+  try {
+    const config = await ApiService.getLiveTvConfig()
+    const isZapp = (entry) => (entry?.Type || '').toLowerCase() === 'zapp'
+    zappTunerActive.value = Array.isArray(config?.TunerHosts) && config.TunerHosts.some(isZapp)
+    zappGuideActive.value = Array.isArray(config?.ListingProviders) && config.ListingProviders.some(isZapp)
+  } catch (e) {
+    console.error('Failed to check Live TV state', e)
+  }
+}
+
 onMounted(() => {
   loadConfig()
+  loadLiveTvState()
 })
+
+// Used by the guided tour ("Speichern & weiter").
+defineExpose({ save: saveConfig })
 </script>
 
 <template>
@@ -439,7 +462,7 @@ onMounted(() => {
       </details>
 
       <!-- ===== PFADE ===== -->
-      <details class="settings-section">
+      <details class="settings-section" data-tour-section="paths">
         <summary class="section-title">Pfade-Einstellungen</summary>
         <div class="section-body">
           <div class="checkbox-field">
@@ -462,6 +485,7 @@ onMounted(() => {
             <p class="field-desc">Der globale Fallback-Ordner für alle Downloads. <span style="color:#f87171;font-weight:bold;">Hinweis: Dieser Pfad ist veraltet und wird in einer zukünftigen Version entfernt.</span></p>
           </div>
 
+          <div data-tour="paths-subscription">
           <div class="field">
             <label class="field-label">Standard Serien Pfad (Abo)</label>
             <div class="path-row">
@@ -479,7 +503,9 @@ onMounted(() => {
             </div>
             <p class="field-desc">Standard-Ordner für Film-Downloads in Abonnements.</p>
           </div>
+          </div>
 
+          <div data-tour="paths-manual">
           <div class="field">
             <label class="field-label">Standard Serien Pfad (Manuell)</label>
             <div class="path-row">
@@ -497,8 +523,9 @@ onMounted(() => {
             </div>
             <p class="field-desc">Standard-Ordner für manuelle Film-Downloads.</p>
           </div>
+          </div>
 
-          <div class="field">
+          <div class="field" data-tour="paths-temp">
             <label class="field-label">Temporärer Download Pfad</label>
             <div class="path-row">
               <input v-model="tempDownloadPath" type="text" class="field-input" placeholder="Leer lassen für direkten Download">
@@ -510,10 +537,10 @@ onMounted(() => {
       </details>
 
       <!-- ===== DOWNLOAD ===== -->
-      <details class="settings-section">
+      <details class="settings-section" data-tour-section="download">
         <summary class="section-title">Download-Einstellungen</summary>
         <div class="section-body">
-          <div class="checkbox-field">
+          <div class="checkbox-field" data-tour="download-subtitles">
             <label><input v-model="downloadSubtitles" type="checkbox"> Untertitel herunterladen (wenn verfügbar)</label>
             <p class="field-desc">Lädt eine separate VTT- oder TTML-Datei für Untertitel herunter, falls vom Sender bereitgestellt.</p>
           </div>
@@ -545,7 +572,7 @@ onMounted(() => {
       </details>
 
       <!-- ===== SUCHE ===== -->
-      <details class="settings-section">
+      <details class="settings-section" data-tour-section="search">
         <summary class="section-title">Suche-Einstellungen</summary>
         <div class="section-body">
           <div class="checkbox-field">
@@ -575,7 +602,7 @@ onMounted(() => {
       </details>
 
       <!-- ===== NETZWERK & SICHERHEIT ===== -->
-      <details class="settings-section">
+      <details class="settings-section" data-tour-section="network">
         <summary class="section-title">Netzwerk &amp; Sicherheit</summary>
         <div class="section-body">
           <div class="field">
@@ -618,7 +645,7 @@ onMounted(() => {
       </details>
 
       <!-- ===== ABO-STANDARDWERTE ===== -->
-      <details class="settings-section">
+      <details class="settings-section" data-tour-section="defaults">
         <summary class="section-title">Abo-Standardwerte</summary>
         <div class="section-body">
           <p class="field-desc" style="margin-bottom:15px;">Diese Werte werden als Standard für neue Abonnements verwendet.</p>
@@ -636,7 +663,7 @@ onMounted(() => {
           </div>
 
           <div class="sub-section-title">Download</div>
-          <div class="checkbox-field">
+          <div class="checkbox-field" data-tour="default-strm">
             <label><input v-model="defUseStreamingUrlFiles" type="checkbox"> Streaming-URL-Dateien (.strm) verwenden</label>
             <p class="field-desc">Verwendet Streaming-URL-Dateien (.strm) anstelle des Herunterladens der tatsächlichen Videodateien. Es werden keine Videodateien gespeichert, die Videos werden von ARD/ZDF direkt gestreamt. Untertitel sind hiervon nicht betroffen.</p>
           </div>
@@ -767,7 +794,7 @@ onMounted(() => {
       </details>
 
       <!-- ===== WARTUNG ===== -->
-      <details class="settings-section">
+      <details class="settings-section" data-tour-section="maintenance">
         <summary class="section-title">Wartung</summary>
         <div class="section-body">
           <div class="checkbox-field">
@@ -782,13 +809,17 @@ onMounted(() => {
       </details>
 
       <!-- ===== LIVE TV ===== -->
-      <details class="settings-section">
+      <details class="settings-section" data-tour-section="livetv">
         <summary class="section-title">Live TV Integration</summary>
-        <div class="section-body">
+        <div class="section-body" data-tour="livetv">
           <p class="field-desc">Hier können Sie die Live TV Integration einrichten. Da Jellyfin Plugins nicht automatisch als Guide-Provider anzeigt, können Sie diese hier manuell hinzufügen.</p>
           <div class="btn-row">
-            <button type="button" class="btn btn-secondary" @click="setupTuner">Zapp Tuner hinzufügen</button>
-            <button type="button" class="btn btn-secondary" @click="setupGuide">Zapp Guide Provider hinzufügen</button>
+            <button type="button" class="btn btn-secondary" :disabled="zappTunerActive" @click="setupTuner" data-testid="livetv-tuner">
+              {{ zappTunerActive ? '✓ Zapp Tuner ist eingerichtet' : 'Zapp Tuner hinzufügen' }}
+            </button>
+            <button type="button" class="btn btn-secondary" :disabled="zappGuideActive" @click="setupGuide" data-testid="livetv-guide">
+              {{ zappGuideActive ? '✓ Zapp Guide Provider ist eingerichtet' : 'Zapp Guide Provider hinzufügen' }}
+            </button>
           </div>
           <p class="field-desc" style="margin-top:10px;"><strong>Hinweis:</strong> Nach dem Hinzufügen müssen Sie möglicherweise die Seite neu laden oder den Guide-Refresh Task in Jellyfin starten, damit die Daten angezeigt werden.</p>
         </div>
@@ -802,7 +833,7 @@ onMounted(() => {
         </div>
         <div class="action-row">
           <button type="button" class="btn btn-secondary btn-sm" @click="copyConfig" title="Konfiguration kopieren">📋 Kopieren</button>
-          <button type="submit" class="btn btn-save" :disabled="saving">
+          <button type="submit" class="btn btn-save" :disabled="saving" data-tour="settings-save">
             {{ saving ? 'Speichert...' : 'Speichern' }}
           </button>
         </div>

@@ -149,17 +149,17 @@ function updateDate(target, field, value) {
             </header>
 
             <div class="editor-tabs">
-                <button class="tab-btn" :class="{ active: activeTab === 'basic' }" @click="activeTab = 'basic'">Allgemein</button>
-                <button class="tab-btn" :class="{ active: activeTab === 'search' }" @click="activeTab = 'search'">Suche</button>
-                <button class="tab-btn" :class="{ active: activeTab === 'download' }" @click="activeTab = 'download'">Download</button>
-                <button class="tab-btn" :class="{ active: activeTab === 'series' }" @click="activeTab = 'series'">Serien</button>
-                <button class="tab-btn" :class="{ active: activeTab === 'metadata' }" @click="activeTab = 'metadata'">Metadaten</button>
-                <button class="tab-btn" :class="{ active: activeTab === 'accessibility' }" @click="activeTab = 'accessibility'">Barrierefreiheit</button>
+                <button class="tab-btn" :class="{ active: activeTab === 'basic' }" @click="activeTab = 'basic'" data-tour="editor-tab-basic">Allgemein</button>
+                <button class="tab-btn" :class="{ active: activeTab === 'search' }" @click="activeTab = 'search'" data-tour="editor-tab-search">Suche</button>
+                <button class="tab-btn" :class="{ active: activeTab === 'download' }" @click="activeTab = 'download'" data-tour="editor-tab-download">Download</button>
+                <button class="tab-btn" :class="{ active: activeTab === 'series' }" @click="activeTab = 'series'" data-tour="editor-tab-series">Serien</button>
+                <button class="tab-btn" :class="{ active: activeTab === 'metadata' }" @click="activeTab = 'metadata'" data-tour="editor-tab-metadata">Metadaten</button>
+                <button class="tab-btn" :class="{ active: activeTab === 'accessibility' }" @click="activeTab = 'accessibility'" data-tour="editor-tab-accessibility">Barrierefreiheit</button>
             </div>
 
             <div class="editor-content">
                 <!-- Allgemein Tab -->
-                <div v-if="activeTab === 'basic'" class="tab-pane">
+                <div v-if="activeTab === 'basic'" class="tab-pane" data-tour="editor-basic">
                     <div class="field">
                         <label>Name (Serienname)</label>
                         <input v-model="editedSub.Name" type="text" class="field-input" placeholder="z.B. Tatort" required>
@@ -193,6 +193,7 @@ function updateDate(target, field, value) {
 
                 <!-- Suche Tab -->
                 <div v-if="activeTab === 'search'" class="tab-pane">
+                    <div data-tour="editor-criteria">
                     <h3>Suchanfragen</h3>
                     <div v-for="(query, idx) in editedSub.Search.Criteria" :key="idx" class="query-row">
                         <div class="query-fields">
@@ -227,6 +228,7 @@ function updateDate(target, field, value) {
                         <option v-for="topic in availableTopics" :key="topic" :value="topic" />
                     </datalist>
                     <button @click="addQuery" class="btn btn-secondary">Anfrage hinzufügen</button>
+                    </div>
 
                     <hr>
                     <div class="grid-2">
@@ -253,6 +255,7 @@ function updateDate(target, field, value) {
 
                 <!-- Download Tab -->
                 <div v-if="activeTab === 'download'" class="tab-pane">
+                    <div data-tour="editor-download-main">
                     <div class="field">
                         <label>Download Pfad (Optional)</label>
                         <div class="input-with-btn">
@@ -266,6 +269,7 @@ function updateDate(target, field, value) {
                             <input v-model="editedSub.Download.UseStreamingUrlFiles" type="checkbox"> Streaming-URL-Dateien (.strm) verwenden
                         </label>
                         <p class="field-desc">Verwendet Streaming-URL-Dateien (.strm) anstelle des Herunterladens der tatsächlichen Videodateien. Es werden keine Videodateien gespeichert, die Videos werden von ARD/ZDF direkt gestreamt. Untertitel sind hiervon nicht betroffen.</p>
+                    </div>
                     </div>
                     <div v-if="!editedSub.Download.UseStreamingUrlFiles" class="sub-options">
                         <div class="checkbox-field">
@@ -427,8 +431,8 @@ function updateDate(target, field, value) {
 
             <footer class="editor-footer">
                 <button @click="cancel" class="btn btn-secondary">Abbrechen</button>
-                <button @click="$emit('test', editedSub)" class="btn btn-secondary">Abo prüfen (Dry Run)</button>
-                <button @click="save" class="btn btn-primary">Abo Speichern</button>
+                <button @click="$emit('test', editedSub)" class="btn btn-secondary" data-tour="editor-test">Abo prüfen (Dry Run)</button>
+                <button @click="save" class="btn btn-primary" data-tour="editor-save">Abo Speichern</button>
             </footer>
         </div>
     </div>
