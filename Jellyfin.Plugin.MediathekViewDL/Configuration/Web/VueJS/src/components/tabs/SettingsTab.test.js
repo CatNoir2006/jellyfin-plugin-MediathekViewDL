@@ -7,6 +7,8 @@ const pickerState = vi.hoisted(() => {
     globalThis.window.Dashboard = {
         alert: () => {},
         confirm: () => {},
+        showLoadingMsg: () => {},
+        hideLoadingMsg: () => {},
         DirectoryBrowser: class {
             show(options) {
                 state.lastHeader = options.header
@@ -39,10 +41,14 @@ vi.mock('../../utils/ApiService.js', () => ({
             SubscriptionDefaults: {}
         }),
         updatePluginConfig: vi.fn().mockResolvedValue({}),
-        notifyConfigChanged: vi.fn().mockResolvedValue({})
+        notifyConfigChanged: vi.fn().mockResolvedValue({}),
+        getLiveTvConfig: vi.fn().mockResolvedValue({ TunerHosts: [], ListingProviders: [] }),
+        addTunerHost: vi.fn().mockResolvedValue({}),
+        addListingProvider: vi.fn().mockResolvedValue({})
     }
 }))
 
+import ApiService from '../../utils/ApiService.js'
 import SettingsTab from './SettingsTab.vue'
 
 const findPathRow = (wrapper, labelText) => {
@@ -53,6 +59,7 @@ const findPathRow = (wrapper, labelText) => {
 
 describe('SettingsTab', () => {
     beforeEach(() => {
+        vi.clearAllMocks()
         pickerState.selectedPath = '/neuer/pfad'
         pickerState.lastHeader = null
         pickerState.closed = 0
@@ -96,6 +103,55 @@ describe('SettingsTab', () => {
 
         // Assert
         expect(input.element.value).toBe('/alt/serien')
+        wrapper.unmount()
+    })
+
+    it('LiveTv_ShouldShowConfiguredState_WhenZappIsAlreadyRegistered', async () => {
+        // Arrange
+        ApiService.getLiveTvConfig.mockResolvedValueOnce({ TunerHosts: [{ Type: 'zapp' }], ListingProviders: [{ Type: 'Zapp' }] })
+
+        // Act
+        const wrapper = mount(SettingsTab, { attachTo: document.body })
+        await flushPromises()
+
+        // Assert
+        const tuner = wrapper.find('[data-testid="livetv-tuner"]')
+        const guide = wrapper.find('[data-testid="livetv-guide"]')
+        expect(tuner.text()).toContain('eingerichtet')
+        expect(tuner.element.disabled).toBe(true)
+        expect(guide.text()).toContain('eingerichtet')
+        expect(guide.element.disabled).toBe(true)
+        wrapper.unmount()
+    })
+
+    it('SetupTuner_ShouldMarkOnlyTheTunerAsConfigured', async () => {
+        // Arrange
+        const wrapper = mount(SettingsTab, { attachTo: document.body })
+        await flushPromises()
+
+        // Act
+        await wrapper.find('[data-testid="livetv-tuner"]').trigger('click')
+        await flushPromises()
+
+        // Assert
+        expect(ApiService.addTunerHost).toHaveBeenCalledTimes(1)
+        expect(wrapper.find('[data-testid="livetv-tuner"]').element.disabled).toBe(true)
+        expect(wrapper.find('[data-testid="livetv-guide"]').element.disabled).toBe(false)
+        wrapper.unmount()
+    })
+
+    it('Save_ShouldReturnTrueAndEmitConfigSaved', async () => {
+        // Arrange
+        const wrapper = mount(SettingsTab, { attachTo: document.body })
+        await flushPromises()
+
+        // Act
+        const result = await wrapper.vm.save()
+
+        // Assert
+        expect(result).toBe(true)
+        expect(ApiService.updatePluginConfig).toHaveBeenCalledTimes(1)
+        expect(wrapper.emitted('config-saved')).toBeTruthy()
         wrapper.unmount()
     })
 })

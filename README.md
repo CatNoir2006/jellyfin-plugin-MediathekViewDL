@@ -10,7 +10,7 @@ Dieses Plugin integriert die [MediathekViewWeb-API](https://mediathekviewweb.de/
 
 *   [✨ Features](#-features)
 *   [🚀 Installation](#-installation)
-*   [🧙 Einrichtungs-Assistent](#-einrichtungs-assistent)
+*   [🧭 Einrichtungs-Tour](#-einrichtungs-tour)
 *   [⚙️ Konfiguration & Nutzung](#-konfiguration--nutzung)
     *   [Manuelle Suche](#-manuelle-suche)
     *   [Allgemeine Einstellungen](#-allgemeine-einstellungen)
@@ -83,19 +83,15 @@ https://raw.githubusercontent.com/CatNoir2006/jellyfin-plugin-manifest/main/mani
 
 ---
 
-## 🧙 Einrichtungs-Assistent
+## 🧭 Einrichtungs-Tour
 
-Bei einer **Neuinstallation** öffnet sich nach dem ersten Aufruf der Konfigurationsseite automatisch ein Einrichtungs-Assistent, der Sie in sieben kurzen Schritten durch die wichtigsten Einstellungen führt:
+Bei einer **Neuinstallation** startet beim ersten Aufruf der Konfigurationsseite automatisch eine geführte Tour. Sie arbeitet direkt in der normalen Oberfläche statt in einem eigenen Fenster: Sie wechselt in den passenden Tab, klappt den richtigen Einstellungs-Abschnitt auf, hebt das jeweilige Feld hervor und erklärt es in einer Sprechblase. Die hervorgehobenen Felder können Sie dabei gleich ausfüllen.
 
-1. **Willkommen** – Kurze Einführung in das Plugin.
-2. **Standard-Pfade** – Legen Sie fest, wo Serien, Filme und ggf. temporäre Downloads gespeichert werden.
-3. **Speicher sparen** – Wählen Sie, ob neue Abos standardmäßig als `.strm`-Streamlinks statt als kompletter Videodatei gespeichert werden sollen (spart Speicher, benötigt aber Internet beim Abspielen).
-4. **Live-TV (optional)** – Fügt den Zapp Tuner und/oder den Zapp Guide-Provider zur Jellyfin-Live-TV-Verwaltung hinzu.
-5. **Erstes Abo (optional)** – Legt direkt ein erstes Abonnement mit Sender und Suchbegriff an.
-6. **Tab-Tour** – Erklärt die fünf Tabs der Konfigurationsseite (Suche, Einstellungen, Abos, Downloads, Logs).
-7. **Fertig** – Speichert den Status und schließt den Assistenten.
+1. **Einstellungen** – Standard-Pfade für Abos und manuelle Downloads, optionaler Zwischenspeicher, `.strm`-Streamlinks als Standard für neue Abos, Untertitel und Live-TV (Zapp Tuner und Guide-Provider). Mit **Speichern & weiter** werden die Einstellungen gespeichert.
+2. **Erstes Abo** – Öffnet den echten Abo-Editor und erklärt Name, Suchanfragen, Speicherort, den Dry Run und das Speichern. Dieser Teil lässt sich überspringen.
+3. **Rundgang** – Kurzer Blick auf die Abo-Liste, die Suche, die Downloads und die Logs.
 
-Den Assistenten können Sie jederzeit über die Schaltfläche **🧙 Einrichtungs-Assistent** im Kopfbereich der Konfigurationsseite erneut starten – auch nachdem Sie ihn bereits abgeschlossen oder übersprungen haben. Der Status wird in der Plugin-Konfiguration (`WizardCompleted`) gespeichert.
+Die Tour lässt sich jederzeit beenden und über die Schaltfläche **🧭 Einrichtungs-Tour** im Kopfbereich der Konfigurationsseite erneut starten. Ob sie schon gelaufen ist, steht in der Plugin-Konfiguration (`WizardCompleted`).
 
 ---
 

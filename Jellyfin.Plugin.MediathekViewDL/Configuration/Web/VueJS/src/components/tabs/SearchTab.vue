@@ -296,7 +296,7 @@ function closeAdvancedDownloadDialog() {
 <template>
     <div class="card">
         <h2>Suche</h2>
-        <form @submit.prevent="performSearch" class="search-form">
+        <form @submit.prevent="performSearch" class="search-form" data-tour="search-form">
             <div class="search-grid">
                 <div class="field">
                     <label>Titel</label>
