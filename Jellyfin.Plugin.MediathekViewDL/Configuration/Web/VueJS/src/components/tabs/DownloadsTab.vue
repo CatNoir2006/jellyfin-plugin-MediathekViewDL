@@ -162,7 +162,7 @@ onUnmounted(() => {
 <template>
   <div class="downloads-tab">
     <!-- Active Downloads -->
-    <section class="card active-downloads-section">
+    <section class="card active-downloads-section" data-tour="downloads-active">
       <div class="header-row">
         <h2>Aktive Downloads</h2>
         <div class="header-actions">

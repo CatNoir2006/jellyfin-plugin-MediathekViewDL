@@ -49,6 +49,7 @@ EnableEfDesign=true dotnet tool run dotnet-ef migrations add <Name> --project Je
 - **Config:** `Configuration/PluginConfiguration.cs` — uses grouped settings classes (`SearchSettings`, `DownloadSettings`, etc.)
 - **Database:** EF Core SQLite via `MediathekViewDlDbContext`
 - **Vue.js UI:** `Configuration/Web/VueJS/` — compiled output is an embedded resource (gitignored), built as Vite library with CSS injected inline
+- **Setup tour:** `components/GuidedTour.vue` + `utils/TourSteps.js` walk through the real page instead of a separate form. Steps reference elements via `data-tour="…"` (and settings sections via `data-tour-section="…"`), so keep those attributes when restructuring the UI. `PluginConfig.vue` passes the tour its actions (`tourContext`) and reports user actions with `tourRef.notify(...)`. The tour sits at z-index 10002: above the subscription editor (9999), below the test results modal (10010) and Jellyfin's dialogs. Completion is still stored as `WizardCompleted`.
 
 ## Code Style
 
