@@ -64,6 +64,8 @@ watch(() => props.subscription, (newVal) => {
         copy.Download.SelectionOrder = copy.Download.SelectionOrder || 'HighestToLowest'
         copy.Download.StrictResolution = copy.Download.StrictResolution ?? false
         copy.Download.SkipVideoQualityProbing = copy.Download.SkipVideoQualityProbing ?? true
+        copy.Download.SelectedAudioLanguages = copy.Download.SelectedAudioLanguages ?? ''
+        copy.Accessibility.AllowClearLanguage = copy.Accessibility.AllowClearLanguage ?? false
         copy.Metadata.TitleRemovals = copy.Metadata.TitleRemovals ?? ''
         copy.Metadata.ThreeDigitEpisodeNumbers = copy.Metadata.ThreeDigitEpisodeNumbers ?? false
         copy.Metadata.FileNameSuffix = copy.Metadata.FileNameSuffix ?? ''
@@ -282,6 +284,11 @@ function updateDate(target, field, value) {
                             <p class="field-desc">Wenn aktiviert, wird das vollständige Video heruntergeladen, auch wenn es eine andere Audiosprache als Deutsch enthält. Andernfalls wird nur die Audiospur dieser Sprache extrahiert.</p>
                         </div>
                     </div>
+                    <div class="field">
+                        <label>Nur diese Sprachen laden</label>
+                        <input v-model="editedSub.Download.SelectedAudioLanguages" type="text" class="field-input" placeholder="z.B. deu, eng">
+                        <p class="field-desc">ISO-Codes mit Komma getrennt (<code>deu</code>, <code>eng</code>, <code>fra</code> …; <code>de</code>/<code>en</code> gehen auch). Fassungen in anderen Sprachen werden übersprungen – auch deutsche, wenn <code>deu</code> fehlt. Leer: alle Sprachen.</p>
+                    </div>
                     <div class="checkbox-field">
                         <label>
                             <input v-model="editedSub.Download.AlwaysCreateSubfolder" type="checkbox"> Unterordner für dieses Abo erstellen
@@ -444,6 +451,12 @@ function updateDate(target, field, value) {
                             <input v-model="editedSub.Accessibility.AllowSignLanguage" type="checkbox"> Versionen mit Gebärdensprache herunterladen
                         </label>
                         <p class="field-desc">Lädt auch Inhalte mit Gebärdensprache herunter. (sofern verfügbar).</p>
+                    </div>
+                    <div class="checkbox-field">
+                        <label>
+                            <input v-model="editedSub.Accessibility.AllowClearLanguage" type="checkbox"> Versionen in klarer Sprache herunterladen
+                        </label>
+                        <p class="field-desc">Lädt auch Fassungen in klarer Sprache – wie die Audiodeskription als zusätzliche Tonspur (<code>Titel [KS].deu.mka</code>).</p>
                     </div>
                 </div>
             </div>

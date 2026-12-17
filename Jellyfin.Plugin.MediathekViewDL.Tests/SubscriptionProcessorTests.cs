@@ -79,6 +79,43 @@ namespace Jellyfin.Plugin.MediathekViewDL.Tests
                 ffmpegServiceMock.Object);
         }
 
+        [Theory]
+        [InlineData("eng", false, null, false)] // not in "deu"
+        [InlineData("deu", true, null, false)] // plain language, switch off
+        [InlineData("deu", true, true, true)] // plain language, switch on
+        [InlineData("deu", false, null, true)]
+        public async Task GetJobsForSubscriptionAsync_ShouldHonourLanguageListAndPlainLanguageSwitch(string language, bool clearLanguage, bool? allowClearLanguage, bool expectedJob)
+        {
+            // Arrange
+            var subscription = new Subscription
+            {
+                Name = "TestSub",
+                Download = new DownloadSettings { SelectedAudioLanguages = "deu" },
+                Accessibility = new AccessibilitySettings { AllowClearLanguage = allowClearLanguage ?? false }
+            };
+            var item = new ResultItem { Id = "123", Title = "Folge", UrlVideo = "http://test.com/video.mp4" };
+            var resultChannels = new ResultChannels
+            {
+                Results = new Collection<ResultItem> { item },
+                QueryInfo = new QueryInfo { TotalResults = 1 }
+            };
+            _apiClientMock
+                .Setup(x => x.SearchAsync(It.IsAny<ApiQueryDto>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(resultChannels.ToDto(new ApiQueryDto(), false));
+            _videoParserMock
+                .Setup(x => x.ParseVideoInfo(It.IsAny<string>(), It.IsAny<string>()))
+                .Returns(new VideoInfo { Title = "Folge", Language = language, HasClearLanguage = clearLanguage });
+            _fileNameBuilderServiceMock
+                .Setup(x => x.GenerateDownloadPaths(It.IsAny<VideoInfo>(), It.IsAny<Subscription>(), It.IsAny<DownloadContext>(), It.IsAny<FileType?>()))
+                .Returns(new DownloadPaths { DirectoryPath = "/tmp", MainFilePath = "/tmp/video.mkv" });
+
+            // Act
+            var jobs = await _processor.GetJobsForSubscriptionAsync(subscription, false, CancellationToken.None);
+
+            // Assert
+            Assert.Equal(expectedJob ? 1 : 0, jobs.Count);
+        }
+
         [Fact]
         public async Task GetJobsForSubscriptionAsync_ShouldRemoveTitlePartsFromNfoTitleOnly()
         {

@@ -408,6 +408,18 @@ public class SubscriptionProcessor : ISubscriptionProcessor
             return false;
         }
 
+        if (!subscription.Accessibility.AllowClearLanguage && tempVideoInfo.HasClearLanguage)
+        {
+            _logger.LogDebug("Skipping item '{Title}' due to plain language (klare Sprache) and subscription preference.", item.Title);
+            return false;
+        }
+
+        if (!AudioLanguageList.Allows(subscription.Download.SelectedAudioLanguages, tempVideoInfo.Language))
+        {
+            _logger.LogDebug("Skipping item '{Title}': its language '{Language}' is not one the subscription keeps.", item.Title, tempVideoInfo.Language);
+            return false;
+        }
+
         if (subscription.Series.EnforceSeriesParsing && !tempVideoInfo.IsShow && !subscription.Series.TreatNonEpisodesAsExtras)
         {
             _logger.LogDebug("Skipping item '{Title}' due to EnforceSeriesParsing and parsing result.", item.Title);

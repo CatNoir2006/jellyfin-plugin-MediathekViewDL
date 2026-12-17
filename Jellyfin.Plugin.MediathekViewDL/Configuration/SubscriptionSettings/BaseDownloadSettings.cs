@@ -17,6 +17,13 @@ public record BaseDownloadSettings
     public bool DownloadFullVideoForSecondaryAudio { get; init; }
 
     /// <summary>
+    /// Gets the languages whose versions are downloaded, e.g. "deu, eng" (ISO 639-2; "de"/"en" work
+    /// too). Versions in other languages are skipped - also German ones when "deu" is not listed.
+    /// Empty: every language.
+    /// </summary>
+    public string? SelectedAudioLanguages { get; init; }
+
+    /// <summary>
     /// Gets the minimum desired video height in pixels, or <see langword="null"/> for no limit.
     /// Streams below this height are skipped.
     /// </summary>
