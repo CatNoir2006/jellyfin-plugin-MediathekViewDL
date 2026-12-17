@@ -176,8 +176,23 @@ public class SubscriptionProcessor : ISubscriptionProcessor
             }
         }
 
-        await foreach (var item in QueryApiAsync(subscription, cancellationToken: cancellationToken).ConfigureAwait(false))
+        // Collected up front: whether an item is a burned-in duplicate depends on the other results.
+        var results = new List<ResultItemDto>();
+        await foreach (var result in QueryApiAsync(subscription, cancellationToken: cancellationToken).ConfigureAwait(false))
         {
+            results.Add(result);
+        }
+
+        var burnedInDuplicates = BurnedInSubtitleVariants.FindDuplicates(results);
+
+        foreach (var item in results)
+        {
+            if (burnedInDuplicates.Contains(item))
+            {
+                _logger.LogDebug("Skipping '{Title}' (ID: {Id}): the same version without burned-in subtitles is listed too.", item.Title, item.Id);
+                continue;
+            }
+
             if (honorHistory && !subscription.IgnoreHistory && await IsInDownloadCache(item, subscription.Id).ConfigureAwait(false))
             {
                 _logger.LogDebug("Skipping item '{Title}' (ID: {Id}) as it was already processed for subscription '{SubscriptionName}'.", item.Title, item.Id, subscription.Name);
@@ -188,6 +203,22 @@ public class SubscriptionProcessor : ISubscriptionProcessor
             if (tempVideoInfo != null && subscription.Metadata.KeepOriginalTitle)
             {
                 tempVideoInfo.Title = item.Title;
+            }
+
+            // MediathekView drops the season from arte's series titles ("... - (1/8)" for every
+            // season); arte's page URL still has it ("...-staffel-3-1-8/"). Without it all seasons of
+            // an episode were written to the same file.
+            if (tempVideoInfo is { HasSeasonEpisodeNumbering: false }
+                && ArteEpisodeUrl.TryParse(item.WebsiteUrl, out var arteSeason, out var arteEpisode))
+            {
+                tempVideoInfo.SeasonNumber = arteSeason;
+                tempVideoInfo.EpisodeNumber = arteEpisode;
+                tempVideoInfo.AbsoluteEpisodeNumber = null;
+                tempVideoInfo.IsShow = true;
+                if (!subscription.Metadata.KeepOriginalTitle)
+                {
+                    tempVideoInfo.Title = ArteEpisodeUrl.RemoveEpisodeCounter(tempVideoInfo.Title);
+                }
             }
 
             SetOvLanguageIfSet(subscription, tempVideoInfo);
@@ -371,6 +402,18 @@ public class SubscriptionProcessor : ISubscriptionProcessor
     }
 
     /// <summary>
+    /// Tells whether an item was broadcast on one of the selected weekdays, German local time.
+    /// </summary>
+    /// <param name="item">The item.</param>
+    /// <param name="weekdays">The selected weekdays; null or empty means every day.</param>
+    /// <returns>True when the item passes.</returns>
+    internal static bool IsOnSelectedWeekday(ResultItemDto item, IReadOnlyCollection<DayOfWeek>? weekdays)
+    {
+        return weekdays is not { Count: > 0 }
+            || weekdays.Contains(BroadcastTime.ToGermanTime(item.Timestamp).DayOfWeek);
+    }
+
+    /// <summary>
     /// Applies filtering rules to determine if the item should be processed.
     /// </summary>
     /// <returns>True if the item passes all filters; otherwise, false.</returns>
@@ -379,6 +422,12 @@ public class SubscriptionProcessor : ISubscriptionProcessor
         if (tempVideoInfo == null)
         {
             _logger.LogDebug("Skipping item '{Title}' due to video info parsing failure.", item.Title);
+            return false;
+        }
+
+        if (!IsOnSelectedWeekday(item, subscription.Search.BroadcastWeekdays))
+        {
+            _logger.LogDebug("Skipping item '{Title}': it was not broadcast on one of the selected weekdays.", item.Title);
             return false;
         }
 
