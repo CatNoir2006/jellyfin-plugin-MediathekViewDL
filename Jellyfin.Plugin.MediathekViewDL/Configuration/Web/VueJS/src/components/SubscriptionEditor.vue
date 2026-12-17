@@ -3,6 +3,17 @@ import {ref, watch} from 'vue'
 import { MS_PER_DAY_MINUS_ONE } from '../utils/Constants'
 import ApiService from '../utils/ApiService'
 
+// Day names as the server stores them (System.DayOfWeek), shown Monday first.
+const WEEKDAYS = [
+    { value: 'Monday', label: 'Mo' },
+    { value: 'Tuesday', label: 'Di' },
+    { value: 'Wednesday', label: 'Mi' },
+    { value: 'Thursday', label: 'Do' },
+    { value: 'Friday', label: 'Fr' },
+    { value: 'Saturday', label: 'Sa' },
+    { value: 'Sunday', label: 'So' }
+]
+
 const props = defineProps({
     subscription: {
         type: Object,
@@ -64,6 +75,7 @@ watch(() => props.subscription, (newVal) => {
         copy.Download.SelectionOrder = copy.Download.SelectionOrder || 'HighestToLowest'
         copy.Download.StrictResolution = copy.Download.StrictResolution ?? false
         copy.Download.SkipVideoQualityProbing = copy.Download.SkipVideoQualityProbing ?? true
+        copy.Search.BroadcastWeekdays = copy.Search.BroadcastWeekdays ?? []
         editedSub.value = copy
         // Reset active tab when a new subscription is opened
         activeTab.value = 'basic'
@@ -250,6 +262,15 @@ function updateDate(target, field, value) {
                             <label>Max. Sendedatum</label>
                             <input :value="formatDate(editedSub.Search.MaxBroadcastDate)" @input="updateDate(editedSub.Search, 'MaxBroadcastDate', $event.target.value)" type="date" class="field-input">
                         </div>
+                    </div>
+                    <div class="field">
+                        <label>Nur an diesen Wochentagen gesendet</label>
+                        <div class="weekday-options">
+                            <label v-for="day in WEEKDAYS" :key="day.value" class="weekday-option">
+                                <input v-model="editedSub.Search.BroadcastWeekdays" type="checkbox" :value="day.value"> {{ day.label }}
+                            </label>
+                        </div>
+                        <p class="field-desc">Lädt nur Sendungen, die an einem der gewählten Tage gesendet wurden (deutsche Zeit) – z.B. Mo–Fr für tägliche Sendungen, deren Wochenend-Termine Wiederholungen sind. Keiner gewählt: alle Tage.</p>
                     </div>
                 </div>
 
@@ -574,5 +595,16 @@ function updateDate(target, field, value) {
 .btn-danger {
     background: #ef4444;
     border-color: #ef4444;
+}
+.weekday-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75em;
+}
+
+.weekday-option {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25em;
 }
 </style>

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.ObjectModel;
 
 namespace Jellyfin.Plugin.MediathekViewDL.Configuration.SubscriptionSettings;
 
@@ -26,4 +27,10 @@ public record BaseSearchSettings
     /// Gets the maximum broadcast date for search results.
     /// </summary>
     public DateTimeOffset? MaxBroadcastDate { get; init; }
+
+    /// <summary>
+    /// Gets the weekdays (German local time) whose broadcasts are downloaded, e.g. Monday to Friday
+    /// for a daily show whose weekend airings are repeats. Empty or null: every day.
+    /// </summary>
+    public Collection<DayOfWeek> BroadcastWeekdays { get; init; } = new();
 }
