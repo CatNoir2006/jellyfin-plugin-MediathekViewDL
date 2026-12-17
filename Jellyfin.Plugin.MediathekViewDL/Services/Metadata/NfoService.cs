@@ -78,6 +78,15 @@ public class NfoService : INfoService
                 // ignored
             }
 
+            // Broadcast date: Jellyfin shows it as the episode's air date and sorts by it. The
+            // timestamp is UTC; the date is taken in German time, so a programme shortly after
+            // midnight does not get the previous day.
+            if (item is { AirDate: not null, IsEpisode: true })
+            {
+                var airTime = BroadcastTime.ToGermanTime(new DateTimeOffset(DateTime.SpecifyKind(item.AirDate.Value, DateTimeKind.Utc)));
+                root.Add(new XElement("aired", airTime.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)));
+            }
+
             // Studio / Channel
             if (!string.IsNullOrWhiteSpace(item.Studio))
             {
