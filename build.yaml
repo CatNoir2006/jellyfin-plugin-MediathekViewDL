@@ -11,6 +11,7 @@ description: >
   Es können Abos anglegt werden um z.B. Serien automatisch herunterzuladen.
 category: "General"
 owner: "CatNoir2006"
+imageUrl: "https://raw.githubusercontent.com/CatNoir2006/jellyfin-plugin-MediathekViewDL/master/Images/mediathekviewdl.png"
 artifacts:
 - "Jellyfin.Plugin.MediathekViewDL.dll"
 - "FuzzySharp.dll"

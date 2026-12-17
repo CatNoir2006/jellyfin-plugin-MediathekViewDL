@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#4c1d95"/></linearGradient></defs>
+  <rect width="1280" height="720" fill="url(#g)"/>
+  <g transform="translate(640 0) scale(0.8) translate(-360 -40)">
+    <g stroke="#2e1065" stroke-width="18" stroke-linecap="round"><path d="M330 220 L265 110"/><path d="M370 220 L440 120"/></g>
+    <rect x="160" y="215" width="400" height="300" rx="48" fill="#2e1065"/>
+    <rect x="195" y="250" width="270" height="230" rx="34" fill="#fef3c7"/>
+    <circle cx="512" cy="300" r="20" fill="#f59e0b"/><circle cx="512" cy="370" r="20" fill="#f59e0b"/>
+    <g fill="none" stroke="#2e1065" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"><path d="M330 290 v120"/><path d="M285 370 l45 45 l45 -45"/></g>
+    <rect x="215" y="515" width="50" height="40" rx="10" fill="#2e1065"/><rect x="455" y="515" width="50" height="40" rx="10" fill="#2e1065"/>
+  </g>
+  <text x="640" y="590" text-anchor="middle" font-family="Noto Sans" font-weight="800" font-size="112" fill="#fff">MediathekView<tspan fill="#fcd34d">DL</tspan></text>
+</svg>
