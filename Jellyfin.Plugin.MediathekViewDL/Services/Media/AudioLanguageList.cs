@@ -5,7 +5,7 @@ using System.Linq;
 namespace Jellyfin.Plugin.MediathekViewDL.Services.Media;
 
 /// <summary>
-/// A subscription's list of wanted languages, e.g. "deu, eng". The plugin names languages with
+/// A subscription's list of wanted languages, e.g. ["deu", "eng"]. The plugin names languages with
 /// three-letter ISO 639-2 codes ("deu", "eng"); common two-letter and bibliographic spellings
 /// ("de", "en", "ger", "fre") are accepted and mapped to them.
 /// </summary>
@@ -41,24 +41,6 @@ public static class AudioLanguageList
     };
 
     /// <summary>
-    /// Reads a configured list ("deu, eng" or one per line).
-    /// </summary>
-    /// <param name="configured">The configured text.</param>
-    /// <returns>The normalized codes; empty when nothing is configured.</returns>
-    public static IReadOnlySet<string> Parse(string? configured)
-    {
-        if (string.IsNullOrWhiteSpace(configured))
-        {
-            return new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        }
-
-        return configured
-            .Split([',', ';', ' ', '\n', '\r', '\t'], StringSplitOptions.RemoveEmptyEntries)
-            .Select(Normalize)
-            .ToHashSet(StringComparer.OrdinalIgnoreCase);
-    }
-
-    /// <summary>
     /// Maps a language code to the three-letter code the plugin uses.
     /// </summary>
     /// <param name="code">The code.</param>
@@ -75,9 +57,12 @@ public static class AudioLanguageList
     /// <param name="configured">The subscription's list; empty means every language.</param>
     /// <param name="language">The version's language ("und" when unknown).</param>
     /// <returns>True when the version is wanted.</returns>
-    public static bool Allows(string? configured, string? language)
+    public static bool Allows(IEnumerable<string>? configured, string? language)
     {
-        var wanted = Parse(configured);
+        var wanted = (configured ?? [])
+            .Where(code => !string.IsNullOrWhiteSpace(code))
+            .Select(Normalize)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
         return wanted.Count == 0 || wanted.Contains(Normalize(string.IsNullOrWhiteSpace(language) ? "und" : language));
     }
 }

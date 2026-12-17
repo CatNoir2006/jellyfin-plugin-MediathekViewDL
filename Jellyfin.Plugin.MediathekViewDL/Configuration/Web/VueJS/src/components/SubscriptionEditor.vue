@@ -2,6 +2,7 @@
 import {ref, watch} from 'vue'
 import { MS_PER_DAY_MINUS_ONE } from '../utils/Constants'
 import ApiService from '../utils/ApiService'
+import { splitLanguageCodes, joinLanguageCodes } from '../utils/LanguageCodes'
 
 const props = defineProps({
     subscription: {
@@ -14,6 +15,8 @@ const emit = defineEmits(['save', 'cancel'])
 
 const editedSub = ref(null)
 const activeTab = ref('basic')
+// Text of the language field; split into a list when saving
+const audioLanguagesText = ref('')
 
 // Download quality dropdown options (heights are stored as int on the backend).
 const heightOptions = [
@@ -64,7 +67,8 @@ watch(() => props.subscription, (newVal) => {
         copy.Download.SelectionOrder = copy.Download.SelectionOrder || 'HighestToLowest'
         copy.Download.StrictResolution = copy.Download.StrictResolution ?? false
         copy.Download.SkipVideoQualityProbing = copy.Download.SkipVideoQualityProbing ?? true
-        copy.Download.SelectedAudioLanguages = copy.Download.SelectedAudioLanguages ?? ''
+        copy.Download.SelectedAudioLanguages = splitLanguageCodes(joinLanguageCodes(copy.Download.SelectedAudioLanguages))
+        audioLanguagesText.value = joinLanguageCodes(copy.Download.SelectedAudioLanguages)
         copy.Accessibility.AllowClearLanguage = copy.Accessibility.AllowClearLanguage ?? false
         copy.Metadata.TitleRemovals = copy.Metadata.TitleRemovals ?? ''
         copy.Metadata.ThreeDigitEpisodeNumbers = copy.Metadata.ThreeDigitEpisodeNumbers ?? false
@@ -101,6 +105,7 @@ function toggleField(query, field) {
 }
 
 async function save() {
+    editedSub.value.Download.SelectedAudioLanguages = splitLanguageCodes(audioLanguagesText.value)
     emit('save', editedSub.value)
 }
 
@@ -286,7 +291,7 @@ function updateDate(target, field, value) {
                     </div>
                     <div class="field">
                         <label>Nur diese Sprachen laden</label>
-                        <input v-model="editedSub.Download.SelectedAudioLanguages" type="text" class="field-input" placeholder="z.B. deu, eng">
+                        <input v-model="audioLanguagesText" type="text" class="field-input" placeholder="z.B. deu, eng">
                         <p class="field-desc">ISO-Codes mit Komma getrennt (<code>deu</code>, <code>eng</code>, <code>fra</code> …; <code>de</code>/<code>en</code> gehen auch). Fassungen in anderen Sprachen werden übersprungen – auch deutsche, wenn <code>deu</code> fehlt. Leer: alle Sprachen.</p>
                     </div>
                     <div class="checkbox-field">

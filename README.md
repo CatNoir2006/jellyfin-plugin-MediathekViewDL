@@ -172,7 +172,7 @@ Das Herzstück des Plugins. Hier definieren Sie, was regelmäßig gesucht wird.
 | **Originalsprache (ISO)** | Setzt einen ISO-Sprachcode (z.B. 'eng'), wenn der Inhalt als Originalversion erkannt wird. |
 | **Streaming (.strm) verwenden** | Speichert keine Videodatei, sondern nur eine Textdatei, die auf den Online-Stream verweist. |
 | **Vollständiges Video für sek. Audio** | Lädt das komplette Video, auch wenn es eine andere Sprache als Deutsch hat (sonst nur Audio-Extrakt). (Nicht bei .strm). |
-| **Nur diese Sprachen laden** | ISO-Codes mit Komma getrennt (`deu, eng`; `de`/`en` gehen auch). Fassungen in anderen Sprachen werden übersprungen – auch deutsche, wenn `deu` fehlt. Leer: alle Sprachen. |
+| **Nur diese Sprachen laden** | ISO-Codes, getrennt mit Komma oder Leerzeichen (`deu, eng`; `de`/`en` gehen auch). Die Oberfläche speichert sie als Liste. Fassungen in anderen Sprachen werden übersprungen – auch deutsche, wenn `deu` fehlt. Leer: alle Sprachen. |
 | **Nicht-Episoden als Extras** | Behandelt Videos ohne Episodennummer als Bonusmaterial. |
 | ↳ **Trailer speichern** | Speichert Trailer. |
 | ↳ **Interviews speichern** | Speichert Interviews. |

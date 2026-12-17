@@ -90,7 +90,7 @@ namespace Jellyfin.Plugin.MediathekViewDL.Tests
             var subscription = new Subscription
             {
                 Name = "TestSub",
-                Download = new DownloadSettings { SelectedAudioLanguages = "deu" },
+                Download = new DownloadSettings { SelectedAudioLanguages = { "deu" } },
                 Accessibility = new AccessibilitySettings { AllowClearLanguage = allowClearLanguage ?? false }
             };
             var item = new ResultItem { Id = "123", Title = "Folge", UrlVideo = "http://test.com/video.mp4" };
