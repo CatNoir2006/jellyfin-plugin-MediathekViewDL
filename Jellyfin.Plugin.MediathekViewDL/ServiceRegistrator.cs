@@ -85,6 +85,9 @@ namespace Jellyfin.Plugin.MediathekViewDL
             serviceCollection.AddTransient<IDownloadHandler, StreamingUrlHandler>();
 
             serviceCollection.AddTransient<IDownloadManager, DownloadManager>();
+
+            // Reads HLS playlists before a download, so a live stream is not recorded without end.
+            serviceCollection.AddHttpClient<IHlsLiveStreamDetector, HlsLiveStreamDetector>();
             serviceCollection.AddSingleton<IDownloadQueueManager, DownloadQueueManager>();
             serviceCollection.AddSingleton<IUrlValidationService, UrlValidationService>();
             serviceCollection.AddTransient<INfoService, NfoService>();

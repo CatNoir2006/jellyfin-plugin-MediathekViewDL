@@ -4,7 +4,9 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Clients;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Handlers;
+using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Helpers;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Models;
 using Jellyfin.Plugin.MediathekViewDL.Services.Library;
 using Jellyfin.Plugin.MediathekViewDL.Services.Metadata;
@@ -21,6 +23,7 @@ public class DownloadManager : IDownloadManager
     private readonly INfoService _nfoService;
     private readonly IEnumerable<IDownloadHandler> _downloadHandlers;
     private readonly IUrlValidationService _urlValidationService;
+    private readonly IHlsLiveStreamDetector _liveStreamDetector;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="DownloadManager"/> class.
@@ -29,16 +32,19 @@ public class DownloadManager : IDownloadManager
     /// <param name="nfoService">The NFO service.</param>
     /// <param name="downloadHandlers">The download handlers.</param>
     /// <param name="urlValidationService">The URL validation service.</param>
+    /// <param name="liveStreamDetector">Tells HLS recordings apart from live streams.</param>
     public DownloadManager(
         ILogger<DownloadManager> logger,
         INfoService nfoService,
         IEnumerable<IDownloadHandler> downloadHandlers,
-        IUrlValidationService urlValidationService)
+        IUrlValidationService urlValidationService,
+        IHlsLiveStreamDetector liveStreamDetector)
     {
         _logger = logger;
         _nfoService = nfoService;
         _downloadHandlers = downloadHandlers;
         _urlValidationService = urlValidationService;
+        _liveStreamDetector = liveStreamDetector;
     }
 
     /// <summary>
@@ -73,7 +79,8 @@ public class DownloadManager : IDownloadManager
 
             try
             {
-                bool isValidUrl = await _urlValidationService.ValidateUrlAsync(item.SourceUrl, cancellationToken).ConfigureAwait(false);
+                bool isValidUrl = await _urlValidationService.ValidateUrlAsync(item.SourceUrl, cancellationToken).ConfigureAwait(false)
+                    || await TryZdfMirrorAsync(item, cancellationToken).ConfigureAwait(false);
                 if (!isValidUrl)
                 {
                     _logger.LogError("Invalid URL: {Url}", item.SourceUrl);
@@ -100,6 +107,26 @@ public class DownloadManager : IDownloadManager
                     ErrorMessage = $"URL-Validierung fehlgeschlagen: {ex.Message}"
                 });
                 continue;
+            }
+
+            // An announced programme can still point at the broadcaster's live stream: ffmpeg would
+            // record it without end and block every job queued behind it. Skipped for now - the next
+            // subscription run tries again, by then the recording is usually listed.
+            if (await IsLiveStreamAsync(item, cancellationToken).ConfigureAwait(false))
+            {
+                _logger.LogInformation(
+                    "'{Url}' for '{Title}' is a live stream, not a recording - skipping it for now. The next subscription run will try again.",
+                    item.SourceUrl,
+                    job.Title);
+                overallSuccess = false;
+                itemResults.Add(new DownloadItemResult
+                {
+                    DestinationPath = item.DestinationPath,
+                    JobType = item.JobType,
+                    Success = false,
+                    ErrorMessage = "Livestream statt Aufzeichnung - übersprungen, wird beim nächsten Abo-Lauf erneut versucht."
+                });
+                break;
             }
 
             var directory = Path.GetDirectoryName(item.DestinationPath);
@@ -166,5 +193,48 @@ public class DownloadManager : IDownloadManager
             Success = overallSuccess,
             ItemResults = itemResults
         };
+    }
+
+    /// <summary>
+    /// ZDF serves the same files from two hosts (rodlzdf and nrodlzdf). When a file is missing on
+    /// one, the same path on the other is tried before the job fails.
+    /// </summary>
+    /// <param name="item">The item; its <see cref="DownloadItem.SourceUrl"/> is switched to the other host when that one works.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>True when the other host has the file.</returns>
+    private async Task<bool> TryZdfMirrorAsync(DownloadItem item, CancellationToken cancellationToken)
+    {
+        if (!ZdfMirrorHost.TryGetMirrorUrl(item.SourceUrl, out var mirrorUrl) || mirrorUrl is null)
+        {
+            return false;
+        }
+
+        try
+        {
+            if (!await _urlValidationService.ValidateUrlAsync(mirrorUrl, cancellationToken).ConfigureAwait(false))
+            {
+                return false;
+            }
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
+        {
+            _logger.LogDebug(ex, "Could not check ZDF's other server for '{Url}'.", mirrorUrl);
+            return false;
+        }
+
+        _logger.LogInformation("'{Url}' is gone, but ZDF's other server still has the same file - using '{MirrorUrl}'.", item.SourceUrl, mirrorUrl);
+        item.SourceUrl = mirrorUrl;
+        return true;
+    }
+
+    /// <summary>
+    /// Checks whether an item that runs through ffmpeg points at a live stream (an HLS playlist
+    /// without end). Subtitles and .strm files are plain, short requests and are not checked.
+    /// </summary>
+    private Task<bool> IsLiveStreamAsync(DownloadItem item, CancellationToken cancellationToken)
+    {
+        return item.JobType is DownloadType.FFmpegDownload or DownloadType.AudioExtraction
+            ? _liveStreamDetector.IsLiveStreamAsync(item.SourceUrl, cancellationToken)
+            : Task.FromResult(false);
     }
 }
