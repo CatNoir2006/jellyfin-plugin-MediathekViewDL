@@ -1,3 +1,5 @@
+using System.Collections.ObjectModel;
+
 namespace Jellyfin.Plugin.MediathekViewDL.Configuration.SubscriptionSettings;
 
 /// <summary>
@@ -15,6 +17,13 @@ public record BaseDownloadSettings
     /// If false, only the audio track will be extracted for secondary languages.
     /// </summary>
     public bool DownloadFullVideoForSecondaryAudio { get; init; }
+
+    /// <summary>
+    /// Gets the languages whose versions are downloaded, e.g. ["deu", "eng"] (ISO 639-2; "de"/"en" work
+    /// too). Versions in other languages are skipped - also German ones when "deu" is not listed.
+    /// Empty: every language.
+    /// </summary>
+    public Collection<string> SelectedAudioLanguages { get; init; } = new();
 
     /// <summary>
     /// Gets the minimum desired video height in pixels, or <see langword="null"/> for no limit.

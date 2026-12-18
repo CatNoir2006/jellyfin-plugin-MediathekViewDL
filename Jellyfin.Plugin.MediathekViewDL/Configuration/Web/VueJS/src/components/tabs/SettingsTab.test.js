@@ -154,4 +154,20 @@ describe('SettingsTab', () => {
         expect(wrapper.emitted('config-saved')).toBeTruthy()
         wrapper.unmount()
     })
+
+    it('Save_ShouldStoreTheClearLanguageDefault_WhenTicked', async () => {
+        // Arrange
+        const wrapper = mount(SettingsTab, { attachTo: document.body })
+        await flushPromises()
+        const checkbox = wrapper.findAll('.checkbox-field').find(f => f.text().includes('Klare Sprache erlauben')).find('input')
+
+        // Act
+        await checkbox.setValue(true)
+        await wrapper.vm.save()
+
+        // Assert
+        const saved = ApiService.updatePluginConfig.mock.calls[0][1]
+        expect(saved.SubscriptionDefaults.AccessibilitySettings.AllowClearLanguage).toBe(true)
+        wrapper.unmount()
+    })
 })

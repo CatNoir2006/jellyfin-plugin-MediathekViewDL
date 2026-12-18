@@ -2,6 +2,7 @@
 import {ref, watch} from 'vue'
 import { MS_PER_DAY_MINUS_ONE } from '../utils/Constants'
 import ApiService from '../utils/ApiService'
+import { splitLanguageCodes, joinLanguageCodes } from '../utils/LanguageCodes'
 
 // Day names as the server stores them (System.DayOfWeek), shown Monday first.
 const WEEKDAYS = [
@@ -25,6 +26,8 @@ const emit = defineEmits(['save', 'cancel'])
 
 const editedSub = ref(null)
 const activeTab = ref('basic')
+// Text of the language field; split into a list when saving
+const audioLanguagesText = ref('')
 
 // Download quality dropdown options (heights are stored as int on the backend).
 const heightOptions = [
@@ -75,6 +78,9 @@ watch(() => props.subscription, (newVal) => {
         copy.Download.SelectionOrder = copy.Download.SelectionOrder || 'HighestToLowest'
         copy.Download.StrictResolution = copy.Download.StrictResolution ?? false
         copy.Download.SkipVideoQualityProbing = copy.Download.SkipVideoQualityProbing ?? true
+        copy.Download.SelectedAudioLanguages = splitLanguageCodes(joinLanguageCodes(copy.Download.SelectedAudioLanguages))
+        audioLanguagesText.value = joinLanguageCodes(copy.Download.SelectedAudioLanguages)
+        copy.Accessibility.AllowClearLanguage = copy.Accessibility.AllowClearLanguage ?? false
         copy.Search.BroadcastWeekdays = copy.Search.BroadcastWeekdays ?? []
         copy.Metadata.TitleRemovals = copy.Metadata.TitleRemovals ?? ''
         copy.Metadata.ThreeDigitEpisodeNumbers = copy.Metadata.ThreeDigitEpisodeNumbers ?? false
@@ -111,6 +117,7 @@ function toggleField(query, field) {
 }
 
 async function save() {
+    editedSub.value.Download.SelectedAudioLanguages = splitLanguageCodes(audioLanguagesText.value)
     emit('save', editedSub.value)
 }
 
@@ -303,6 +310,11 @@ function updateDate(target, field, value) {
                             <p class="field-desc">Wenn aktiviert, wird das vollständige Video heruntergeladen, auch wenn es eine andere Audiosprache als Deutsch enthält. Andernfalls wird nur die Audiospur dieser Sprache extrahiert.</p>
                         </div>
                     </div>
+                    <div class="field">
+                        <label>Nur diese Sprachen laden</label>
+                        <input v-model="audioLanguagesText" type="text" class="field-input" placeholder="z.B. deu, eng">
+                        <p class="field-desc">ISO-Codes mit Komma getrennt (<code>deu</code>, <code>eng</code>, <code>fra</code> …; <code>de</code>/<code>en</code> gehen auch). Fassungen in anderen Sprachen werden übersprungen – auch deutsche, wenn <code>deu</code> fehlt. Originalfassungen ohne bekannte Sprache haben den Code <code>und</code>. Leer: alle Sprachen.</p>
+                    </div>
                     <div class="checkbox-field">
                         <label>
                             <input v-model="editedSub.Download.AlwaysCreateSubfolder" type="checkbox"> Unterordner für dieses Abo erstellen
@@ -465,6 +477,12 @@ function updateDate(target, field, value) {
                             <input v-model="editedSub.Accessibility.AllowSignLanguage" type="checkbox"> Versionen mit Gebärdensprache herunterladen
                         </label>
                         <p class="field-desc">Lädt auch Inhalte mit Gebärdensprache herunter. (sofern verfügbar).</p>
+                    </div>
+                    <div class="checkbox-field">
+                        <label>
+                            <input v-model="editedSub.Accessibility.AllowClearLanguage" type="checkbox"> Versionen in klarer Sprache herunterladen
+                        </label>
+                        <p class="field-desc">Lädt auch Fassungen in klarer Sprache – wie die Audiodeskription als zusätzliche Tonspur (<code>Titel [KS].deu.mka</code>).</p>
                     </div>
                 </div>
             </div>

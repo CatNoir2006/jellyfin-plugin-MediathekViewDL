@@ -157,6 +157,12 @@ public class FileNameBuilderService : IFileNameBuilderService
             {
                 fileNamePart += " [DGS]";
             }
+
+            // Without a marker, a plain-language version got the same name as the regular one.
+            if (videoInfo.HasClearLanguage)
+            {
+                fileNamePart += " [KS]";
+            }
         }
 
         if (videoInfo.Language != "deu" || targetType != FileType.Video)
@@ -315,7 +321,8 @@ public class FileNameBuilderService : IFileNameBuilderService
         }
 
         // Audiodesc. should alwas be Audioonly, SignLang must be Video because else its nonsense
-        if ((videoInfo is { Language: "deu", HasAudiodescription: false } or { HasSignLanguage: true }) || subscription.Download.DownloadFullVideoForSecondaryAudio)
+        // Plain language, like audio description, is a second soundtrack for the same picture.
+        if ((videoInfo is { Language: "deu", HasAudiodescription: false, HasClearLanguage: false } or { HasSignLanguage: true }) || subscription.Download.DownloadFullVideoForSecondaryAudio)
         {
             return FileType.Video;
         }

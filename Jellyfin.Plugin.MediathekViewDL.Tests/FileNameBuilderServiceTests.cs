@@ -145,6 +145,23 @@ namespace Jellyfin.Plugin.MediathekViewDL.Tests
         }
 
         [Fact]
+        public void GenerateDownloadPaths_ShouldStorePlainLanguageAsAMarkedAudioTrack()
+        {
+            // Arrange - without a marker it got the same name as the regular version.
+            var service = CreateServiceWithDownloadPath();
+            var subscription = new Subscription { Name = "Bares" };
+            var episode = CreateEpisode("Folge", 5);
+            episode.HasClearLanguage = true;
+
+            // Act
+            var paths = service.GenerateDownloadPaths(episode, subscription, DownloadContext.Subscription);
+
+            // Assert
+            Assert.Equal(FileType.Audio, paths.MainType);
+            Assert.Equal("S2026E05 - Folge [KS].deu.mka", Path.GetFileName(paths.MainFilePath));
+        }
+
+        [Fact]
         public void GenerateDownloadPaths_ShouldReturnValidPaths_ForSimpleVideo()
         {
             // Arrange

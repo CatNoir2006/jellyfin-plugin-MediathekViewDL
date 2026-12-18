@@ -21,7 +21,8 @@ export const SubscriptionFactory = {
       StrictResolution: defaults.DownloadSettings?.StrictResolution || false,
       SkipVideoQualityProbing: defaults.DownloadSettings?.SkipVideoQualityProbing ?? true,
       EnhancedDuplicateDetection: defaults.DownloadSettings?.EnhancedDuplicateDetection || false,
-      DownloadFullVideoForSecondaryAudio: defaults.DownloadSettings?.DownloadFullVideoForSecondaryAudio || false
+      DownloadFullVideoForSecondaryAudio: defaults.DownloadSettings?.DownloadFullVideoForSecondaryAudio || false,
+      SelectedAudioLanguages: []
     },
     Series: {
       EnforceSeriesParsing: defaults.SeriesSettings?.EnforceSeriesParsing || false,
@@ -44,7 +45,8 @@ export const SubscriptionFactory = {
     },
     Accessibility: {
       AllowAudioDescription: defaults.AccessibilitySettings?.AllowAudioDescription || false,
-      AllowSignLanguage: defaults.AccessibilitySettings?.AllowSignLanguage || false
+      AllowSignLanguage: defaults.AccessibilitySettings?.AllowSignLanguage || false,
+      AllowClearLanguage: defaults.AccessibilitySettings?.AllowClearLanguage || false
     }
   })
 };
