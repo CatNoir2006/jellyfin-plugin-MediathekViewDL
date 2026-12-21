@@ -28,6 +28,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Include="GoldenData\**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Jellyfin.Plugin.MediathekViewDL\Jellyfin.Plugin.MediathekViewDL.csproj" />
     <ProjectReference Include="..\MediathekView.Api\MediathekView.Api.csproj" />
   </ItemGroup>

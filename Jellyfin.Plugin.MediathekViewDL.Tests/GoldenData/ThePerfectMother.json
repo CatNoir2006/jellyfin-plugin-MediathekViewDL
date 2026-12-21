@@ -1,0 +1,76 @@
+{
+  "Description": "Two parts that share one season/episode number and only differ in the title.",
+  "Subscriptions": [
+    {
+      "Label": "Defaults, NFO",
+      "Subscription": {
+        "Name": "The Perfect Mother",
+        "Metadata": {
+          "CreateNfo": true
+        }
+      }
+    }
+  ],
+  "Entries": [
+    {
+      "channel": "ZDF",
+      "topic": "The Perfect Mother",
+      "title": "Der Anruf kommt in der Nacht (1) - Nach dem gleichnamigen Roman von Nina Darnton (S01/E01)",
+      "description": "Die Französin Hélène lebt seit 20 Jahren in Berlin und führt mit ihrem Mann M...",
+      "timestamp": 1743314400,
+      "duration": 3000,
+      "size": 1090519040,
+      "url_website": "https://www.zdf.de/video/serien/the-perfect-mother-102/der-anruf-kommt-in-der-nacht-1-nach-dem-gleichnamigen-roman-von-nina-darnton-100",
+      "url_subtitle": "https://utstreaming.zdf.de/mtt/zdf/25/04/250409_0215_sendung_tbm/5/F1033138_hoh_deu_The_Perfect_Mother_101_Anruf_in_der_Nacht_SDH_KF1.xml",
+      "url_video": "https://nrodlzdf-a.akamaihd.net/dach/zdf/25/04/250409_0215_sendung_tbm/1/250409_0215_sendung_tbm_a1a2_3360k_p36v17.mp4",
+      "url_video_low": "https://rodlzdf-a.akamaihd.net/dach/zdf/25/04/250409_0215_sendung_tbm/1/250409_0215_sendung_tbm_a1a2_808k_p11v17.mp4",
+      "url_video_hd": "https://nrodlzdf-a.akamaihd.net/dach/zdf/25/04/250409_0215_sendung_tbm/1/250409_0215_sendung_tbm_a1a2_6660k_p37v17.mp4",
+      "id": "gSmxNT192a4Z/R3sUR2xRXV8lDJeeMZySmuODkm5F5s="
+    },
+    {
+      "channel": "ZDF",
+      "topic": "The Perfect Mother",
+      "title": "Der Anruf kommt in der Nacht (1) - Nach dem gleichnamigen Roman von Nina Darnton (S01/E01) (Französisch)",
+      "description": "Die Französin Hélène lebt seit 20 Jahren in Berlin und führt mit ihrem Mann M...",
+      "timestamp": 1743314400,
+      "duration": 3000,
+      "size": 1090519040,
+      "url_website": "https://www.zdf.de/video/serien/the-perfect-mother-102/der-anruf-kommt-in-der-nacht-1-nach-dem-gleichnamigen-roman-von-nina-darnton-100",
+      "url_subtitle": "",
+      "url_video": "https://nrodlzdf-a.akamaihd.net/dach/zdf/25/04/250409_0215_sendung_tbm/1/250409_0215_sendung_tbm_a3a4_3360k_p36v17.mp4",
+      "url_video_low": "https://rodlzdf-a.akamaihd.net/dach/zdf/25/04/250409_0215_sendung_tbm/1/250409_0215_sendung_tbm_a3a4_808k_p11v17.mp4",
+      "url_video_hd": "https://nrodlzdf-a.akamaihd.net/dach/zdf/25/04/250409_0215_sendung_tbm/1/250409_0215_sendung_tbm_a3a4_6660k_p37v17.mp4",
+      "id": "nAnHD0YXDh00QPWLegKrqnf6czxdk26VTtJelji+SBc="
+    },
+    {
+      "channel": "ZDF",
+      "topic": "The Perfect Mother",
+      "title": "Der Anruf kommt in der Nacht (2) - Nach dem gleichnamigen Roman von Nina Darnton (S01/E01)",
+      "description": "Auf der Polizeiwache ändert Anya immer wieder ihre Version der Ereignisse. Si...",
+      "timestamp": 1743314400,
+      "duration": 2925,
+      "size": 1052770304,
+      "url_website": "https://www.zdf.de/video/serien/the-perfect-mother-102/der-anruf-kommt-in-der-nacht-2-nach-dem-gleichnamigen-roman-von-nina-darnton-100",
+      "url_subtitle": "https://utstreaming.zdf.de/mtt/zdf/25/04/250409_0305_sendung_tbm/5/F1033139_hoh_deu_The_Perfect_Mother_101_Anruf_in_der_Nacht_2_SDH_KF2.xml",
+      "url_video": "https://nrodlzdf-a.akamaihd.net/dach/zdf/25/04/250409_0305_sendung_tbm/1/250409_0305_sendung_tbm_a1a2_3360k_p36v17.mp4",
+      "url_video_low": "https://rodlzdf-a.akamaihd.net/dach/zdf/25/04/250409_0305_sendung_tbm/1/250409_0305_sendung_tbm_a1a2_808k_p11v17.mp4",
+      "url_video_hd": "https://nrodlzdf-a.akamaihd.net/dach/zdf/25/04/250409_0305_sendung_tbm/1/250409_0305_sendung_tbm_a1a2_6660k_p37v17.mp4",
+      "id": "qtdALEr4K+Wl7bDfQAEU2nHEP2vsU1TSiMDlcX/v1Js="
+    },
+    {
+      "channel": "ZDF",
+      "topic": "The Perfect Mother",
+      "title": "Der Anruf kommt in der Nacht (2) - Nach dem gleichnamigen Roman von Nina Darnton (S01/E01) (Audiodeskription)",
+      "description": "Auf der Polizeiwache ändert Anya immer wieder ihre Version der Ereignisse. Si...",
+      "timestamp": 1743314400,
+      "duration": 2925,
+      "size": 1052770304,
+      "url_website": "https://www.zdf.de/video/serien/the-perfect-mother-102/der-anruf-kommt-in-der-nacht-2-nach-dem-gleichnamigen-roman-von-nina-darnton-100",
+      "url_subtitle": "",
+      "url_video": "https://nrodlzdf-a.akamaihd.net/dach/zdf/25/04/250409_0305_sendung_tbm/1/250409_0305_sendung_tbm_a5a6_3360k_p36v17.mp4",
+      "url_video_low": "https://rodlzdf-a.akamaihd.net/dach/zdf/25/04/250409_0305_sendung_tbm/1/250409_0305_sendung_tbm_a5a6_808k_p11v17.mp4",
+      "url_video_hd": "https://nrodlzdf-a.akamaihd.net/dach/zdf/25/04/250409_0305_sendung_tbm/1/250409_0305_sendung_tbm_a5a6_6660k_p37v17.mp4",
+      "id": "Bq/3qrvruFctAO5+FAyfW79k44s0y2hZ8YpgM1cWPys="
+    }
+  ]
+}

@@ -1,0 +1,100 @@
+{
+  "Description": "One channel counts absolutely, the other one by season and episode.",
+  "Subscriptions": [
+    {
+      "Label": "Defaults, NFO",
+      "Subscription": {
+        "Name": "H2O - Plötzlich Meerjungfrau",
+        "Metadata": {
+          "CreateNfo": true
+        }
+      }
+    },
+    {
+      "Label": "Episodes only, no absolute numbers",
+      "Subscription": {
+        "Name": "H2O - Plötzlich Meerjungfrau",
+        "Accessibility": {
+          "AllowAudioDescription": true,
+          "AllowSignLanguage": true,
+          "AllowClearLanguage": true
+        },
+        "Series": {
+          "EnforceSeriesParsing": true
+        }
+      }
+    },
+    {
+      "Label": "Episodes only, absolute numbers allowed",
+      "Subscription": {
+        "Name": "H2O - Plötzlich Meerjungfrau",
+        "Series": {
+          "EnforceSeriesParsing": true,
+          "AllowAbsoluteEpisodeNumbering": true
+        }
+      }
+    }
+  ],
+  "Entries": [
+    {
+      "channel": "KiKA",
+      "topic": "H2O - Plötzlich Meerjungfrau",
+      "title": "1. Eine folgenschwere Bootstour",
+      "description": "Cleo, Emma und Rikki stranden während einer Bootstour auf Mako Island. Auf ih...",
+      "timestamp": 1796277600,
+      "duration": 1396,
+      "size": 343932928,
+      "url_website": "https://www.kika.de/h2o-ploetzlich-meerjungfrau/videos/eins-eine-folgenschwere-bootstour-100",
+      "url_subtitle": "https://www.kika.de/ackley/v1/videos/eins-eine-folgenschwere-bootstour-100/subtitle",
+      "url_video": "http://tvdlzdf-a.akamaihd.net/de/tivi/18/06/180613_folge_1_h2o/4/180613_folge_1_h2o_a1a2_2360k_p35v17.mp4",
+      "url_video_low": "https://nrodlzdf-a.akamaihd.net/de/tivi/18/06/180613_folge_1_h2o/4/180613_folge_1_h2o_a1a2_808k_p11v17.mp4",
+      "url_video_hd": "http://tvdlzdf-a.akamaihd.net/de/tivi/18/06/180613_folge_1_h2o/4/180613_folge_1_h2o_a1a2_3360k_p36v17.mp4",
+      "id": "ApT5+8R7ONWW3m1F3pB8LGhN1cBmsvC3LR7MuEzenoQ="
+    },
+    {
+      "channel": "KiKA",
+      "topic": "H2O - Plötzlich Meerjungfrau",
+      "title": "1. Eine folgenschwere Bootstour (Hörfassung)",
+      "description": "Cleo, Emma und Rikki stranden bei einer Bootstour auf Mako Island. Auf ihrer...",
+      "timestamp": 1780542000,
+      "duration": 1396,
+      "size": 343932928,
+      "url_website": "https://www.kika.de/h2o-ploetzlich-meerjungfrau/videos/audiodeskription/eine-folgenschwere-bootstour-als-hoerfilm-100",
+      "url_subtitle": "https://www.kika.de/_next-api/proxy/v1/videos/eine-folgenschwere-bootstour-als-hoerfilm-100/subtitle",
+      "url_video": "http://tvdlzdf-a.akamaihd.net/de/tivi/18/06/180613_folge_1_h2o/4/180613_folge_1_h2o_a3a4_2360k_p35v17.mp4",
+      "url_video_low": "https://nrodlzdf-a.akamaihd.net/de/tivi/18/06/180613_folge_1_h2o/4/180613_folge_1_h2o_a3a4_808k_p11v17.mp4",
+      "url_video_hd": "http://tvdlzdf-a.akamaihd.net/de/tivi/18/06/180613_folge_1_h2o/4/180613_folge_1_h2o_a3a4_3360k_p36v17.mp4",
+      "id": "/1QpWUZe/GGEUuAyEmWx/tXAZJMMsvJnUKoJQx63A4Y="
+    },
+    {
+      "channel": "ZDF-tivi",
+      "topic": "H2O - Plötzlich Meerjungfrau",
+      "title": "Eine folgenschwere Bootstour (S01/E01)",
+      "description": "Den drei Freundinnen Cleo, Emma und Rikki geht auf einer Bootstour das Benzin...",
+      "timestamp": 1192333500,
+      "duration": 1396,
+      "size": 486539264,
+      "url_website": "https://www.zdf.de/video/serien/h2o-ploetzlich-meerjungfrau-112/eine-folgenschwere-bootstour-102",
+      "url_subtitle": "https://utstreaming.zdf.de/mtt/tivi/18/06/180613_folge_1_h2o/6/F1039982_hoh_deu_H2O_Ploetzlich_Meerjungfrau_Eine_folgenschwere_Bootstour.xml",
+      "url_video": "https://nrodlzdf-a.akamaihd.net/de/tivi/18/06/180613_folge_1_h2o/4/180613_folge_1_h2o_a1a2_3360k_p36v17.mp4",
+      "url_video_low": "https://rodlzdf-a.akamaihd.net/de/tivi/18/06/180613_folge_1_h2o/4/180613_folge_1_h2o_a1a2_808k_p11v17.mp4",
+      "url_video_hd": "https://nrodlzdf-a.akamaihd.net/de/tivi/18/06/180613_folge_1_h2o/4/180613_folge_1_h2o_a1a2_6660k_p37v17.mp4",
+      "id": "B9Cow7efesVzm5Ddvm1qY9gXe2arCWb4Md3+t7nLctE="
+    },
+    {
+      "channel": "ZDF-tivi",
+      "topic": "H2O - Plötzlich Meerjungfrau",
+      "title": "Eine folgenschwere Bootstour (S01/E01) (Audiodeskription)",
+      "description": "Den drei Freundinnen Cleo, Emma und Rikki geht auf einer Bootstour das Benzin...",
+      "timestamp": 1192333500,
+      "duration": 1396,
+      "size": 486539264,
+      "url_website": "https://www.zdf.de/video/serien/h2o-ploetzlich-meerjungfrau-112/eine-folgenschwere-bootstour-102",
+      "url_subtitle": "",
+      "url_video": "https://nrodlzdf-a.akamaihd.net/de/tivi/18/06/180613_folge_1_h2o/4/180613_folge_1_h2o_a3a4_3360k_p36v17.mp4",
+      "url_video_low": "https://rodlzdf-a.akamaihd.net/de/tivi/18/06/180613_folge_1_h2o/4/180613_folge_1_h2o_a3a4_808k_p11v17.mp4",
+      "url_video_hd": "https://nrodlzdf-a.akamaihd.net/de/tivi/18/06/180613_folge_1_h2o/4/180613_folge_1_h2o_a3a4_6660k_p37v17.mp4",
+      "id": "2pdNQjZaADTfB0erSHzPmvgvYCqhIiVapYG+l0a8SJs="
+    }
+  ]
+}

@@ -1,0 +1,297 @@
+# The date is the only thing that tells the episodes apart.
+
+== Subscription 'Die Sendung mit der Maus': Defaults
+
+[KiKA] Die Sendung vom 06.12.2026
+  title:    Die Sendung vom 06.12.2026
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    show
+  FFmpegDownload: /abo/serien/Die Sendung mit der Maus/Die Sendung vom 06.12.2026.mkv
+    from url_video_hd
+  SubtitleDownload: /abo/serien/Die Sendung mit der Maus/Die Sendung vom 06.12.2026.deu.ttml
+    from url_subtitle
+  SubtitleDownload: /abo/serien/Die Sendung mit der Maus/Die Sendung vom 06.12.2026.deu.vtt
+    from https://www.kika.de/ackley/v1/videos/die-sendung-mit-der-maus-vom-zwoelfzweitausendsechsundzwanzig-118/webvtt
+
+[WDR] Die Sendung mit der Maus vom 06.12.2026
+  title:    vom 06.12.2026
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    show
+  FFmpegDownload: /abo/serien/Die Sendung mit der Maus/vom 06.12.2026.mkv
+    from url_video_hd
+  SubtitleDownload: /abo/serien/Die Sendung mit der Maus/vom 06.12.2026.deu.ttml
+    from url_subtitle
+  SubtitleDownload: /abo/serien/Die Sendung mit der Maus/vom 06.12.2026.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:d2828936c428b10b.vtt
+
+[WDR] Die Sendung mit der Maus vom 06.12.2026 (Audiodeskription)
+  skipped
+
+[WDR] Deine Sendung mit der Maus - Türen auf mit der Maus 2026 - Kleine Wunder
+  title:    Deine Sendung mit der Maus - Türen auf mit der Maus 2026 - Kleine Wunder
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    -
+  FFmpegDownload: /abo/filme/Deine Sendung mit der Maus - Türen auf mit der Maus 2026 - Kleine Wunder/Deine Sendung mit der Maus - Türen auf mit der Maus 2026 - Kleine Wunder.mkv
+    from url_video_hd
+  SubtitleDownload: /abo/filme/Deine Sendung mit der Maus - Türen auf mit der Maus 2026 - Kleine Wunder/Deine Sendung mit der Maus - Türen auf mit der Maus 2026 - Kleine Wunder.deu.ttml
+    from url_subtitle
+  SubtitleDownload: /abo/filme/Deine Sendung mit der Maus - Türen auf mit der Maus 2026 - Kleine Wunder/Deine Sendung mit der Maus - Türen auf mit der Maus 2026 - Kleine Wunder.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:5e1737b16a592f8e.vtt
+
+[WDR] Deine Sendung mit der Maus - Türen auf mit der Maus 2026 - Kleine Wunder (Audiodeskription)
+  skipped
+
+[WDR] Deine Sendung mit der Maus - Türen auf mit der Maus 2026 - Kleine Wunder (Gebärdensprache)
+  skipped
+
+[WDR] MausSpezial: Wie wird das höchste Windrad der Welt gebaut? (Langfassung)
+  title:    MausSpezial: Wie wird das höchste Windrad der Welt gebaut? (Langfassung)
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    -
+  FFmpegDownload: /abo/filme/MausSpezial_ Wie wird das höchste Windrad der Welt gebaut_ (Langfassung)/MausSpezial_ Wie wird das höchste Windrad der Welt gebaut_ (Langfassung).mkv
+    from url_video_hd
+  SubtitleDownload: /abo/filme/MausSpezial_ Wie wird das höchste Windrad der Welt gebaut_ (Langfassung)/MausSpezial_ Wie wird das höchste Windrad der Welt gebaut_ (Langfassung).deu.ttml
+    from url_subtitle
+  SubtitleDownload: /abo/filme/MausSpezial_ Wie wird das höchste Windrad der Welt gebaut_ (Langfassung)/MausSpezial_ Wie wird das höchste Windrad der Welt gebaut_ (Langfassung).deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:8377a12a6873de11.vtt
+
+== Subscription 'Die Sendung mit der Maus': Date appended, NFO
+
+[KiKA] Die Sendung vom 06.12.2026
+  title:    Die Sendung vom 06.12.2026 - 2026-12-06
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    show
+  FFmpegDownload: /abo/serien/Die Sendung mit der Maus/Die Sendung vom 06.12.2026 - 2026-12-06.mkv
+    from url_video_hd
+  SubtitleDownload: /abo/serien/Die Sendung mit der Maus/Die Sendung vom 06.12.2026 - 2026-12-06.deu.ttml
+    from url_subtitle
+  SubtitleDownload: /abo/serien/Die Sendung mit der Maus/Die Sendung vom 06.12.2026 - 2026-12-06.deu.vtt
+    from https://www.kika.de/ackley/v1/videos/die-sendung-mit-der-maus-vom-zwoelfzweitausendsechsundzwanzig-118/webvtt
+  nfo:      /abo/serien/Die Sendung mit der Maus/Die Sendung vom 06.12.2026 - 2026-12-06.nfo
+    title 'Die Sendung vom 06.12.2026 - 2026-12-06', show '', season -, episode -, aired 2026-12-06 10:30 UTC
+
+[WDR] Die Sendung mit der Maus vom 06.12.2026
+  title:    vom 06.12.2026 - 2026-12-06
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    show
+  FFmpegDownload: /abo/serien/Die Sendung mit der Maus/vom 06.12.2026 - 2026-12-06.mkv
+    from url_video_hd
+  SubtitleDownload: /abo/serien/Die Sendung mit der Maus/vom 06.12.2026 - 2026-12-06.deu.ttml
+    from url_subtitle
+  SubtitleDownload: /abo/serien/Die Sendung mit der Maus/vom 06.12.2026 - 2026-12-06.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:d2828936c428b10b.vtt
+  nfo:      /abo/serien/Die Sendung mit der Maus/vom 06.12.2026 - 2026-12-06.nfo
+    title 'vom 06.12.2026 - 2026-12-06', show '', season -, episode -, aired 2026-12-06 08:30 UTC
+
+[WDR] Die Sendung mit der Maus vom 06.12.2026 (Audiodeskription)
+  skipped
+
+[WDR] Deine Sendung mit der Maus - Türen auf mit der Maus 2026 - Kleine Wunder
+  title:    Deine Sendung mit der Maus - Türen auf mit der Maus 2026 - Kleine Wunder - 2026-10-03
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    show
+  FFmpegDownload: /abo/serien/Die Sendung mit der Maus/Deine Sendung mit der Maus - Türen auf mit der Maus 2026 - Kleine Wunder - 2026-10-03.mkv
+    from url_video_hd
+  SubtitleDownload: /abo/serien/Die Sendung mit der Maus/Deine Sendung mit der Maus - Türen auf mit der Maus 2026 - Kleine Wunder - 2026-10-03.deu.ttml
+    from url_subtitle
+  SubtitleDownload: /abo/serien/Die Sendung mit der Maus/Deine Sendung mit der Maus - Türen auf mit der Maus 2026 - Kleine Wunder - 2026-10-03.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:5e1737b16a592f8e.vtt
+  nfo:      /abo/serien/Die Sendung mit der Maus/Deine Sendung mit der Maus - Türen auf mit der Maus 2026 - Kleine Wunder - 2026-10-03.nfo
+    title 'Deine Sendung mit der Maus - Türen auf mit der Maus 2026 - Kleine Wunder - 2026-10-03', show '', season -, episode -, aired 2026-10-03 09:30 UTC
+
+[WDR] Deine Sendung mit der Maus - Türen auf mit der Maus 2026 - Kleine Wunder (Audiodeskription)
+  skipped
+
+[WDR] Deine Sendung mit der Maus - Türen auf mit der Maus 2026 - Kleine Wunder (Gebärdensprache)
+  skipped
+
+[WDR] MausSpezial: Wie wird das höchste Windrad der Welt gebaut? (Langfassung)
+  title:    MausSpezial: Wie wird das höchste Windrad der Welt gebaut? (Langfassung) - 2026-11-15
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    show
+  FFmpegDownload: /abo/serien/Die Sendung mit der Maus/MausSpezial_ Wie wird das höchste Windrad der Welt gebaut_ (Langfassung) - 2026-11-15.mkv
+    from url_video_hd
+  SubtitleDownload: /abo/serien/Die Sendung mit der Maus/MausSpezial_ Wie wird das höchste Windrad der Welt gebaut_ (Langfassung) - 2026-11-15.deu.ttml
+    from url_subtitle
+  SubtitleDownload: /abo/serien/Die Sendung mit der Maus/MausSpezial_ Wie wird das höchste Windrad der Welt gebaut_ (Langfassung) - 2026-11-15.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:8377a12a6873de11.vtt
+  nfo:      /abo/serien/Die Sendung mit der Maus/MausSpezial_ Wie wird das höchste Windrad der Welt gebaut_ (Langfassung) - 2026-11-15.nfo
+    title 'MausSpezial: Wie wird das höchste Windrad der Welt gebaut? (Langfassung) - 2026-11-15', show '', season -, episode -, aired 2026-11-15 08:30 UTC
+
+== Subscription 'Die Sendung mit der Maus': Sundays only
+
+[KiKA] Die Sendung vom 06.12.2026
+  title:    Die Sendung vom 06.12.2026
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    show
+  FFmpegDownload: /abo/serien/Die Sendung mit der Maus/Die Sendung vom 06.12.2026.mkv
+    from url_video_hd
+  SubtitleDownload: /abo/serien/Die Sendung mit der Maus/Die Sendung vom 06.12.2026.deu.ttml
+    from url_subtitle
+  SubtitleDownload: /abo/serien/Die Sendung mit der Maus/Die Sendung vom 06.12.2026.deu.vtt
+    from https://www.kika.de/ackley/v1/videos/die-sendung-mit-der-maus-vom-zwoelfzweitausendsechsundzwanzig-118/webvtt
+
+[WDR] Die Sendung mit der Maus vom 06.12.2026
+  title:    vom 06.12.2026
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    show
+  FFmpegDownload: /abo/serien/Die Sendung mit der Maus/vom 06.12.2026.mkv
+    from url_video_hd
+  SubtitleDownload: /abo/serien/Die Sendung mit der Maus/vom 06.12.2026.deu.ttml
+    from url_subtitle
+  SubtitleDownload: /abo/serien/Die Sendung mit der Maus/vom 06.12.2026.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:d2828936c428b10b.vtt
+
+[WDR] Die Sendung mit der Maus vom 06.12.2026 (Audiodeskription)
+  skipped
+
+[WDR] Deine Sendung mit der Maus - Türen auf mit der Maus 2026 - Kleine Wunder
+  skipped
+
+[WDR] Deine Sendung mit der Maus - Türen auf mit der Maus 2026 - Kleine Wunder (Audiodeskription)
+  skipped
+
+[WDR] Deine Sendung mit der Maus - Türen auf mit der Maus 2026 - Kleine Wunder (Gebärdensprache)
+  skipped
+
+[WDR] MausSpezial: Wie wird das höchste Windrad der Welt gebaut? (Langfassung)
+  title:    MausSpezial: Wie wird das höchste Windrad der Welt gebaut? (Langfassung)
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    -
+  FFmpegDownload: /abo/filme/MausSpezial_ Wie wird das höchste Windrad der Welt gebaut_ (Langfassung)/MausSpezial_ Wie wird das höchste Windrad der Welt gebaut_ (Langfassung).mkv
+    from url_video_hd
+  SubtitleDownload: /abo/filme/MausSpezial_ Wie wird das höchste Windrad der Welt gebaut_ (Langfassung)/MausSpezial_ Wie wird das höchste Windrad der Welt gebaut_ (Langfassung).deu.ttml
+    from url_subtitle
+  SubtitleDownload: /abo/filme/MausSpezial_ Wie wird das höchste Windrad der Welt gebaut_ (Langfassung)/MausSpezial_ Wie wird das höchste Windrad der Welt gebaut_ (Langfassung).deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:8377a12a6873de11.vtt
+
+== Manual download
+
+[KiKA] Die Sendung vom 06.12.2026
+  title:    Die Sendung vom 06.12.2026
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    show
+  FFmpegDownload: /manuell/serien/Die Sendung mit der Maus/Die Sendung vom 06.12.2026.mkv
+    from url_video_hd
+  SubtitleDownload: /manuell/serien/Die Sendung mit der Maus/Die Sendung vom 06.12.2026.deu.vtt
+    from https://www.kika.de/ackley/v1/videos/die-sendung-mit-der-maus-vom-zwoelfzweitausendsechsundzwanzig-118/webvtt
+
+[WDR] Die Sendung mit der Maus vom 06.12.2026
+  title:    vom 06.12.2026
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    show
+  job:      Die Sendung mit der Maus vom 06.12.2026
+  FFmpegDownload: /manuell/serien/Die Sendung mit der Maus/vom 06.12.2026.mkv
+    from url_video_hd
+  SubtitleDownload: /manuell/serien/Die Sendung mit der Maus/vom 06.12.2026.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:d2828936c428b10b.vtt
+
+[WDR] Die Sendung mit der Maus vom 06.12.2026 (Audiodeskription)
+  title:    vom 06.12.2026
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    show, audio description
+  job:      Die Sendung mit der Maus vom 06.12.2026 (Audiodeskription)
+  FFmpegDownload: /manuell/serien/Die Sendung mit der Maus/vom 06.12.2026 [AD].mkv
+    from url_video_hd
+  SubtitleDownload: /manuell/serien/Die Sendung mit der Maus/vom 06.12.2026.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:d2828936c428b10b.vtt
+
+[WDR] Deine Sendung mit der Maus - Türen auf mit der Maus 2026 - Kleine Wunder
+  title:    Deine Sendung mit der Maus - Türen auf mit der Maus 2026 - Kleine Wunder
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    -
+  FFmpegDownload: /manuell/filme/Deine Sendung mit der Maus - Türen auf mit der Maus 2026 - Kleine Wunder/Deine Sendung mit der Maus - Türen auf mit der Maus 2026 - Kleine Wunder.mkv
+    from url_video_hd
+  SubtitleDownload: /manuell/filme/Deine Sendung mit der Maus - Türen auf mit der Maus 2026 - Kleine Wunder/Deine Sendung mit der Maus - Türen auf mit der Maus 2026 - Kleine Wunder.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:5e1737b16a592f8e.vtt
+
+[WDR] Deine Sendung mit der Maus - Türen auf mit der Maus 2026 - Kleine Wunder (Audiodeskription)
+  title:    Deine Sendung mit der Maus - Türen auf mit der Maus 2026 - Kleine Wunder
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    audio description
+  job:      Deine Sendung mit der Maus - Türen auf mit der Maus 2026 - Kleine Wunder (Audiodeskription)
+  FFmpegDownload: /manuell/filme/Deine Sendung mit der Maus - Türen auf mit der Maus 2026 - Kleine Wunder/Deine Sendung mit der Maus - Türen auf mit der Maus 2026 - Kleine Wunder [AD].mkv
+    from url_video_hd
+  SubtitleDownload: /manuell/filme/Deine Sendung mit der Maus - Türen auf mit der Maus 2026 - Kleine Wunder/Deine Sendung mit der Maus - Türen auf mit der Maus 2026 - Kleine Wunder.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:5e1737b16a592f8e.vtt
+
+[WDR] Deine Sendung mit der Maus - Türen auf mit der Maus 2026 - Kleine Wunder (Gebärdensprache)
+  title:    Deine Sendung mit der Maus - Türen auf mit der Maus 2026 - Kleine Wunder
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    sign language
+  job:      Deine Sendung mit der Maus - Türen auf mit der Maus 2026 - Kleine Wunder (Gebärdensprache)
+  FFmpegDownload: /manuell/filme/Deine Sendung mit der Maus - Türen auf mit der Maus 2026 - Kleine Wunder/Deine Sendung mit der Maus - Türen auf mit der Maus 2026 - Kleine Wunder [DGS].mkv
+    from url_video_hd
+  SubtitleDownload: /manuell/filme/Deine Sendung mit der Maus - Türen auf mit der Maus 2026 - Kleine Wunder/Deine Sendung mit der Maus - Türen auf mit der Maus 2026 - Kleine Wunder.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:5e1737b16a592f8e.vtt
+
+[WDR] MausSpezial: Wie wird das höchste Windrad der Welt gebaut? (Langfassung)
+  title:    MausSpezial: Wie wird das höchste Windrad der Welt gebaut? (Langfassung)
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    -
+  FFmpegDownload: /manuell/filme/MausSpezial_ Wie wird das höchste Windrad der Welt gebaut_ (Langfassung)/MausSpezial_ Wie wird das höchste Windrad der Welt gebaut_ (Langfassung).mkv
+    from url_video_hd
+  SubtitleDownload: /manuell/filme/MausSpezial_ Wie wird das höchste Windrad der Welt gebaut_ (Langfassung)/MausSpezial_ Wie wird das höchste Windrad der Welt gebaut_ (Langfassung).deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:8377a12a6873de11.vtt
+
+== Advanced download
+
+[KiKA] Die Sendung vom 06.12.2026
+  FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
+    from url_video_hd
+  SubtitleDownload: /manuell/serien/Eigener Ordner/Die Sendung vom 06.12.2026.deu.vtt
+    from https://www.kika.de/ackley/v1/videos/die-sendung-mit-der-maus-vom-zwoelfzweitausendsechsundzwanzig-118/webvtt
+
+[WDR] Die Sendung mit der Maus vom 06.12.2026
+  FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
+    from url_video_hd
+  SubtitleDownload: /manuell/serien/Eigener Ordner/vom 06.12.2026.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:d2828936c428b10b.vtt
+
+[WDR] Die Sendung mit der Maus vom 06.12.2026 (Audiodeskription)
+  FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
+    from url_video_hd
+  SubtitleDownload: /manuell/serien/Eigener Ordner/vom 06.12.2026.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:d2828936c428b10b.vtt
+
+[WDR] Deine Sendung mit der Maus - Türen auf mit der Maus 2026 - Kleine Wunder
+  FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
+    from url_video_hd
+  SubtitleDownload: /manuell/serien/Eigener Ordner/Deine Sendung mit der Maus - Türen auf mit der Maus 2026 - Kleine Wunder.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:5e1737b16a592f8e.vtt
+
+[WDR] Deine Sendung mit der Maus - Türen auf mit der Maus 2026 - Kleine Wunder (Audiodeskription)
+  FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
+    from url_video_hd
+  SubtitleDownload: /manuell/serien/Eigener Ordner/Deine Sendung mit der Maus - Türen auf mit der Maus 2026 - Kleine Wunder.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:5e1737b16a592f8e.vtt
+
+[WDR] Deine Sendung mit der Maus - Türen auf mit der Maus 2026 - Kleine Wunder (Gebärdensprache)
+  FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
+    from url_video_hd
+  SubtitleDownload: /manuell/serien/Eigener Ordner/Deine Sendung mit der Maus - Türen auf mit der Maus 2026 - Kleine Wunder.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:5e1737b16a592f8e.vtt
+
+[WDR] MausSpezial: Wie wird das höchste Windrad der Welt gebaut? (Langfassung)
+  FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
+    from url_video_hd
+  SubtitleDownload: /manuell/serien/Eigener Ordner/MausSpezial_ Wie wird das höchste Windrad der Welt gebaut_ (Langfassung).deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:8377a12a6873de11.vtt

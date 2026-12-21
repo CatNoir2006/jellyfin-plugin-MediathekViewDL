@@ -1,0 +1,194 @@
+# Two-part film on two channels; arte lists versions with burned-in subtitles separately.
+
+== Subscription 'Sturm kommt auf': Defaults
+
+[ARTE.DE] Sturm kommt auf (1/2)
+  title:    Sturm kommt auf (1/2)
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    -
+  FFmpegDownload: /abo/filme/Sturm kommt auf (1_2)/Sturm kommt auf (1_2).mkv
+    from url_video
+
+[ARTE.DE] Sturm kommt auf (1/2) (Audiodeskription)
+  skipped
+
+[ARTE.DE] Sturm kommt auf (1/2) (Originalversion mit Untertitel)
+  title:    Sturm kommt auf (1/2)
+  number:   season -, episode -, absolute -
+  language: und
+  flags:    -
+  AudioExtraction: /abo/filme/Sturm kommt auf (1_2)/Sturm kommt auf (1_2).und.mka
+    from url_video
+  SubtitleDownload: /abo/filme/Sturm kommt auf (1_2)/Sturm kommt auf (1_2).und.vtt
+    from url_subtitle
+
+[ARTE.DE] Sturm kommt auf (1/2) (mit Untertitel)
+  skipped
+
+[ARTE.DE] Sturm kommt auf (2/2)
+  title:    Sturm kommt auf (2/2)
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    -
+  FFmpegDownload: /abo/filme/Sturm kommt auf (2_2)/Sturm kommt auf (2_2).mkv
+    from url_video
+
+[3Sat] Sturm kommt auf (1/2) - Historischer Zweiteiler (S01/E01)
+  title:    (1/2) - Historischer Zweiteiler
+  number:   season 1, episode 1, absolute -
+  language: deu
+  flags:    show
+  FFmpegDownload: /abo/serien/Sturm kommt auf/Staffel 1/S01E01 - (1_2) - Historischer Zweiteiler.mkv
+    from url_video_hd
+
+[3Sat] Sturm kommt auf (1/2) - Historischer Zweiteiler (S01/E01) (Audiodeskription)
+  skipped
+
+== Subscription 'Sturm kommt auf': All versions, German only
+
+[ARTE.DE] Sturm kommt auf (1/2)
+  title:    Sturm kommt auf (1/2)
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    -
+  FFmpegDownload: /abo/filme/Sturm kommt auf (1_2)/Sturm kommt auf (1_2).mkv
+    from url_video
+
+[ARTE.DE] Sturm kommt auf (1/2) (Audiodeskription)
+  title:    Sturm kommt auf (1/2)
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    audio description
+  AudioExtraction: /abo/filme/Sturm kommt auf (1_2)/Sturm kommt auf (1_2) [AD].deu.mka
+    from url_video
+
+[ARTE.DE] Sturm kommt auf (1/2) (Originalversion mit Untertitel)
+  skipped
+
+[ARTE.DE] Sturm kommt auf (1/2) (mit Untertitel)
+  skipped
+
+[ARTE.DE] Sturm kommt auf (2/2)
+  title:    Sturm kommt auf (2/2)
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    -
+  FFmpegDownload: /abo/filme/Sturm kommt auf (2_2)/Sturm kommt auf (2_2).mkv
+    from url_video
+
+[3Sat] Sturm kommt auf (1/2) - Historischer Zweiteiler (S01/E01)
+  title:    (1/2) - Historischer Zweiteiler
+  number:   season 1, episode 1, absolute -
+  language: deu
+  flags:    show
+  FFmpegDownload: /abo/serien/Sturm kommt auf/Staffel 1/S01E01 - (1_2) - Historischer Zweiteiler.mkv
+    from url_video_hd
+
+[3Sat] Sturm kommt auf (1/2) - Historischer Zweiteiler (S01/E01) (Audiodeskription)
+  title:    (1/2) - Historischer Zweiteiler
+  number:   season 1, episode 1, absolute -
+  language: deu
+  flags:    show, audio description
+  AudioExtraction: /abo/serien/Sturm kommt auf/Staffel 1/S01E01 - (1_2) - Historischer Zweiteiler [AD].deu.mka
+    from url_video_hd
+
+== Manual download
+
+[ARTE.DE] Sturm kommt auf (1/2)
+  title:    Sturm kommt auf (1/2)
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    -
+  FFmpegDownload: /manuell/filme/Sturm kommt auf (1_2)/Sturm kommt auf (1_2).mkv
+    from url_video
+
+[ARTE.DE] Sturm kommt auf (1/2) (Audiodeskription)
+  title:    Sturm kommt auf (1/2)
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    audio description
+  job:      Sturm kommt auf (1/2) (Audiodeskription)
+  FFmpegDownload: /manuell/filme/Sturm kommt auf (1_2)/Sturm kommt auf (1_2) [AD].mkv
+    from url_video
+
+[ARTE.DE] Sturm kommt auf (1/2) (Originalversion mit Untertitel)
+  title:    Sturm kommt auf (1/2)
+  number:   season -, episode -, absolute -
+  language: und
+  flags:    -
+  job:      Sturm kommt auf (1/2) (Originalversion mit Untertitel)
+  FFmpegDownload: /manuell/filme/Sturm kommt auf (1_2)/Sturm kommt auf (1_2).und.mkv
+    from url_video
+  SubtitleDownload: /manuell/filme/Sturm kommt auf (1_2)/Sturm kommt auf (1_2).und.vtt
+    from url_subtitle
+
+[ARTE.DE] Sturm kommt auf (1/2) (mit Untertitel)
+  title:    Sturm kommt auf (1/2) (mit Untertitel)
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    -
+  FFmpegDownload: /manuell/filme/Sturm kommt auf (1_2) (mit Untertitel)/Sturm kommt auf (1_2) (mit Untertitel).mkv
+    from url_video
+  SubtitleDownload: /manuell/filme/Sturm kommt auf (1_2) (mit Untertitel)/Sturm kommt auf (1_2) (mit Untertitel).deu.vtt
+    from url_subtitle
+
+[ARTE.DE] Sturm kommt auf (2/2)
+  title:    Sturm kommt auf (2/2)
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    -
+  FFmpegDownload: /manuell/filme/Sturm kommt auf (2_2)/Sturm kommt auf (2_2).mkv
+    from url_video
+
+[3Sat] Sturm kommt auf (1/2) - Historischer Zweiteiler (S01/E01)
+  title:    Sturm kommt auf (1/2) - Historischer Zweiteiler
+  number:   season 1, episode 1, absolute -
+  language: deu
+  flags:    show
+  job:      Sturm kommt auf (1/2) - Historischer Zweiteiler (S01/E01)
+  FFmpegDownload: /manuell/serien/Fernsehfilm/Staffel 1/S01E01 - Sturm kommt auf (1_2) - Historischer Zweiteiler.mkv
+    from url_video_hd
+
+[3Sat] Sturm kommt auf (1/2) - Historischer Zweiteiler (S01/E01) (Audiodeskription)
+  title:    Sturm kommt auf (1/2) - Historischer Zweiteiler
+  number:   season 1, episode 1, absolute -
+  language: deu
+  flags:    show, audio description
+  job:      Sturm kommt auf (1/2) - Historischer Zweiteiler (S01/E01) (Audiodeskription)
+  FFmpegDownload: /manuell/serien/Fernsehfilm/Staffel 1/S01E01 - Sturm kommt auf (1_2) - Historischer Zweiteiler [AD].mkv
+    from url_video_hd
+
+== Advanced download
+
+[ARTE.DE] Sturm kommt auf (1/2)
+  FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
+    from url_video
+
+[ARTE.DE] Sturm kommt auf (1/2) (Audiodeskription)
+  FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
+    from url_video
+
+[ARTE.DE] Sturm kommt auf (1/2) (Originalversion mit Untertitel)
+  FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
+    from url_video
+  SubtitleDownload: /manuell/serien/Eigener Ordner/Sturm kommt auf (1_2).und.vtt
+    from url_subtitle
+
+[ARTE.DE] Sturm kommt auf (1/2) (mit Untertitel)
+  FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
+    from url_video
+  SubtitleDownload: /manuell/serien/Eigener Ordner/Sturm kommt auf (1_2) (mit Untertitel).deu.vtt
+    from url_subtitle
+
+[ARTE.DE] Sturm kommt auf (2/2)
+  FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
+    from url_video
+
+[3Sat] Sturm kommt auf (1/2) - Historischer Zweiteiler (S01/E01)
+  FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
+    from url_video_hd
+
+[3Sat] Sturm kommt auf (1/2) - Historischer Zweiteiler (S01/E01) (Audiodeskription)
+  FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
+    from url_video_hd

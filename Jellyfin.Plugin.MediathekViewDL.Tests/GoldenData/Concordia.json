@@ -1,0 +1,113 @@
+{
+  "Description": "Series with a German, an English and an audio-described version of each episode.",
+  "Subscriptions": [
+    {
+      "Label": "Defaults",
+      "Subscription": {
+        "Name": "Concordia - Tödliche Utopie"
+      }
+    },
+    {
+      "Label": "German only",
+      "Subscription": {
+        "Name": "Concordia - Tödliche Utopie",
+        "Download": {
+          "SelectedAudioLanguages": [
+            "deu"
+          ]
+        }
+      }
+    },
+    {
+      "Label": "All versions as full video",
+      "Subscription": {
+        "Name": "Concordia - Tödliche Utopie",
+        "Accessibility": {
+          "AllowAudioDescription": true,
+          "AllowSignLanguage": true,
+          "AllowClearLanguage": true
+        },
+        "Download": {
+          "DownloadFullVideoForSecondaryAudio": true
+        }
+      }
+    }
+  ],
+  "Entries": [
+    {
+      "channel": "ZDF",
+      "topic": "Concordia - Tödliche Utopie",
+      "title": "Der Mord (S01/E01)",
+      "description": "Juliane Ericksen starrt auf das Bild des toten Oliver Miller. Der junge Mann...",
+      "timestamp": 1726293600,
+      "duration": 2679,
+      "size": 950009856,
+      "url_website": "https://www.zdf.de/video/serien/concordia-100/der-mord-100",
+      "url_subtitle": "https://utstreaming.zdf.de/mtt/zdf/24/10/241020_2215_sendung_cia/14/53000713_omu_deu_Concordia_-_Toedliche_Utopie_Der_Mord_0_0_P0016210_F02_M01.xml",
+      "url_video": "https://nrodlzdf-a.akamaihd.net/dach/zdf/24/10/241020_2215_sendung_cia/1/241020_2215_sendung_cia_a1a2_3360k_p36v17.mp4",
+      "url_video_low": "https://rodlzdf-a.akamaihd.net/dach/zdf/24/10/241020_2215_sendung_cia/1/241020_2215_sendung_cia_a1a2_808k_p11v17.mp4",
+      "url_video_hd": "https://nrodlzdf-a.akamaihd.net/dach/zdf/24/10/241020_2215_sendung_cia/1/241020_2215_sendung_cia_a1a2_6660k_p37v17.mp4",
+      "id": "9iNmHt5mT7VuEGMJHkvCT42TyWiSeBz4Y4bgc6nxagw="
+    },
+    {
+      "channel": "ZDF",
+      "topic": "Concordia - Tödliche Utopie",
+      "title": "Der Mord (S01/E01) (Audiodeskription)",
+      "description": "Juliane Ericksen starrt auf das Bild des toten Oliver Miller. Der junge Mann...",
+      "timestamp": 1726293600,
+      "duration": 2679,
+      "size": 950009856,
+      "url_website": "https://www.zdf.de/video/serien/concordia-100/der-mord-100",
+      "url_subtitle": "",
+      "url_video": "https://nrodlzdf-a.akamaihd.net/dach/zdf/24/10/241020_2215_sendung_cia/1/241020_2215_sendung_cia_a5a6_3360k_p36v17.mp4",
+      "url_video_low": "https://rodlzdf-a.akamaihd.net/dach/zdf/24/10/241020_2215_sendung_cia/1/241020_2215_sendung_cia_a5a6_808k_p11v17.mp4",
+      "url_video_hd": "https://nrodlzdf-a.akamaihd.net/dach/zdf/24/10/241020_2215_sendung_cia/1/241020_2215_sendung_cia_a5a6_6660k_p37v17.mp4",
+      "id": "+kVuP89U5snos5MpJL8TPspzkF1iFky72q8qXkThiHs="
+    },
+    {
+      "channel": "ZDF",
+      "topic": "Concordia - Tödliche Utopie",
+      "title": "Der Mord (S01/E01) (Englisch)",
+      "description": "Juliane Ericksen starrt auf das Bild des toten Oliver Miller. Der junge Mann...",
+      "timestamp": 1726293600,
+      "duration": 2679,
+      "size": 950009856,
+      "url_website": "https://www.zdf.de/video/serien/concordia-100/der-mord-100",
+      "url_subtitle": "https://utstreaming.zdf.de/mtt/zdf/24/10/241020_2215_sendung_cia/14/Concordia_S01_EP01_omu_eng.xml",
+      "url_video": "https://nrodlzdf-a.akamaihd.net/dach/zdf/24/10/241020_2215_sendung_cia/1/241020_2215_sendung_cia_a3a4_3360k_p36v17.mp4",
+      "url_video_low": "https://rodlzdf-a.akamaihd.net/dach/zdf/24/10/241020_2215_sendung_cia/1/241020_2215_sendung_cia_a3a4_808k_p11v17.mp4",
+      "url_video_hd": "https://nrodlzdf-a.akamaihd.net/dach/zdf/24/10/241020_2215_sendung_cia/1/241020_2215_sendung_cia_a3a4_6660k_p37v17.mp4",
+      "id": "5zjYtDb0YBDxG80X129AEkkWFBKudi0F4y0D8TiNZoQ="
+    },
+    {
+      "channel": "ZDF",
+      "topic": "Concordia - Tödliche Utopie",
+      "title": "Der Verdacht (S01/E02)",
+      "description": "Juliane und ihr Führungsteam können es kaum glauben - Oliver Miller hat tatsä...",
+      "timestamp": 1726293600,
+      "duration": 2623,
+      "size": 921698304,
+      "url_website": "https://www.zdf.de/video/serien/concordia-100/der-verdacht-116",
+      "url_subtitle": "https://utstreaming.zdf.de/mtt/zdf/24/10/241020_2300_sendung_cia/15/53000714_omu_deu_Concordia_-_Toedliche_Utopie_Der_Verdacht_0_0_P0016211_F02_M01.xml",
+      "url_video": "https://nrodlzdf-a.akamaihd.net/dach/zdf/24/10/241020_2300_sendung_cia/1/241020_2300_sendung_cia_a1a2_3360k_p36v17.mp4",
+      "url_video_low": "https://rodlzdf-a.akamaihd.net/dach/zdf/24/10/241020_2300_sendung_cia/1/241020_2300_sendung_cia_a1a2_808k_p11v17.mp4",
+      "url_video_hd": "https://nrodlzdf-a.akamaihd.net/dach/zdf/24/10/241020_2300_sendung_cia/1/241020_2300_sendung_cia_a1a2_6660k_p37v17.mp4",
+      "id": "hfOxEpXhzCEiHyGnTr1b1nplHYUbJaQMT2SGUtG+y0Y="
+    },
+    {
+      "channel": "ZDF",
+      "topic": "Concordia - Tödliche Utopie",
+      "title": "Der Verdacht (S01/E02) (Englisch)",
+      "description": "Juliane und ihr Führungsteam können es kaum glauben - Oliver Miller hat tatsä...",
+      "timestamp": 1726293600,
+      "duration": 2623,
+      "size": 921698304,
+      "url_website": "https://www.zdf.de/video/serien/concordia-100/der-verdacht-116",
+      "url_subtitle": "https://utstreaming.zdf.de/mtt/zdf/24/10/241020_2300_sendung_cia/15/Concordia_S01_EP02_omu_eng_neu.xml",
+      "url_video": "https://nrodlzdf-a.akamaihd.net/dach/zdf/24/10/241020_2300_sendung_cia/1/241020_2300_sendung_cia_a3a4_3360k_p36v17.mp4",
+      "url_video_low": "https://rodlzdf-a.akamaihd.net/dach/zdf/24/10/241020_2300_sendung_cia/1/241020_2300_sendung_cia_a3a4_808k_p11v17.mp4",
+      "url_video_hd": "https://nrodlzdf-a.akamaihd.net/dach/zdf/24/10/241020_2300_sendung_cia/1/241020_2300_sendung_cia_a3a4_6660k_p37v17.mp4",
+      "id": "cQPfP+VqKxQEk2aWE/C7v2hbLA5zkAbrXuiRf/gVNO0="
+    }
+  ]
+}

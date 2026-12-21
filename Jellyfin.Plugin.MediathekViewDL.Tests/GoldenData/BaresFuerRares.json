@@ -1,0 +1,109 @@
+{
+  "Description": "Fixed text in the title, a different numbering for specials, dates in the title.",
+  "Subscriptions": [
+    {
+      "Label": "Defaults",
+      "Subscription": {
+        "Name": "Bares für Rares"
+      }
+    },
+    {
+      "Label": "Title clean-up, file name suffix, NFO",
+      "Subscription": {
+        "Name": "Bares für Rares",
+        "Metadata": {
+          "CreateNfo": true,
+          "TitleRemovals": "Die Trödel-Show mit Horst Lichter",
+          "FileNameSuffix": " - Die Trödel-Show mit Horst Lichter"
+        }
+      }
+    },
+    {
+      "Label": "Extras as streaming files",
+      "Subscription": {
+        "Name": "Bares für Rares",
+        "Series": {
+          "TreatNonEpisodesAsExtras": true,
+          "SaveExtrasAsStrm": true
+        }
+      }
+    }
+  ],
+  "Entries": [
+    {
+      "channel": "ZDF",
+      "topic": "Bares für Rares",
+      "title": "Da \"brennt\" die Hütte - Die Trödel-Show mit Horst Lichter (S2026/E235)",
+      "description": "1947 hergestellt und etwa 25 Jahre später abgefüllt, ist ein ungeöffneter Zwe...",
+      "timestamp": 1797861900,
+      "duration": 3131,
+      "size": 1101004800,
+      "url_website": "https://www.zdf.de/video/shows/bares-fuer-rares-104/bares-fuer-rares-vom-21-dezember-2026-100",
+      "url_subtitle": "https://utstreaming.zdf.de/mtt/zdf/26/12/261221_1505_sendung_bfr/3/F1055768_hoh_deu_Bares_fuer_Rares_211226.xml",
+      "url_video": "https://nrodlzdf-a.akamaihd.net/none/zdf/26/12/261221_1505_sendung_bfr/1/261221_1505_sendung_bfr_3360k_p36v17.mp4",
+      "url_video_low": "https://rodlzdf-a.akamaihd.net/none/zdf/26/12/261221_1505_sendung_bfr/1/261221_1505_sendung_bfr_808k_p11v17.mp4",
+      "url_video_hd": "https://nrodlzdf-a.akamaihd.net/none/zdf/26/12/261221_1505_sendung_bfr/1/261221_1505_sendung_bfr_6660k_p37v17.mp4",
+      "id": "mT5v1UTeYQIlAJb9cIZlG4wAf53P06KFu8be4yp0q6g="
+    },
+    {
+      "channel": "ZDF",
+      "topic": "Bares für Rares",
+      "title": "Aus Butterfass wird Gartenbar - Händlerstücke vom 20. Dezember 2026 (S2026/E12)",
+      "description": "Ein über 100 Jahre altes Butterfass beflügelt die Fantasie der Händler. Marku...",
+      "timestamp": 1797771600,
+      "duration": 2615,
+      "size": 936378368,
+      "url_website": "https://www.zdf.de/video/shows/bares-fuer-rares-haendlerstuecke-100/bares-fuer-rares---haendlerstuecke-vom-20-dezember-2026-100",
+      "url_subtitle": "https://utstreaming.zdf.de/mtt/zdf/26/12/261220_1400_sendung_bfr/2/F1052579_hoh_deu_Bares_fuer_Rares_Haendlerstuecke_201226.xml",
+      "url_video": "https://nrodlzdf-a.akamaihd.net/none/zdf/26/12/261220_1400_sendung_bfr/1/261220_1400_sendung_bfr_3360k_p36v17.mp4",
+      "url_video_low": "https://rodlzdf-a.akamaihd.net/none/zdf/26/12/261220_1400_sendung_bfr/1/261220_1400_sendung_bfr_808k_p11v17.mp4",
+      "url_video_hd": "https://nrodlzdf-a.akamaihd.net/none/zdf/26/12/261220_1400_sendung_bfr/1/261220_1400_sendung_bfr_6660k_p37v17.mp4",
+      "id": "uqgT21LJ7Q6JAkm+aLxJ+RZMGBPNzce5PiQY6K/dtNU="
+    },
+    {
+      "channel": "ZDF",
+      "topic": "Bares für Rares",
+      "title": "Bares für Rares XXL - Es weihnachtet sehr - Sendung vom 16. Dezember 2026 (S2026/E04)",
+      "description": "Psychologe und Podcaster Dr. Leon Windscheid möchte eine Fünf-Millionen-Mark-...",
+      "timestamp": 1797448500,
+      "duration": 5350,
+      "size": 1782579200,
+      "url_website": "https://www.zdf.de/video/shows/bares-fuer-rares-xxl-100/bares-fuer-rares-xxl-vom-16-dezember-2026-100",
+      "url_subtitle": "https://utstreaming.zdf.de/mtt/zdf/26/12/261216_2015_sendung_bfr/2/F1055557_hoh_deu_Bares_fuer_Rares_XXL_Es_weihnachtet_sehr_10_39_F02_M01_52915536_161226.xml",
+      "url_video": "https://nrodlzdf-a.akamaihd.net/none/zdf/26/12/261216_2015_sendung_bfr/1/261216_2015_sendung_bfr_3360k_p36v17.mp4",
+      "url_video_low": "https://rodlzdf-a.akamaihd.net/none/zdf/26/12/261216_2015_sendung_bfr/1/261216_2015_sendung_bfr_808k_p11v17.mp4",
+      "url_video_hd": "https://nrodlzdf-a.akamaihd.net/none/zdf/26/12/261216_2015_sendung_bfr/1/261216_2015_sendung_bfr_6660k_p37v17.mp4",
+      "id": "NbTb4g0tQqEkwfFOb0mRnQzS+x53sRF7knzVblX/FXU="
+    },
+    {
+      "channel": "ZDF",
+      "topic": "Bares für Rares",
+      "title": "Bares für Rares XXL - Es weihnachtet sehr - Sendung vom 16. Dezember 2026 (S2026/E04) (Gebärdensprache)",
+      "description": "Psychologe und Podcaster Dr. Leon Windscheid möchte eine Fünf-Millionen-Mark-...",
+      "timestamp": 1797448500,
+      "duration": 5350,
+      "size": 1874853888,
+      "url_website": "https://www.zdf.de/video/shows/bares-fuer-rares-xxl-100/bares-fuer-rares-xxl-vom-16-dezember-2026-100",
+      "url_subtitle": "",
+      "url_video": "https://nrodlzdf-a.akamaihd.net/none/zdf/26/12/261216_2015_sendung_bfr_dgs/2/261216_2015_sendung_bfr_dgs_3360k_p36v17.mp4",
+      "url_video_low": "https://rodlzdf-a.akamaihd.net/none/zdf/26/12/261216_2015_sendung_bfr_dgs/2/261216_2015_sendung_bfr_dgs_808k_p11v17.mp4",
+      "url_video_hd": "https://nrodlzdf-a.akamaihd.net/none/zdf/26/12/261216_2015_sendung_bfr_dgs/2/261216_2015_sendung_bfr_dgs_6660k_p37v17.mp4",
+      "id": "2y9fjEefRz9jVk+tjzVe9GLkRnmbBZnXcREs6eQDbhQ="
+    },
+    {
+      "channel": "ZDF",
+      "topic": "Bares für Rares",
+      "title": "Festlicher Genuss und ganz viel Spaß - Der \"Bares für Rares\"-Weihnachtsabend - mit Horst Lichter und Freunden",
+      "description": "An Heiligabend wird es bei Horst Lichter und seinen Freunden besinnlich und l...",
+      "timestamp": 1798102800,
+      "duration": 20,
+      "size": 5242880,
+      "url_website": "https://www.zdf.de/show/bares-fuer-rares/trailer-weihnachtsabend-100.html",
+      "url_subtitle": "",
+      "url_video": "https://nrodlzdf-a.akamaihd.net/none/zdf/26/12/261224_trailer_weihnachtsabend_bfr/1/261224_trailer_weihnachtsabend_bfr_3360k_p36v17.mp4",
+      "url_video_low": "https://rodlzdf-a.akamaihd.net/none/zdf/26/12/261224_trailer_weihnachtsabend_bfr/1/261224_trailer_weihnachtsabend_bfr_808k_p11v17.mp4",
+      "url_video_hd": "https://nrodlzdf-a.akamaihd.net/none/zdf/26/12/261224_trailer_weihnachtsabend_bfr/1/261224_trailer_weihnachtsabend_bfr_6660k_p37v17.mp4",
+      "id": "jzCmQdO46KK9k+cAFQ4sA4kK7cFX2miK3iqGxSBLRAQ="
+    }
+  ]
+}

@@ -1,0 +1,161 @@
+# Several editions a day, also shortly after midnight.
+
+== Subscription 'tagesschau': Defaults
+
+[ARD] tagesschau 00:05 Uhr, 17.12.2026
+  title:    00:05 Uhr, 17.12.2026
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    show
+  FFmpegDownload: /abo/serien/tagesschau/00_05 Uhr, 17.12.2026.mkv
+    from url_video_hd
+  SubtitleDownload: /abo/serien/tagesschau/00_05 Uhr, 17.12.2026.deu.ttml
+    from url_subtitle
+  SubtitleDownload: /abo/serien/tagesschau/00_05 Uhr, 17.12.2026.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:535effc7118aa08d.vtt
+
+[ARD] tagesschau 14:00 Uhr, 16.12.2026
+  title:    14:00 Uhr, 16.12.2026
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    show
+  FFmpegDownload: /abo/serien/tagesschau/14_00 Uhr, 16.12.2026.mkv
+    from url_video_hd
+  SubtitleDownload: /abo/serien/tagesschau/14_00 Uhr, 16.12.2026.deu.ttml
+    from url_subtitle
+  SubtitleDownload: /abo/serien/tagesschau/14_00 Uhr, 16.12.2026.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:337ce4f79243d35e.vtt
+
+[ARD] tagesschau 14:00 Uhr, 17.12.2026
+  title:    14:00 Uhr, 17.12.2026
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    show
+  FFmpegDownload: /abo/serien/tagesschau/14_00 Uhr, 17.12.2026.mkv
+    from url_video_hd
+  SubtitleDownload: /abo/serien/tagesschau/14_00 Uhr, 17.12.2026.deu.ttml
+    from url_subtitle
+  SubtitleDownload: /abo/serien/tagesschau/14_00 Uhr, 17.12.2026.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:0ce38a95844f7da3.vtt
+
+== Subscription 'tagesschau': Date and time appended
+
+[ARD] tagesschau 00:05 Uhr, 17.12.2026
+  title:    00:05 Uhr, 17.12.2026 - 2026-12-17 00-05
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    show
+  FFmpegDownload: /abo/serien/tagesschau/00_05 Uhr, 17.12.2026 - 2026-12-17 00-05.mkv
+    from url_video_hd
+  SubtitleDownload: /abo/serien/tagesschau/00_05 Uhr, 17.12.2026 - 2026-12-17 00-05.deu.ttml
+    from url_subtitle
+  SubtitleDownload: /abo/serien/tagesschau/00_05 Uhr, 17.12.2026 - 2026-12-17 00-05.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:535effc7118aa08d.vtt
+
+[ARD] tagesschau 14:00 Uhr, 16.12.2026
+  title:    14:00 Uhr, 16.12.2026 - 2026-12-16 14-00
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    show
+  FFmpegDownload: /abo/serien/tagesschau/14_00 Uhr, 16.12.2026 - 2026-12-16 14-00.mkv
+    from url_video_hd
+  SubtitleDownload: /abo/serien/tagesschau/14_00 Uhr, 16.12.2026 - 2026-12-16 14-00.deu.ttml
+    from url_subtitle
+  SubtitleDownload: /abo/serien/tagesschau/14_00 Uhr, 16.12.2026 - 2026-12-16 14-00.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:337ce4f79243d35e.vtt
+
+[ARD] tagesschau 14:00 Uhr, 17.12.2026
+  title:    14:00 Uhr, 17.12.2026 - 2026-12-17 14-00
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    show
+  FFmpegDownload: /abo/serien/tagesschau/14_00 Uhr, 17.12.2026 - 2026-12-17 14-00.mkv
+    from url_video_hd
+  SubtitleDownload: /abo/serien/tagesschau/14_00 Uhr, 17.12.2026 - 2026-12-17 14-00.deu.ttml
+    from url_subtitle
+  SubtitleDownload: /abo/serien/tagesschau/14_00 Uhr, 17.12.2026 - 2026-12-17 14-00.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:0ce38a95844f7da3.vtt
+
+== Subscription 'tagesschau': Thursdays only
+
+[ARD] tagesschau 00:05 Uhr, 17.12.2026
+  title:    00:05 Uhr, 17.12.2026
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    show
+  FFmpegDownload: /abo/serien/tagesschau/00_05 Uhr, 17.12.2026.mkv
+    from url_video_hd
+  SubtitleDownload: /abo/serien/tagesschau/00_05 Uhr, 17.12.2026.deu.ttml
+    from url_subtitle
+  SubtitleDownload: /abo/serien/tagesschau/00_05 Uhr, 17.12.2026.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:535effc7118aa08d.vtt
+
+[ARD] tagesschau 14:00 Uhr, 16.12.2026
+  skipped
+
+[ARD] tagesschau 14:00 Uhr, 17.12.2026
+  title:    14:00 Uhr, 17.12.2026
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    show
+  FFmpegDownload: /abo/serien/tagesschau/14_00 Uhr, 17.12.2026.mkv
+    from url_video_hd
+  SubtitleDownload: /abo/serien/tagesschau/14_00 Uhr, 17.12.2026.deu.ttml
+    from url_subtitle
+  SubtitleDownload: /abo/serien/tagesschau/14_00 Uhr, 17.12.2026.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:0ce38a95844f7da3.vtt
+
+== Manual download
+
+[ARD] tagesschau 00:05 Uhr, 17.12.2026
+  title:    00:05 Uhr, 17.12.2026
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    show
+  job:      tagesschau 00:05 Uhr, 17.12.2026
+  FFmpegDownload: /manuell/serien/tagesschau/00_05 Uhr, 17.12.2026.mkv
+    from url_video_hd
+  SubtitleDownload: /manuell/serien/tagesschau/00_05 Uhr, 17.12.2026.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:535effc7118aa08d.vtt
+
+[ARD] tagesschau 14:00 Uhr, 16.12.2026
+  title:    14:00 Uhr, 16.12.2026
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    show
+  job:      tagesschau 14:00 Uhr, 16.12.2026
+  FFmpegDownload: /manuell/serien/tagesschau/14_00 Uhr, 16.12.2026.mkv
+    from url_video_hd
+  SubtitleDownload: /manuell/serien/tagesschau/14_00 Uhr, 16.12.2026.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:337ce4f79243d35e.vtt
+
+[ARD] tagesschau 14:00 Uhr, 17.12.2026
+  title:    14:00 Uhr, 17.12.2026
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    show
+  job:      tagesschau 14:00 Uhr, 17.12.2026
+  FFmpegDownload: /manuell/serien/tagesschau/14_00 Uhr, 17.12.2026.mkv
+    from url_video_hd
+  SubtitleDownload: /manuell/serien/tagesschau/14_00 Uhr, 17.12.2026.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:0ce38a95844f7da3.vtt
+
+== Advanced download
+
+[ARD] tagesschau 00:05 Uhr, 17.12.2026
+  FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
+    from url_video_hd
+  SubtitleDownload: /manuell/serien/Eigener Ordner/00_05 Uhr, 17.12.2026.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:535effc7118aa08d.vtt
+
+[ARD] tagesschau 14:00 Uhr, 16.12.2026
+  FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
+    from url_video_hd
+  SubtitleDownload: /manuell/serien/Eigener Ordner/14_00 Uhr, 16.12.2026.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:337ce4f79243d35e.vtt
+
+[ARD] tagesschau 14:00 Uhr, 17.12.2026
+  FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
+    from url_video_hd
+  SubtitleDownload: /manuell/serien/Eigener Ordner/14_00 Uhr, 17.12.2026.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:0ce38a95844f7da3.vtt

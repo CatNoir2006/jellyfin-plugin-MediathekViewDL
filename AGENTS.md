@@ -75,6 +75,7 @@ EnableEfDesign=true dotnet tool run dotnet-ef migrations add <Name> --project Je
 - Every test uses explicit `// Arrange`, `// Act`, `// Assert` comment blocks
 - Constructor-based setup with mocks, no shared fixtures
 - When changing or adding production code, keep existing tests up to date and add new tests for new logic
+- **Golden tests (issue #241):** `GoldenTests.cs` runs real MediathekView entries (`GoldenData/<Scenario>.json`: raw API entries plus subscriptions) through the whole chain, from the API response to the finished `DownloadJob`, and compares the result with `GoldenData/<Scenario>.expected.txt`. The expected files describe the current behaviour, including known quirks. A refactoring must not change them. After an intended change, run the tests once with `UPDATE_GOLDEN=1` and review the diff; never regenerate them just to make a test pass. A new scenario only needs a new `.json` file.
 
 ## Verification
 

@@ -1,0 +1,298 @@
+# The same show on two channels, with and without numbers, in several versions.
+
+== Subscription 'heute-show': All versions, title clean-up, three digits, NFO
+
+[ZDF] Haushalt beschlossen, Klimagipfel geschwänzt - heute-show (S2026/E28)
+  title:    Haushalt beschlossen, Klimagipfel geschwänzt - heute-show
+  number:   season 2026, episode 28, absolute -
+  language: deu
+  flags:    show
+  FFmpegDownload: /abo/serien/heute-show/Staffel 2026/S2026E028 - Haushalt beschlossen, Klimagipfel geschwänzt - heute-show.mkv
+    from url_video_hd
+  SubtitleDownload: /abo/serien/heute-show/Staffel 2026/S2026E028 - Haushalt beschlossen, Klimagipfel geschwänzt - heute-show.deu.ttml
+    from url_subtitle
+  SubtitleDownload: /abo/serien/heute-show/Staffel 2026/S2026E028 - Haushalt beschlossen, Klimagipfel geschwänzt - heute-show.deu.vtt
+    from https://utstreaming.zdf.de/mtt/zdf/26/11/261113_2230_sendung_hsh/5/heute_show_131126.vtt
+  nfo:      /abo/serien/heute-show/Staffel 2026/S2026E028 - Haushalt beschlossen, Klimagipfel geschwänzt - heute-show.nfo
+    title 'Haushalt beschlossen, Klimagipfel geschwänzt', show 'heute-show', season 2026, episode 28, aired 2026-11-13 20:30 UTC
+
+[ZDF] Haushalt beschlossen, Klimagipfel geschwänzt - heute-show (S2026/E28) (Audiodeskription)
+  title:    Haushalt beschlossen, Klimagipfel geschwänzt - heute-show
+  number:   season 2026, episode 28, absolute -
+  language: deu
+  flags:    show, audio description
+  AudioExtraction: /abo/serien/heute-show/Staffel 2026/S2026E028 - Haushalt beschlossen, Klimagipfel geschwänzt - heute-show [AD].deu.mka
+    from url_video_hd
+  nfo:      /abo/serien/heute-show/Staffel 2026/S2026E028 - Haushalt beschlossen, Klimagipfel geschwänzt - heute-show [AD].deu.nfo
+    title 'Haushalt beschlossen, Klimagipfel geschwänzt', show 'heute-show', season 2026, episode 28, aired 2026-11-13 20:30 UTC
+
+[ZDF] Haushalt beschlossen, Klimagipfel geschwänzt - heute-show (S2026/E28) (Gebärdensprache)
+  title:    Haushalt beschlossen, Klimagipfel geschwänzt - heute-show
+  number:   season 2026, episode 28, absolute -
+  language: deu
+  flags:    show, sign language
+  FFmpegDownload: /abo/serien/heute-show/Staffel 2026/S2026E028 - Haushalt beschlossen, Klimagipfel geschwänzt - heute-show [DGS].mkv
+    from url_video
+  SubtitleDownload: /abo/serien/heute-show/Staffel 2026/S2026E028 - Haushalt beschlossen, Klimagipfel geschwänzt - heute-show.deu.ttml
+    from url_subtitle
+  SubtitleDownload: /abo/serien/heute-show/Staffel 2026/S2026E028 - Haushalt beschlossen, Klimagipfel geschwänzt - heute-show.deu.vtt
+    from https://utstreaming.zdf.de/mtt/zdf/26/11/261113_2230_sendung_hsh_dgs/3/heute_show_dgs_1_131126.vtt
+  nfo:      /abo/serien/heute-show/Staffel 2026/S2026E028 - Haushalt beschlossen, Klimagipfel geschwänzt - heute-show [DGS].nfo
+    title 'Haushalt beschlossen, Klimagipfel geschwänzt', show 'heute-show', season 2026, episode 28, aired 2026-11-13 20:30 UTC
+
+[3Sat] Welkes Black Friday - heute-show
+  title:    Welkes Black Friday - heute-show
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    -
+  FFmpegDownload: /abo/filme/Welkes Black Friday - heute-show/Welkes Black Friday - heute-show.mkv
+    from url_video_hd
+  SubtitleDownload: /abo/filme/Welkes Black Friday - heute-show/Welkes Black Friday - heute-show.deu.ttml
+    from url_subtitle
+  SubtitleDownload: /abo/filme/Welkes Black Friday - heute-show/Welkes Black Friday - heute-show.deu.vtt
+    from https://utstreaming.zdf.de/mtt/zdf/26/11/261127_2230_sendung_hsh/4/heute_show_271126.vtt
+  nfo:      /abo/filme/Welkes Black Friday - heute-show/Welkes Black Friday - heute-show.nfo
+    title 'Welkes Black Friday', show '', season -, episode -, aired 2026-11-27 21:30 UTC
+
+[3Sat] Welkes Black Friday - heute-show (Audiodeskription)
+  title:    Welkes Black Friday - heute-show
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    audio description
+  AudioExtraction: /abo/filme/Welkes Black Friday - heute-show/Welkes Black Friday - heute-show [AD].deu.mka
+    from url_video_hd
+  nfo:      /abo/filme/Welkes Black Friday - heute-show/Welkes Black Friday - heute-show [AD].deu.nfo
+    title 'Welkes Black Friday', show '', season -, episode -, aired 2026-11-27 21:30 UTC
+
+== Subscription 'heute-show': Audio description as full video
+
+[ZDF] Haushalt beschlossen, Klimagipfel geschwänzt - heute-show (S2026/E28)
+  title:    Haushalt beschlossen, Klimagipfel geschwänzt - heute-show
+  number:   season 2026, episode 28, absolute -
+  language: deu
+  flags:    show
+  FFmpegDownload: /abo/serien/heute-show/Staffel 2026/S2026E28 - Haushalt beschlossen, Klimagipfel geschwänzt - heute-show.mkv
+    from url_video_hd
+  SubtitleDownload: /abo/serien/heute-show/Staffel 2026/S2026E28 - Haushalt beschlossen, Klimagipfel geschwänzt - heute-show.deu.ttml
+    from url_subtitle
+  SubtitleDownload: /abo/serien/heute-show/Staffel 2026/S2026E28 - Haushalt beschlossen, Klimagipfel geschwänzt - heute-show.deu.vtt
+    from https://utstreaming.zdf.de/mtt/zdf/26/11/261113_2230_sendung_hsh/5/heute_show_131126.vtt
+
+[ZDF] Haushalt beschlossen, Klimagipfel geschwänzt - heute-show (S2026/E28) (Audiodeskription)
+  title:    Haushalt beschlossen, Klimagipfel geschwänzt - heute-show
+  number:   season 2026, episode 28, absolute -
+  language: deu
+  flags:    show, audio description
+  FFmpegDownload: /abo/serien/heute-show/Staffel 2026/S2026E28 - Haushalt beschlossen, Klimagipfel geschwänzt - heute-show [AD].mkv
+    from url_video_hd
+
+[ZDF] Haushalt beschlossen, Klimagipfel geschwänzt - heute-show (S2026/E28) (Gebärdensprache)
+  title:    Haushalt beschlossen, Klimagipfel geschwänzt - heute-show
+  number:   season 2026, episode 28, absolute -
+  language: deu
+  flags:    show, sign language
+  FFmpegDownload: /abo/serien/heute-show/Staffel 2026/S2026E28 - Haushalt beschlossen, Klimagipfel geschwänzt - heute-show [DGS].mkv
+    from url_video
+  SubtitleDownload: /abo/serien/heute-show/Staffel 2026/S2026E28 - Haushalt beschlossen, Klimagipfel geschwänzt - heute-show.deu.ttml
+    from url_subtitle
+  SubtitleDownload: /abo/serien/heute-show/Staffel 2026/S2026E28 - Haushalt beschlossen, Klimagipfel geschwänzt - heute-show.deu.vtt
+    from https://utstreaming.zdf.de/mtt/zdf/26/11/261113_2230_sendung_hsh_dgs/3/heute_show_dgs_1_131126.vtt
+
+[3Sat] Welkes Black Friday - heute-show
+  title:    Welkes Black Friday - heute-show
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    -
+  FFmpegDownload: /abo/filme/Welkes Black Friday - heute-show/Welkes Black Friday - heute-show.mkv
+    from url_video_hd
+  SubtitleDownload: /abo/filme/Welkes Black Friday - heute-show/Welkes Black Friday - heute-show.deu.ttml
+    from url_subtitle
+  SubtitleDownload: /abo/filme/Welkes Black Friday - heute-show/Welkes Black Friday - heute-show.deu.vtt
+    from https://utstreaming.zdf.de/mtt/zdf/26/11/261127_2230_sendung_hsh/4/heute_show_271126.vtt
+
+[3Sat] Welkes Black Friday - heute-show (Audiodeskription)
+  title:    Welkes Black Friday - heute-show
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    audio description
+  FFmpegDownload: /abo/filme/Welkes Black Friday - heute-show/Welkes Black Friday - heute-show [AD].mkv
+    from url_video_hd
+
+== Subscription 'heute-show': Streaming files
+
+[ZDF] Haushalt beschlossen, Klimagipfel geschwänzt - heute-show (S2026/E28)
+  title:    Haushalt beschlossen, Klimagipfel geschwänzt - heute-show
+  number:   season 2026, episode 28, absolute -
+  language: deu
+  flags:    show
+  StreamingUrl: /abo/serien/heute-show/Staffel 2026/S2026E28 - Haushalt beschlossen, Klimagipfel geschwänzt - heute-show.deu.strm
+    from url_video_hd
+  SubtitleDownload: /abo/serien/heute-show/Staffel 2026/S2026E28 - Haushalt beschlossen, Klimagipfel geschwänzt - heute-show.deu.ttml
+    from url_subtitle
+  SubtitleDownload: /abo/serien/heute-show/Staffel 2026/S2026E28 - Haushalt beschlossen, Klimagipfel geschwänzt - heute-show.deu.vtt
+    from https://utstreaming.zdf.de/mtt/zdf/26/11/261113_2230_sendung_hsh/5/heute_show_131126.vtt
+
+[ZDF] Haushalt beschlossen, Klimagipfel geschwänzt - heute-show (S2026/E28) (Audiodeskription)
+  skipped
+
+[ZDF] Haushalt beschlossen, Klimagipfel geschwänzt - heute-show (S2026/E28) (Gebärdensprache)
+  skipped
+
+[3Sat] Welkes Black Friday - heute-show
+  title:    Welkes Black Friday - heute-show
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    -
+  StreamingUrl: /abo/filme/Welkes Black Friday - heute-show/Welkes Black Friday - heute-show.deu.strm
+    from url_video_hd
+  SubtitleDownload: /abo/filme/Welkes Black Friday - heute-show/Welkes Black Friday - heute-show.deu.ttml
+    from url_subtitle
+  SubtitleDownload: /abo/filme/Welkes Black Friday - heute-show/Welkes Black Friday - heute-show.deu.vtt
+    from https://utstreaming.zdf.de/mtt/zdf/26/11/261127_2230_sendung_hsh/4/heute_show_271126.vtt
+
+[3Sat] Welkes Black Friday - heute-show (Audiodeskription)
+  skipped
+
+== Subscription 'heute-show': Original title
+
+[ZDF] Haushalt beschlossen, Klimagipfel geschwänzt - heute-show (S2026/E28)
+  title:    Haushalt beschlossen, Klimagipfel geschwänzt - heute-show (S2026/E28)
+  number:   season 2026, episode 28, absolute -
+  language: deu
+  flags:    show
+  FFmpegDownload: /abo/serien/heute-show/Haushalt beschlossen, Klimagipfel geschwänzt - heute-show (S2026_E28).mkv
+    from url_video_hd
+  SubtitleDownload: /abo/serien/heute-show/Haushalt beschlossen, Klimagipfel geschwänzt - heute-show (S2026_E28).deu.ttml
+    from url_subtitle
+  SubtitleDownload: /abo/serien/heute-show/Haushalt beschlossen, Klimagipfel geschwänzt - heute-show (S2026_E28).deu.vtt
+    from https://utstreaming.zdf.de/mtt/zdf/26/11/261113_2230_sendung_hsh/5/heute_show_131126.vtt
+  nfo:      /abo/serien/heute-show/Haushalt beschlossen, Klimagipfel geschwänzt - heute-show (S2026_E28).nfo
+    title 'Haushalt beschlossen, Klimagipfel geschwänzt - heute-show (S2026/E28)', show 'heute-show', season 2026, episode 28, aired 2026-11-13 20:30 UTC
+
+[ZDF] Haushalt beschlossen, Klimagipfel geschwänzt - heute-show (S2026/E28) (Audiodeskription)
+  title:    Haushalt beschlossen, Klimagipfel geschwänzt - heute-show (S2026/E28) (Audiodeskription)
+  number:   season 2026, episode 28, absolute -
+  language: deu
+  flags:    show, audio description
+  AudioExtraction: /abo/serien/heute-show/Haushalt beschlossen, Klimagipfel geschwänzt - heute-show (S2026_E28) (Audiodeskription) [AD].deu.mka
+    from url_video_hd
+  nfo:      /abo/serien/heute-show/Haushalt beschlossen, Klimagipfel geschwänzt - heute-show (S2026_E28) (Audiodeskription) [AD].deu.nfo
+    title 'Haushalt beschlossen, Klimagipfel geschwänzt - heute-show (S2026/E28) (Audiodeskription)', show 'heute-show', season 2026, episode 28, aired 2026-11-13 20:30 UTC
+
+[ZDF] Haushalt beschlossen, Klimagipfel geschwänzt - heute-show (S2026/E28) (Gebärdensprache)
+  title:    Haushalt beschlossen, Klimagipfel geschwänzt - heute-show (S2026/E28) (Gebärdensprache)
+  number:   season 2026, episode 28, absolute -
+  language: deu
+  flags:    show, sign language
+  FFmpegDownload: /abo/serien/heute-show/Haushalt beschlossen, Klimagipfel geschwänzt - heute-show (S2026_E28) (Gebärdensprache) [DGS].mkv
+    from url_video
+  SubtitleDownload: /abo/serien/heute-show/Haushalt beschlossen, Klimagipfel geschwänzt - heute-show (S2026_E28) (Gebärdensprache).deu.ttml
+    from url_subtitle
+  SubtitleDownload: /abo/serien/heute-show/Haushalt beschlossen, Klimagipfel geschwänzt - heute-show (S2026_E28) (Gebärdensprache).deu.vtt
+    from https://utstreaming.zdf.de/mtt/zdf/26/11/261113_2230_sendung_hsh_dgs/3/heute_show_dgs_1_131126.vtt
+  nfo:      /abo/serien/heute-show/Haushalt beschlossen, Klimagipfel geschwänzt - heute-show (S2026_E28) (Gebärdensprache) [DGS].nfo
+    title 'Haushalt beschlossen, Klimagipfel geschwänzt - heute-show (S2026/E28) (Gebärdensprache)', show 'heute-show', season 2026, episode 28, aired 2026-11-13 20:30 UTC
+
+[3Sat] Welkes Black Friday - heute-show
+  title:    Welkes Black Friday - heute-show
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    -
+  FFmpegDownload: /abo/filme/Welkes Black Friday - heute-show/Welkes Black Friday - heute-show.mkv
+    from url_video_hd
+  SubtitleDownload: /abo/filme/Welkes Black Friday - heute-show/Welkes Black Friday - heute-show.deu.ttml
+    from url_subtitle
+  SubtitleDownload: /abo/filme/Welkes Black Friday - heute-show/Welkes Black Friday - heute-show.deu.vtt
+    from https://utstreaming.zdf.de/mtt/zdf/26/11/261127_2230_sendung_hsh/4/heute_show_271126.vtt
+  nfo:      /abo/filme/Welkes Black Friday - heute-show/Welkes Black Friday - heute-show.nfo
+    title 'Welkes Black Friday - heute-show', show '', season -, episode -, aired 2026-11-27 21:30 UTC
+
+[3Sat] Welkes Black Friday - heute-show (Audiodeskription)
+  title:    Welkes Black Friday - heute-show (Audiodeskription)
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    audio description
+  AudioExtraction: /abo/filme/Welkes Black Friday - heute-show (Audiodeskription)/Welkes Black Friday - heute-show (Audiodeskription) [AD].deu.mka
+    from url_video_hd
+  nfo:      /abo/filme/Welkes Black Friday - heute-show (Audiodeskription)/Welkes Black Friday - heute-show (Audiodeskription) [AD].deu.nfo
+    title 'Welkes Black Friday - heute-show (Audiodeskription)', show '', season -, episode -, aired 2026-11-27 21:30 UTC
+
+== Manual download
+
+[ZDF] Haushalt beschlossen, Klimagipfel geschwänzt - heute-show (S2026/E28)
+  title:    Haushalt beschlossen, Klimagipfel geschwänzt - heute-show
+  number:   season 2026, episode 28, absolute -
+  language: deu
+  flags:    show
+  job:      Haushalt beschlossen, Klimagipfel geschwänzt - heute-show (S2026/E28)
+  FFmpegDownload: /manuell/serien/heute-show/Staffel 2026/S2026E28 - Haushalt beschlossen, Klimagipfel geschwänzt - heute-show.mkv
+    from url_video_hd
+  SubtitleDownload: /manuell/serien/heute-show/Staffel 2026/S2026E28 - Haushalt beschlossen, Klimagipfel geschwänzt - heute-show.deu.vtt
+    from https://utstreaming.zdf.de/mtt/zdf/26/11/261113_2230_sendung_hsh/5/heute_show_131126.vtt
+
+[ZDF] Haushalt beschlossen, Klimagipfel geschwänzt - heute-show (S2026/E28) (Audiodeskription)
+  title:    Haushalt beschlossen, Klimagipfel geschwänzt - heute-show
+  number:   season 2026, episode 28, absolute -
+  language: deu
+  flags:    show, audio description
+  job:      Haushalt beschlossen, Klimagipfel geschwänzt - heute-show (S2026/E28) (Audiodeskription)
+  FFmpegDownload: /manuell/serien/heute-show/Staffel 2026/S2026E28 - Haushalt beschlossen, Klimagipfel geschwänzt - heute-show [AD].mkv
+    from url_video_hd
+
+[ZDF] Haushalt beschlossen, Klimagipfel geschwänzt - heute-show (S2026/E28) (Gebärdensprache)
+  title:    Haushalt beschlossen, Klimagipfel geschwänzt - heute-show
+  number:   season 2026, episode 28, absolute -
+  language: deu
+  flags:    show, sign language
+  job:      Haushalt beschlossen, Klimagipfel geschwänzt - heute-show (S2026/E28) (Gebärdensprache)
+  FFmpegDownload: /manuell/serien/heute-show/Staffel 2026/S2026E28 - Haushalt beschlossen, Klimagipfel geschwänzt - heute-show [DGS].mkv
+    from url_video
+  SubtitleDownload: /manuell/serien/heute-show/Staffel 2026/S2026E28 - Haushalt beschlossen, Klimagipfel geschwänzt - heute-show.deu.vtt
+    from https://utstreaming.zdf.de/mtt/zdf/26/11/261113_2230_sendung_hsh_dgs/3/heute_show_dgs_1_131126.vtt
+
+[3Sat] Welkes Black Friday - heute-show
+  title:    Welkes Black Friday - heute-show
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    -
+  FFmpegDownload: /manuell/filme/Welkes Black Friday - heute-show/Welkes Black Friday - heute-show.mkv
+    from url_video_hd
+  SubtitleDownload: /manuell/filme/Welkes Black Friday - heute-show/Welkes Black Friday - heute-show.deu.vtt
+    from https://utstreaming.zdf.de/mtt/zdf/26/11/261127_2230_sendung_hsh/4/heute_show_271126.vtt
+
+[3Sat] Welkes Black Friday - heute-show (Audiodeskription)
+  title:    Welkes Black Friday - heute-show
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    audio description
+  job:      Welkes Black Friday - heute-show (Audiodeskription)
+  FFmpegDownload: /manuell/filme/Welkes Black Friday - heute-show/Welkes Black Friday - heute-show [AD].mkv
+    from url_video_hd
+
+== Advanced download
+
+[ZDF] Haushalt beschlossen, Klimagipfel geschwänzt - heute-show (S2026/E28)
+  FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
+    from url_video_hd
+  SubtitleDownload: /manuell/serien/Eigener Ordner/S2026E28 - Haushalt beschlossen, Klimagipfel geschwänzt - heute-show.deu.vtt
+    from https://utstreaming.zdf.de/mtt/zdf/26/11/261113_2230_sendung_hsh/5/heute_show_131126.vtt
+
+[ZDF] Haushalt beschlossen, Klimagipfel geschwänzt - heute-show (S2026/E28) (Audiodeskription)
+  FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
+    from url_video_hd
+
+[ZDF] Haushalt beschlossen, Klimagipfel geschwänzt - heute-show (S2026/E28) (Gebärdensprache)
+  FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
+    from url_video
+  SubtitleDownload: /manuell/serien/Eigener Ordner/S2026E28 - Haushalt beschlossen, Klimagipfel geschwänzt - heute-show.deu.vtt
+    from https://utstreaming.zdf.de/mtt/zdf/26/11/261113_2230_sendung_hsh_dgs/3/heute_show_dgs_1_131126.vtt
+
+[3Sat] Welkes Black Friday - heute-show
+  FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
+    from url_video_hd
+  SubtitleDownload: /manuell/serien/Eigener Ordner/Welkes Black Friday - heute-show.deu.vtt
+    from https://utstreaming.zdf.de/mtt/zdf/26/11/261127_2230_sendung_hsh/4/heute_show_271126.vtt
+
+[3Sat] Welkes Black Friday - heute-show (Audiodeskription)
+  FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
+    from url_video_hd

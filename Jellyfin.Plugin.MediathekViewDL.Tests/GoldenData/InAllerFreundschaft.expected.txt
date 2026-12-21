@@ -1,0 +1,333 @@
+# Absolute number and season/episode in the same title, trailers that name an episode, extras with a season only.
+
+== Subscription 'In aller Freundschaft': Defaults
+
+[MDR] Folge 1000: Ringtausch (S25/E37)
+  title:    Ringtausch
+  number:   season 25, episode 37, absolute 1000
+  language: deu
+  flags:    show
+  FFmpegDownload: /abo/serien/In aller Freundschaft/Staffel 25/S25E37 - Ringtausch.mkv
+    from url_video_hd
+  SubtitleDownload: /abo/serien/In aller Freundschaft/Staffel 25/S25E37 - Ringtausch.deu.ttml
+    from url_subtitle
+  SubtitleDownload: /abo/serien/In aller Freundschaft/Staffel 25/S25E37 - Ringtausch.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:c843a4840501d05b.vtt
+
+[MDR] Folge 1000: Ringtausch (S25/E37) (Audiodeskription)
+  skipped
+
+[MDR] Folge 1159: Kleine Risse (S29/E29)
+  title:    Kleine Risse
+  number:   season 29, episode 29, absolute 1159
+  language: deu
+  flags:    show
+  FFmpegDownload: /abo/serien/In aller Freundschaft/Staffel 29/S29E29 - Kleine Risse.mkv
+    from url_video_hd
+  SubtitleDownload: /abo/serien/In aller Freundschaft/Staffel 29/S29E29 - Kleine Risse.deu.ttml
+    from url_subtitle
+  SubtitleDownload: /abo/serien/In aller Freundschaft/Staffel 29/S29E29 - Kleine Risse.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:b46c8a2793eabb40.vtt
+
+[MDR] Folge 1159: Kleine Risse (S29/E29) (Gebärdensprache)
+  skipped
+
+[MDR] Trailer zur Folge 1159: Kleine Risse (S29/E29)
+  title:    Trailer zur Folge 1159: Kleine Risse
+  number:   season 29, episode -, absolute -
+  language: deu
+  flags:    trailer
+  FFmpegDownload: /abo/filme/Trailer zur Folge 1159_ Kleine Risse/Trailer zur Folge 1159_ Kleine Risse.mkv
+    from url_video_hd
+  SubtitleDownload: /abo/filme/Trailer zur Folge 1159_ Kleine Risse/Trailer zur Folge 1159_ Kleine Risse.deu.ttml
+    from url_subtitle
+  SubtitleDownload: /abo/filme/Trailer zur Folge 1159_ Kleine Risse/Trailer zur Folge 1159_ Kleine Risse.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:4e56cd77cc6626b7.vtt
+
+[MDR] Trailer zur Folge 1121: Weil Weihnachten ist
+  title:    Trailer zur Folge 1121: Weil Weihnachten ist
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    trailer
+  FFmpegDownload: /abo/filme/Trailer zur Folge 1121_ Weil Weihnachten ist/Trailer zur Folge 1121_ Weil Weihnachten ist.mkv
+    from url_video_hd
+  SubtitleDownload: /abo/filme/Trailer zur Folge 1121_ Weil Weihnachten ist/Trailer zur Folge 1121_ Weil Weihnachten ist.deu.ttml
+    from url_subtitle
+  SubtitleDownload: /abo/filme/Trailer zur Folge 1121_ Weil Weihnachten ist/Trailer zur Folge 1121_ Weil Weihnachten ist.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:5adb8cbcc4b09724.vtt
+
+[MDR] Outtakes aus Staffel 28
+  title:    Outtakes aus
+  number:   season 28, episode -, absolute -
+  language: deu
+  flags:    show
+  FFmpegDownload: /abo/serien/In aller Freundschaft/Outtakes aus.mkv
+    from url_video_hd
+  SubtitleDownload: /abo/serien/In aller Freundschaft/Outtakes aus.deu.ttml
+    from url_subtitle
+  SubtitleDownload: /abo/serien/In aller Freundschaft/Outtakes aus.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:0710c82f872db507.vtt
+
+[MDR] 25 Jahre Udo von Wackerstein
+  title:    25 Jahre Udo von Wackerstein
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    -
+  FFmpegDownload: /abo/filme/25 Jahre Udo von Wackerstein/25 Jahre Udo von Wackerstein.mkv
+    from url_video_hd
+  SubtitleDownload: /abo/filme/25 Jahre Udo von Wackerstein/25 Jahre Udo von Wackerstein.deu.ttml
+    from url_subtitle
+  SubtitleDownload: /abo/filme/25 Jahre Udo von Wackerstein/25 Jahre Udo von Wackerstein.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:0bfc9d1ec3c72f19.vtt
+
+== Subscription 'In aller Freundschaft': Extras, all versions, NFO
+
+[MDR] Folge 1000: Ringtausch (S25/E37)
+  title:    Ringtausch
+  number:   season 25, episode 37, absolute 1000
+  language: deu
+  flags:    show
+  FFmpegDownload: /abo/serien/In aller Freundschaft/Staffel 25/S25E37 - Ringtausch.mkv
+    from url_video_hd
+  SubtitleDownload: /abo/serien/In aller Freundschaft/Staffel 25/S25E37 - Ringtausch.deu.ttml
+    from url_subtitle
+  SubtitleDownload: /abo/serien/In aller Freundschaft/Staffel 25/S25E37 - Ringtausch.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:c843a4840501d05b.vtt
+  nfo:      /abo/serien/In aller Freundschaft/Staffel 25/S25E37 - Ringtausch.nfo
+    title 'Ringtausch', show 'In aller Freundschaft', season 25, episode 37, aired 2026-11-11 10:00 UTC
+
+[MDR] Folge 1000: Ringtausch (S25/E37) (Audiodeskription)
+  title:    Ringtausch
+  number:   season 25, episode 37, absolute 1000
+  language: deu
+  flags:    show, audio description
+  AudioExtraction: /abo/serien/In aller Freundschaft/Staffel 25/S25E37 - Ringtausch [AD].deu.mka
+    from url_video_hd
+  SubtitleDownload: /abo/serien/In aller Freundschaft/Staffel 25/S25E37 - Ringtausch.deu.ttml
+    from url_subtitle
+  SubtitleDownload: /abo/serien/In aller Freundschaft/Staffel 25/S25E37 - Ringtausch.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:c843a4840501d05b.vtt
+  nfo:      /abo/serien/In aller Freundschaft/Staffel 25/S25E37 - Ringtausch [AD].deu.nfo
+    title 'Ringtausch', show 'In aller Freundschaft', season 25, episode 37, aired 2026-11-11 10:00 UTC
+
+[MDR] Folge 1159: Kleine Risse (S29/E29)
+  title:    Kleine Risse
+  number:   season 29, episode 29, absolute 1159
+  language: deu
+  flags:    show
+  FFmpegDownload: /abo/serien/In aller Freundschaft/Staffel 29/S29E29 - Kleine Risse.mkv
+    from url_video_hd
+  SubtitleDownload: /abo/serien/In aller Freundschaft/Staffel 29/S29E29 - Kleine Risse.deu.ttml
+    from url_subtitle
+  SubtitleDownload: /abo/serien/In aller Freundschaft/Staffel 29/S29E29 - Kleine Risse.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:b46c8a2793eabb40.vtt
+  nfo:      /abo/serien/In aller Freundschaft/Staffel 29/S29E29 - Kleine Risse.nfo
+    title 'Kleine Risse', show 'In aller Freundschaft', season 29, episode 29, aired 2027-01-05 20:00 UTC
+
+[MDR] Folge 1159: Kleine Risse (S29/E29) (Gebärdensprache)
+  title:    Kleine Risse
+  number:   season 29, episode 29, absolute 1159
+  language: deu
+  flags:    show, sign language
+  FFmpegDownload: /abo/serien/In aller Freundschaft/Staffel 29/S29E29 - Kleine Risse [DGS].mkv
+    from url_video_hd
+  SubtitleDownload: /abo/serien/In aller Freundschaft/Staffel 29/S29E29 - Kleine Risse.deu.ttml
+    from url_subtitle
+  SubtitleDownload: /abo/serien/In aller Freundschaft/Staffel 29/S29E29 - Kleine Risse.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:b46c8a2793eabb40.vtt
+  nfo:      /abo/serien/In aller Freundschaft/Staffel 29/S29E29 - Kleine Risse [DGS].nfo
+    title 'Kleine Risse', show 'In aller Freundschaft', season 29, episode 29, aired 2027-01-05 20:00 UTC
+
+[MDR] Trailer zur Folge 1159: Kleine Risse (S29/E29)
+  title:    Trailer zur Folge 1159: Kleine Risse
+  number:   season 29, episode -, absolute -
+  language: deu
+  flags:    trailer
+  FFmpegDownload: /abo/serien/In aller Freundschaft/Staffel 29/trailers/Trailer zur Folge 1159_ Kleine Risse.mkv
+    from url_video_hd
+  SubtitleDownload: /abo/serien/In aller Freundschaft/Staffel 29/trailers/Trailer zur Folge 1159_ Kleine Risse.deu.ttml
+    from url_subtitle
+  SubtitleDownload: /abo/serien/In aller Freundschaft/Staffel 29/trailers/Trailer zur Folge 1159_ Kleine Risse.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:4e56cd77cc6626b7.vtt
+  nfo:      /abo/serien/In aller Freundschaft/Staffel 29/trailers/Trailer zur Folge 1159_ Kleine Risse.nfo
+    title 'Trailer zur Folge 1159: Kleine Risse', show 'In aller Freundschaft', season 29, episode -, aired 2027-01-05 20:00 UTC
+
+[MDR] Trailer zur Folge 1121: Weil Weihnachten ist
+  title:    Trailer zur Folge 1121: Weil Weihnachten ist
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    trailer
+  FFmpegDownload: /abo/serien/In aller Freundschaft/trailers/Trailer zur Folge 1121_ Weil Weihnachten ist.mkv
+    from url_video_hd
+  SubtitleDownload: /abo/serien/In aller Freundschaft/trailers/Trailer zur Folge 1121_ Weil Weihnachten ist.deu.ttml
+    from url_subtitle
+  SubtitleDownload: /abo/serien/In aller Freundschaft/trailers/Trailer zur Folge 1121_ Weil Weihnachten ist.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:5adb8cbcc4b09724.vtt
+  nfo:      /abo/serien/In aller Freundschaft/trailers/Trailer zur Folge 1121_ Weil Weihnachten ist.nfo
+    title 'Trailer zur Folge 1121: Weil Weihnachten ist', show '', season -, episode -, aired 2026-12-23 10:45 UTC
+
+[MDR] Outtakes aus Staffel 28
+  title:    Outtakes aus
+  number:   season 28, episode -, absolute -
+  language: deu
+  flags:    show
+  FFmpegDownload: /abo/serien/In aller Freundschaft/Staffel 28/Outtakes aus.mkv
+    from url_video_hd
+  SubtitleDownload: /abo/serien/In aller Freundschaft/Staffel 28/Outtakes aus.deu.ttml
+    from url_subtitle
+  SubtitleDownload: /abo/serien/In aller Freundschaft/Staffel 28/Outtakes aus.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:0710c82f872db507.vtt
+  nfo:      /abo/serien/In aller Freundschaft/Staffel 28/Outtakes aus.nfo
+    title 'Outtakes aus', show 'In aller Freundschaft', season 28, episode -, aired 2026-12-01 06:00 UTC
+
+[MDR] 25 Jahre Udo von Wackerstein
+  title:    25 Jahre Udo von Wackerstein
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    -
+  FFmpegDownload: /abo/serien/In aller Freundschaft/extras/25 Jahre Udo von Wackerstein.mkv
+    from url_video_hd
+  SubtitleDownload: /abo/serien/In aller Freundschaft/extras/25 Jahre Udo von Wackerstein.deu.ttml
+    from url_subtitle
+  SubtitleDownload: /abo/serien/In aller Freundschaft/extras/25 Jahre Udo von Wackerstein.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:0bfc9d1ec3c72f19.vtt
+  nfo:      /abo/serien/In aller Freundschaft/extras/25 Jahre Udo von Wackerstein.nfo
+    title '25 Jahre Udo von Wackerstein', show '', season -, episode -, aired 2026-12-11 08:00 UTC
+
+== Manual download
+
+[MDR] Folge 1000: Ringtausch (S25/E37)
+  title:    Ringtausch
+  number:   season 25, episode 37, absolute 1000
+  language: deu
+  flags:    show
+  job:      Folge 1000: Ringtausch (S25/E37)
+  FFmpegDownload: /manuell/serien/In aller Freundschaft/Staffel 25/S25E37 - Ringtausch.mkv
+    from url_video_hd
+  SubtitleDownload: /manuell/serien/In aller Freundschaft/Staffel 25/S25E37 - Ringtausch.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:c843a4840501d05b.vtt
+
+[MDR] Folge 1000: Ringtausch (S25/E37) (Audiodeskription)
+  title:    Ringtausch
+  number:   season 25, episode 37, absolute 1000
+  language: deu
+  flags:    show, audio description
+  job:      Folge 1000: Ringtausch (S25/E37) (Audiodeskription)
+  FFmpegDownload: /manuell/serien/In aller Freundschaft/Staffel 25/S25E37 - Ringtausch [AD].mkv
+    from url_video_hd
+  SubtitleDownload: /manuell/serien/In aller Freundschaft/Staffel 25/S25E37 - Ringtausch.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:c843a4840501d05b.vtt
+
+[MDR] Folge 1159: Kleine Risse (S29/E29)
+  title:    Kleine Risse
+  number:   season 29, episode 29, absolute 1159
+  language: deu
+  flags:    show
+  job:      Folge 1159: Kleine Risse (S29/E29)
+  FFmpegDownload: /manuell/serien/In aller Freundschaft/Staffel 29/S29E29 - Kleine Risse.mkv
+    from url_video_hd
+  SubtitleDownload: /manuell/serien/In aller Freundschaft/Staffel 29/S29E29 - Kleine Risse.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:b46c8a2793eabb40.vtt
+
+[MDR] Folge 1159: Kleine Risse (S29/E29) (Gebärdensprache)
+  title:    Kleine Risse
+  number:   season 29, episode 29, absolute 1159
+  language: deu
+  flags:    show, sign language
+  job:      Folge 1159: Kleine Risse (S29/E29) (Gebärdensprache)
+  FFmpegDownload: /manuell/serien/In aller Freundschaft/Staffel 29/S29E29 - Kleine Risse [DGS].mkv
+    from url_video_hd
+  SubtitleDownload: /manuell/serien/In aller Freundschaft/Staffel 29/S29E29 - Kleine Risse.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:b46c8a2793eabb40.vtt
+
+[MDR] Trailer zur Folge 1159: Kleine Risse (S29/E29)
+  title:    Trailer zur Folge 1159: Kleine Risse
+  number:   season 29, episode -, absolute -
+  language: deu
+  flags:    trailer
+  job:      Trailer zur Folge 1159: Kleine Risse (S29/E29)
+  FFmpegDownload: /manuell/filme/Trailer zur Folge 1159_ Kleine Risse/Trailer zur Folge 1159_ Kleine Risse.mkv
+    from url_video_hd
+  SubtitleDownload: /manuell/filme/Trailer zur Folge 1159_ Kleine Risse/Trailer zur Folge 1159_ Kleine Risse.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:4e56cd77cc6626b7.vtt
+
+[MDR] Trailer zur Folge 1121: Weil Weihnachten ist
+  title:    Trailer zur Folge 1121: Weil Weihnachten ist
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    trailer
+  FFmpegDownload: /manuell/filme/Trailer zur Folge 1121_ Weil Weihnachten ist/Trailer zur Folge 1121_ Weil Weihnachten ist.mkv
+    from url_video_hd
+  SubtitleDownload: /manuell/filme/Trailer zur Folge 1121_ Weil Weihnachten ist/Trailer zur Folge 1121_ Weil Weihnachten ist.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:5adb8cbcc4b09724.vtt
+
+[MDR] Outtakes aus Staffel 28
+  title:    Outtakes aus
+  number:   season 28, episode -, absolute -
+  language: deu
+  flags:    show
+  job:      Outtakes aus Staffel 28
+  FFmpegDownload: /manuell/serien/In aller Freundschaft/Outtakes aus.mkv
+    from url_video_hd
+  SubtitleDownload: /manuell/serien/In aller Freundschaft/Outtakes aus.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:0710c82f872db507.vtt
+
+[MDR] 25 Jahre Udo von Wackerstein
+  title:    25 Jahre Udo von Wackerstein
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    -
+  FFmpegDownload: /manuell/filme/25 Jahre Udo von Wackerstein/25 Jahre Udo von Wackerstein.mkv
+    from url_video_hd
+  SubtitleDownload: /manuell/filme/25 Jahre Udo von Wackerstein/25 Jahre Udo von Wackerstein.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:0bfc9d1ec3c72f19.vtt
+
+== Advanced download
+
+[MDR] Folge 1000: Ringtausch (S25/E37)
+  FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
+    from url_video_hd
+  SubtitleDownload: /manuell/serien/Eigener Ordner/S25E37 - Ringtausch.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:c843a4840501d05b.vtt
+
+[MDR] Folge 1000: Ringtausch (S25/E37) (Audiodeskription)
+  FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
+    from url_video_hd
+  SubtitleDownload: /manuell/serien/Eigener Ordner/S25E37 - Ringtausch.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:c843a4840501d05b.vtt
+
+[MDR] Folge 1159: Kleine Risse (S29/E29)
+  FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
+    from url_video_hd
+  SubtitleDownload: /manuell/serien/Eigener Ordner/S29E29 - Kleine Risse.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:b46c8a2793eabb40.vtt
+
+[MDR] Folge 1159: Kleine Risse (S29/E29) (Gebärdensprache)
+  FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
+    from url_video_hd
+  SubtitleDownload: /manuell/serien/Eigener Ordner/S29E29 - Kleine Risse.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:b46c8a2793eabb40.vtt
+
+[MDR] Trailer zur Folge 1159: Kleine Risse (S29/E29)
+  FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
+    from url_video_hd
+  SubtitleDownload: /manuell/serien/Eigener Ordner/Trailer zur Folge 1159_ Kleine Risse.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:4e56cd77cc6626b7.vtt
+
+[MDR] Trailer zur Folge 1121: Weil Weihnachten ist
+  FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
+    from url_video_hd
+  SubtitleDownload: /manuell/serien/Eigener Ordner/Trailer zur Folge 1121_ Weil Weihnachten ist.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:5adb8cbcc4b09724.vtt
+
+[MDR] Outtakes aus Staffel 28
+  FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
+    from url_video_hd
+  SubtitleDownload: /manuell/serien/Eigener Ordner/Outtakes aus.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:0710c82f872db507.vtt
+
+[MDR] 25 Jahre Udo von Wackerstein
+  FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
+    from url_video_hd
+  SubtitleDownload: /manuell/serien/Eigener Ordner/25 Jahre Udo von Wackerstein.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:0bfc9d1ec3c72f19.vtt

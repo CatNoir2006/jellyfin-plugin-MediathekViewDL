@@ -1,0 +1,150 @@
+{
+  "Description": "Absolute number and season/episode in the same title, trailers that name an episode, extras with a season only.",
+  "Subscriptions": [
+    {
+      "Label": "Defaults",
+      "Subscription": {
+        "Name": "In aller Freundschaft"
+      }
+    },
+    {
+      "Label": "Extras, all versions, NFO",
+      "Subscription": {
+        "Name": "In aller Freundschaft",
+        "Accessibility": {
+          "AllowAudioDescription": true,
+          "AllowSignLanguage": true,
+          "AllowClearLanguage": true
+        },
+        "Series": {
+          "TreatNonEpisodesAsExtras": true
+        },
+        "Metadata": {
+          "CreateNfo": true
+        }
+      }
+    }
+  ],
+  "Entries": [
+    {
+      "channel": "MDR",
+      "topic": "In aller Freundschaft",
+      "title": "Folge 1000: Ringtausch (S25/E37)",
+      "description": "Roland findet Kathrin und Luis am See. Zurück in der Klinik wird Ramona operi...",
+      "timestamp": 1794391200,
+      "duration": 2698,
+      "size": 646971392,
+      "url_website": "https://www.ardmediathek.de/video/Y3JpZDovL21kci5kZS9zZW5kdW5nLzI4MjA0MS8yMDI1MDgxOTIxMDAvbWRycGx1cy1zZW5kdW5nLTk5MDI",
+      "url_subtitle": "https://api.ardmediathek.de/player-service/subtitle/ebutt/urn:ard:subtitle:c843a4840501d05b",
+      "url_video": "https://mdr-progressive.ard-mcdn.de/mdr/video/weltweit/2024/06/04/mdrde-89465227-6221-479f-b6ec-b113427cef6b.avc720.mp4",
+      "url_video_low": "https://mdr-progressive.ard-mcdn.de/mdr/video/weltweit/2024/06/04/mdrde-89465227-6221-479f-b6ec-b113427cef6b.avc360.mp4",
+      "url_video_hd": "https://mdr-progressive.ard-mcdn.de/mdr/video/weltweit/2024/06/04/mdrde-89465227-6221-479f-b6ec-b113427cef6b.avc1080.mp4",
+      "id": "4tsukkZtnq2+/nLVeeZzWAOH42hhBIXdcmnEck2cOZc="
+    },
+    {
+      "channel": "MDR",
+      "topic": "In aller Freundschaft",
+      "title": "Folge 1000: Ringtausch (S25/E37) (Audiodeskription)",
+      "description": "Roland findet Kathrin und Luis am See. Zurück in der Klinik wird Ramona operi...",
+      "timestamp": 1794391200,
+      "duration": 2698,
+      "size": 646971392,
+      "url_website": "https://www.ardmediathek.de/video/Y3JpZDovL21kci5kZS9zZW5kdW5nLzI4MjA0MS8yMDI1MDgxOTIxMDAvbWRycGx1cy1zZW5kdW5nLTk5MDI",
+      "url_subtitle": "https://api.ardmediathek.de/player-service/subtitle/ebutt/urn:ard:subtitle:c843a4840501d05b",
+      "url_video": "https://mdr-progressive.ard-mcdn.de/mdr/video/weltweit/2024/06/04/mdrde-8d5d3aaa-409b-420e-9e4c-0312ecf2d010.avc720.mp4",
+      "url_video_low": "https://mdr-progressive.ard-mcdn.de/mdr/video/weltweit/2024/06/04/mdrde-8d5d3aaa-409b-420e-9e4c-0312ecf2d010.avc360.mp4",
+      "url_video_hd": "https://mdr-progressive.ard-mcdn.de/mdr/video/weltweit/2024/06/04/mdrde-8d5d3aaa-409b-420e-9e4c-0312ecf2d010.avc1080.mp4",
+      "id": "Tc3Ze0g4mXQG36dsSCy8e7lzgq6hOgyG98fudS201Vo="
+    },
+    {
+      "channel": "MDR",
+      "topic": "In aller Freundschaft",
+      "title": "Folge 1159: Kleine Risse (S29/E29)",
+      "description": "Kris Haas hat den Kuss zwischen Lisa Schroth und Benno Nowak noch nicht verar...",
+      "timestamp": 1799179200,
+      "duration": 2604,
+      "size": 620756992,
+      "url_website": "https://www.ardmediathek.de/video/Y3JpZDovL21kci5kZS9iZWl0cmFnL2Ntcy9iYTY2ZTY1YS1lN2ViLTQ3ZDUtYmY5My00YjJkYzA1ZWE5OWE",
+      "url_subtitle": "https://api.ardmediathek.de/player-service/subtitle/ebutt/urn:ard:subtitle:b46c8a2793eabb40",
+      "url_video": "https://mdr-progressive.ard-mcdn.de/mdr/video/weltweit/2026/11/30/mdrde-ba66e65a-e7eb-47d5-bf93-4b2dc05ea99a.avc720.mp4",
+      "url_video_low": "https://mdr-progressive.ard-mcdn.de/mdr/video/weltweit/2026/11/30/mdrde-ba66e65a-e7eb-47d5-bf93-4b2dc05ea99a.avc360.mp4",
+      "url_video_hd": "https://mdr-progressive.ard-mcdn.de/mdr/video/weltweit/2026/11/30/mdrde-ba66e65a-e7eb-47d5-bf93-4b2dc05ea99a.avc1080.mp4",
+      "id": "EVvz/pN05LaRAQYeFSHMFhryVOdxdsOz4aZlCI+2Nug="
+    },
+    {
+      "channel": "MDR",
+      "topic": "In aller Freundschaft",
+      "title": "Folge 1159: Kleine Risse (S29/E29) (Gebärdensprache)",
+      "description": "Kris Haas hat den Kuss zwischen Lisa Schroth und Benno Nowak noch nicht verar...",
+      "timestamp": 1799179200,
+      "duration": 2604,
+      "size": 696254464,
+      "url_website": "https://www.ardmediathek.de/video/Y3JpZDovL21kci5kZS9iZWl0cmFnL2Ntcy9iYTY2ZTY1YS1lN2ViLTQ3ZDUtYmY5My00YjJkYzA1ZWE5OWEvZ2ViYWVyZGVuc3ByYWNoZQ",
+      "url_subtitle": "https://api.ardmediathek.de/player-service/subtitle/ebutt/urn:ard:subtitle:b46c8a2793eabb40",
+      "url_video": "https://mdr-progressive.ard-mcdn.de/mdr/video/weltweit/2026/12/01/mdrde-2a6bc999-896e-4bb4-b5af-036ab1453461.avc720.mp4",
+      "url_video_low": "https://mdr-progressive.ard-mcdn.de/mdr/video/weltweit/2026/12/01/mdrde-2a6bc999-896e-4bb4-b5af-036ab1453461.avc360.mp4",
+      "url_video_hd": "https://mdr-progressive.ard-mcdn.de/mdr/video/weltweit/2026/12/01/mdrde-2a6bc999-896e-4bb4-b5af-036ab1453461.avc1080.mp4",
+      "id": "ImDbZp5GF7LmvSxkPFTRxwSb9PLQZMIqZ3IjlkS7/vg="
+    },
+    {
+      "channel": "MDR",
+      "topic": "In aller Freundschaft",
+      "title": "Trailer zur Folge 1159: Kleine Risse (S29/E29)",
+      "description": "Kris gerät durch die Krise seiner Mutter und die Annäherung seiner Eltern zwi...",
+      "timestamp": 1799179200,
+      "duration": 40,
+      "size": 8388608,
+      "url_website": "https://www.ardmediathek.de/video/Y3JpZDovL21kci5kZS9iZWl0cmFnL2Ntcy83Mjg5NjZiMy0zNDRkLTQ2YjQtYTNjOC05NzlhMzYzZjNhYjE",
+      "url_subtitle": "https://api.ardmediathek.de/player-service/subtitle/ebutt/urn:ard:subtitle:4e56cd77cc6626b7",
+      "url_video": "https://mdr-progressive.ard-mcdn.de/mdr/video/weltweit/2026/08/20/mdrde-728966b3-344d-46b4-a3c8-979a363f3ab1.avc720.mp4",
+      "url_video_low": "https://mdr-progressive.ard-mcdn.de/mdr/video/weltweit/2026/08/20/mdrde-728966b3-344d-46b4-a3c8-979a363f3ab1.avc360.mp4",
+      "url_video_hd": "https://mdr-progressive.ard-mcdn.de/mdr/video/weltweit/2026/08/20/mdrde-728966b3-344d-46b4-a3c8-979a363f3ab1.avc1080.mp4",
+      "id": "vRqVgArk1FZbDZ8R5aQoQhE7m7xV0MPtWbZGjoIVrhI="
+    },
+    {
+      "channel": "MDR",
+      "topic": "In aller Freundschaft",
+      "title": "Trailer zur Folge 1121: Weil Weihnachten ist",
+      "description": "Dr. Rolf Kaminski bekommt überraschend Weihnachtsbesuch von seinem Sohn und E...",
+      "timestamp": 1798022700,
+      "duration": 43,
+      "size": 11534336,
+      "url_website": "https://www.ardmediathek.de/video/Y3JpZDovL21kci5kZS9iZWl0cmFnL2Ntcy81OGEzMTZjNi02MjRlLTQ1ZTMtODVhNS03OWFmYzI0MTE4MjE",
+      "url_subtitle": "https://api.ardmediathek.de/player-service/subtitle/ebutt/urn:ard:subtitle:5adb8cbcc4b09724",
+      "url_video": "https://mdr-progressive.ard-mcdn.de/mdr/video/weltweit/2025/04/04/mdrde-58a316c6-624e-45e3-85a5-79afc2411821.avc720.mp4",
+      "url_video_low": "https://mdr-progressive.ard-mcdn.de/mdr/video/weltweit/2025/04/04/mdrde-58a316c6-624e-45e3-85a5-79afc2411821.avc360.mp4",
+      "url_video_hd": "https://mdr-progressive.ard-mcdn.de/mdr/video/weltweit/2025/04/04/mdrde-58a316c6-624e-45e3-85a5-79afc2411821.avc1080.mp4",
+      "id": "ZYhiPThbbZ0lGCn/UtfXmbHdO/CCLZbEhc5bPSOS/Mw="
+    },
+    {
+      "channel": "MDR",
+      "topic": "In aller Freundschaft",
+      "title": "Outtakes aus Staffel 28",
+      "description": "Fehler passieren auch in der 28. Staffel: Und die besten seht ihr hier! In un...",
+      "timestamp": 1796104800,
+      "duration": 259,
+      "size": 68157440,
+      "url_website": "https://www.ardmediathek.de/video/Y3JpZDovL21kci5kZS9iZWl0cmFnL2Ntcy8zOGQyZjI5My01MTUyLTQ3OGUtODUzNC05NTkzNTRjZGVjZDE",
+      "url_subtitle": "https://api.ardmediathek.de/player-service/subtitle/ebutt/urn:ard:subtitle:0710c82f872db507",
+      "url_video": "https://mdr-progressive.ard-mcdn.de/mdr/video/weltweit/2026/11/27/mdrde-38d2f293-5152-478e-8534-959354cdecd1.avc720.mp4",
+      "url_video_low": "https://mdr-progressive.ard-mcdn.de/mdr/video/weltweit/2026/11/27/mdrde-38d2f293-5152-478e-8534-959354cdecd1.avc360.mp4",
+      "url_video_hd": "https://mdr-progressive.ard-mcdn.de/mdr/video/weltweit/2026/11/27/mdrde-38d2f293-5152-478e-8534-959354cdecd1.avc1080.mp4",
+      "id": "rOOsN8phkmFD4PxmKMDK97oz2TomgFyk/pqRX4OfKfM="
+    },
+    {
+      "channel": "MDR",
+      "topic": "In aller Freundschaft",
+      "title": "25 Jahre Udo von Wackerstein",
+      "description": "Keiner bringt uns so sehr zum Lachen wie Udo von Wackerstein! Seit 25 Jahren...",
+      "timestamp": 1796976000,
+      "duration": 252,
+      "size": 61865984,
+      "url_website": "https://www.ardmediathek.de/video/Y3JpZDovL21kci5kZS9iZWl0cmFnL2Ntcy8yNzFlNWU0Zi1mYzNmLTRlZjItODEwNC0yZDAwYjQ5MDI5ODM",
+      "url_subtitle": "https://api.ardmediathek.de/player-service/subtitle/ebutt/urn:ard:subtitle:0bfc9d1ec3c72f19",
+      "url_video": "https://mdr-progressive.ard-mcdn.de/mdr/video/weltweit/2026/11/27/mdrde-271e5e4f-fc3f-4ef2-8104-2d00b4902983.avc720.mp4",
+      "url_video_low": "https://mdr-progressive.ard-mcdn.de/mdr/video/weltweit/2026/11/27/mdrde-271e5e4f-fc3f-4ef2-8104-2d00b4902983.avc360.mp4",
+      "url_video_hd": "https://mdr-progressive.ard-mcdn.de/mdr/video/weltweit/2026/11/27/mdrde-271e5e4f-fc3f-4ef2-8104-2d00b4902983.avc1080.mp4",
+      "id": "L2ChnyScWxo2e1eejbk9O3E6LntCdk0YKYuuhTfEhuc="
+    }
+  ]
+}

@@ -1,0 +1,183 @@
+# One channel counts absolutely, the other one by season and episode.
+
+== Subscription 'H2O - Plötzlich Meerjungfrau': Defaults, NFO
+
+[KiKA] 1. Eine folgenschwere Bootstour
+  title:    Eine folgenschwere Bootstour
+  number:   season -, episode -, absolute 1
+  language: deu
+  flags:    show
+  FFmpegDownload: /abo/serien/H2O - Plötzlich Meerjungfrau/001 - Eine folgenschwere Bootstour.mkv
+    from https://tvdlzdf-a.akamaihd.net:80/de/tivi/18/06/180613_folge_1_h2o/4/180613_folge_1_h2o_a1a2_3360k_p36v17.mp4
+  SubtitleDownload: /abo/serien/H2O - Plötzlich Meerjungfrau/001 - Eine folgenschwere Bootstour.deu.ttml
+    from url_subtitle
+  SubtitleDownload: /abo/serien/H2O - Plötzlich Meerjungfrau/001 - Eine folgenschwere Bootstour.deu.vtt
+    from https://www.kika.de/ackley/v1/videos/eins-eine-folgenschwere-bootstour-100/webvtt
+  nfo:      /abo/serien/H2O - Plötzlich Meerjungfrau/001 - Eine folgenschwere Bootstour.nfo
+    title 'Eine folgenschwere Bootstour', show '', season -, episode -, aired 2026-12-03 06:00 UTC
+
+[KiKA] 1. Eine folgenschwere Bootstour (Hörfassung)
+  skipped
+
+[ZDF-tivi] Eine folgenschwere Bootstour (S01/E01)
+  title:    Eine folgenschwere Bootstour
+  number:   season 1, episode 1, absolute -
+  language: deu
+  flags:    show
+  FFmpegDownload: /abo/serien/H2O - Plötzlich Meerjungfrau/Staffel 1/S01E01 - Eine folgenschwere Bootstour.mkv
+    from url_video_hd
+  SubtitleDownload: /abo/serien/H2O - Plötzlich Meerjungfrau/Staffel 1/S01E01 - Eine folgenschwere Bootstour.deu.ttml
+    from url_subtitle
+  SubtitleDownload: /abo/serien/H2O - Plötzlich Meerjungfrau/Staffel 1/S01E01 - Eine folgenschwere Bootstour.deu.vtt
+    from https://utstreaming.zdf.de/mtt/tivi/18/06/180613_folge_1_h2o/6/F1039982_hoh_deu_H2O_Ploetzlich_Meerjungfrau_Eine_folgenschwere_Bootstour.vtt
+  nfo:      /abo/serien/H2O - Plötzlich Meerjungfrau/Staffel 1/S01E01 - Eine folgenschwere Bootstour.nfo
+    title 'Eine folgenschwere Bootstour', show 'H2O - Plötzlich Meerjungfrau', season 1, episode 1, aired 2007-10-14 03:45 UTC
+
+[ZDF-tivi] Eine folgenschwere Bootstour (S01/E01) (Audiodeskription)
+  skipped
+
+== Subscription 'H2O - Plötzlich Meerjungfrau': Episodes only, no absolute numbers
+
+[KiKA] 1. Eine folgenschwere Bootstour
+  title:    Eine folgenschwere Bootstour
+  number:   season -, episode -, absolute 1
+  language: deu
+  flags:    show
+  FFmpegDownload: /abo/serien/H2O - Plötzlich Meerjungfrau/001 - Eine folgenschwere Bootstour.mkv
+    from https://tvdlzdf-a.akamaihd.net:80/de/tivi/18/06/180613_folge_1_h2o/4/180613_folge_1_h2o_a1a2_3360k_p36v17.mp4
+  SubtitleDownload: /abo/serien/H2O - Plötzlich Meerjungfrau/001 - Eine folgenschwere Bootstour.deu.ttml
+    from url_subtitle
+  SubtitleDownload: /abo/serien/H2O - Plötzlich Meerjungfrau/001 - Eine folgenschwere Bootstour.deu.vtt
+    from https://www.kika.de/ackley/v1/videos/eins-eine-folgenschwere-bootstour-100/webvtt
+
+[KiKA] 1. Eine folgenschwere Bootstour (Hörfassung)
+  title:    Eine folgenschwere Bootstour
+  number:   season -, episode -, absolute 1
+  language: deu
+  flags:    show, audio description
+  AudioExtraction: /abo/serien/H2O - Plötzlich Meerjungfrau/001 - Eine folgenschwere Bootstour [AD].deu.mka
+    from https://tvdlzdf-a.akamaihd.net:80/de/tivi/18/06/180613_folge_1_h2o/4/180613_folge_1_h2o_a3a4_3360k_p36v17.mp4
+  SubtitleDownload: /abo/serien/H2O - Plötzlich Meerjungfrau/001 - Eine folgenschwere Bootstour.deu.ttml
+    from url_subtitle
+  SubtitleDownload: /abo/serien/H2O - Plötzlich Meerjungfrau/001 - Eine folgenschwere Bootstour.deu.vtt
+    from https://www.kika.de/_next-api/proxy/v1/videos/eine-folgenschwere-bootstour-als-hoerfilm-100/webvtt
+
+[ZDF-tivi] Eine folgenschwere Bootstour (S01/E01)
+  title:    Eine folgenschwere Bootstour
+  number:   season 1, episode 1, absolute -
+  language: deu
+  flags:    show
+  FFmpegDownload: /abo/serien/H2O - Plötzlich Meerjungfrau/Staffel 1/S01E01 - Eine folgenschwere Bootstour.mkv
+    from url_video_hd
+  SubtitleDownload: /abo/serien/H2O - Plötzlich Meerjungfrau/Staffel 1/S01E01 - Eine folgenschwere Bootstour.deu.ttml
+    from url_subtitle
+  SubtitleDownload: /abo/serien/H2O - Plötzlich Meerjungfrau/Staffel 1/S01E01 - Eine folgenschwere Bootstour.deu.vtt
+    from https://utstreaming.zdf.de/mtt/tivi/18/06/180613_folge_1_h2o/6/F1039982_hoh_deu_H2O_Ploetzlich_Meerjungfrau_Eine_folgenschwere_Bootstour.vtt
+
+[ZDF-tivi] Eine folgenschwere Bootstour (S01/E01) (Audiodeskription)
+  title:    Eine folgenschwere Bootstour
+  number:   season 1, episode 1, absolute -
+  language: deu
+  flags:    show, audio description
+  AudioExtraction: /abo/serien/H2O - Plötzlich Meerjungfrau/Staffel 1/S01E01 - Eine folgenschwere Bootstour [AD].deu.mka
+    from url_video_hd
+
+== Subscription 'H2O - Plötzlich Meerjungfrau': Episodes only, absolute numbers allowed
+
+[KiKA] 1. Eine folgenschwere Bootstour
+  title:    Eine folgenschwere Bootstour
+  number:   season -, episode -, absolute 1
+  language: deu
+  flags:    show
+  FFmpegDownload: /abo/serien/H2O - Plötzlich Meerjungfrau/001 - Eine folgenschwere Bootstour.mkv
+    from https://tvdlzdf-a.akamaihd.net:80/de/tivi/18/06/180613_folge_1_h2o/4/180613_folge_1_h2o_a1a2_3360k_p36v17.mp4
+  SubtitleDownload: /abo/serien/H2O - Plötzlich Meerjungfrau/001 - Eine folgenschwere Bootstour.deu.ttml
+    from url_subtitle
+  SubtitleDownload: /abo/serien/H2O - Plötzlich Meerjungfrau/001 - Eine folgenschwere Bootstour.deu.vtt
+    from https://www.kika.de/ackley/v1/videos/eins-eine-folgenschwere-bootstour-100/webvtt
+
+[KiKA] 1. Eine folgenschwere Bootstour (Hörfassung)
+  skipped
+
+[ZDF-tivi] Eine folgenschwere Bootstour (S01/E01)
+  title:    Eine folgenschwere Bootstour
+  number:   season 1, episode 1, absolute -
+  language: deu
+  flags:    show
+  FFmpegDownload: /abo/serien/H2O - Plötzlich Meerjungfrau/Staffel 1/S01E01 - Eine folgenschwere Bootstour.mkv
+    from url_video_hd
+  SubtitleDownload: /abo/serien/H2O - Plötzlich Meerjungfrau/Staffel 1/S01E01 - Eine folgenschwere Bootstour.deu.ttml
+    from url_subtitle
+  SubtitleDownload: /abo/serien/H2O - Plötzlich Meerjungfrau/Staffel 1/S01E01 - Eine folgenschwere Bootstour.deu.vtt
+    from https://utstreaming.zdf.de/mtt/tivi/18/06/180613_folge_1_h2o/6/F1039982_hoh_deu_H2O_Ploetzlich_Meerjungfrau_Eine_folgenschwere_Bootstour.vtt
+
+[ZDF-tivi] Eine folgenschwere Bootstour (S01/E01) (Audiodeskription)
+  skipped
+
+== Manual download
+
+[KiKA] 1. Eine folgenschwere Bootstour
+  title:    Eine folgenschwere Bootstour
+  number:   season -, episode -, absolute 1
+  language: deu
+  flags:    show
+  job:      1. Eine folgenschwere Bootstour
+  FFmpegDownload: /manuell/serien/H2O - Plötzlich Meerjungfrau/001 - Eine folgenschwere Bootstour.mkv
+    from https://tvdlzdf-a.akamaihd.net:80/de/tivi/18/06/180613_folge_1_h2o/4/180613_folge_1_h2o_a1a2_3360k_p36v17.mp4
+  SubtitleDownload: /manuell/serien/H2O - Plötzlich Meerjungfrau/001 - Eine folgenschwere Bootstour.deu.vtt
+    from https://www.kika.de/ackley/v1/videos/eins-eine-folgenschwere-bootstour-100/webvtt
+
+[KiKA] 1. Eine folgenschwere Bootstour (Hörfassung)
+  title:    Eine folgenschwere Bootstour
+  number:   season -, episode -, absolute 1
+  language: deu
+  flags:    show, audio description
+  job:      1. Eine folgenschwere Bootstour (Hörfassung)
+  FFmpegDownload: /manuell/serien/H2O - Plötzlich Meerjungfrau/001 - Eine folgenschwere Bootstour [AD].mkv
+    from https://tvdlzdf-a.akamaihd.net:80/de/tivi/18/06/180613_folge_1_h2o/4/180613_folge_1_h2o_a3a4_3360k_p36v17.mp4
+  SubtitleDownload: /manuell/serien/H2O - Plötzlich Meerjungfrau/001 - Eine folgenschwere Bootstour.deu.vtt
+    from https://www.kika.de/_next-api/proxy/v1/videos/eine-folgenschwere-bootstour-als-hoerfilm-100/webvtt
+
+[ZDF-tivi] Eine folgenschwere Bootstour (S01/E01)
+  title:    Eine folgenschwere Bootstour
+  number:   season 1, episode 1, absolute -
+  language: deu
+  flags:    show
+  job:      Eine folgenschwere Bootstour (S01/E01)
+  FFmpegDownload: /manuell/serien/H2O - Plötzlich Meerjungfrau/Staffel 1/S01E01 - Eine folgenschwere Bootstour.mkv
+    from url_video_hd
+  SubtitleDownload: /manuell/serien/H2O - Plötzlich Meerjungfrau/Staffel 1/S01E01 - Eine folgenschwere Bootstour.deu.vtt
+    from https://utstreaming.zdf.de/mtt/tivi/18/06/180613_folge_1_h2o/6/F1039982_hoh_deu_H2O_Ploetzlich_Meerjungfrau_Eine_folgenschwere_Bootstour.vtt
+
+[ZDF-tivi] Eine folgenschwere Bootstour (S01/E01) (Audiodeskription)
+  title:    Eine folgenschwere Bootstour
+  number:   season 1, episode 1, absolute -
+  language: deu
+  flags:    show, audio description
+  job:      Eine folgenschwere Bootstour (S01/E01) (Audiodeskription)
+  FFmpegDownload: /manuell/serien/H2O - Plötzlich Meerjungfrau/Staffel 1/S01E01 - Eine folgenschwere Bootstour [AD].mkv
+    from url_video_hd
+
+== Advanced download
+
+[KiKA] 1. Eine folgenschwere Bootstour
+  FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
+    from https://tvdlzdf-a.akamaihd.net:80/de/tivi/18/06/180613_folge_1_h2o/4/180613_folge_1_h2o_a1a2_3360k_p36v17.mp4
+  SubtitleDownload: /manuell/serien/Eigener Ordner/001 - Eine folgenschwere Bootstour.deu.vtt
+    from https://www.kika.de/ackley/v1/videos/eins-eine-folgenschwere-bootstour-100/webvtt
+
+[KiKA] 1. Eine folgenschwere Bootstour (Hörfassung)
+  FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
+    from https://tvdlzdf-a.akamaihd.net:80/de/tivi/18/06/180613_folge_1_h2o/4/180613_folge_1_h2o_a3a4_3360k_p36v17.mp4
+  SubtitleDownload: /manuell/serien/Eigener Ordner/001 - Eine folgenschwere Bootstour.deu.vtt
+    from https://www.kika.de/_next-api/proxy/v1/videos/eine-folgenschwere-bootstour-als-hoerfilm-100/webvtt
+
+[ZDF-tivi] Eine folgenschwere Bootstour (S01/E01)
+  FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
+    from url_video_hd
+  SubtitleDownload: /manuell/serien/Eigener Ordner/S01E01 - Eine folgenschwere Bootstour.deu.vtt
+    from https://utstreaming.zdf.de/mtt/tivi/18/06/180613_folge_1_h2o/6/F1039982_hoh_deu_H2O_Ploetzlich_Meerjungfrau_Eine_folgenschwere_Bootstour.vtt
+
+[ZDF-tivi] Eine folgenschwere Bootstour (S01/E01) (Audiodeskription)
+  FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
+    from url_video_hd

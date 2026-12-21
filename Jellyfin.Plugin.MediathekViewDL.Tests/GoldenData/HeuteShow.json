@@ -1,0 +1,136 @@
+{
+  "Description": "The same show on two channels, with and without numbers, in several versions.",
+  "Subscriptions": [
+    {
+      "Label": "All versions, title clean-up, three digits, NFO",
+      "Subscription": {
+        "Name": "heute-show",
+        "Accessibility": {
+          "AllowAudioDescription": true,
+          "AllowSignLanguage": true,
+          "AllowClearLanguage": true
+        },
+        "Metadata": {
+          "CreateNfo": true,
+          "TitleRemovals": "heute-show",
+          "ThreeDigitEpisodeNumbers": true
+        }
+      }
+    },
+    {
+      "Label": "Audio description as full video",
+      "Subscription": {
+        "Name": "heute-show",
+        "Accessibility": {
+          "AllowAudioDescription": true,
+          "AllowSignLanguage": true,
+          "AllowClearLanguage": true
+        },
+        "Download": {
+          "DownloadFullVideoForSecondaryAudio": true
+        }
+      }
+    },
+    {
+      "Label": "Streaming files",
+      "Subscription": {
+        "Name": "heute-show",
+        "Download": {
+          "UseStreamingUrlFiles": true
+        }
+      }
+    },
+    {
+      "Label": "Original title",
+      "Subscription": {
+        "Name": "heute-show",
+        "Accessibility": {
+          "AllowAudioDescription": true,
+          "AllowSignLanguage": true,
+          "AllowClearLanguage": true
+        },
+        "Metadata": {
+          "KeepOriginalTitle": true,
+          "CreateNfo": true
+        }
+      }
+    }
+  ],
+  "Entries": [
+    {
+      "channel": "ZDF",
+      "topic": "heute-show",
+      "title": "Haushalt beschlossen, Klimagipfel geschwänzt - heute-show (S2026/E28)",
+      "description": "Die Themen bei Oliver Welke und Team: Eine Bundesregierung im Minimalkonsens-...",
+      "timestamp": 1794601800,
+      "duration": 2196,
+      "size": 784334848,
+      "url_website": "https://www.zdf.de/video/shows/heute-show-104/heute-show-vom-13-november-2026-100",
+      "url_subtitle": "https://utstreaming.zdf.de/mtt/zdf/26/11/261113_2230_sendung_hsh/5/heute_show_131126.xml",
+      "url_video": "https://nrodlzdf-a.akamaihd.net/none/zdf/26/11/261113_2230_sendung_hsh/3/261113_2230_sendung_hsh_a1a2_3360k_p36v17.mp4",
+      "url_video_low": "https://rodlzdf-a.akamaihd.net/none/zdf/26/11/261113_2230_sendung_hsh/3/261113_2230_sendung_hsh_a1a2_808k_p11v17.mp4",
+      "url_video_hd": "https://nrodlzdf-a.akamaihd.net/none/zdf/26/11/261113_2230_sendung_hsh/3/261113_2230_sendung_hsh_a1a2_6660k_p37v17.mp4",
+      "id": "PzZgjPBJFPNohKEbAOWm/6968IbtMkotnTd/jcFvgc8="
+    },
+    {
+      "channel": "ZDF",
+      "topic": "heute-show",
+      "title": "Haushalt beschlossen, Klimagipfel geschwänzt - heute-show (S2026/E28) (Audiodeskription)",
+      "description": "Die Themen bei Oliver Welke und Team: Eine Bundesregierung im Minimalkonsens-...",
+      "timestamp": 1794601800,
+      "duration": 2196,
+      "size": 784334848,
+      "url_website": "https://www.zdf.de/video/shows/heute-show-104/heute-show-vom-13-november-2026-100",
+      "url_subtitle": "",
+      "url_video": "https://nrodlzdf-a.akamaihd.net/none/zdf/26/11/261113_2230_sendung_hsh/3/261113_2230_sendung_hsh_a3a4_3360k_p36v17.mp4",
+      "url_video_low": "https://rodlzdf-a.akamaihd.net/none/zdf/26/11/261113_2230_sendung_hsh/3/261113_2230_sendung_hsh_a3a4_808k_p11v17.mp4",
+      "url_video_hd": "https://nrodlzdf-a.akamaihd.net/none/zdf/26/11/261113_2230_sendung_hsh/3/261113_2230_sendung_hsh_a3a4_6660k_p37v17.mp4",
+      "id": "/Tjt5KJ0apjLV60swhcZzCr+DBwI4RbF0XdXKbrhklc="
+    },
+    {
+      "channel": "ZDF",
+      "topic": "heute-show",
+      "title": "Haushalt beschlossen, Klimagipfel geschwänzt - heute-show (S2026/E28) (Gebärdensprache)",
+      "description": "Die Themen bei Oliver Welke und Team: Eine Bundesregierung im Minimalkonsens-...",
+      "timestamp": 1794601800,
+      "duration": 2194,
+      "size": 979369984,
+      "url_website": "https://www.zdf.de/video/shows/heute-show-104/heute-show-vom-13-november-2026-100",
+      "url_subtitle": "https://utstreaming.zdf.de/mtt/zdf/26/11/261113_2230_sendung_hsh_dgs/3/heute_show_dgs_1_131126.xml",
+      "url_video": "https://nrodlzdf-a.akamaihd.net/none/zdf/26/11/261113_2230_sendung_hsh_dgs/1/261113_2230_sendung_hsh_dgs_3328k_p36v13.mp4",
+      "url_video_low": "https://rodlzdf-a.akamaihd.net/none/zdf/26/11/261113_2230_sendung_hsh_dgs/1/261113_2230_sendung_hsh_dgs_776k_p11v13.mp4",
+      "url_video_hd": "",
+      "id": "hLGX4BCTEy5uOM6BNfUuCxE3VN1Bp+ISE3NIAhg7+jc="
+    },
+    {
+      "channel": "3Sat",
+      "topic": "heute show",
+      "title": "Welkes Black Friday - heute-show",
+      "description": "Oliver Welke, Katjana Gerz, Dennis Knossalla und Fabian Köster über den Schla...",
+      "timestamp": 1795815000,
+      "duration": 2091,
+      "size": 737148928,
+      "url_website": "https://www.3sat.de/kabarett/heute-show/heute-show-vom-27-november-2026-104.html",
+      "url_subtitle": "https://utstreaming.zdf.de/mtt/zdf/26/11/261127_2230_sendung_hsh/4/heute_show_271126.xml",
+      "url_video": "https://nrodlzdf-a.akamaihd.net/none/zdf/26/11/261127_2230_sendung_hsh/4/261127_2230_sendung_hsh_a1a2_3360k_p36v17.mp4",
+      "url_video_low": "https://rodlzdf-a.akamaihd.net/none/zdf/26/11/261127_2230_sendung_hsh/4/261127_2230_sendung_hsh_a1a2_808k_p11v17.mp4",
+      "url_video_hd": "https://nrodlzdf-a.akamaihd.net/none/zdf/26/11/261127_2230_sendung_hsh/4/261127_2230_sendung_hsh_a1a2_6660k_p37v17.mp4",
+      "id": "bNwKcuuWmRES3gZ++By8QJMqR1va9V7jI3Q8OTaW/3M="
+    },
+    {
+      "channel": "3Sat",
+      "topic": "heute show",
+      "title": "Welkes Black Friday - heute-show (Audiodeskription)",
+      "description": "Oliver Welke, Katjana Gerz, Dennis Knossalla und Fabian Köster über den Schla...",
+      "timestamp": 1795815000,
+      "duration": 2091,
+      "size": 737148928,
+      "url_website": "https://www.3sat.de/kabarett/heute-show/heute-show-vom-27-november-2026-104.html",
+      "url_subtitle": "",
+      "url_video": "https://nrodlzdf-a.akamaihd.net/none/zdf/26/11/261127_2230_sendung_hsh/4/261127_2230_sendung_hsh_a3a4_3360k_p36v17.mp4",
+      "url_video_low": "https://rodlzdf-a.akamaihd.net/none/zdf/26/11/261127_2230_sendung_hsh/4/261127_2230_sendung_hsh_a3a4_808k_p11v17.mp4",
+      "url_video_hd": "https://nrodlzdf-a.akamaihd.net/none/zdf/26/11/261127_2230_sendung_hsh/4/261127_2230_sendung_hsh_a3a4_6660k_p37v17.mp4",
+      "id": "on117xYy5mxqwDJJwmxAXRRdmh28e5lCoNwOhELLBJE="
+    }
+  ]
+}

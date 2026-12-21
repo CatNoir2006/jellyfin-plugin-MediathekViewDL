@@ -1,0 +1,79 @@
+{
+  "Description": "Several editions a day, also shortly after midnight.",
+  "Subscriptions": [
+    {
+      "Label": "Defaults",
+      "Subscription": {
+        "Name": "tagesschau"
+      }
+    },
+    {
+      "Label": "Date and time appended",
+      "Subscription": {
+        "Name": "tagesschau",
+        "Metadata": {
+          "AppendDateToTitle": true,
+          "AppendTimeToTitle": true
+        }
+      }
+    },
+    {
+      "Label": "Thursdays only",
+      "Subscription": {
+        "Name": "tagesschau",
+        "Search": {
+          "BroadcastWeekdays": [
+            "Thursday"
+          ]
+        }
+      }
+    }
+  ],
+  "Entries": [
+    {
+      "channel": "ARD",
+      "topic": "tagesschau",
+      "title": "tagesschau 00:05 Uhr, 17.12.2026",
+      "description": "Schwesig tritt mit Heil für SPD-Spitze an, Landtag in Sachsen-Anhalt votiert...",
+      "timestamp": 1797462300,
+      "duration": 680,
+      "size": 174063616,
+      "url_website": "https://www.ardmediathek.de/video/Y3JpZDovL3RhZ2Vzc2NoYXUuZGUvNDc0ZTMzODEtOGUwMS00OTY2LTg0MTAtYTVjNzhmNTVhMjBlLVNFTkRVTkdTVklERU8",
+      "url_subtitle": "https://api.ardmediathek.de/player-service/subtitle/ebutt/urn:ard:subtitle:535effc7118aa08d",
+      "url_video": "https://tagesschau-progressive.ard-mcdn.de/video/2026/1217/TV-20261217-0024-2200.webxl.h264.mp4",
+      "url_video_low": "https://tagesschau-progressive.ard-mcdn.de/video/2026/1217/TV-20261217-0024-2200.webm.h264.mp4",
+      "url_video_hd": "https://tagesschau-progressive.ard-mcdn.de/video/2026/1217/TV-20261217-0024-2200.webxxl.h264.mp4",
+      "id": "GC0Jt0GAuic1V1cbot5hmyau3ZAq2PE9nIlAT2wL+wU="
+    },
+    {
+      "channel": "ARD",
+      "topic": "tagesschau",
+      "title": "tagesschau 14:00 Uhr, 16.12.2026",
+      "description": "Zukünftige SPD-Parteivorsitzende Manuela Schwesig schlägt Hubertus Heil für C...",
+      "timestamp": 1797426000,
+      "duration": 531,
+      "size": 133169152,
+      "url_website": "https://www.ardmediathek.de/video/Y3JpZDovL3RhZ2Vzc2NoYXUuZGUvMWU2NzkyZDMtYWVhNi00YWYwLWEyMjgtNmRiMzI1ZGY3NmQ0LVNFTkRVTkdTVklERU8",
+      "url_subtitle": "https://api.ardmediathek.de/player-service/subtitle/ebutt/urn:ard:subtitle:337ce4f79243d35e",
+      "url_video": "https://tagesschau-progressive.ard-mcdn.de/video/2026/1216/TV-20261216-1413-0100.webxl.h264.mp4",
+      "url_video_low": "https://tagesschau-progressive.ard-mcdn.de/video/2026/1216/TV-20261216-1413-0100.webm.h264.mp4",
+      "url_video_hd": "https://tagesschau-progressive.ard-mcdn.de/video/2026/1216/TV-20261216-1413-0100.webxxl.h264.mp4",
+      "id": "lVqV0ifA5IcHzJiehsCkjSHUgOiSd7jBnyOmWBYX8LI="
+    },
+    {
+      "channel": "ARD",
+      "topic": "tagesschau",
+      "title": "tagesschau 14:00 Uhr, 17.12.2026",
+      "description": "Landgericht Berlin verurteilt Ex-Verkehrsminister Scheuer wegen Falschaussage...",
+      "timestamp": 1797512400,
+      "duration": 560,
+      "size": 108003328,
+      "url_website": "https://www.ardmediathek.de/video/Y3JpZDovL3RhZ2Vzc2NoYXUuZGUvMzdhNWUxMGEtMjZkZC00M2JlLThiMWMtOTJhNDAxZDMyNDZkLVNFTkRVTkdTVklERU8",
+      "url_subtitle": "https://api.ardmediathek.de/player-service/subtitle/ebutt/urn:ard:subtitle:0ce38a95844f7da3",
+      "url_video": "https://tagesschau-progressive.ard-mcdn.de/video/2026/1217/TV-20261217-1412-4900.webxl.h264.mp4",
+      "url_video_low": "https://tagesschau-progressive.ard-mcdn.de/video/2026/1217/TV-20261217-1412-4900.webm.h264.mp4",
+      "url_video_hd": "https://tagesschau-progressive.ard-mcdn.de/video/2026/1217/TV-20261217-1412-4900.webxxl.h264.mp4",
+      "id": "PY13ykbiyKdmNZ3rDAACU4xnUJrplP5H/6X8pbqZOt0="
+    }
+  ]
+}

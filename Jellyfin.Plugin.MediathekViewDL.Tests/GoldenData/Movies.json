@@ -1,0 +1,163 @@
+{
+  "Description": "Single films, original versions, interviews and teasers under one topic.",
+  "Subscriptions": [
+    {
+      "Label": "Defaults",
+      "Subscription": {
+        "Name": "Filme"
+      }
+    },
+    {
+      "Label": "Original language, NFO",
+      "Subscription": {
+        "Name": "Filme",
+        "Metadata": {
+          "OriginalLanguage": "eng",
+          "CreateNfo": true
+        }
+      }
+    },
+    {
+      "Label": "Extras without interviews",
+      "Subscription": {
+        "Name": "Filme",
+        "Series": {
+          "TreatNonEpisodesAsExtras": true,
+          "SaveInterviews": false
+        }
+      }
+    },
+    {
+      "Label": "Extras without generic ones",
+      "Subscription": {
+        "Name": "Filme",
+        "Series": {
+          "TreatNonEpisodesAsExtras": true,
+          "SaveGenericExtras": false
+        }
+      }
+    }
+  ],
+  "Entries": [
+    {
+      "channel": "3Sat",
+      "topic": "James Bond 007",
+      "title": "James Bond 007 - Casino Royale",
+      "description": "Nachdem James Bond den Status eines 00-Agenten erhalten hat, führen ihn seine...",
+      "timestamp": 1796115600,
+      "duration": 8338,
+      "size": 2938109952,
+      "url_website": "https://www.3sat.de/film/james-bond/james-bond-007---casino-royale-100.html",
+      "url_subtitle": "https://utstreaming.zdf.de/mtt/zdf/26/12/261201_1000_007_casino_royale_spf/3/F1055271_hoh_deu_James_Bond_Casino_Royale_301217.xml",
+      "url_video": "https://nrodlzdf-a.akamaihd.net/de/zdf/26/12/261201_1000_007_casino_royale_spf/1/261201_1000_007_casino_royale_spf_a1a2_3360k_p36v17.mp4",
+      "url_video_low": "https://rodlzdf-a.akamaihd.net/de/zdf/26/12/261201_1000_007_casino_royale_spf/1/261201_1000_007_casino_royale_spf_a1a2_808k_p11v17.mp4",
+      "url_video_hd": "https://nrodlzdf-a.akamaihd.net/de/zdf/26/12/261201_1000_007_casino_royale_spf/1/261201_1000_007_casino_royale_spf_a1a2_6660k_p37v17.mp4",
+      "id": "XYK5vooMDiFXiuTbsHVpLW/vo/od1xaDE7GpCQGPeUs="
+    },
+    {
+      "channel": "3Sat",
+      "topic": "James Bond 007",
+      "title": "James Bond 007 - Casino Royale (Audiodeskription)",
+      "description": "Nachdem James Bond den Status eines 00-Agenten erhalten hat, führen ihn seine...",
+      "timestamp": 1796115600,
+      "duration": 8338,
+      "size": 2938109952,
+      "url_website": "https://www.3sat.de/film/james-bond/james-bond-007---casino-royale-100.html",
+      "url_subtitle": "",
+      "url_video": "https://nrodlzdf-a.akamaihd.net/de/zdf/26/12/261201_1000_007_casino_royale_spf/1/261201_1000_007_casino_royale_spf_a5a6_3360k_p36v17.mp4",
+      "url_video_low": "https://rodlzdf-a.akamaihd.net/de/zdf/26/12/261201_1000_007_casino_royale_spf/1/261201_1000_007_casino_royale_spf_a5a6_808k_p11v17.mp4",
+      "url_video_hd": "https://nrodlzdf-a.akamaihd.net/de/zdf/26/12/261201_1000_007_casino_royale_spf/1/261201_1000_007_casino_royale_spf_a5a6_6660k_p37v17.mp4",
+      "id": "zVBnVi0R/asokeeLxc1CsZ0DveqNIcbRlk50EoFV6Wc="
+    },
+    {
+      "channel": "3Sat",
+      "topic": "James Bond 007",
+      "title": "James Bond 007 - Casino Royale (Englisch)",
+      "description": "Nachdem James Bond den Status eines 00-Agenten erhalten hat, führen ihn seine...",
+      "timestamp": 1796115600,
+      "duration": 8338,
+      "size": 2938109952,
+      "url_website": "https://www.3sat.de/film/james-bond/james-bond-007---casino-royale-100.html",
+      "url_subtitle": "",
+      "url_video": "https://nrodlzdf-a.akamaihd.net/de/zdf/26/12/261201_1000_007_casino_royale_spf/1/261201_1000_007_casino_royale_spf_a3a4_3360k_p36v17.mp4",
+      "url_video_low": "https://rodlzdf-a.akamaihd.net/de/zdf/26/12/261201_1000_007_casino_royale_spf/1/261201_1000_007_casino_royale_spf_a3a4_808k_p11v17.mp4",
+      "url_video_hd": "https://nrodlzdf-a.akamaihd.net/de/zdf/26/12/261201_1000_007_casino_royale_spf/1/261201_1000_007_casino_royale_spf_a3a4_6660k_p37v17.mp4",
+      "id": "8GCeuS9//EMJfnuFg/OknwAIpj5VM6gLA5GLC+vofto="
+    },
+    {
+      "channel": "3Sat",
+      "topic": "Musik",
+      "title": "God Bless Ozzy Osbourne (OmU)",
+      "description": "Die Dokumentation erzählt die Geschichte einer lebenden Legende: Von den musi...",
+      "timestamp": 1596326760,
+      "duration": 5626,
+      "size": 1631584256,
+      "url_website": "https://www.3sat.de/kultur/musik/god-bless-ozzy-osbourne-102.html",
+      "url_subtitle": "",
+      "url_video": "https://rodlzdf-a.akamaihd.net/dach/3sat/20/08/200803_ozzy_osbourne_musik/2/200803_ozzy_osbourne_musik_2328k_p35v13.mp4",
+      "url_video_low": "https://rodlzdf-a.akamaihd.net/dach/3sat/20/08/200803_ozzy_osbourne_musik/2/200803_ozzy_osbourne_musik_776k_p11v13.mp4",
+      "url_video_hd": "https://rodlzdf-a.akamaihd.net/dach/3sat/20/08/200803_ozzy_osbourne_musik/2/200803_ozzy_osbourne_musik_3328k_p36v13.mp4",
+      "id": "CgnfrMVLHfd9gSXiR4tKvu8Ozu3mXyZSPSOTVt+yTeg="
+    },
+    {
+      "channel": "ZDF",
+      "topic": "Springflut",
+      "title": "Kriminelle Machenschaften (OmU, 3/5) -  Nach dem Roman \"Die dritte Stimme\" von Cilla & Rolf Börjlind",
+      "description": "Mette hatte in ihrem Büro einen Herzinfarkt und wird ins Krankenhaus eingelie...",
+      "timestamp": 1667867700,
+      "duration": 5280,
+      "size": 1313865728,
+      "url_website": "https://www.zdf.de/serien/springflut/videos/kriminelle-machenschaften-omu-100.html",
+      "url_subtitle": "",
+      "url_video": "https://rodlzdf-a.akamaihd.net/de/zdf/19/08/190820_s02e03_swe_spr/9/190820_s02e03_swe_spr_2328k_p35v14.mp4",
+      "url_video_low": "https://rodlzdf-a.akamaihd.net/de/zdf/19/08/190820_s02e03_swe_spr/9/190820_s02e03_swe_spr_776k_p11v14.mp4",
+      "url_video_hd": "https://rodlzdf-a.akamaihd.net/de/zdf/19/08/190820_s02e03_swe_spr/9/190820_s02e03_swe_spr_3328k_p36v14.mp4",
+      "id": "5RjiI/FrOtzRoyJMOZzCoOCoGHHB7xuViOuBkOAgmYE="
+    },
+    {
+      "channel": "ARTE.DE",
+      "topic": "Kino - Kurzfilme",
+      "title": "Interview mit Boris Maximov - Regisseur von \"Erbschaft\"",
+      "description": "Boris Maximov wurde in Sankt Petersburg geboren und kam mit 13 Jahren nach De...",
+      "timestamp": 1796663924,
+      "duration": 393,
+      "size": null,
+      "url_website": "https://www.arte.tv/de/videos/136764-000-A/interview-mit-boris-maximov/",
+      "url_subtitle": "https://arte-cmafhls.akamaized.net/am/cmaf/136000/136700/136764-000-A/2026120811D4D5DC6FEBFF7400E355543334AB91A5/medias/136764-000-A_st_VA-ALL_44322313_8188016_20261208114240.vtt",
+      "url_video": "https://manifest-arte.akamaized.net/api/manifest/v1/Generate/136e298c-33fc-453c-bb3e-b63ae28d4577/VOA-STA/XQ+KS+CHEV1/136764-000-A.m3u8",
+      "url_video_low": "",
+      "url_video_hd": "",
+      "id": "ZI88el0RYxv+dPwXZYLCLTASpzGtB0m33OasDne8z8k="
+    },
+    {
+      "channel": "ZDF",
+      "topic": "Filme",
+      "title": "Bibi & Tina: Einfach anders - Darum geht's",
+      "description": "Chaos und Abenteuer auf dem Martinshof. Darum geht's in \"Bibi & Tina: Einfach...",
+      "timestamp": 1749453480,
+      "duration": 111,
+      "size": 34603008,
+      "url_website": "https://www.zdf.de/kinder/filme/bibi-und-tina-einfach-anders-trailer-100.html",
+      "url_subtitle": "",
+      "url_video": "https://nrodlzdf-a.akamaihd.net/de/tivi/24/08/240821_bibi_tina_film5_anders_trailer_but/1/240821_bibi_tina_film5_anders_trailer_but_3360k_p36v17.mp4",
+      "url_video_low": "https://rodlzdf-a.akamaihd.net/de/tivi/24/08/240821_bibi_tina_film5_anders_trailer_but/1/240821_bibi_tina_film5_anders_trailer_but_808k_p11v17.mp4",
+      "url_video_hd": "https://nrodlzdf-a.akamaihd.net/de/tivi/24/08/240821_bibi_tina_film5_anders_trailer_but/1/240821_bibi_tina_film5_anders_trailer_but_6660k_p37v17.mp4",
+      "id": "+I1Ns2fNfpPaPfsJs+hmoQu7Xj9YDwmczzcRHoa+IH0="
+    },
+    {
+      "channel": "ZDF",
+      "topic": "Filme",
+      "title": "Darum geht's",
+      "description": "Seid mit dabei und erlebt magische Momente bei der Diamonds Show als Family E...",
+      "timestamp": 1764302400,
+      "duration": 65,
+      "size": 20971520,
+      "url_website": "https://www.zdf.de/kinder/filme/diamondshow-family-edition-hero-trailer-100.html",
+      "url_subtitle": "",
+      "url_video": "https://nrodlzdf-a.akamaihd.net/none/tivi/25/11/251125_diamondshow_hero_map/1/251125_diamondshow_hero_map_3360k_p36v17.mp4",
+      "url_video_low": "https://rodlzdf-a.akamaihd.net/none/tivi/25/11/251125_diamondshow_hero_map/1/251125_diamondshow_hero_map_808k_p11v17.mp4",
+      "url_video_hd": "https://nrodlzdf-a.akamaihd.net/none/tivi/25/11/251125_diamondshow_hero_map/1/251125_diamondshow_hero_map_6660k_p37v17.mp4",
+      "id": "gkCIaR71hORCf4K2W7aQVoaPkgee5CFe1Q++GOTk8+0="
+    }
+  ]
+}

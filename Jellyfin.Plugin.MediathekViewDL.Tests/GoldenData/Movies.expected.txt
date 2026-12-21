@@ -1,0 +1,365 @@
+# Single films, original versions, interviews and teasers under one topic.
+
+== Subscription 'Filme': Defaults
+
+[3Sat] James Bond 007 - Casino Royale
+  title:    James Bond 007 - Casino Royale
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    -
+  FFmpegDownload: /abo/filme/James Bond 007 - Casino Royale/James Bond 007 - Casino Royale.mkv
+    from url_video_hd
+  SubtitleDownload: /abo/filme/James Bond 007 - Casino Royale/James Bond 007 - Casino Royale.deu.ttml
+    from url_subtitle
+  SubtitleDownload: /abo/filme/James Bond 007 - Casino Royale/James Bond 007 - Casino Royale.deu.vtt
+    from https://utstreaming.zdf.de/mtt/zdf/26/12/261201_1000_007_casino_royale_spf/3/F1055271_hoh_deu_James_Bond_Casino_Royale_301217.vtt
+
+[3Sat] James Bond 007 - Casino Royale (Audiodeskription)
+  skipped
+
+[3Sat] James Bond 007 - Casino Royale (Englisch)
+  title:    James Bond 007 - Casino Royale
+  number:   season -, episode -, absolute -
+  language: eng
+  flags:    -
+  AudioExtraction: /abo/filme/James Bond 007 - Casino Royale/James Bond 007 - Casino Royale.eng.mka
+    from url_video_hd
+
+[3Sat] God Bless Ozzy Osbourne (OmU)
+  title:    God Bless Ozzy Osbourne
+  number:   season -, episode -, absolute -
+  language: und
+  flags:    -
+  AudioExtraction: /abo/filme/God Bless Ozzy Osbourne/God Bless Ozzy Osbourne.und.mka
+    from url_video_hd
+
+[ZDF] Kriminelle Machenschaften (OmU, 3/5) -  Nach dem Roman "Die dritte Stimme" von Cilla & Rolf Börjlind
+  title:    Kriminelle Machenschaften (OmU, 3/5) - Nach dem Roman "Die dritte Stimme" von Cilla & Rolf Börjlind
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    -
+  FFmpegDownload: /abo/filme/Kriminelle Machenschaften (OmU, 3_5) - Nach dem Roman _Die dritte Stimme_ von Cilla & Rolf Börjlind/Kriminelle Machenschaften (OmU, 3_5) - Nach dem Roman _Die dritte Stimme_ von Cilla & Rolf Börjlind.mkv
+    from url_video_hd
+
+[ARTE.DE] Interview mit Boris Maximov - Regisseur von "Erbschaft"
+  title:    Interview mit Boris Maximov - Regisseur von "Erbschaft"
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    interview
+  FFmpegDownload: /abo/filme/Interview mit Boris Maximov - Regisseur von _Erbschaft_/Interview mit Boris Maximov - Regisseur von _Erbschaft_.mkv
+    from url_video
+  SubtitleDownload: /abo/filme/Interview mit Boris Maximov - Regisseur von _Erbschaft_/Interview mit Boris Maximov - Regisseur von _Erbschaft_.deu.vtt
+    from url_subtitle
+
+[ZDF] Bibi & Tina: Einfach anders - Darum geht's
+  title:    Bibi & Tina: Einfach anders - Darum geht's
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    trailer
+  FFmpegDownload: /abo/filme/Bibi & Tina_ Einfach anders - Darum geht's/Bibi & Tina_ Einfach anders - Darum geht's.mkv
+    from url_video_hd
+
+[ZDF] Darum geht's
+  title:    Darum geht's
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    trailer
+  FFmpegDownload: /abo/filme/Darum geht's/Darum geht's.mkv
+    from url_video_hd
+
+== Subscription 'Filme': Original language, NFO
+
+[3Sat] James Bond 007 - Casino Royale
+  title:    James Bond 007 - Casino Royale
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    -
+  FFmpegDownload: /abo/filme/James Bond 007 - Casino Royale/James Bond 007 - Casino Royale.mkv
+    from url_video_hd
+  SubtitleDownload: /abo/filme/James Bond 007 - Casino Royale/James Bond 007 - Casino Royale.deu.ttml
+    from url_subtitle
+  SubtitleDownload: /abo/filme/James Bond 007 - Casino Royale/James Bond 007 - Casino Royale.deu.vtt
+    from https://utstreaming.zdf.de/mtt/zdf/26/12/261201_1000_007_casino_royale_spf/3/F1055271_hoh_deu_James_Bond_Casino_Royale_301217.vtt
+  nfo:      /abo/filme/James Bond 007 - Casino Royale/James Bond 007 - Casino Royale.nfo
+    title 'James Bond 007 - Casino Royale', show '', season -, episode -, aired 2026-12-01 09:00 UTC
+
+[3Sat] James Bond 007 - Casino Royale (Audiodeskription)
+  skipped
+
+[3Sat] James Bond 007 - Casino Royale (Englisch)
+  title:    James Bond 007 - Casino Royale
+  number:   season -, episode -, absolute -
+  language: eng
+  flags:    -
+  AudioExtraction: /abo/filme/James Bond 007 - Casino Royale/James Bond 007 - Casino Royale.eng.mka
+    from url_video_hd
+  nfo:      /abo/filme/James Bond 007 - Casino Royale/James Bond 007 - Casino Royale.eng.nfo
+    title 'James Bond 007 - Casino Royale', show '', season -, episode -, aired 2026-12-01 09:00 UTC
+
+[3Sat] God Bless Ozzy Osbourne (OmU)
+  title:    God Bless Ozzy Osbourne
+  number:   season -, episode -, absolute -
+  language: eng
+  flags:    -
+  AudioExtraction: /abo/filme/God Bless Ozzy Osbourne/God Bless Ozzy Osbourne.eng.mka
+    from url_video_hd
+  nfo:      /abo/filme/God Bless Ozzy Osbourne/God Bless Ozzy Osbourne.eng.nfo
+    title 'God Bless Ozzy Osbourne', show '', season -, episode -, aired 2020-08-02 00:06 UTC
+
+[ZDF] Kriminelle Machenschaften (OmU, 3/5) -  Nach dem Roman "Die dritte Stimme" von Cilla & Rolf Börjlind
+  title:    Kriminelle Machenschaften (OmU, 3/5) - Nach dem Roman "Die dritte Stimme" von Cilla & Rolf Börjlind
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    -
+  FFmpegDownload: /abo/filme/Kriminelle Machenschaften (OmU, 3_5) - Nach dem Roman _Die dritte Stimme_ von Cilla & Rolf Börjlind/Kriminelle Machenschaften (OmU, 3_5) - Nach dem Roman _Die dritte Stimme_ von Cilla & Rolf Börjlind.mkv
+    from url_video_hd
+  nfo:      /abo/filme/Kriminelle Machenschaften (OmU, 3_5) - Nach dem Roman _Die dritte Stimme_ von Cilla & Rolf Börjlind/Kriminelle Machenschaften (OmU, 3_5) - Nach dem Roman _Die dritte Stimme_ von Cilla & Rolf Börjlind.nfo
+    title 'Kriminelle Machenschaften (OmU, 3/5) - Nach dem Roman "Die dritte Stimme" von Cilla & Rolf Börjlind', show '', season -, episode -, aired 2022-11-08 00:35 UTC
+
+[ARTE.DE] Interview mit Boris Maximov - Regisseur von "Erbschaft"
+  title:    Interview mit Boris Maximov - Regisseur von "Erbschaft"
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    interview
+  FFmpegDownload: /abo/filme/Interview mit Boris Maximov - Regisseur von _Erbschaft_/Interview mit Boris Maximov - Regisseur von _Erbschaft_.mkv
+    from url_video
+  SubtitleDownload: /abo/filme/Interview mit Boris Maximov - Regisseur von _Erbschaft_/Interview mit Boris Maximov - Regisseur von _Erbschaft_.deu.vtt
+    from url_subtitle
+  nfo:      /abo/filme/Interview mit Boris Maximov - Regisseur von _Erbschaft_/Interview mit Boris Maximov - Regisseur von _Erbschaft_.nfo
+    title 'Interview mit Boris Maximov - Regisseur von "Erbschaft"', show '', season -, episode -, aired 2026-12-07 17:18 UTC
+
+[ZDF] Bibi & Tina: Einfach anders - Darum geht's
+  title:    Bibi & Tina: Einfach anders - Darum geht's
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    trailer
+  FFmpegDownload: /abo/filme/Bibi & Tina_ Einfach anders - Darum geht's/Bibi & Tina_ Einfach anders - Darum geht's.mkv
+    from url_video_hd
+  nfo:      /abo/filme/Bibi & Tina_ Einfach anders - Darum geht's/Bibi & Tina_ Einfach anders - Darum geht's.nfo
+    title 'Bibi & Tina: Einfach anders - Darum geht's', show '', season -, episode -, aired 2025-06-09 07:18 UTC
+
+[ZDF] Darum geht's
+  title:    Darum geht's
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    trailer
+  FFmpegDownload: /abo/filme/Darum geht's/Darum geht's.mkv
+    from url_video_hd
+  nfo:      /abo/filme/Darum geht's/Darum geht's.nfo
+    title 'Darum geht's', show '', season -, episode -, aired 2025-11-28 04:00 UTC
+
+== Subscription 'Filme': Extras without interviews
+
+[3Sat] James Bond 007 - Casino Royale
+  title:    James Bond 007 - Casino Royale
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    -
+  FFmpegDownload: /abo/serien/Filme/extras/James Bond 007 - Casino Royale.mkv
+    from url_video_hd
+  SubtitleDownload: /abo/serien/Filme/extras/James Bond 007 - Casino Royale.deu.ttml
+    from url_subtitle
+  SubtitleDownload: /abo/serien/Filme/extras/James Bond 007 - Casino Royale.deu.vtt
+    from https://utstreaming.zdf.de/mtt/zdf/26/12/261201_1000_007_casino_royale_spf/3/F1055271_hoh_deu_James_Bond_Casino_Royale_301217.vtt
+
+[3Sat] James Bond 007 - Casino Royale (Audiodeskription)
+  skipped
+
+[3Sat] James Bond 007 - Casino Royale (Englisch)
+  title:    James Bond 007 - Casino Royale
+  number:   season -, episode -, absolute -
+  language: eng
+  flags:    -
+  AudioExtraction: /abo/serien/Filme/extras/James Bond 007 - Casino Royale.eng.mka
+    from url_video_hd
+
+[3Sat] God Bless Ozzy Osbourne (OmU)
+  title:    God Bless Ozzy Osbourne
+  number:   season -, episode -, absolute -
+  language: und
+  flags:    -
+  AudioExtraction: /abo/serien/Filme/extras/God Bless Ozzy Osbourne.und.mka
+    from url_video_hd
+
+[ZDF] Kriminelle Machenschaften (OmU, 3/5) -  Nach dem Roman "Die dritte Stimme" von Cilla & Rolf Börjlind
+  title:    Kriminelle Machenschaften (OmU, 3/5) - Nach dem Roman "Die dritte Stimme" von Cilla & Rolf Börjlind
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    -
+  FFmpegDownload: /abo/serien/Filme/extras/Kriminelle Machenschaften (OmU, 3_5) - Nach dem Roman _Die dritte Stimme_ von Cilla & Rolf Börjlind.mkv
+    from url_video_hd
+
+[ARTE.DE] Interview mit Boris Maximov - Regisseur von "Erbschaft"
+  skipped
+
+[ZDF] Bibi & Tina: Einfach anders - Darum geht's
+  title:    Bibi & Tina: Einfach anders - Darum geht's
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    trailer
+  FFmpegDownload: /abo/serien/Filme/trailers/Bibi & Tina_ Einfach anders - Darum geht's.mkv
+    from url_video_hd
+
+[ZDF] Darum geht's
+  title:    Darum geht's
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    trailer
+  FFmpegDownload: /abo/serien/Filme/trailers/Darum geht's.mkv
+    from url_video_hd
+
+== Subscription 'Filme': Extras without generic ones
+
+[3Sat] James Bond 007 - Casino Royale
+  skipped
+
+[3Sat] James Bond 007 - Casino Royale (Audiodeskription)
+  skipped
+
+[3Sat] James Bond 007 - Casino Royale (Englisch)
+  skipped
+
+[3Sat] God Bless Ozzy Osbourne (OmU)
+  skipped
+
+[ZDF] Kriminelle Machenschaften (OmU, 3/5) -  Nach dem Roman "Die dritte Stimme" von Cilla & Rolf Börjlind
+  skipped
+
+[ARTE.DE] Interview mit Boris Maximov - Regisseur von "Erbschaft"
+  title:    Interview mit Boris Maximov - Regisseur von "Erbschaft"
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    interview
+  FFmpegDownload: /abo/serien/Filme/interviews/Interview mit Boris Maximov - Regisseur von _Erbschaft_.mkv
+    from url_video
+  SubtitleDownload: /abo/serien/Filme/interviews/Interview mit Boris Maximov - Regisseur von _Erbschaft_.deu.vtt
+    from url_subtitle
+
+[ZDF] Bibi & Tina: Einfach anders - Darum geht's
+  title:    Bibi & Tina: Einfach anders - Darum geht's
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    trailer
+  FFmpegDownload: /abo/serien/Filme/trailers/Bibi & Tina_ Einfach anders - Darum geht's.mkv
+    from url_video_hd
+
+[ZDF] Darum geht's
+  title:    Darum geht's
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    trailer
+  FFmpegDownload: /abo/serien/Filme/trailers/Darum geht's.mkv
+    from url_video_hd
+
+== Manual download
+
+[3Sat] James Bond 007 - Casino Royale
+  title:    Casino Royale
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    -
+  job:      James Bond 007 - Casino Royale
+  FFmpegDownload: /manuell/filme/Casino Royale/Casino Royale.mkv
+    from url_video_hd
+  SubtitleDownload: /manuell/filme/Casino Royale/Casino Royale.deu.vtt
+    from https://utstreaming.zdf.de/mtt/zdf/26/12/261201_1000_007_casino_royale_spf/3/F1055271_hoh_deu_James_Bond_Casino_Royale_301217.vtt
+
+[3Sat] James Bond 007 - Casino Royale (Audiodeskription)
+  title:    Casino Royale
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    audio description
+  job:      James Bond 007 - Casino Royale (Audiodeskription)
+  FFmpegDownload: /manuell/filme/Casino Royale/Casino Royale [AD].mkv
+    from url_video_hd
+
+[3Sat] James Bond 007 - Casino Royale (Englisch)
+  title:    Casino Royale
+  number:   season -, episode -, absolute -
+  language: eng
+  flags:    -
+  job:      James Bond 007 - Casino Royale (Englisch)
+  FFmpegDownload: /manuell/filme/Casino Royale/Casino Royale.eng.mkv
+    from url_video_hd
+
+[3Sat] God Bless Ozzy Osbourne (OmU)
+  title:    God Bless Ozzy Osbourne
+  number:   season -, episode -, absolute -
+  language: und
+  flags:    -
+  job:      God Bless Ozzy Osbourne (OmU)
+  FFmpegDownload: /manuell/filme/God Bless Ozzy Osbourne/God Bless Ozzy Osbourne.und.mkv
+    from url_video_hd
+
+[ZDF] Kriminelle Machenschaften (OmU, 3/5) -  Nach dem Roman "Die dritte Stimme" von Cilla & Rolf Börjlind
+  title:    Kriminelle Machenschaften (OmU, 3/5) - Nach dem Roman "Die dritte Stimme" von Cilla & Rolf Börjlind
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    -
+  job:      Kriminelle Machenschaften (OmU, 3/5) -  Nach dem Roman "Die dritte Stimme" von Cilla & Rolf Börjlind
+  FFmpegDownload: /manuell/filme/Kriminelle Machenschaften (OmU, 3_5) - Nach dem Roman _Die dritte Stimme_ von Cilla & Rolf Börjlind/Kriminelle Machenschaften (OmU, 3_5) - Nach dem Roman _Die dritte Stimme_ von Cilla & Rolf Börjlind.mkv
+    from url_video_hd
+
+[ARTE.DE] Interview mit Boris Maximov - Regisseur von "Erbschaft"
+  title:    Interview mit Boris Maximov - Regisseur von "Erbschaft"
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    interview
+  FFmpegDownload: /manuell/filme/Interview mit Boris Maximov - Regisseur von _Erbschaft_/Interview mit Boris Maximov - Regisseur von _Erbschaft_.mkv
+    from url_video
+  SubtitleDownload: /manuell/filme/Interview mit Boris Maximov - Regisseur von _Erbschaft_/Interview mit Boris Maximov - Regisseur von _Erbschaft_.deu.vtt
+    from url_subtitle
+
+[ZDF] Bibi & Tina: Einfach anders - Darum geht's
+  title:    Bibi & Tina: Einfach anders - Darum geht's
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    trailer
+  FFmpegDownload: /manuell/filme/Bibi & Tina_ Einfach anders - Darum geht's/Bibi & Tina_ Einfach anders - Darum geht's.mkv
+    from url_video_hd
+
+[ZDF] Darum geht's
+  title:    Darum geht's
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    trailer
+  FFmpegDownload: /manuell/filme/Darum geht's/Darum geht's.mkv
+    from url_video_hd
+
+== Advanced download
+
+[3Sat] James Bond 007 - Casino Royale
+  FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
+    from url_video_hd
+  SubtitleDownload: /manuell/serien/Eigener Ordner/Casino Royale.deu.vtt
+    from https://utstreaming.zdf.de/mtt/zdf/26/12/261201_1000_007_casino_royale_spf/3/F1055271_hoh_deu_James_Bond_Casino_Royale_301217.vtt
+
+[3Sat] James Bond 007 - Casino Royale (Audiodeskription)
+  FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
+    from url_video_hd
+
+[3Sat] James Bond 007 - Casino Royale (Englisch)
+  FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
+    from url_video_hd
+
+[3Sat] God Bless Ozzy Osbourne (OmU)
+  FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
+    from url_video_hd
+
+[ZDF] Kriminelle Machenschaften (OmU, 3/5) -  Nach dem Roman "Die dritte Stimme" von Cilla & Rolf Börjlind
+  FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
+    from url_video_hd
+
+[ARTE.DE] Interview mit Boris Maximov - Regisseur von "Erbschaft"
+  FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
+    from url_video
+  SubtitleDownload: /manuell/serien/Eigener Ordner/Interview mit Boris Maximov - Regisseur von _Erbschaft_.deu.vtt
+    from url_subtitle
+
+[ZDF] Bibi & Tina: Einfach anders - Darum geht's
+  FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
+    from url_video_hd
+
+[ZDF] Darum geht's
+  FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
+    from url_video_hd

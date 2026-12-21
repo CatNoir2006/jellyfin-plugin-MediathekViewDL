@@ -1,0 +1,236 @@
+# Fixed text in the title, a different numbering for specials, dates in the title.
+
+== Subscription 'Bares für Rares': Defaults
+
+[ZDF] Da "brennt" die Hütte - Die Trödel-Show mit Horst Lichter (S2026/E235)
+  title:    Da "brennt" die Hütte - Die Trödel-Show mit Horst Lichter
+  number:   season 2026, episode 235, absolute -
+  language: deu
+  flags:    show
+  FFmpegDownload: /abo/serien/Bares für Rares/Staffel 2026/S2026E235 - Da _brennt_ die Hütte - Die Trödel-Show mit Horst Lichter.mkv
+    from url_video_hd
+  SubtitleDownload: /abo/serien/Bares für Rares/Staffel 2026/S2026E235 - Da _brennt_ die Hütte - Die Trödel-Show mit Horst Lichter.deu.ttml
+    from url_subtitle
+  SubtitleDownload: /abo/serien/Bares für Rares/Staffel 2026/S2026E235 - Da _brennt_ die Hütte - Die Trödel-Show mit Horst Lichter.deu.vtt
+    from https://utstreaming.zdf.de/mtt/zdf/26/12/261221_1505_sendung_bfr/3/F1055768_hoh_deu_Bares_fuer_Rares_211226.vtt
+
+[ZDF] Aus Butterfass wird Gartenbar - Händlerstücke vom 20. Dezember 2026 (S2026/E12)
+  title:    Aus Butterfass wird Gartenbar - Händlerstücke vom 20. Dezember 2026
+  number:   season 2026, episode 12, absolute -
+  language: deu
+  flags:    show
+  FFmpegDownload: /abo/serien/Bares für Rares/Staffel 2026/S2026E12 - Aus Butterfass wird Gartenbar - Händlerstücke vom 20. Dezember 2026.mkv
+    from url_video_hd
+  SubtitleDownload: /abo/serien/Bares für Rares/Staffel 2026/S2026E12 - Aus Butterfass wird Gartenbar - Händlerstücke vom 20. Dezember 2026.deu.ttml
+    from url_subtitle
+  SubtitleDownload: /abo/serien/Bares für Rares/Staffel 2026/S2026E12 - Aus Butterfass wird Gartenbar - Händlerstücke vom 20. Dezember 2026.deu.vtt
+    from https://utstreaming.zdf.de/mtt/zdf/26/12/261220_1400_sendung_bfr/2/F1052579_hoh_deu_Bares_fuer_Rares_Haendlerstuecke_201226.vtt
+
+[ZDF] Bares für Rares XXL - Es weihnachtet sehr - Sendung vom 16. Dezember 2026 (S2026/E04)
+  title:    XXL - Es weihnachtet sehr - Sendung vom 16. Dezember 2026
+  number:   season 2026, episode 4, absolute -
+  language: deu
+  flags:    show
+  FFmpegDownload: /abo/serien/Bares für Rares/Staffel 2026/S2026E04 - XXL - Es weihnachtet sehr - Sendung vom 16. Dezember 2026.mkv
+    from url_video_hd
+  SubtitleDownload: /abo/serien/Bares für Rares/Staffel 2026/S2026E04 - XXL - Es weihnachtet sehr - Sendung vom 16. Dezember 2026.deu.ttml
+    from url_subtitle
+  SubtitleDownload: /abo/serien/Bares für Rares/Staffel 2026/S2026E04 - XXL - Es weihnachtet sehr - Sendung vom 16. Dezember 2026.deu.vtt
+    from https://utstreaming.zdf.de/mtt/zdf/26/12/261216_2015_sendung_bfr/2/F1055557_hoh_deu_Bares_fuer_Rares_XXL_Es_weihnachtet_sehr_10_39_F02_M01_52915536_161226.vtt
+
+[ZDF] Bares für Rares XXL - Es weihnachtet sehr - Sendung vom 16. Dezember 2026 (S2026/E04) (Gebärdensprache)
+  skipped
+
+[ZDF] Festlicher Genuss und ganz viel Spaß - Der "Bares für Rares"-Weihnachtsabend - mit Horst Lichter und Freunden
+  title:    Festlicher Genuss und ganz viel Spaß - Der "Bares für Rares"-Weihnachtsabend - mit Horst Lichter und Freunden
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    -
+  FFmpegDownload: /abo/filme/Festlicher Genuss und ganz viel Spaß - Der _Bares für Rares_-Weihnachtsabend - mit Horst Lichter und Freunden/Festlicher Genuss und ganz viel Spaß - Der _Bares für Rares_-Weihnachtsabend - mit Horst Lichter und Freunden.mkv
+    from url_video_hd
+
+== Subscription 'Bares für Rares': Title clean-up, file name suffix, NFO
+
+[ZDF] Da "brennt" die Hütte - Die Trödel-Show mit Horst Lichter (S2026/E235)
+  title:    Da "brennt" die Hütte - Die Trödel-Show mit Horst Lichter
+  number:   season 2026, episode 235, absolute -
+  language: deu
+  flags:    show
+  FFmpegDownload: /abo/serien/Bares für Rares/Staffel 2026/S2026E235 - Da _brennt_ die Hütte - Die Trödel-Show mit Horst Lichter.mkv
+    from url_video_hd
+  SubtitleDownload: /abo/serien/Bares für Rares/Staffel 2026/S2026E235 - Da _brennt_ die Hütte - Die Trödel-Show mit Horst Lichter.deu.ttml
+    from url_subtitle
+  SubtitleDownload: /abo/serien/Bares für Rares/Staffel 2026/S2026E235 - Da _brennt_ die Hütte - Die Trödel-Show mit Horst Lichter.deu.vtt
+    from https://utstreaming.zdf.de/mtt/zdf/26/12/261221_1505_sendung_bfr/3/F1055768_hoh_deu_Bares_fuer_Rares_211226.vtt
+  nfo:      /abo/serien/Bares für Rares/Staffel 2026/S2026E235 - Da _brennt_ die Hütte - Die Trödel-Show mit Horst Lichter.nfo
+    title 'Da "brennt" die Hütte', show 'Bares für Rares', season 2026, episode 235, aired 2026-12-21 14:05 UTC
+
+[ZDF] Aus Butterfass wird Gartenbar - Händlerstücke vom 20. Dezember 2026 (S2026/E12)
+  title:    Aus Butterfass wird Gartenbar - Händlerstücke vom 20. Dezember 2026
+  number:   season 2026, episode 12, absolute -
+  language: deu
+  flags:    show
+  FFmpegDownload: /abo/serien/Bares für Rares/Staffel 2026/S2026E12 - Aus Butterfass wird Gartenbar - Händlerstücke vom 20. Dezember 2026 - Die Trödel-Show mit Horst Lichter.mkv
+    from url_video_hd
+  SubtitleDownload: /abo/serien/Bares für Rares/Staffel 2026/S2026E12 - Aus Butterfass wird Gartenbar - Händlerstücke vom 20. Dezember 2026 - Die Trödel-Show mit Horst Lichter.deu.ttml
+    from url_subtitle
+  SubtitleDownload: /abo/serien/Bares für Rares/Staffel 2026/S2026E12 - Aus Butterfass wird Gartenbar - Händlerstücke vom 20. Dezember 2026 - Die Trödel-Show mit Horst Lichter.deu.vtt
+    from https://utstreaming.zdf.de/mtt/zdf/26/12/261220_1400_sendung_bfr/2/F1052579_hoh_deu_Bares_fuer_Rares_Haendlerstuecke_201226.vtt
+  nfo:      /abo/serien/Bares für Rares/Staffel 2026/S2026E12 - Aus Butterfass wird Gartenbar - Händlerstücke vom 20. Dezember 2026 - Die Trödel-Show mit Horst Lichter.nfo
+    title 'Aus Butterfass wird Gartenbar - Händlerstücke vom 20. Dezember 2026', show 'Bares für Rares', season 2026, episode 12, aired 2026-12-20 13:00 UTC
+
+[ZDF] Bares für Rares XXL - Es weihnachtet sehr - Sendung vom 16. Dezember 2026 (S2026/E04)
+  title:    XXL - Es weihnachtet sehr - Sendung vom 16. Dezember 2026
+  number:   season 2026, episode 4, absolute -
+  language: deu
+  flags:    show
+  FFmpegDownload: /abo/serien/Bares für Rares/Staffel 2026/S2026E04 - XXL - Es weihnachtet sehr - Sendung vom 16. Dezember 2026 - Die Trödel-Show mit Horst Lichter.mkv
+    from url_video_hd
+  SubtitleDownload: /abo/serien/Bares für Rares/Staffel 2026/S2026E04 - XXL - Es weihnachtet sehr - Sendung vom 16. Dezember 2026 - Die Trödel-Show mit Horst Lichter.deu.ttml
+    from url_subtitle
+  SubtitleDownload: /abo/serien/Bares für Rares/Staffel 2026/S2026E04 - XXL - Es weihnachtet sehr - Sendung vom 16. Dezember 2026 - Die Trödel-Show mit Horst Lichter.deu.vtt
+    from https://utstreaming.zdf.de/mtt/zdf/26/12/261216_2015_sendung_bfr/2/F1055557_hoh_deu_Bares_fuer_Rares_XXL_Es_weihnachtet_sehr_10_39_F02_M01_52915536_161226.vtt
+  nfo:      /abo/serien/Bares für Rares/Staffel 2026/S2026E04 - XXL - Es weihnachtet sehr - Sendung vom 16. Dezember 2026 - Die Trödel-Show mit Horst Lichter.nfo
+    title 'XXL - Es weihnachtet sehr - Sendung vom 16. Dezember 2026', show 'Bares für Rares', season 2026, episode 4, aired 2026-12-16 19:15 UTC
+
+[ZDF] Bares für Rares XXL - Es weihnachtet sehr - Sendung vom 16. Dezember 2026 (S2026/E04) (Gebärdensprache)
+  skipped
+
+[ZDF] Festlicher Genuss und ganz viel Spaß - Der "Bares für Rares"-Weihnachtsabend - mit Horst Lichter und Freunden
+  title:    Festlicher Genuss und ganz viel Spaß - Der "Bares für Rares"-Weihnachtsabend - mit Horst Lichter und Freunden
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    -
+  FFmpegDownload: /abo/filme/Festlicher Genuss und ganz viel Spaß - Der _Bares für Rares_-Weihnachtsabend - mit Horst Lichter und Freunden/Festlicher Genuss und ganz viel Spaß - Der _Bares für Rares_-Weihnachtsabend - mit Horst Lichter und Freunden - Die Trödel-Show mit Horst Lichter.mkv
+    from url_video_hd
+  nfo:      /abo/filme/Festlicher Genuss und ganz viel Spaß - Der _Bares für Rares_-Weihnachtsabend - mit Horst Lichter und Freunden/Festlicher Genuss und ganz viel Spaß - Der _Bares für Rares_-Weihnachtsabend - mit Horst Lichter und Freunden - Die Trödel-Show mit Horst Lichter.nfo
+    title 'Festlicher Genuss und ganz viel Spaß - Der "Bares für Rares"-Weihnachtsabend - mit Horst Lichter und Freunden', show '', season -, episode -, aired 2026-12-24 09:00 UTC
+
+== Subscription 'Bares für Rares': Extras as streaming files
+
+[ZDF] Da "brennt" die Hütte - Die Trödel-Show mit Horst Lichter (S2026/E235)
+  title:    Da "brennt" die Hütte - Die Trödel-Show mit Horst Lichter
+  number:   season 2026, episode 235, absolute -
+  language: deu
+  flags:    show
+  FFmpegDownload: /abo/serien/Bares für Rares/Staffel 2026/S2026E235 - Da _brennt_ die Hütte - Die Trödel-Show mit Horst Lichter.mkv
+    from url_video_hd
+  SubtitleDownload: /abo/serien/Bares für Rares/Staffel 2026/S2026E235 - Da _brennt_ die Hütte - Die Trödel-Show mit Horst Lichter.deu.ttml
+    from url_subtitle
+  SubtitleDownload: /abo/serien/Bares für Rares/Staffel 2026/S2026E235 - Da _brennt_ die Hütte - Die Trödel-Show mit Horst Lichter.deu.vtt
+    from https://utstreaming.zdf.de/mtt/zdf/26/12/261221_1505_sendung_bfr/3/F1055768_hoh_deu_Bares_fuer_Rares_211226.vtt
+
+[ZDF] Aus Butterfass wird Gartenbar - Händlerstücke vom 20. Dezember 2026 (S2026/E12)
+  title:    Aus Butterfass wird Gartenbar - Händlerstücke vom 20. Dezember 2026
+  number:   season 2026, episode 12, absolute -
+  language: deu
+  flags:    show
+  FFmpegDownload: /abo/serien/Bares für Rares/Staffel 2026/S2026E12 - Aus Butterfass wird Gartenbar - Händlerstücke vom 20. Dezember 2026.mkv
+    from url_video_hd
+  SubtitleDownload: /abo/serien/Bares für Rares/Staffel 2026/S2026E12 - Aus Butterfass wird Gartenbar - Händlerstücke vom 20. Dezember 2026.deu.ttml
+    from url_subtitle
+  SubtitleDownload: /abo/serien/Bares für Rares/Staffel 2026/S2026E12 - Aus Butterfass wird Gartenbar - Händlerstücke vom 20. Dezember 2026.deu.vtt
+    from https://utstreaming.zdf.de/mtt/zdf/26/12/261220_1400_sendung_bfr/2/F1052579_hoh_deu_Bares_fuer_Rares_Haendlerstuecke_201226.vtt
+
+[ZDF] Bares für Rares XXL - Es weihnachtet sehr - Sendung vom 16. Dezember 2026 (S2026/E04)
+  title:    XXL - Es weihnachtet sehr - Sendung vom 16. Dezember 2026
+  number:   season 2026, episode 4, absolute -
+  language: deu
+  flags:    show
+  FFmpegDownload: /abo/serien/Bares für Rares/Staffel 2026/S2026E04 - XXL - Es weihnachtet sehr - Sendung vom 16. Dezember 2026.mkv
+    from url_video_hd
+  SubtitleDownload: /abo/serien/Bares für Rares/Staffel 2026/S2026E04 - XXL - Es weihnachtet sehr - Sendung vom 16. Dezember 2026.deu.ttml
+    from url_subtitle
+  SubtitleDownload: /abo/serien/Bares für Rares/Staffel 2026/S2026E04 - XXL - Es weihnachtet sehr - Sendung vom 16. Dezember 2026.deu.vtt
+    from https://utstreaming.zdf.de/mtt/zdf/26/12/261216_2015_sendung_bfr/2/F1055557_hoh_deu_Bares_fuer_Rares_XXL_Es_weihnachtet_sehr_10_39_F02_M01_52915536_161226.vtt
+
+[ZDF] Bares für Rares XXL - Es weihnachtet sehr - Sendung vom 16. Dezember 2026 (S2026/E04) (Gebärdensprache)
+  skipped
+
+[ZDF] Festlicher Genuss und ganz viel Spaß - Der "Bares für Rares"-Weihnachtsabend - mit Horst Lichter und Freunden
+  title:    Festlicher Genuss und ganz viel Spaß - Der "Bares für Rares"-Weihnachtsabend - mit Horst Lichter und Freunden
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    -
+  StreamingUrl: /abo/serien/Bares für Rares/extras/Festlicher Genuss und ganz viel Spaß - Der _Bares für Rares_-Weihnachtsabend - mit Horst Lichter und Freunden.deu.strm
+    from url_video_hd
+
+== Manual download
+
+[ZDF] Da "brennt" die Hütte - Die Trödel-Show mit Horst Lichter (S2026/E235)
+  title:    Da "brennt" die Hütte - Die Trödel-Show mit Horst Lichter
+  number:   season 2026, episode 235, absolute -
+  language: deu
+  flags:    show
+  job:      Da "brennt" die Hütte - Die Trödel-Show mit Horst Lichter (S2026/E235)
+  FFmpegDownload: /manuell/serien/Bares für Rares/Staffel 2026/S2026E235 - Da _brennt_ die Hütte - Die Trödel-Show mit Horst Lichter.mkv
+    from url_video_hd
+  SubtitleDownload: /manuell/serien/Bares für Rares/Staffel 2026/S2026E235 - Da _brennt_ die Hütte - Die Trödel-Show mit Horst Lichter.deu.vtt
+    from https://utstreaming.zdf.de/mtt/zdf/26/12/261221_1505_sendung_bfr/3/F1055768_hoh_deu_Bares_fuer_Rares_211226.vtt
+
+[ZDF] Aus Butterfass wird Gartenbar - Händlerstücke vom 20. Dezember 2026 (S2026/E12)
+  title:    Aus Butterfass wird Gartenbar - Händlerstücke vom 20. Dezember 2026
+  number:   season 2026, episode 12, absolute -
+  language: deu
+  flags:    show
+  job:      Aus Butterfass wird Gartenbar - Händlerstücke vom 20. Dezember 2026 (S2026/E12)
+  FFmpegDownload: /manuell/serien/Bares für Rares/Staffel 2026/S2026E12 - Aus Butterfass wird Gartenbar - Händlerstücke vom 20. Dezember 2026.mkv
+    from url_video_hd
+  SubtitleDownload: /manuell/serien/Bares für Rares/Staffel 2026/S2026E12 - Aus Butterfass wird Gartenbar - Händlerstücke vom 20. Dezember 2026.deu.vtt
+    from https://utstreaming.zdf.de/mtt/zdf/26/12/261220_1400_sendung_bfr/2/F1052579_hoh_deu_Bares_fuer_Rares_Haendlerstuecke_201226.vtt
+
+[ZDF] Bares für Rares XXL - Es weihnachtet sehr - Sendung vom 16. Dezember 2026 (S2026/E04)
+  title:    XXL - Es weihnachtet sehr - Sendung vom 16. Dezember 2026
+  number:   season 2026, episode 4, absolute -
+  language: deu
+  flags:    show
+  job:      Bares für Rares XXL - Es weihnachtet sehr - Sendung vom 16. Dezember 2026 (S2026/E04)
+  FFmpegDownload: /manuell/serien/Bares für Rares/Staffel 2026/S2026E04 - XXL - Es weihnachtet sehr - Sendung vom 16. Dezember 2026.mkv
+    from url_video_hd
+  SubtitleDownload: /manuell/serien/Bares für Rares/Staffel 2026/S2026E04 - XXL - Es weihnachtet sehr - Sendung vom 16. Dezember 2026.deu.vtt
+    from https://utstreaming.zdf.de/mtt/zdf/26/12/261216_2015_sendung_bfr/2/F1055557_hoh_deu_Bares_fuer_Rares_XXL_Es_weihnachtet_sehr_10_39_F02_M01_52915536_161226.vtt
+
+[ZDF] Bares für Rares XXL - Es weihnachtet sehr - Sendung vom 16. Dezember 2026 (S2026/E04) (Gebärdensprache)
+  title:    XXL - Es weihnachtet sehr - Sendung vom 16. Dezember 2026
+  number:   season 2026, episode 4, absolute -
+  language: deu
+  flags:    show, sign language
+  job:      Bares für Rares XXL - Es weihnachtet sehr - Sendung vom 16. Dezember 2026 (S2026/E04) (Gebärdensprache)
+  FFmpegDownload: /manuell/serien/Bares für Rares/Staffel 2026/S2026E04 - XXL - Es weihnachtet sehr - Sendung vom 16. Dezember 2026 [DGS].mkv
+    from url_video_hd
+
+[ZDF] Festlicher Genuss und ganz viel Spaß - Der "Bares für Rares"-Weihnachtsabend - mit Horst Lichter und Freunden
+  title:    Festlicher Genuss und ganz viel Spaß - Der "Bares für Rares"-Weihnachtsabend - mit Horst Lichter und Freunden
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    -
+  FFmpegDownload: /manuell/filme/Festlicher Genuss und ganz viel Spaß - Der _Bares für Rares_-Weihnachtsabend - mit Horst Lichter und Freunden/Festlicher Genuss und ganz viel Spaß - Der _Bares für Rares_-Weihnachtsabend - mit Horst Lichter und Freunden.mkv
+    from url_video_hd
+
+== Advanced download
+
+[ZDF] Da "brennt" die Hütte - Die Trödel-Show mit Horst Lichter (S2026/E235)
+  FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
+    from url_video_hd
+  SubtitleDownload: /manuell/serien/Eigener Ordner/S2026E235 - Da _brennt_ die Hütte - Die Trödel-Show mit Horst Lichter.deu.vtt
+    from https://utstreaming.zdf.de/mtt/zdf/26/12/261221_1505_sendung_bfr/3/F1055768_hoh_deu_Bares_fuer_Rares_211226.vtt
+
+[ZDF] Aus Butterfass wird Gartenbar - Händlerstücke vom 20. Dezember 2026 (S2026/E12)
+  FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
+    from url_video_hd
+  SubtitleDownload: /manuell/serien/Eigener Ordner/S2026E12 - Aus Butterfass wird Gartenbar - Händlerstücke vom 20. Dezember 2026.deu.vtt
+    from https://utstreaming.zdf.de/mtt/zdf/26/12/261220_1400_sendung_bfr/2/F1052579_hoh_deu_Bares_fuer_Rares_Haendlerstuecke_201226.vtt
+
+[ZDF] Bares für Rares XXL - Es weihnachtet sehr - Sendung vom 16. Dezember 2026 (S2026/E04)
+  FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
+    from url_video_hd
+  SubtitleDownload: /manuell/serien/Eigener Ordner/S2026E04 - XXL - Es weihnachtet sehr - Sendung vom 16. Dezember 2026.deu.vtt
+    from https://utstreaming.zdf.de/mtt/zdf/26/12/261216_2015_sendung_bfr/2/F1055557_hoh_deu_Bares_fuer_Rares_XXL_Es_weihnachtet_sehr_10_39_F02_M01_52915536_161226.vtt
+
+[ZDF] Bares für Rares XXL - Es weihnachtet sehr - Sendung vom 16. Dezember 2026 (S2026/E04) (Gebärdensprache)
+  FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
+    from url_video_hd
+
+[ZDF] Festlicher Genuss und ganz viel Spaß - Der "Bares für Rares"-Weihnachtsabend - mit Horst Lichter und Freunden
+  FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
+    from url_video_hd

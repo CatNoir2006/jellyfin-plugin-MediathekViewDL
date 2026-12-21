@@ -1,0 +1,129 @@
+{
+  "Description": "Series with season/episode numbers, further versions and bonus material without numbers.",
+  "Subscriptions": [
+    {
+      "Label": "Defaults",
+      "Subscription": {
+        "Name": "Babylon Berlin"
+      }
+    },
+    {
+      "Label": "All versions, extras, NFO",
+      "Subscription": {
+        "Name": "Babylon Berlin",
+        "Accessibility": {
+          "AllowAudioDescription": true,
+          "AllowSignLanguage": true,
+          "AllowClearLanguage": true
+        },
+        "Series": {
+          "TreatNonEpisodesAsExtras": true
+        },
+        "Metadata": {
+          "CreateNfo": true
+        }
+      }
+    },
+    {
+      "Label": "Episodes only",
+      "Subscription": {
+        "Name": "Babylon Berlin",
+        "Series": {
+          "EnforceSeriesParsing": true
+        }
+      }
+    }
+  ],
+  "Entries": [
+    {
+      "channel": "ARD",
+      "topic": "Babylon Berlin",
+      "title": "Folge 1 · Staffel 5 | Babylon Berlin (S05/E01)",
+      "description": "Fernsehserie Deutschland 2026 30. Januar 1933: Hindenburg ernennt Hitler zum...",
+      "timestamp": 1789841700,
+      "duration": 2313,
+      "size": 649068544,
+      "url_website": "https://www.ardmediathek.de/video/Y3JpZDovL2FyZC5kZS9wbGFuQVJEX2I3NWI0M2E1LTUyNTgtNDczMi1hZmUxLTAzYTkzYzNhNDg2MF9nYW56ZVNlbmR1bmc",
+      "url_subtitle": "https://api.ardmediathek.de/player-service/subtitle/ebutt/urn:ard:subtitle:247e3ec385bbdb63",
+      "url_video": "https://ctv-videos.daserste.de/de/2026/10/22/DEGMT314880/DEGMT314880_30274_sendeton_1280x720-50p-3200kbit.mp4",
+      "url_video_low": "https://ctv-videos.daserste.de/de/2026/10/22/DEGMT314880/DEGMT314880_30274_sendeton_640x360-50p-1200kbit.mp4",
+      "url_video_hd": "https://ctv-videos.daserste.de/de/2026/10/22/DEGMT314880/DEGMT314880_30274_sendeton_1920x1080-50p-5000kbit.mp4",
+      "id": "PDLgS2E1Gs33H/5usAflZluYCYTnJSmrJ6fRlO+3xk8="
+    },
+    {
+      "channel": "ARD",
+      "topic": "Babylon Berlin",
+      "title": "Folge 1 · Staffel 5 | Babylon Berlin (S05/E01) (Audiodeskription)",
+      "description": "Fernsehserie Deutschland 2026 30. Januar 1933: Hindenburg ernennt Hitler zum...",
+      "timestamp": 1789841700,
+      "duration": 2313,
+      "size": 649068544,
+      "url_website": "https://www.ardmediathek.de/video/Y3JpZDovL2FyZC5kZS9wbGFuQVJEX2I3NWI0M2E1LTUyNTgtNDczMi1hZmUxLTAzYTkzYzNhNDg2MF9nYW56ZVNlbmR1bmcvYXVkaW9kZXNrcmlwdGlvbg",
+      "url_subtitle": "https://api.ardmediathek.de/player-service/subtitle/ebutt/urn:ard:subtitle:247e3ec385bbdb63",
+      "url_video": "https://ctv-videos.daserste.de/de/2026/10/22/DEGMT314880/DEGMT314880_30274_audiodeskription_1280x720-50p-3200kbit.mp4",
+      "url_video_low": "https://ctv-videos.daserste.de/de/2026/10/22/DEGMT314880/DEGMT314880_30274_audiodeskription_640x360-50p-1200kbit.mp4",
+      "url_video_hd": "https://ctv-videos.daserste.de/de/2026/10/22/DEGMT314880/DEGMT314880_30274_audiodeskription_1920x1080-50p-5000kbit.mp4",
+      "id": "ih7O2w4heVQmfoIkCG8LbIxCwH0nQvaSNBMIE+egYZk="
+    },
+    {
+      "channel": "SWR",
+      "topic": "Babylon Berlin",
+      "title": "Babylon Berlin - Die Doku - Wie die Demokratie unterging (S05/E09)",
+      "description": "Berlin, Anfang 1933: Die Demokratie wird Schritt für Schritt ausgeschaltet, p...",
+      "timestamp": 1791500400,
+      "duration": 2659,
+      "size": 784334848,
+      "url_website": "https://www.ardmediathek.de/video/Y3JpZDovL3N3ci5kZS9hZXgvbzIzNDkyMDYvYXVkaW9kZXNrcmlwdGlvbg",
+      "url_subtitle": "https://api.ardmediathek.de/player-service/subtitle/ebutt/urn:ard:subtitle:33fc8212edee4fbf",
+      "url_video": "https://swr-pd.ard-mcdn.de/swr/geo/de-at-ch/video/babylon-berlin/2349206.avc-720.mp4",
+      "url_video_low": "https://swr-pd.ard-mcdn.de/swr/geo/de-at-ch/video/babylon-berlin/2349206.avc-360.mp4",
+      "url_video_hd": "https://swr-pd.ard-mcdn.de/swr/geo/de-at-ch/video/babylon-berlin/2349206.avc-1080.mp4",
+      "id": "Q8AqjmtD2Zl+mG3Qvgq2brpkPHbDfFg/sa4FwWpjUNI="
+    },
+    {
+      "channel": "SWR",
+      "topic": "Babylon Berlin",
+      "title": "Babylon Berlin - Die Doku - Wie die Demokratie unterging (S05/E09) (Gebärdensprache)",
+      "description": "Berlin, Anfang 1933: Die Demokratie wird Schritt für Schritt ausgeschaltet, p...",
+      "timestamp": 1791500400,
+      "duration": 2659,
+      "size": 819986432,
+      "url_website": "https://www.ardmediathek.de/video/Y3JpZDovL3N3ci5kZS9hZXgvbzIzNDkyMDY",
+      "url_subtitle": "https://api.ardmediathek.de/player-service/subtitle/ebutt/urn:ard:subtitle:33fc8212edee4fbf",
+      "url_video": "https://swr-pd.ard-mcdn.de/swr/geo/de-at-ch/video/babylon-berlin/2349206.sign_language.avc-720.mp4",
+      "url_video_low": "https://swr-pd.ard-mcdn.de/swr/geo/de-at-ch/video/babylon-berlin/2349206.sign_language.avc-360.mp4",
+      "url_video_hd": "https://swr-pd.ard-mcdn.de/swr/geo/de-at-ch/video/babylon-berlin/2349206.sign_language.avc-1080.mp4",
+      "id": "C+X4XEQCqILII1iEWBz1Nb9JpZZg1H4IWI7Eo8MTy54="
+    },
+    {
+      "channel": "ARD",
+      "topic": "Babylon Berlin",
+      "title": "Babylon Berlin · Making-of",
+      "description": "Fünf Staffeln – 48 Episoden – 533 Drehtage – über 400 Darsteller:innen und 17...",
+      "timestamp": 1790377500,
+      "duration": 3398,
+      "size": 920649728,
+      "url_website": "https://www.ardmediathek.de/video/Y3JpZDovL2FyZC5kZS92aWRlby1ERUctLTMxNzg1OQ",
+      "url_subtitle": "https://api.ardmediathek.de/player-service/subtitle/ebutt/urn:ard:subtitle:55901af55bd2aa5f",
+      "url_video": "https://ctv-videos.daserste.de/int/2026/09/09/DEGSM317859/DEGSM317859_3858602_sendeton_1280x720-50p-3200kbit.mp4",
+      "url_video_low": "https://ctv-videos.daserste.de/int/2026/09/09/DEGSM317859/DEGSM317859_3858602_sendeton_640x360-50p-1200kbit.mp4",
+      "url_video_hd": "https://ctv-videos.daserste.de/int/2026/09/09/DEGSM317859/DEGSM317859_3858602_sendeton_1920x1080-50p-5000kbit.mp4",
+      "id": "J3ZALSk2OFv0mK8hz8fF5B/mBC1nQAXD/XIXeCJ5VVk="
+    },
+    {
+      "channel": "ARD",
+      "topic": "Babylon Berlin",
+      "title": "Babylon Berlin in Concert",
+      "description": "Erstmals wird der unverwechselbare Soundtrack von \"Babylon Berlin\" live insze...",
+      "timestamp": 1786764607,
+      "duration": 3566,
+      "size": 1168113664,
+      "url_website": "https://www.ardmediathek.de/video/Y3JpZDovL2FyZC5kZS92aWRlby0xNDc2",
+      "url_subtitle": "https://api.ardmediathek.de/player-service/subtitle/ebutt/urn:ard:subtitle:c65a64ed5e559945",
+      "url_video": "https://ctv-videos.daserste.de/de/2026/08/13/1476/1476_24228_sendeton_1280x720-50p-3200kbit.mp4",
+      "url_video_low": "https://ctv-videos.daserste.de/de/2026/08/13/1476/1476_24228_sendeton_640x360-50p-1200kbit.mp4",
+      "url_video_hd": "https://ctv-videos.daserste.de/de/2026/08/13/1476/1476_24228_sendeton_1920x1080-50p-5000kbit.mp4",
+      "id": "jjgy9u8LMAzMqZ4ctZ3oairuOhtFv/Odd1Efmh3z0yg="
+    }
+  ]
+}

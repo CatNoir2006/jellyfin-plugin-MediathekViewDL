@@ -1,0 +1,319 @@
+# arte series: the season comes from the page URL, the title only counts the episodes.
+
+== Subscription 'Beforeigners - Mörderische Zeiten': Defaults
+
+[ARTE.DE] Beforeigners - Mörderische Zeiten - Staffel 1 (1/6)
+  title:    Beforeigners - Mörderische Zeiten
+  number:   season 1, episode 1, absolute -
+  language: deu
+  flags:    show
+  FFmpegDownload: /abo/serien/Beforeigners - Mörderische Zeiten/Staffel 1/S01E01 - Beforeigners - Mörderische Zeiten.mkv
+    from url_video
+  SubtitleDownload: /abo/serien/Beforeigners - Mörderische Zeiten/Staffel 1/S01E01 - Beforeigners - Mörderische Zeiten.deu.vtt
+    from url_subtitle
+
+[ARTE.DE] Beforeigners - Mörderische Zeiten - Staffel 1 (2/6)
+  title:    Beforeigners - Mörderische Zeiten
+  number:   season 1, episode 2, absolute -
+  language: deu
+  flags:    show
+  FFmpegDownload: /abo/serien/Beforeigners - Mörderische Zeiten/Staffel 1/S01E02 - Beforeigners - Mörderische Zeiten.mkv
+    from url_video
+  SubtitleDownload: /abo/serien/Beforeigners - Mörderische Zeiten/Staffel 1/S01E02 - Beforeigners - Mörderische Zeiten.deu.vtt
+    from url_subtitle
+
+[ARTE.DE] Beforeigners - Mörderische Zeiten - Staffel 2 (1/6)
+  title:    Beforeigners - Mörderische Zeiten
+  number:   season 2, episode 1, absolute -
+  language: deu
+  flags:    show
+  FFmpegDownload: /abo/serien/Beforeigners - Mörderische Zeiten/Staffel 2/S02E01 - Beforeigners - Mörderische Zeiten.mkv
+    from url_video
+  SubtitleDownload: /abo/serien/Beforeigners - Mörderische Zeiten/Staffel 2/S02E01 - Beforeigners - Mörderische Zeiten.deu.vtt
+    from url_subtitle
+
+[ARTE.DE] Ashes to Ashes – Zurück in die 80er - Staffel 1 (1/8) (Originalversion mit Untertitel)
+  title:    Ashes to Ashes – Zurück in die 80er
+  number:   season 1, episode 1, absolute -
+  language: und
+  flags:    show
+  AudioExtraction: /abo/serien/Beforeigners - Mörderische Zeiten/Staffel 1/S01E01 - Ashes to Ashes – Zurück in die 80er.und.mka
+    from url_video_hd
+
+[ARTE.DE] Ashes to Ashes – Zurück in die 80er - Staffel 2 (1/8) (Originalversion mit Untertitel)
+  title:    Ashes to Ashes – Zurück in die 80er
+  number:   season 2, episode 1, absolute -
+  language: und
+  flags:    show
+  AudioExtraction: /abo/serien/Beforeigners - Mörderische Zeiten/Staffel 2/S02E01 - Ashes to Ashes – Zurück in die 80er.und.mka
+    from url_video_hd
+
+[ARTE.DE] Hungry - Staffel 1 (3/6) - Crush
+  title:    Hungry - (3/6) - Crush
+  number:   season 1, episode 3, absolute -
+  language: deu
+  flags:    show
+  FFmpegDownload: /abo/serien/Beforeigners - Mörderische Zeiten/Staffel 1/S01E03 - Hungry - (3_6) - Crush.mkv
+    from url_video
+  SubtitleDownload: /abo/serien/Beforeigners - Mörderische Zeiten/Staffel 1/S01E03 - Hungry - (3_6) - Crush.deu.vtt
+    from url_subtitle
+
+[ARTE.DE] Hungry - Staffel 1 (3/6) - Crush (Audiodeskription)
+  skipped
+
+== Subscription 'Ashes to Ashes': Original language, audio description, NFO
+
+[ARTE.DE] Beforeigners - Mörderische Zeiten - Staffel 1 (1/6)
+  title:    Beforeigners - Mörderische Zeiten
+  number:   season 1, episode 1, absolute -
+  language: deu
+  flags:    show
+  FFmpegDownload: /abo/serien/Ashes to Ashes/Staffel 1/S01E01 - Beforeigners - Mörderische Zeiten.mkv
+    from url_video
+  SubtitleDownload: /abo/serien/Ashes to Ashes/Staffel 1/S01E01 - Beforeigners - Mörderische Zeiten.deu.vtt
+    from url_subtitle
+  nfo:      /abo/serien/Ashes to Ashes/Staffel 1/S01E01 - Beforeigners - Mörderische Zeiten.nfo
+    title 'Beforeigners - Mörderische Zeiten', show 'Ashes to Ashes', season 1, episode 1, aired 2026-09-21 09:48 UTC
+
+[ARTE.DE] Beforeigners - Mörderische Zeiten - Staffel 1 (2/6)
+  title:    Beforeigners - Mörderische Zeiten
+  number:   season 1, episode 2, absolute -
+  language: deu
+  flags:    show
+  FFmpegDownload: /abo/serien/Ashes to Ashes/Staffel 1/S01E02 - Beforeigners - Mörderische Zeiten.mkv
+    from url_video
+  SubtitleDownload: /abo/serien/Ashes to Ashes/Staffel 1/S01E02 - Beforeigners - Mörderische Zeiten.deu.vtt
+    from url_subtitle
+  nfo:      /abo/serien/Ashes to Ashes/Staffel 1/S01E02 - Beforeigners - Mörderische Zeiten.nfo
+    title 'Beforeigners - Mörderische Zeiten', show 'Ashes to Ashes', season 1, episode 2, aired 2026-09-21 09:48 UTC
+
+[ARTE.DE] Beforeigners - Mörderische Zeiten - Staffel 2 (1/6)
+  title:    Beforeigners - Mörderische Zeiten
+  number:   season 2, episode 1, absolute -
+  language: deu
+  flags:    show
+  FFmpegDownload: /abo/serien/Ashes to Ashes/Staffel 2/S02E01 - Beforeigners - Mörderische Zeiten.mkv
+    from url_video
+  SubtitleDownload: /abo/serien/Ashes to Ashes/Staffel 2/S02E01 - Beforeigners - Mörderische Zeiten.deu.vtt
+    from url_subtitle
+  nfo:      /abo/serien/Ashes to Ashes/Staffel 2/S02E01 - Beforeigners - Mörderische Zeiten.nfo
+    title 'Beforeigners - Mörderische Zeiten', show 'Ashes to Ashes', season 2, episode 1, aired 2026-09-21 09:48 UTC
+
+[ARTE.DE] Ashes to Ashes – Zurück in die 80er - Staffel 1 (1/8) (Originalversion mit Untertitel)
+  title:    Zurück in die 80er
+  number:   season 1, episode 1, absolute -
+  language: eng
+  flags:    show
+  AudioExtraction: /abo/serien/Ashes to Ashes/Staffel 1/S01E01 - Zurück in die 80er.eng.mka
+    from url_video_hd
+  nfo:      /abo/serien/Ashes to Ashes/Staffel 1/S01E01 - Zurück in die 80er.eng.nfo
+    title 'Zurück in die 80er', show 'Ashes to Ashes', season 1, episode 1, aired 2026-03-24 14:11 UTC
+
+[ARTE.DE] Ashes to Ashes – Zurück in die 80er - Staffel 2 (1/8) (Originalversion mit Untertitel)
+  title:    Zurück in die 80er
+  number:   season 2, episode 1, absolute -
+  language: eng
+  flags:    show
+  AudioExtraction: /abo/serien/Ashes to Ashes/Staffel 2/S02E01 - Zurück in die 80er.eng.mka
+    from url_video_hd
+  nfo:      /abo/serien/Ashes to Ashes/Staffel 2/S02E01 - Zurück in die 80er.eng.nfo
+    title 'Zurück in die 80er', show 'Ashes to Ashes', season 2, episode 1, aired 2026-03-24 14:12 UTC
+
+[ARTE.DE] Hungry - Staffel 1 (3/6) - Crush
+  title:    Hungry - (3/6) - Crush
+  number:   season 1, episode 3, absolute -
+  language: deu
+  flags:    show
+  FFmpegDownload: /abo/serien/Ashes to Ashes/Staffel 1/S01E03 - Hungry - (3_6) - Crush.mkv
+    from url_video
+  SubtitleDownload: /abo/serien/Ashes to Ashes/Staffel 1/S01E03 - Hungry - (3_6) - Crush.deu.vtt
+    from url_subtitle
+  nfo:      /abo/serien/Ashes to Ashes/Staffel 1/S01E03 - Hungry - (3_6) - Crush.nfo
+    title 'Hungry - (3/6) - Crush', show 'Ashes to Ashes', season 1, episode 3, aired 2026-09-14 13:22 UTC
+
+[ARTE.DE] Hungry - Staffel 1 (3/6) - Crush (Audiodeskription)
+  title:    Hungry - (3/6) - Crush
+  number:   season 1, episode 3, absolute -
+  language: deu
+  flags:    show, audio description
+  AudioExtraction: /abo/serien/Ashes to Ashes/Staffel 1/S01E03 - Hungry - (3_6) - Crush [AD].deu.mka
+    from url_video
+  nfo:      /abo/serien/Ashes to Ashes/Staffel 1/S01E03 - Hungry - (3_6) - Crush [AD].deu.nfo
+    title 'Hungry - (3/6) - Crush', show 'Ashes to Ashes', season 1, episode 3, aired 2026-09-14 13:22 UTC
+
+== Subscription 'Hungry': Original title
+
+[ARTE.DE] Beforeigners - Mörderische Zeiten - Staffel 1 (1/6)
+  title:    Beforeigners - Mörderische Zeiten - Staffel 1 (1/6)
+  number:   season 1, episode 1, absolute -
+  language: deu
+  flags:    show
+  FFmpegDownload: /abo/serien/Hungry/Beforeigners - Mörderische Zeiten - Staffel 1 (1_6).mkv
+    from url_video
+  SubtitleDownload: /abo/serien/Hungry/Beforeigners - Mörderische Zeiten - Staffel 1 (1_6).deu.vtt
+    from url_subtitle
+
+[ARTE.DE] Beforeigners - Mörderische Zeiten - Staffel 1 (2/6)
+  title:    Beforeigners - Mörderische Zeiten - Staffel 1 (2/6)
+  number:   season 1, episode 2, absolute -
+  language: deu
+  flags:    show
+  FFmpegDownload: /abo/serien/Hungry/Beforeigners - Mörderische Zeiten - Staffel 1 (2_6).mkv
+    from url_video
+  SubtitleDownload: /abo/serien/Hungry/Beforeigners - Mörderische Zeiten - Staffel 1 (2_6).deu.vtt
+    from url_subtitle
+
+[ARTE.DE] Beforeigners - Mörderische Zeiten - Staffel 2 (1/6)
+  title:    Beforeigners - Mörderische Zeiten - Staffel 2 (1/6)
+  number:   season 2, episode 1, absolute -
+  language: deu
+  flags:    show
+  FFmpegDownload: /abo/serien/Hungry/Beforeigners - Mörderische Zeiten - Staffel 2 (1_6).mkv
+    from url_video
+  SubtitleDownload: /abo/serien/Hungry/Beforeigners - Mörderische Zeiten - Staffel 2 (1_6).deu.vtt
+    from url_subtitle
+
+[ARTE.DE] Ashes to Ashes – Zurück in die 80er - Staffel 1 (1/8) (Originalversion mit Untertitel)
+  title:    Ashes to Ashes – Zurück in die 80er - Staffel 1 (1/8) (Originalversion mit Untertitel)
+  number:   season 1, episode 1, absolute -
+  language: und
+  flags:    show
+  AudioExtraction: /abo/serien/Hungry/Ashes to Ashes – Zurück in die 80er - Staffel 1 (1_8) (Originalversion mit Untertitel).und.mka
+    from url_video_hd
+
+[ARTE.DE] Ashes to Ashes – Zurück in die 80er - Staffel 2 (1/8) (Originalversion mit Untertitel)
+  title:    Ashes to Ashes – Zurück in die 80er - Staffel 2 (1/8) (Originalversion mit Untertitel)
+  number:   season 2, episode 1, absolute -
+  language: und
+  flags:    show
+  AudioExtraction: /abo/serien/Hungry/Ashes to Ashes – Zurück in die 80er - Staffel 2 (1_8) (Originalversion mit Untertitel).und.mka
+    from url_video_hd
+
+[ARTE.DE] Hungry - Staffel 1 (3/6) - Crush
+  title:    Hungry - Staffel 1 (3/6) - Crush
+  number:   season 1, episode 3, absolute -
+  language: deu
+  flags:    show
+  FFmpegDownload: /abo/serien/Hungry/Hungry - Staffel 1 (3_6) - Crush.mkv
+    from url_video
+  SubtitleDownload: /abo/serien/Hungry/Hungry - Staffel 1 (3_6) - Crush.deu.vtt
+    from url_subtitle
+
+[ARTE.DE] Hungry - Staffel 1 (3/6) - Crush (Audiodeskription)
+  title:    Hungry - Staffel 1 (3/6) - Crush (Audiodeskription)
+  number:   season 1, episode 3, absolute -
+  language: deu
+  flags:    show, audio description
+  AudioExtraction: /abo/serien/Hungry/Hungry - Staffel 1 (3_6) - Crush (Audiodeskription) [AD].deu.mka
+    from url_video
+
+== Manual download
+
+[ARTE.DE] Beforeigners - Mörderische Zeiten - Staffel 1 (1/6)
+  title:    Beforeigners - Mörderische Zeiten
+  number:   season 1, episode 1, absolute -
+  language: deu
+  flags:    show
+  job:      Beforeigners - Mörderische Zeiten - Staffel 1 (1/6)
+  FFmpegDownload: /manuell/serien/Beforeigners - Mörderische Zeiten/Staffel 1/S01E01 - Beforeigners - Mörderische Zeiten.mkv
+    from url_video
+  SubtitleDownload: /manuell/serien/Beforeigners - Mörderische Zeiten/Staffel 1/S01E01 - Beforeigners - Mörderische Zeiten.deu.vtt
+    from url_subtitle
+
+[ARTE.DE] Beforeigners - Mörderische Zeiten - Staffel 1 (2/6)
+  title:    Beforeigners - Mörderische Zeiten
+  number:   season 1, episode 2, absolute -
+  language: deu
+  flags:    show
+  job:      Beforeigners - Mörderische Zeiten - Staffel 1 (2/6)
+  FFmpegDownload: /manuell/serien/Beforeigners - Mörderische Zeiten/Staffel 1/S01E02 - Beforeigners - Mörderische Zeiten.mkv
+    from url_video
+  SubtitleDownload: /manuell/serien/Beforeigners - Mörderische Zeiten/Staffel 1/S01E02 - Beforeigners - Mörderische Zeiten.deu.vtt
+    from url_subtitle
+
+[ARTE.DE] Beforeigners - Mörderische Zeiten - Staffel 2 (1/6)
+  title:    Beforeigners - Mörderische Zeiten
+  number:   season 2, episode 1, absolute -
+  language: deu
+  flags:    show
+  job:      Beforeigners - Mörderische Zeiten - Staffel 2 (1/6)
+  FFmpegDownload: /manuell/serien/Beforeigners - Mörderische Zeiten/Staffel 2/S02E01 - Beforeigners - Mörderische Zeiten.mkv
+    from url_video
+  SubtitleDownload: /manuell/serien/Beforeigners - Mörderische Zeiten/Staffel 2/S02E01 - Beforeigners - Mörderische Zeiten.deu.vtt
+    from url_subtitle
+
+[ARTE.DE] Ashes to Ashes – Zurück in die 80er - Staffel 1 (1/8) (Originalversion mit Untertitel)
+  title:    Ashes to Ashes – Zurück in die 80er
+  number:   season 1, episode 1, absolute -
+  language: und
+  flags:    show
+  job:      Ashes to Ashes – Zurück in die 80er - Staffel 1 (1/8) (Originalversion mit Untertitel)
+  FFmpegDownload: /manuell/serien/Ashes to Ashes – Zurück in die 80er/Staffel 1/S01E01 - Ashes to Ashes – Zurück in die 80er.und.mkv
+    from url_video_hd
+
+[ARTE.DE] Ashes to Ashes – Zurück in die 80er - Staffel 2 (1/8) (Originalversion mit Untertitel)
+  title:    Ashes to Ashes – Zurück in die 80er
+  number:   season 2, episode 1, absolute -
+  language: und
+  flags:    show
+  job:      Ashes to Ashes – Zurück in die 80er - Staffel 2 (1/8) (Originalversion mit Untertitel)
+  FFmpegDownload: /manuell/serien/Ashes to Ashes – Zurück in die 80er/Staffel 2/S02E01 - Ashes to Ashes – Zurück in die 80er.und.mkv
+    from url_video_hd
+
+[ARTE.DE] Hungry - Staffel 1 (3/6) - Crush
+  title:    Hungry - (3/6) - Crush
+  number:   season 1, episode 3, absolute -
+  language: deu
+  flags:    show
+  job:      Hungry - Staffel 1 (3/6) - Crush
+  FFmpegDownload: /manuell/serien/Hungry/Staffel 1/S01E03 - Hungry - (3_6) - Crush.mkv
+    from url_video
+  SubtitleDownload: /manuell/serien/Hungry/Staffel 1/S01E03 - Hungry - (3_6) - Crush.deu.vtt
+    from url_subtitle
+
+[ARTE.DE] Hungry - Staffel 1 (3/6) - Crush (Audiodeskription)
+  title:    Hungry - (3/6) - Crush
+  number:   season 1, episode 3, absolute -
+  language: deu
+  flags:    show, audio description
+  job:      Hungry - Staffel 1 (3/6) - Crush (Audiodeskription)
+  FFmpegDownload: /manuell/serien/Hungry/Staffel 1/S01E03 - Hungry - (3_6) - Crush [AD].mkv
+    from url_video
+
+== Advanced download
+
+[ARTE.DE] Beforeigners - Mörderische Zeiten - Staffel 1 (1/6)
+  FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
+    from url_video
+  SubtitleDownload: /manuell/serien/Eigener Ordner/S01E01 - Beforeigners - Mörderische Zeiten.deu.vtt
+    from url_subtitle
+
+[ARTE.DE] Beforeigners - Mörderische Zeiten - Staffel 1 (2/6)
+  FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
+    from url_video
+  SubtitleDownload: /manuell/serien/Eigener Ordner/S01E02 - Beforeigners - Mörderische Zeiten.deu.vtt
+    from url_subtitle
+
+[ARTE.DE] Beforeigners - Mörderische Zeiten - Staffel 2 (1/6)
+  FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
+    from url_video
+  SubtitleDownload: /manuell/serien/Eigener Ordner/S02E01 - Beforeigners - Mörderische Zeiten.deu.vtt
+    from url_subtitle
+
+[ARTE.DE] Ashes to Ashes – Zurück in die 80er - Staffel 1 (1/8) (Originalversion mit Untertitel)
+  FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
+    from url_video_hd
+
+[ARTE.DE] Ashes to Ashes – Zurück in die 80er - Staffel 2 (1/8) (Originalversion mit Untertitel)
+  FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
+    from url_video_hd
+
+[ARTE.DE] Hungry - Staffel 1 (3/6) - Crush
+  FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
+    from url_video
+  SubtitleDownload: /manuell/serien/Eigener Ordner/S01E03 - Hungry - (3_6) - Crush.deu.vtt
+    from url_subtitle
+
+[ARTE.DE] Hungry - Staffel 1 (3/6) - Crush (Audiodeskription)
+  FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
+    from url_video

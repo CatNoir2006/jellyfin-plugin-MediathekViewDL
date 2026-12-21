@@ -1,0 +1,425 @@
+# Films in all accessible versions, trailers and special characters.
+
+== Subscription 'Tatort': Defaults
+
+[ARD] Stille Nacht
+  title:    Stille Nacht
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    -
+  FFmpegDownload: /abo/filme/Stille Nacht/Stille Nacht.mkv
+    from url_video_hd
+  SubtitleDownload: /abo/filme/Stille Nacht/Stille Nacht.deu.ttml
+    from url_subtitle
+  SubtitleDownload: /abo/filme/Stille Nacht/Stille Nacht.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:5fabfb5794141fc5.vtt
+
+[ARD] Stille Nacht (Audiodeskription)
+  skipped
+
+[ARD] Stille Nacht (Gebärdensprache)
+  skipped
+
+[ARD] Siebte Etage (2024) (klare Sprache)
+  skipped
+
+[ARD] Tatort: Die ewige Welle
+  title:    Die ewige Welle
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    -
+  FFmpegDownload: /abo/filme/Die ewige Welle/Die ewige Welle.mkv
+    from url_video_hd
+  SubtitleDownload: /abo/filme/Die ewige Welle/Die ewige Welle.deu.ttml
+    from url_subtitle
+  SubtitleDownload: /abo/filme/Die ewige Welle/Die ewige Welle.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:744081ab29954905.vtt
+
+[ARD] Tatort: Die ewige Welle - Audiodeskription
+  skipped
+
+[BR] Tatort: Die ewige Welle (Hörfassung)
+  skipped
+
+[ARD] Trailer: Tatort – Heilung
+  title:    Trailer: Tatort – Heilung
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    trailer
+  FFmpegDownload: /abo/filme/Trailer_ Tatort – Heilung/Trailer_ Tatort – Heilung.mkv
+    from url_video_hd
+
+[ARD] Szene aus "Tatort: Im Schmerz geboren"
+  title:    Szene aus "Tatort: Im Schmerz geboren"
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    -
+  FFmpegDownload: /abo/filme/Szene aus _Tatort_ Im Schmerz geboren_/Szene aus _Tatort_ Im Schmerz geboren_.mkv
+    from url_video_hd
+
+== Subscription 'Tatort': All versions, own subfolder, NFO
+
+[ARD] Stille Nacht
+  title:    Stille Nacht
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    -
+  FFmpegDownload: /abo/filme/Tatort/Stille Nacht/Stille Nacht.mkv
+    from url_video_hd
+  SubtitleDownload: /abo/filme/Tatort/Stille Nacht/Stille Nacht.deu.ttml
+    from url_subtitle
+  SubtitleDownload: /abo/filme/Tatort/Stille Nacht/Stille Nacht.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:5fabfb5794141fc5.vtt
+  nfo:      /abo/filme/Tatort/Stille Nacht/Stille Nacht.nfo
+    title 'Stille Nacht', show '', season -, episode -, aired 2026-12-20 20:45 UTC
+
+[ARD] Stille Nacht (Audiodeskription)
+  title:    Stille Nacht
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    audio description
+  AudioExtraction: /abo/filme/Tatort/Stille Nacht/Stille Nacht [AD].deu.mka
+    from url_video_hd
+  SubtitleDownload: /abo/filme/Tatort/Stille Nacht/Stille Nacht.deu.ttml
+    from url_subtitle
+  SubtitleDownload: /abo/filme/Tatort/Stille Nacht/Stille Nacht.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:5fabfb5794141fc5.vtt
+  nfo:      /abo/filme/Tatort/Stille Nacht/Stille Nacht [AD].deu.nfo
+    title 'Stille Nacht', show '', season -, episode -, aired 2026-12-20 20:45 UTC
+
+[ARD] Stille Nacht (Gebärdensprache)
+  title:    Stille Nacht
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    sign language
+  FFmpegDownload: /abo/filme/Tatort/Stille Nacht/Stille Nacht [DGS].mkv
+    from url_video_hd
+  SubtitleDownload: /abo/filme/Tatort/Stille Nacht/Stille Nacht.deu.ttml
+    from url_subtitle
+  SubtitleDownload: /abo/filme/Tatort/Stille Nacht/Stille Nacht.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:5fabfb5794141fc5.vtt
+  nfo:      /abo/filme/Tatort/Stille Nacht/Stille Nacht [DGS].nfo
+    title 'Stille Nacht', show '', season -, episode -, aired 2026-12-20 20:45 UTC
+
+[ARD] Siebte Etage (2024) (klare Sprache)
+  title:    Siebte Etage
+  number:   season -, episode -, absolute 2024
+  language: deu
+  flags:    show, clear language
+  AudioExtraction: /abo/serien/Tatort/2024 - Siebte Etage [KS].deu.mka
+    from url_video_hd
+  SubtitleDownload: /abo/serien/Tatort/2024 - Siebte Etage.deu.ttml
+    from url_subtitle
+  SubtitleDownload: /abo/serien/Tatort/2024 - Siebte Etage.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:c2869878a366392c.vtt
+  nfo:      /abo/serien/Tatort/2024 - Siebte Etage [KS].deu.nfo
+    title 'Siebte Etage', show '', season -, episode -, aired 2026-06-26 19:45 UTC
+
+[ARD] Tatort: Die ewige Welle
+  title:    Die ewige Welle
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    -
+  FFmpegDownload: /abo/filme/Tatort/Die ewige Welle/Die ewige Welle.mkv
+    from url_video_hd
+  SubtitleDownload: /abo/filme/Tatort/Die ewige Welle/Die ewige Welle.deu.ttml
+    from url_subtitle
+  SubtitleDownload: /abo/filme/Tatort/Die ewige Welle/Die ewige Welle.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:744081ab29954905.vtt
+  nfo:      /abo/filme/Tatort/Die ewige Welle/Die ewige Welle.nfo
+    title 'Die ewige Welle', show '', season -, episode -, aired 2023-06-28 20:00 UTC
+
+[ARD] Tatort: Die ewige Welle - Audiodeskription
+  title:    Die ewige Welle
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    audio description
+  AudioExtraction: /abo/filme/Tatort/Die ewige Welle/Die ewige Welle [AD].deu.mka
+    from url_video_hd
+  SubtitleDownload: /abo/filme/Tatort/Die ewige Welle/Die ewige Welle.deu.ttml
+    from url_subtitle
+  SubtitleDownload: /abo/filme/Tatort/Die ewige Welle/Die ewige Welle.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:c8cbeefc602eb327.vtt
+  nfo:      /abo/filme/Tatort/Die ewige Welle/Die ewige Welle [AD].deu.nfo
+    title 'Die ewige Welle', show '', season -, episode -, aired 2023-06-28 20:00 UTC
+
+[BR] Tatort: Die ewige Welle (Hörfassung)
+  title:    Die ewige Welle
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    audio description
+  AudioExtraction: /abo/filme/Tatort/Die ewige Welle/Die ewige Welle [AD].deu.mka
+    from url_video_hd
+  nfo:      /abo/filme/Tatort/Die ewige Welle/Die ewige Welle [AD].deu.nfo
+    title 'Die ewige Welle', show '', season -, episode -, aired 2026-07-21 18:15 UTC
+
+[ARD] Trailer: Tatort – Heilung
+  title:    Trailer: Tatort – Heilung
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    trailer
+  FFmpegDownload: /abo/filme/Tatort/Trailer_ Tatort – Heilung/Trailer_ Tatort – Heilung.mkv
+    from url_video_hd
+  nfo:      /abo/filme/Tatort/Trailer_ Tatort – Heilung/Trailer_ Tatort – Heilung.nfo
+    title 'Trailer: Tatort – Heilung', show '', season -, episode -, aired 2026-12-11 04:00 UTC
+
+[ARD] Szene aus "Tatort: Im Schmerz geboren"
+  title:    Szene aus "Tatort: Im Schmerz geboren"
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    -
+  FFmpegDownload: /abo/filme/Tatort/Szene aus _Tatort_ Im Schmerz geboren_/Szene aus _Tatort_ Im Schmerz geboren_.mkv
+    from url_video_hd
+  nfo:      /abo/filme/Tatort/Szene aus _Tatort_ Im Schmerz geboren_/Szene aus _Tatort_ Im Schmerz geboren_.nfo
+    title 'Szene aus "Tatort: Im Schmerz geboren"', show '', season -, episode -, aired 2026-12-18 09:27 UTC
+
+== Subscription 'Tatort': Extras without trailers
+
+[ARD] Stille Nacht
+  title:    Stille Nacht
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    -
+  FFmpegDownload: /abo/serien/Tatort/extras/Stille Nacht.mkv
+    from url_video_hd
+  SubtitleDownload: /abo/serien/Tatort/extras/Stille Nacht.deu.ttml
+    from url_subtitle
+  SubtitleDownload: /abo/serien/Tatort/extras/Stille Nacht.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:5fabfb5794141fc5.vtt
+
+[ARD] Stille Nacht (Audiodeskription)
+  skipped
+
+[ARD] Stille Nacht (Gebärdensprache)
+  skipped
+
+[ARD] Siebte Etage (2024) (klare Sprache)
+  skipped
+
+[ARD] Tatort: Die ewige Welle
+  title:    Die ewige Welle
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    -
+  FFmpegDownload: /abo/serien/Tatort/extras/Die ewige Welle.mkv
+    from url_video_hd
+  SubtitleDownload: /abo/serien/Tatort/extras/Die ewige Welle.deu.ttml
+    from url_subtitle
+  SubtitleDownload: /abo/serien/Tatort/extras/Die ewige Welle.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:744081ab29954905.vtt
+
+[ARD] Tatort: Die ewige Welle - Audiodeskription
+  skipped
+
+[BR] Tatort: Die ewige Welle (Hörfassung)
+  skipped
+
+[ARD] Trailer: Tatort – Heilung
+  skipped
+
+[ARD] Szene aus "Tatort: Im Schmerz geboren"
+  title:    Szene aus "Tatort: Im Schmerz geboren"
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    -
+  FFmpegDownload: /abo/serien/Tatort/extras/Szene aus _Tatort_ Im Schmerz geboren_.mkv
+    from url_video_hd
+
+== Subscription 'Tatort': Own download path
+
+[ARD] Stille Nacht
+  title:    Stille Nacht
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    -
+  FFmpegDownload: /medien/krimis/Stille Nacht/Stille Nacht.mkv
+    from url_video_hd
+  SubtitleDownload: /medien/krimis/Stille Nacht/Stille Nacht.deu.ttml
+    from url_subtitle
+  SubtitleDownload: /medien/krimis/Stille Nacht/Stille Nacht.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:5fabfb5794141fc5.vtt
+
+[ARD] Stille Nacht (Audiodeskription)
+  skipped
+
+[ARD] Stille Nacht (Gebärdensprache)
+  skipped
+
+[ARD] Siebte Etage (2024) (klare Sprache)
+  skipped
+
+[ARD] Tatort: Die ewige Welle
+  title:    Die ewige Welle
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    -
+  FFmpegDownload: /medien/krimis/Die ewige Welle/Die ewige Welle.mkv
+    from url_video_hd
+  SubtitleDownload: /medien/krimis/Die ewige Welle/Die ewige Welle.deu.ttml
+    from url_subtitle
+  SubtitleDownload: /medien/krimis/Die ewige Welle/Die ewige Welle.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:744081ab29954905.vtt
+
+[ARD] Tatort: Die ewige Welle - Audiodeskription
+  skipped
+
+[BR] Tatort: Die ewige Welle (Hörfassung)
+  skipped
+
+[ARD] Trailer: Tatort – Heilung
+  title:    Trailer: Tatort – Heilung
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    trailer
+  FFmpegDownload: /medien/krimis/Trailer_ Tatort – Heilung/Trailer_ Tatort – Heilung.mkv
+    from url_video_hd
+
+[ARD] Szene aus "Tatort: Im Schmerz geboren"
+  title:    Szene aus "Tatort: Im Schmerz geboren"
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    -
+  FFmpegDownload: /medien/krimis/Szene aus _Tatort_ Im Schmerz geboren_/Szene aus _Tatort_ Im Schmerz geboren_.mkv
+    from url_video_hd
+
+== Manual download
+
+[ARD] Stille Nacht
+  title:    Stille Nacht
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    -
+  FFmpegDownload: /manuell/filme/Stille Nacht/Stille Nacht.mkv
+    from url_video_hd
+  SubtitleDownload: /manuell/filme/Stille Nacht/Stille Nacht.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:5fabfb5794141fc5.vtt
+
+[ARD] Stille Nacht (Audiodeskription)
+  title:    Stille Nacht
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    audio description
+  job:      Stille Nacht (Audiodeskription)
+  FFmpegDownload: /manuell/filme/Stille Nacht/Stille Nacht [AD].mkv
+    from url_video_hd
+  SubtitleDownload: /manuell/filme/Stille Nacht/Stille Nacht.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:5fabfb5794141fc5.vtt
+
+[ARD] Stille Nacht (Gebärdensprache)
+  title:    Stille Nacht
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    sign language
+  job:      Stille Nacht (Gebärdensprache)
+  FFmpegDownload: /manuell/filme/Stille Nacht/Stille Nacht [DGS].mkv
+    from url_video_hd
+  SubtitleDownload: /manuell/filme/Stille Nacht/Stille Nacht.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:5fabfb5794141fc5.vtt
+
+[ARD] Siebte Etage (2024) (klare Sprache)
+  title:    Siebte Etage
+  number:   season -, episode -, absolute 2024
+  language: deu
+  flags:    show, clear language
+  job:      Siebte Etage (2024) (klare Sprache)
+  FFmpegDownload: /manuell/serien/Tatort/2024 - Siebte Etage [KS].mkv
+    from url_video_hd
+  SubtitleDownload: /manuell/serien/Tatort/2024 - Siebte Etage.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:c2869878a366392c.vtt
+
+[ARD] Tatort: Die ewige Welle
+  title:    Die ewige Welle
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    -
+  job:      Tatort: Die ewige Welle
+  FFmpegDownload: /manuell/filme/Die ewige Welle/Die ewige Welle.mkv
+    from url_video_hd
+  SubtitleDownload: /manuell/filme/Die ewige Welle/Die ewige Welle.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:744081ab29954905.vtt
+
+[ARD] Tatort: Die ewige Welle - Audiodeskription
+  title:    Die ewige Welle
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    audio description
+  job:      Tatort: Die ewige Welle - Audiodeskription
+  FFmpegDownload: /manuell/filme/Die ewige Welle/Die ewige Welle [AD].mkv
+    from url_video_hd
+  SubtitleDownload: /manuell/filme/Die ewige Welle/Die ewige Welle.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:c8cbeefc602eb327.vtt
+
+[BR] Tatort: Die ewige Welle (Hörfassung)
+  title:    Die ewige Welle
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    audio description
+  job:      Tatort: Die ewige Welle (Hörfassung)
+  FFmpegDownload: /manuell/filme/Die ewige Welle/Die ewige Welle [AD].mkv
+    from url_video_hd
+
+[ARD] Trailer: Tatort – Heilung
+  title:    Trailer: Tatort – Heilung
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    trailer
+  FFmpegDownload: /manuell/filme/Trailer_ Tatort – Heilung/Trailer_ Tatort – Heilung.mkv
+    from url_video_hd
+
+[ARD] Szene aus "Tatort: Im Schmerz geboren"
+  title:    Szene aus "Tatort: Im Schmerz geboren"
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    -
+  FFmpegDownload: /manuell/filme/Szene aus _Tatort_ Im Schmerz geboren_/Szene aus _Tatort_ Im Schmerz geboren_.mkv
+    from url_video_hd
+
+== Advanced download
+
+[ARD] Stille Nacht
+  FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
+    from url_video_hd
+  SubtitleDownload: /manuell/serien/Eigener Ordner/Stille Nacht.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:5fabfb5794141fc5.vtt
+
+[ARD] Stille Nacht (Audiodeskription)
+  FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
+    from url_video_hd
+  SubtitleDownload: /manuell/serien/Eigener Ordner/Stille Nacht.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:5fabfb5794141fc5.vtt
+
+[ARD] Stille Nacht (Gebärdensprache)
+  FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
+    from url_video_hd
+  SubtitleDownload: /manuell/serien/Eigener Ordner/Stille Nacht.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:5fabfb5794141fc5.vtt
+
+[ARD] Siebte Etage (2024) (klare Sprache)
+  FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
+    from url_video_hd
+  SubtitleDownload: /manuell/serien/Eigener Ordner/2024 - Siebte Etage.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:c2869878a366392c.vtt
+
+[ARD] Tatort: Die ewige Welle
+  FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
+    from url_video_hd
+  SubtitleDownload: /manuell/serien/Eigener Ordner/Die ewige Welle.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:744081ab29954905.vtt
+
+[ARD] Tatort: Die ewige Welle - Audiodeskription
+  FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
+    from url_video_hd
+  SubtitleDownload: /manuell/serien/Eigener Ordner/Die ewige Welle.deu.vtt
+    from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:c8cbeefc602eb327.vtt
+
+[BR] Tatort: Die ewige Welle (Hörfassung)
+  FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
+    from url_video_hd
+
+[ARD] Trailer: Tatort – Heilung
+  FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
+    from url_video_hd
+
+[ARD] Szene aus "Tatort: Im Schmerz geboren"
+  FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
+    from url_video_hd
