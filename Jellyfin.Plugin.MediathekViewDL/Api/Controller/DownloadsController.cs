@@ -264,14 +264,14 @@ public class DownloadsController : ControllerBase
             return BadRequest(new ApiErrorDto(ApiErrorId.InvalidItem, "Ungültiges Element für den Download bereitgestellt (keine Video-URL)."));
         }
 
-        var videoInfo = _videoParser.ParseVideoInfo(item.Topic, item.Title);
+        var videoInfo = _videoParser.ParseSingleItem(item);
         if (videoInfo == null)
         {
             _logger.LogError("Could not parse video info for item: {Title}", item.Title);
             return BadRequest(new ApiErrorDto(ApiErrorId.ParseError, "Video-Informationen konnten nicht analysiert werden."));
         }
 
-        var defaultSub = new Subscription() { Name = item.Topic };
+        var defaultSub = new Subscription() { Name = videoInfo.Topic };
         var paths = _fileNameBuilder.GenerateDownloadPaths(videoInfo, defaultSub, DownloadContext.Manual, FileType.Video);
 
         if (!paths.IsValid)
@@ -360,7 +360,7 @@ public class DownloadsController : ControllerBase
             return BadRequest(new ApiErrorDto(ApiErrorId.InvalidFilename, "Der Dateiname enthält ungültige Zeichen."));
         }
 
-        var videoInfo = _videoParser.ParseVideoInfo(item.Topic, item.Title);
+        var videoInfo = _videoParser.ParseSingleItem(item);
         if (videoInfo == null)
         {
             _logger.LogError("Could not parse video info for item: {Title}", item.Title);
@@ -400,7 +400,7 @@ public class DownloadsController : ControllerBase
             }
             else
             {
-                var defaultSub = new Subscription() { Name = item.Topic };
+                var defaultSub = new Subscription() { Name = videoInfo.Topic };
                 var genPaths = _fileNameBuilder.GenerateDownloadPaths(videoInfo, defaultSub, DownloadContext.Manual, FileType.Video);
                 subtitleFileName = Path.GetFileName(genPaths.SubtitleFilePath);
             }

@@ -49,7 +49,7 @@ public class ItemsController : ControllerBase
     {
         try
         {
-            var parsed = _videoParser.ParseVideoInfo(item.Topic, item.Title);
+            var parsed = _videoParser.ParseSingleItem(item);
             if (parsed == null)
             {
                 _logger.LogError("Could not parse the Item: {Item}", item);
