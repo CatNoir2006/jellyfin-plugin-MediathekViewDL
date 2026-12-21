@@ -1,0 +1,132 @@
+using Jellyfin.Plugin.MediathekViewDL.Api.Controller;
+using Jellyfin.Plugin.MediathekViewDL.Api.Models;
+using Jellyfin.Plugin.MediathekViewDL.Configuration;
+using Jellyfin.Plugin.MediathekViewDL.Data;
+using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Clients;
+using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Models;
+using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Queue;
+using Jellyfin.Plugin.MediathekViewDL.Services.Media;
+using Jellyfin.Plugin.MediathekViewDL.Services.Subscriptions;
+using MediaBrowser.Controller.Library;
+using MediathekView.Api.Models;
+using MediathekView.Api.Models.ResourceItem;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
+using Moq;
+
+namespace Jellyfin.Plugin.MediathekViewDL.Tests;
+
+/// <summary>
+/// Where a download started by hand ends up: the direct download and the names the advanced dialog suggests.
+/// </summary>
+public class ManualDownloadTests
+{
+    private const string ArteTopic = "Fernsehfilme und Serien - Serien";
+    private const string BeforeignersSeason1 = "https://www.arte.tv/de/videos/129848-001-A/beforeigners-moerderische-zeiten-staffel-1-1-6/";
+    private const string BeforeignersSeason2 = "https://www.arte.tv/de/videos/129849-001-A/beforeigners-moerderische-zeiten-staffel-2-1-6/";
+
+    private readonly List<DownloadJob> _queuedJobs = [];
+    private readonly DownloadsController _downloadsController;
+    private readonly ItemsController _itemsController;
+
+    public ManualDownloadTests()
+    {
+        var configuration = new PluginConfiguration
+        {
+            Paths = { DefaultManualShowPath = "/shows", DefaultManualMoviePath = "/movies" },
+            Download = { MinFreeDiskSpaceBytes = 0 },
+        };
+        var configurationMock = new Mock<IConfigurationProvider>();
+        configurationMock.Setup(x => x.Configuration).Returns(configuration);
+        configurationMock.Setup(x => x.ConfigurationOrNull).Returns(configuration);
+
+        var queueMock = new Mock<IDownloadQueueManager>();
+        queueMock
+            .Setup(x => x.QueueJob(It.IsAny<DownloadJob>(), It.IsAny<Guid?>()))
+            .Callback((DownloadJob job, Guid? _) => _queuedJobs.Add(job));
+
+        var videoParser = new VideoParser(Mock.Of<ILogger<VideoParser>>(), new LanguageDetectionService());
+        var fileNameBuilder = new FileNameBuilderService(Mock.Of<ILogger<FileNameBuilderService>>(), configurationMock.Object, Mock.Of<ILibraryManager>());
+        _downloadsController = new DownloadsController(
+            queueMock.Object,
+            Mock.Of<IDownloadHistoryRepository>(),
+            configurationMock.Object,
+            videoParser,
+            fileNameBuilder,
+            new VideoQualitySelector(Mock.Of<ILogger<VideoQualitySelector>>(), Mock.Of<IFFmpegService>()),
+            Mock.Of<ILogger<DownloadsController>>());
+        _itemsController = new ItemsController(videoParser, fileNameBuilder, Mock.Of<ILogger<ItemsController>>());
+    }
+
+    [Theory]
+    [InlineData("Beforeigners - Mörderische Zeiten - Staffel 1 (1/6)", BeforeignersSeason1, "Beforeigners - Mörderische Zeiten/Staffel 1/S01E01 - Beforeigners - Mörderische Zeiten.mkv")]
+    [InlineData("Beforeigners - Mörderische Zeiten - Staffel 2 (1/6)", BeforeignersSeason2, "Beforeigners - Mörderische Zeiten/Staffel 2/S02E01 - Beforeigners - Mörderische Zeiten.mkv")]
+    [InlineData("Beforeigners - Mörderische Zeiten - (1/6)", BeforeignersSeason2, "Beforeigners - Mörderische Zeiten/Staffel 2/S02E01 - Beforeigners - Mörderische Zeiten.mkv")]
+    [InlineData("Hungry - Staffel 1 (3/6) - Crush", "https://www.arte.tv/de/videos/117755-003-A/hungry-staffel-1-3-6/", "Hungry/Staffel 1/S01E03 - Hungry - (3_6) - Crush.mkv")]
+    public async Task Download_ShouldTakeSeriesSeasonAndEpisode_FromArte(string title, string websiteUrl, string expectedPath)
+    {
+        // Arrange
+        var item = CreateItem(ArteTopic, title, websiteUrl);
+
+        // Act
+        await _downloadsController.Download(item, CancellationToken.None);
+
+        // Assert
+        var job = Assert.Single(_queuedJobs);
+        Assert.Equal("/shows/" + expectedPath, NormalizePath(job.DownloadItems.First().DestinationPath));
+        Assert.Equal(job.ItemInfo.SeasonNumber, job.MediaMetadata?.SeasonNumber);
+        Assert.Equal(job.ItemInfo.EpisodeNumber, job.MediaMetadata?.EpisodeNumber);
+    }
+
+    [Theory]
+    [InlineData("Serie", "Serie: Die Reise (S02/E03)", "https://www.arte.tv/de/videos/1-A/serie-staffel-4-5-6/", "/shows/Serie/Staffel 2/S02E03 - Die Reise.mkv")]
+    [InlineData("Kino - Filme", "Flow", "https://www.arte.tv/de/videos/127960-000-A/flow/", "/movies/Flow/Flow.mkv")]
+    [InlineData("Dokus - Reihen", "Die Insel (1/3)", "https://www.ardmediathek.de/video/die-insel-staffel-1-1-3/Y3JpZDovL2FyZC5kZQ", "/movies/Die Insel (1_3)/Die Insel (1_3).mkv")]
+    public async Task Download_ShouldKeepTopicAndTitle_WithoutAnArteSeason(string topic, string title, string websiteUrl, string expectedPath)
+    {
+        // Arrange
+        var item = CreateItem(topic, title, websiteUrl);
+
+        // Act
+        await _downloadsController.Download(item, CancellationToken.None);
+
+        // Assert
+        var job = Assert.Single(_queuedJobs);
+        Assert.Equal(expectedPath, NormalizePath(job.DownloadItems.First().DestinationPath));
+    }
+
+    [Theory]
+    [InlineData("Beforeigners - Mörderische Zeiten - Staffel 2 (1/6)", BeforeignersSeason2)]
+    [InlineData("Flow", "https://www.arte.tv/de/videos/127960-000-A/flow/")]
+    public async Task GetRecommendedPath_ShouldSuggestThePathOfTheDirectDownload(string title, string websiteUrl)
+    {
+        // Arrange
+        var item = CreateItem(ArteTopic, title, websiteUrl);
+        await _downloadsController.Download(item, CancellationToken.None);
+        var directPath = Assert.Single(_queuedJobs).DownloadItems.First().DestinationPath;
+
+        // Act: the dialog sends the parsed item back to get the suggested names.
+        var videoInfo = GetValue(_itemsController.ParseSearchItem(item));
+        var suggested = GetValue(_itemsController.GetRecommendedPath(videoInfo));
+
+        // Assert
+        Assert.Equal(directPath, Path.Combine(suggested.Path, suggested.FileName));
+    }
+
+    private static ResultItemDto CreateItem(string topic, string title, string websiteUrl) => new()
+    {
+        Id = "1",
+        Channel = "ARTE.DE",
+        Topic = topic,
+        Title = title,
+        Description = string.Empty,
+        WebsiteUrl = websiteUrl,
+        VideoUrls = [new VideoUrlDto { Url = "https://arte.tv/video.mp4", Quality = 3 }],
+        SubtitleUrls = [],
+        ExternalIds = [],
+    };
+
+    private static T GetValue<T>(ActionResult<T> result) => Assert.IsType<T>(Assert.IsType<OkObjectResult>(result.Result).Value);
+
+    private static string NormalizePath(string path) => path.Replace('\\', '/');
+}

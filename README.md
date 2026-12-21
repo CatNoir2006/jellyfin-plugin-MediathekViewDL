@@ -104,7 +104,7 @@ Hier können Sie gezielt nach Sendungen suchen, Downloads sofort starten oder Su
 
 <img src="Images/ManuelleSuche.png" width="800" alt="Manuelle Suche">
 
-*   **Direkt-Download:** Startet den Download sofort.
+*   **Direkt-Download:** Startet den Download sofort. Bei arte-Serien liest das Plugin Serienname, Staffel und Folge aus Titel und Seitenadresse, weil MediathekView sie alle unter demselben Thema führt (`Beforeigners/Staffel 2/S02E01 - ...`).
 *   **In Abo übernehmen:** Erstellt aus der aktuellen Suche ein dauerhaftes Abonnement.
 *   **Ausschluss-Filter (NICHT):** Durch Voranstellen eines Ausrufezeichens (z. B. `!Wetter`) können Begriffe von der Suche ausgeschlossen werden.
 

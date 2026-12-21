@@ -45,6 +45,38 @@ public static partial class ArteEpisodeUrl
     }
 
     /// <summary>
+    /// Fills in season and episode from the arte page URL, unless the title already named both.
+    /// </summary>
+    /// <param name="videoInfo">The parsed title.</param>
+    /// <param name="url">The item's website URL.</param>
+    /// <returns>True if season and episode were taken from the URL.</returns>
+    public static bool TryApply(VideoInfo videoInfo, string? url)
+    {
+        ArgumentNullException.ThrowIfNull(videoInfo);
+        if (videoInfo.HasSeasonEpisodeNumbering || !TryParse(url, out var season, out var episode))
+        {
+            return false;
+        }
+
+        videoInfo.SeasonNumber = season;
+        videoInfo.EpisodeNumber = episode;
+        videoInfo.AbsoluteEpisodeNumber = null;
+        videoInfo.IsShow = true;
+        return true;
+    }
+
+    /// <summary>
+    /// Reads the series name from a title: the part before the "(1/8)" episode counter.
+    /// </summary>
+    /// <param name="title">The title without the season, e.g. "Hungry - (3/6) - Crush".</param>
+    /// <returns>The series name, or null if the title has no counter or nothing in front of it.</returns>
+    public static string? GetSeriesName(string title)
+    {
+        var match = NameBeforeCounter().Match(title);
+        return match.Success ? match.Groups["name"].Value : null;
+    }
+
+    /// <summary>
     /// Removes the "(1/8)" episode counter from the end of a title, once the episode number is known
     /// from elsewhere and appears in the file name as "S03E01" anyway.
     /// </summary>
@@ -57,4 +89,7 @@ public static partial class ArteEpisodeUrl
 
     [GeneratedRegex(@"\s*[-–]?\s*\(\s*\d{1,3}\s*/\s*\d{1,3}\s*\)\s*$")]
     private static partial Regex TrailingCounter();
+
+    [GeneratedRegex(@"^\s*(?<name>[^\s(].*?)\s*[-–]?\s*\(\s*\d{1,3}\s*/\s*\d{1,3}\s*\)")]
+    private static partial Regex NameBeforeCounter();
 }

@@ -38,6 +38,55 @@ public class ArteEpisodeUrlTests
         Assert.False(found);
     }
 
+    [Fact]
+    public void TryApply_ShouldFillInSeasonAndEpisode()
+    {
+        // Arrange
+        var videoInfo = new VideoInfo { Title = "Hungry - (3/6) - Crush", SeasonNumber = 2, AbsoluteEpisodeNumber = 3 };
+
+        // Act
+        var applied = ArteEpisodeUrl.TryApply(videoInfo, "https://www.arte.tv/de/videos/123-003-A/hungry-staffel-2-3-6/");
+
+        // Assert
+        Assert.True(applied);
+        Assert.Equal(2, videoInfo.SeasonNumber);
+        Assert.Equal(3, videoInfo.EpisodeNumber);
+        Assert.Null(videoInfo.AbsoluteEpisodeNumber);
+        Assert.True(videoInfo.IsShow);
+    }
+
+    [Fact]
+    public void TryApply_ShouldKeepTheNumbering_WhenTheTitleNamedIt()
+    {
+        // Arrange
+        var videoInfo = new VideoInfo { Title = "Crush", SeasonNumber = 4, EpisodeNumber = 5, IsShow = true };
+
+        // Act
+        var applied = ArteEpisodeUrl.TryApply(videoInfo, "https://www.arte.tv/de/videos/123-003-A/hungry-staffel-2-3-6/");
+
+        // Assert
+        Assert.False(applied);
+        Assert.Equal(4, videoInfo.SeasonNumber);
+        Assert.Equal(5, videoInfo.EpisodeNumber);
+    }
+
+    [Theory]
+    [InlineData("Beforeigners - Mörderische Zeiten - (1/6)", "Beforeigners - Mörderische Zeiten")]
+    [InlineData("Ashes to Ashes – Zurück in die 80er (1/8)", "Ashes to Ashes – Zurück in die 80er")]
+    [InlineData("Mord im Mittsommer - (3/3) - Fall 25: Amanda", "Mord im Mittsommer")]
+    [InlineData("(3/6) - Crush", null)]
+    [InlineData("Film (2009)", null)]
+    public void GetSeriesName_ShouldReturnThePartBeforeTheCounter(string title, string? expected)
+    {
+        // Arrange (the title is the input)
+
+        // Act
+        var name = ArteEpisodeUrl.GetSeriesName(title);
+
+        // Assert
+        Assert.Equal(expected, name);
+    }
+
     [Theory]
     [InlineData("Ashes to Ashes – Zurück in die 80er - (1/8)", "Ashes to Ashes – Zurück in die 80er")]
     [InlineData("Gefangen in den 70ern (8/8)", "Gefangen in den 70ern")]
