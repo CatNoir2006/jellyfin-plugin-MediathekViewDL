@@ -169,14 +169,14 @@ Das Herzstück des Plugins. Hier definieren Sie, was regelmäßig gesucht wird.
 | **Nur an diesen Wochentagen gesendet** | Lädt nur Sendungen, die an einem der gewählten Tage gesendet wurden (deutsche Zeit), z.B. Mo–Fr für tägliche Sendungen, deren Wochenend-Termine Wiederholungen sind. Keiner gewählt: alle Tage. |
 | **Staffeln bei arte** | MediathekView liefert arte-Serien ohne Staffel im Titel ("... - (1/8)" für jede Staffel). Das Plugin liest Staffel und Folge dann aus arte's Seitenadresse (`...-staffel-3-1-8/`), damit jede Staffel ihre eigene Datei bekommt (`S03E01`). Automatisch, keine Einstellung. |
 | **arte mit eingebrannten Untertiteln** | Fassungen "... (mit Untertitel)" bzw. "... (Originalversion mit Untertitel)" werden übersprungen, wenn dieselbe Fassung ohne eingebrannte Untertitel ebenfalls in den Suchergebnissen steht. Automatisch, keine Einstellung. |
-| **Nur Serien herunterladen** | Lädt nur Inhalte, bei denen Staffel und Episode (SxxExx) erkannt wurden (`EnforceSeriesParsing`). |
+| **Nur Serien herunterladen** | Lädt nur Inhalte, bei denen Staffel und Episode (SxxExx) erkannt wurden (`EnforceSeriesParsing`). Trailer zählen nicht als Episode, auch wenn die Folgennummer in ihrem Titel steht. |
 | **Absolute Nummerierung erlauben** | Erlaubt Episoden wie "Episode 5" statt "S01E05". (Nur aktiv wenn "Nur Serien" aktiv). |
 | **Metadaten (.nfo) erstellen** | Generiert NFO-Dateien mit Beschreibungen und Tags für Jellyfin/Kodi. Bei Folgen steht das Sendedatum (deutsche Zeit) als `<aired>` darin; Jellyfin zeigt es als Ausstrahlungsdatum. |
 | **Originalsprache (ISO)** | Setzt einen ISO-Sprachcode (z.B. 'eng'), wenn der Inhalt als Originalversion erkannt wird. |
 | **Streaming (.strm) verwenden** | Speichert keine Videodatei, sondern nur eine Textdatei, die auf den Online-Stream verweist. |
 | **Vollständiges Video für sek. Audio** | Lädt das komplette Video, auch wenn es eine andere Sprache als Deutsch hat (sonst nur Audio-Extrakt). (Nicht bei .strm). |
 | **Nur diese Sprachen laden** | ISO-Codes, getrennt mit Komma oder Leerzeichen (`deu, eng`; `de`/`en` gehen auch). Die Oberfläche speichert sie als Liste. Fassungen in anderen Sprachen werden übersprungen – auch deutsche, wenn `deu` fehlt. Originalfassungen ohne bekannte Sprache haben den Code `und`. Leer: alle Sprachen. |
-| **Nicht-Episoden als Extras** | Behandelt Videos ohne Episodennummer als Bonusmaterial. |
+| **Nicht-Episoden als Extras** | Behandelt Videos ohne Episodennummer als Bonusmaterial. Trailer gehören immer dazu: "Trailer zur Folge 1159 (S29/E29)" landet in `Staffel 29/trailers`. |
 | ↳ **Trailer speichern** | Speichert Trailer. |
 | ↳ **Interviews speichern** | Speichert Interviews. |
 | ↳ **Generische Extras speichern** | Speichert sonstige Extras. |

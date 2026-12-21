@@ -49,8 +49,8 @@ public class VideoParser : IVideoParser
         // Compile regex for ClearLanguage / Klare Sprache
         _clearLangRegex = BuildPattern(@"\b(Video in )?klarer? Sprache\b");
 
-        // Compile regex for Trailer
-        _trailerRegex = BuildPattern(@"(?:\bTrailer\b)|^(?:Darum geht's)|(?:Darum geht's)$");
+        // Compile regex for Trailer ("Trailer.AT" is a series, not a trailer)
+        _trailerRegex = BuildPattern(@"(?:\bTrailer\b(?!\.\w))|^(?:Darum geht's)|(?:Darum geht's)$");
 
         // Compile regex for Interview
         _interviewRegex = BuildPattern(@"\b(Interview)\b");
@@ -105,6 +105,13 @@ public class VideoParser : IVideoParser
         CheckFlag(ctx, _clearLangRegex, v => v.HasClearLanguage = true);
         CheckFlag(ctx, _trailerRegex, v => v.IsTrailer = true, updateTitle: false);
         CheckFlag(ctx, _interviewRegex, v => v.IsInterview = true, updateTitle: false);
+
+        if (ctx.Result.IsTrailer)
+        {
+            ReadTrailerSeason(ctx);
+            ctx.FinalizeTitle();
+            return ctx.Result;
+        }
 
         // Season Episode Parsing (Normal Season/Episode)
         TryExtractPattern(ctx, _seasonEpisodePatterns, (collection, info) =>
@@ -186,6 +193,34 @@ public class VideoParser : IVideoParser
             {
                 ctx.UpdateTitle(CleanTagFromTitle(ctx.CurrentTitle, match.Value));
             }
+        }
+    }
+
+    /// <summary>
+    /// Reads the season a trailer belongs to. Everything else in its title names what it advertises:
+    /// "Trailer zur Folge 1159: Kleine Risse (S29/E29)" is not episode 29 and must not take its place.
+    /// </summary>
+    /// <param name="ctx">The parsing context of a trailer.</param>
+    private void ReadTrailerSeason(ParsingContext ctx)
+    {
+        void ApplySeason(GroupCollection groups, VideoInfo info)
+        {
+            if (int.TryParse(groups["season"].Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int season))
+            {
+                info.SeasonNumber = season;
+            }
+        }
+
+        if (TryExtractPattern(ctx, _seasonEpisodePatterns, ApplySeason))
+        {
+            return;
+        }
+
+        // "Trailer: Babylon Berlin Staffel 5" keeps the season in the title, it tells the trailers apart.
+        var match = _seasonOnlyPatterns.Select(p => p.Match(ctx.CurrentTitle)).FirstOrDefault(m => m.Success);
+        if (match is not null)
+        {
+            ApplySeason(match.Groups, ctx.Result);
         }
     }
 
