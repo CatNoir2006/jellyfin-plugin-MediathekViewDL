@@ -26,6 +26,7 @@ public class VideoParser : IVideoParser
 
     // Regex for Number Parsing
     private readonly List<Regex> _seasonEpisodePatterns;
+    private readonly List<Regex> _partPatterns;
     private readonly List<Regex> _absoluteNumberingPatterns;
     private readonly List<Regex> _seasonOnlyPatterns;
     private readonly Regex _dateRegex;
@@ -63,6 +64,15 @@ public class VideoParser : IVideoParser
             @"(Staffel|Season|S)[\s/,_]?(?<season>\d+)[\s/,_]{0,3}(Episode|Folge|E)[\s/,_]?(?<episode>\d+)",
             // X-Notation: 1x01, 1X01
             @"(?<season>\d+)\s*[xX]\s*(?<episode>\d+)",
+        ]);
+
+        // Compile regex patterns for the part of an episode, only used next to season and episode
+        _partPatterns = BuildPatterns([
+            // "Der Weg zurück (2)" - One digit, larger numbers count through all seasons.
+            // "Finja (5), entführt" is no part: the sentence goes on.
+            @"\(\s*(?<part>[1-9])\s*\)(?!\s*[,\w])",
+            // "Der Weg zurück - part2" - The plugin's own file names
+            @"\bpart(?<part>[1-9])\b",
         ]);
 
         // Compile regex patterns for Absolute Numbering (Folge ZZZ, (ZZZ), ZZZ.)
@@ -117,6 +127,12 @@ public class VideoParser : IVideoParser
                 info.IsShow = true;
             }
         });
+
+        if (ctx.Result.HasSeasonEpisodeNumbering)
+        {
+            TryExtractPattern(ctx, _partPatterns, (collection, info) =>
+                info.PartNumber = int.Parse(collection["part"].Value, CultureInfo.InvariantCulture));
+        }
 
         TryExtractPattern(ctx, _absoluteNumberingPatterns, (collection, info) =>
         {

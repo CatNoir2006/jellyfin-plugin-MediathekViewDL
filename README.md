@@ -168,6 +168,7 @@ Das Herzstück des Plugins. Hier definieren Sie, was regelmäßig gesucht wird.
 | **Min. / Max. Datum** | Filtert Ergebnisse anhand des Sendedatums. |
 | **Nur an diesen Wochentagen gesendet** | Lädt nur Sendungen, die an einem der gewählten Tage gesendet wurden (deutsche Zeit), z.B. Mo–Fr für tägliche Sendungen, deren Wochenend-Termine Wiederholungen sind. Keiner gewählt: alle Tage. |
 | **Staffeln bei arte** | MediathekView liefert arte-Serien ohne Staffel im Titel ("... - (1/8)" für jede Staffel). Das Plugin liest Staffel und Folge dann aus arte's Seitenadresse (`...-staffel-3-1-8/`), damit jede Staffel ihre eigene Datei bekommt (`S03E01`). Automatisch, keine Einstellung. |
+| **Geteilte Folgen** | Manche Folgen zeigt das ZDF in zwei Hälften ("Der Weg zurück (1)" und "Der Weg zurück (2)", beide S16/E08). Ihre Dateinamen enden auf ` - part1` und ` - part2`: So kommen beide Hälften an, und Jellyfin spielt sie als eine Folge ab. Automatisch, keine Einstellung. |
 | **arte mit eingebrannten Untertiteln** | Fassungen "... (mit Untertitel)" bzw. "... (Originalversion mit Untertitel)" werden übersprungen, wenn dieselbe Fassung ohne eingebrannte Untertitel ebenfalls in den Suchergebnissen steht. Automatisch, keine Einstellung. |
 | **Nur Serien herunterladen** | Lädt nur Inhalte, bei denen Staffel und Episode (SxxExx) erkannt wurden (`EnforceSeriesParsing`). |
 | **Absolute Nummerierung erlauben** | Erlaubt Episoden wie "Episode 5" statt "S01E05". (Nur aktiv wenn "Nur Serien" aktiv). |
@@ -184,7 +185,7 @@ Das Herzstück des Plugins. Hier definieren Sie, was regelmäßig gesucht wird.
 | **Audiodeskription erlauben** | Lädt auch Versionen mit Bildbeschreibung herunter. |
 | **Gebärdensprache erlauben** | Lädt auch Versionen mit Gebärdensprache herunter. |
 | **Klare Sprache erlauben** | Lädt auch Fassungen in klarer Sprache, wie die Audiodeskription als zusätzliche Tonspur (`Titel [KS].deu.mka`, in Jellyfin als „Klare Sprache“ benannt). Standardmäßig aus – bisher wurden solche Fassungen immer geladen, bei bestehenden Abos also bei Bedarf einschalten. |
-| **Erweiterte Duplikaterkennung** | Scannt das Zielverzeichnis physisch nach vorhandenen Dateien (SxxExx), um Doppelte zu vermeiden. |
+| **Erweiterte Duplikaterkennung** | Scannt das Zielverzeichnis physisch nach vorhandenen Dateien (SxxExx), um Doppelte zu vermeiden. Die Hälften geteilter Folgen werden einzeln geprüft; eine Datei ohne `part1`/`part2` im Namen zählt als ganze Folge. |
 | **Bevorzugte Reihenfolge** | Legt fest, welche Auflösung bevorzugt wird: *Höchste zuerst* (Standard) oder *Niedrigste zuerst* (spart Speicherplatz). |
 | **Min. / Max. Auflösung** | Legt den zulässigen Auflösungsbereich fest (2160p/4K bis 144p). Streams außerhalb des Bereichs werden übersprungen. Für jeden Stream wird die reale Auflösung per ffmpeg ermittelt (verlangsamt den Scan leicht; prüft automatisch, ob die URL noch gültig ist). |
 | ↳ **Streng** | Überspringt Streams, deren Auflösung nicht ermittelt werden konnte. Andernfalls wird eine Schätzung anhand der Ziel-Qualität (1080p/720p/480p) verwendet. (Nur aktiv wenn Min. oder Max. Auflösung gesetzt). |
