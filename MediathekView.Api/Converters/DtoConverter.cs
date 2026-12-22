@@ -232,7 +232,8 @@ public static class DtoConverter
     {
         if (Uri.TryCreate(uri, UriKind.Absolute, out var uriRes) && uriRes.Scheme == Uri.UriSchemeHttp)
         {
-            var builder = new UriBuilder(uriRes) { Scheme = Uri.UriSchemeHttps };
+            // The builder keeps the port: without resetting it, "http://host/" became "https://host:80/".
+            var builder = new UriBuilder(uriRes) { Scheme = Uri.UriSchemeHttps, Port = uriRes.IsDefaultPort ? -1 : uriRes.Port };
             return builder.ToString();
         }
 
