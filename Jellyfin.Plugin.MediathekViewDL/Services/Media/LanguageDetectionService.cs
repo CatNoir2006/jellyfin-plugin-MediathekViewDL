@@ -115,13 +115,16 @@ public class LanguageDetectionService : ILanguageDetectionService
 
         // Next, check for a language extension in the filename (if its an filename).
         string langExtension = GetLanguageExtension(title);
-        if (!string.IsNullOrEmpty(langExtension) && _languageDataList.Any(id => id.TwoLetterISOLanguageName.Equals(langExtension, StringComparison.OrdinalIgnoreCase) ||
-                                           id.ThreeLetterIsoName.Equals(langExtension, StringComparison.OrdinalIgnoreCase)))
+        var extensionLanguage = string.IsNullOrEmpty(langExtension)
+            ? null
+            : _languageDataList.FirstOrDefault(id => id.TwoLetterISOLanguageName.Equals(langExtension, StringComparison.OrdinalIgnoreCase) ||
+                                           id.ThreeLetterIsoName.Equals(langExtension, StringComparison.OrdinalIgnoreCase));
+        if (extensionLanguage is not null)
         {
             string cleanedTitle = GetCleanedLanguageExtensionTitle(title, langExtension);
             return new LanguageDetectionResult
             {
-                LanguageCode = langExtension,
+                LanguageCode = extensionLanguage.ThreeLetterIsoName,
                 MatchedIdentifier = langExtension,
                 CleanedTitle = cleanedTitle
             };

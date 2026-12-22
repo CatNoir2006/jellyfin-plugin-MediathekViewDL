@@ -34,6 +34,8 @@ public class LanguageDetectionServiceTests
     [InlineData("Gwen (S01/E05) (Französisch)", "fra", "Gwen (S01/E05)")]
     [InlineData("Quentin (S01/E04) (Französisch)", "fra", "Quentin (S01/E04)")]
     [InlineData("S02E14 - Opfer.eng.strm", "eng", "S02E14 - Opfer.strm")]
+    [InlineData("S02E14 - Opfer.en.strm", "eng", "S02E14 - Opfer.strm")]
+    [InlineData("S02E14 - Opfer.de.mkv", "deu", "S02E14 - Opfer.mkv")]
     [InlineData("S02E04 - Krieger und Hüter.eng.strm", "eng", "S02E04 - Krieger und Hüter.strm")]
 
 

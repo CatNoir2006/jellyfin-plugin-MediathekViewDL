@@ -97,4 +97,50 @@ public class LocalEpisodeCacheTests
         // Assert
         Assert.Equal("part1.mkv", path);
     }
+
+    [Theory]
+    [InlineData(1, 1, null)]
+    [InlineData(null, null, 10)]
+    public void Contains_ShouldTellTheVersionsOfAnEpisodeApart(int? season, int? episode, int? absolute)
+    {
+        // Arrange
+        var regular = new VideoInfo { SeasonNumber = season, EpisodeNumber = episode, AbsoluteEpisodeNumber = absolute };
+        VideoInfo[] versions =
+        [
+            regular,
+            regular with { Language = "eng" },
+            regular with { HasAudiodescription = true },
+            regular with { HasSignLanguage = true },
+            regular with { HasClearLanguage = true },
+        ];
+
+        foreach (var existing in versions)
+        {
+            var cache = new LocalEpisodeCache();
+            cache.Add(existing, "existing.mkv");
+
+            // Act
+            var found = versions.Where(cache.Contains);
+
+            // Assert
+            Assert.Equal([existing], found);
+            Assert.Equal("existing.mkv", cache.GetExistingFilePath(existing));
+        }
+    }
+
+    [Fact]
+    public void Counts_ShouldCountAnEpisodeOnce_WhenSeveralVersionsExist()
+    {
+        // Arrange
+        var cache = new LocalEpisodeCache();
+        var episode = new VideoInfo { SeasonNumber = 1, EpisodeNumber = 1, AbsoluteEpisodeNumber = 1 };
+
+        // Act
+        cache.Add(episode, "a.mkv");
+        cache.Add(episode with { HasAudiodescription = true }, "a [AD].deu.mka");
+
+        // Assert
+        Assert.Equal(1, cache.SeasonEpisodeCount);
+        Assert.Equal(1, cache.AbsoluteEpisodeCount);
+    }
 }
