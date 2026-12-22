@@ -1,3 +1,5 @@
+using MediathekView.Api.Models;
+
 namespace Jellyfin.Plugin.MediathekViewDL.Services.Media;
 
 /// <summary>
@@ -34,6 +36,12 @@ public record VideoInfo
     /// Gets or sets the detected 3-letter ISO language code (e.g., 'deu', 'eng').
     /// </summary>
     public string Language { get; set; } = "deu";
+
+    /// <summary>
+    /// Gets or sets the format of the subtitle that is downloaded along with the video, if known.
+    /// Decides the extension of the subtitle file.
+    /// </summary>
+    public SubtitleType? SubtitleType { get; set; }
 
     /// <summary>
     /// Gets or sets a value indicating whether the content represents an episode of a show.

@@ -1,3 +1,5 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using Jellyfin.Plugin.MediathekViewDL.Api.Controller;
 using Jellyfin.Plugin.MediathekViewDL.Api.Models;
 using Jellyfin.Plugin.MediathekViewDL.Configuration;
@@ -25,6 +27,9 @@ public class ManualDownloadTests
     private const string BeforeignersSeason1 = "https://www.arte.tv/de/videos/129848-001-A/beforeigners-moerderische-zeiten-staffel-1-1-6/";
     private const string BeforeignersSeason2 = "https://www.arte.tv/de/videos/129849-001-A/beforeigners-moerderische-zeiten-staffel-2-1-6/";
 
+    private static readonly SubtitleUrlDto Vtt = new() { Url = "https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:1.vtt", Type = SubtitleType.WEBVTT };
+    private static readonly SubtitleUrlDto Ttml = new() { Url = "https://api.ardmediathek.de/player-service/subtitle/ebutt/urn:ard:subtitle:1", Type = SubtitleType.TTML };
+
     private readonly List<DownloadJob> _queuedJobs = [];
     private readonly DownloadsController _downloadsController;
     private readonly ItemsController _itemsController;
@@ -34,7 +39,7 @@ public class ManualDownloadTests
         var configuration = new PluginConfiguration
         {
             Paths = { DefaultManualShowPath = "/shows", DefaultManualMoviePath = "/movies" },
-            Download = { MinFreeDiskSpaceBytes = 0 },
+            Download = { MinFreeDiskSpaceBytes = 0, DownloadSubtitles = true },
         };
         var configurationMock = new Mock<IConfigurationProvider>();
         configurationMock.Setup(x => x.Configuration).Returns(configuration);
@@ -111,6 +116,84 @@ public class ManualDownloadTests
 
         // Assert
         Assert.Equal(directPath, Path.Combine(suggested.Path, suggested.FileName));
+    }
+
+    [Theory]
+    [MemberData(nameof(Subtitles))]
+    public async Task Download_ShouldNameTheSubtitleAfterItsFormat(SubtitleUrlDto[] subtitles, string expectedUrl, string expectedName)
+    {
+        // Arrange
+        var item = CreateItem("Tatort", "Murot und das 1000-jährige Reich", string.Empty) with { SubtitleUrls = subtitles };
+
+        // Act
+        await _downloadsController.Download(item, CancellationToken.None);
+
+        // Assert
+        AssertSubtitle(expectedUrl, expectedName);
+    }
+
+    [Theory]
+    [MemberData(nameof(Subtitles))]
+    public async Task AdvancedDownload_ShouldNameTheSubtitleAfterItsFormat_WithSuggestedAndWithoutName(SubtitleUrlDto[] subtitles, string expectedUrl, string expectedName)
+    {
+        // Arrange
+        var item = CreateItem("Tatort", "Murot und das 1000-jährige Reich", string.Empty) with { SubtitleUrls = subtitles };
+        var suggested = GetValue(_itemsController.GetRecommendedPath(SendThroughBrowser(GetValue(_itemsController.ParseSearchItem(item)))));
+        Assert.Equal(expectedName, suggested.SubtitleName);
+
+        foreach (var subtitleName in new[] { suggested.SubtitleName, string.Empty })
+        {
+            _queuedJobs.Clear();
+            var options = new AdvancedDownloadOptions
+            {
+                Item = item,
+                DownloadPath = "/movies",
+                FileName = suggested.FileName,
+                DownloadSubtitles = true,
+                SubtitleName = subtitleName,
+            };
+
+            // Act
+            await _downloadsController.AdvancedDownload(options, CancellationToken.None);
+
+            // Assert
+            AssertSubtitle(expectedUrl, expectedName);
+        }
+    }
+
+    [Fact]
+    public async Task AdvancedDownload_ShouldKeepTheSubtitleNameTheUserTyped()
+    {
+        // Arrange
+        var item = CreateItem("Tatort", "Murot", string.Empty) with { SubtitleUrls = [Vtt] };
+        var options = new AdvancedDownloadOptions { Item = item, DownloadPath = "/movies", FileName = "Murot.mkv", DownloadSubtitles = true, SubtitleName = "Eigener Name.de.srt" };
+
+        // Act
+        await _downloadsController.AdvancedDownload(options, CancellationToken.None);
+
+        // Assert
+        AssertSubtitle(Vtt.Url, "Eigener Name.de.srt");
+    }
+
+    public static TheoryData<SubtitleUrlDto[], string, string> Subtitles() => new()
+    {
+        { [Vtt], Vtt.Url, "Murot und das 1000-jährige Reich.deu.vtt" },
+        { [Ttml], Ttml.Url, "Murot und das 1000-jährige Reich.deu.ttml" },
+        { [Ttml, Vtt], Vtt.Url, "Murot und das 1000-jährige Reich.deu.vtt" }, // WebVTT is preferred
+    };
+
+    // The dialog gets the parsed item as JSON and sends it back; Jellyfin writes enums as text.
+    private static VideoInfo SendThroughBrowser(VideoInfo videoInfo)
+    {
+        var options = new JsonSerializerOptions { Converters = { new JsonStringEnumConverter() } };
+        return JsonSerializer.Deserialize<VideoInfo>(JsonSerializer.Serialize(videoInfo, options), options)!;
+    }
+
+    private void AssertSubtitle(string expectedUrl, string expectedName)
+    {
+        var subtitle = Assert.Single(Assert.Single(_queuedJobs).DownloadItems, i => i.JobType == DownloadType.SubtitleDownload);
+        Assert.Equal(expectedUrl, subtitle.SourceUrl);
+        Assert.Equal(expectedName, Path.GetFileName(subtitle.DestinationPath));
     }
 
     private static ResultItemDto CreateItem(string topic, string title, string websiteUrl) => new()
