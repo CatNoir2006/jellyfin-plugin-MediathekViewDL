@@ -1,0 +1,148 @@
+using Jellyfin.Plugin.MediathekViewDL.Configuration;
+using Jellyfin.Plugin.MediathekViewDL.Configuration.SubscriptionSettings;
+using Jellyfin.Plugin.MediathekViewDL.Data;
+using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Clients;
+using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Queue;
+using Jellyfin.Plugin.MediathekViewDL.Services.Library;
+using Jellyfin.Plugin.MediathekViewDL.Services.Media;
+using Jellyfin.Plugin.MediathekViewDL.Services.Subscriptions;
+using MediaBrowser.Controller.Library;
+using MediathekView.Api.External;
+using MediathekView.Api.Models;
+using MediathekView.Api.Models.ResourceItem;
+using Microsoft.Extensions.Logging;
+using Moq;
+
+namespace Jellyfin.Plugin.MediathekViewDL.Tests;
+
+/// <summary>
+/// "Erweiterte Duplikaterkennung" with several versions of an episode: one version in the folder must not
+/// stand in for the others.
+/// </summary>
+public sealed class DuplicateDetectionVersionTests : IDisposable
+{
+    private const string Regular = "Opfer (S02/E14)";
+    private const string English = "Opfer (S02/E14) (Englisch)";
+    private const string Original = "Opfer (S02/E14) (Originalversion)";
+    private const string AudioDescription = "Opfer (S02/E14) (Audiodeskription)";
+    private const string SignLanguage = "Opfer (S02/E14) (mit Gebärdensprache)";
+    private const string ClearLanguage = "Opfer (S02/E14) (klare Sprache)";
+
+    private static readonly string[] AllTitles = [Regular, English, Original, AudioDescription, SignLanguage, ClearLanguage];
+
+    private readonly DirectoryInfo _library = Directory.CreateTempSubdirectory("duplicate-versions");
+    private readonly SubscriptionProcessor _processor;
+
+    public DuplicateDetectionVersionTests()
+    {
+        var configurationMock = new Mock<IConfigurationProvider>();
+        configurationMock.Setup(x => x.Configuration).Returns(new PluginConfiguration());
+        configurationMock.Setup(x => x.ConfigurationOrNull).Returns(new PluginConfiguration());
+
+        var apiClientMock = new Mock<IMediathekViewApiClient>();
+        apiClientMock
+            .Setup(x => x.SearchAsync(It.IsAny<ApiQueryDto>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new QueryResultDto
+            {
+                QueryInfo = new QueryInfoDto { TotalResults = AllTitles.Length },
+                Results = AllTitles.Select(CreateItem).ToList(),
+            });
+
+        var videoParser = new VideoParser(Mock.Of<ILogger<VideoParser>>(), new LanguageDetectionService());
+        _processor = new SubscriptionProcessor(
+            Mock.Of<ILogger<SubscriptionProcessor>>(),
+            apiClientMock.Object,
+            videoParser,
+            new LocalMediaScanner(Mock.Of<ILogger<LocalMediaScanner>>(), videoParser),
+            new FileNameBuilderService(Mock.Of<ILogger<FileNameBuilderService>>(), configurationMock.Object, Mock.Of<ILibraryManager>()),
+            Mock.Of<IFFmpegService>(),
+            Mock.Of<IDownloadHistoryRepository>(),
+            configurationMock.Object,
+            Mock.Of<IDownloadQueueManager>(),
+            new VideoQualitySelector(Mock.Of<ILogger<VideoQualitySelector>>(), Mock.Of<IFFmpegService>()));
+    }
+
+    public void Dispose() => _library.Delete(recursive: true);
+
+    [Theory]
+    [InlineData("S02E14 - Opfer.mkv", Regular)]
+    [InlineData("S02E14 - Opfer.eng.mka", English)]
+    [InlineData("S02E14 - Opfer.eng.mkv", English)]
+    [InlineData("S02E14 - Opfer.und.mka", Original)]
+    [InlineData("S02E14 - Opfer [AD].deu.mka", AudioDescription)]
+    [InlineData("S02E14 - Opfer [DGS].mkv", SignLanguage)]
+    [InlineData("S02E14 - Opfer [KS].deu.mka", ClearLanguage)]
+    [InlineData("S02E14.mp4", Regular)] // not from the plugin
+    [InlineData("Opfer - S02E14.de.mkv", Regular)]
+    [InlineData("Opfer - S02E14.EN.mkv", English)]
+    [InlineData("Opfer - S02E14 (OV).web.mkv", Original)]
+    public async Task GetJobsForSubscriptionAsync_ShouldOnlySkipTheVersionThatExists(string existingFile, string expectedSkipped)
+    {
+        // Arrange
+        await File.WriteAllTextAsync(Path.Combine(_library.FullName, existingFile), string.Empty);
+
+        // Act
+        var titles = (await GetFilesAsync(new Subscription())).Keys;
+
+        // Assert
+        Assert.Equal(AllTitles.Except([expectedSkipped]), titles);
+    }
+
+    public static TheoryData<string, Subscription> Settings() => new()
+    {
+        { "default", new Subscription() },
+        { "strm", new Subscription { Download = new DownloadSettings { UseStreamingUrlFiles = true } } },
+        { "full video for all versions", new Subscription { Download = new DownloadSettings { DownloadFullVideoForSecondaryAudio = true } } },
+        { "original title", new Subscription { Metadata = new MetadataSettings { KeepOriginalTitle = true } } },
+        { "original language", new Subscription { Metadata = new MetadataSettings { OriginalLanguage = "swe" } } },
+        { "original title and language", new Subscription { Metadata = new MetadataSettings { KeepOriginalTitle = true, OriginalLanguage = "swe" } } },
+    };
+
+    [Theory]
+    [MemberData(nameof(Settings))]
+    public async Task GetJobsForSubscriptionAsync_ShouldRecognizeItsOwnFiles_ForEveryVersion(string label, Subscription settings)
+    {
+        // Arrange
+        var files = await GetFilesAsync(settings);
+        Assert.Equal(AllTitles, files.Keys);
+
+        foreach (var (title, path) in files)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            await File.WriteAllTextAsync(path, string.Empty);
+
+            // Act
+            var missing = (await GetFilesAsync(settings)).Keys;
+
+            // Assert
+            Assert.True(AllTitles.Except([title]).SequenceEqual(missing), $"{label}: '{Path.GetFileName(path)}' leaves {string.Join(", ", missing)}");
+            File.Delete(path);
+        }
+    }
+
+    // Title of the entry -> file it is saved to.
+    private async Task<Dictionary<string, string>> GetFilesAsync(Subscription settings)
+    {
+        var subscription = settings with
+        {
+            Name = "Die Brücke",
+            Download = settings.Download with { DownloadPath = _library.FullName, EnhancedDuplicateDetection = true },
+            Accessibility = new AccessibilitySettings { AllowAudioDescription = true, AllowSignLanguage = true, AllowClearLanguage = true },
+        };
+        var jobs = await _processor.GetJobsForSubscriptionAsync(subscription, false, CancellationToken.None);
+        return jobs.ToDictionary(job => job.ItemId, job => Assert.Single(job.DownloadItems).DestinationPath);
+    }
+
+    private static ResultItemDto CreateItem(string title) => new()
+    {
+        Id = title,
+        Channel = "ZDF",
+        Topic = "Die Brücke",
+        Title = title,
+        Description = string.Empty,
+        WebsiteUrl = string.Empty,
+        VideoUrls = [new VideoUrlDto { Url = "https://zdf.de/video.mp4", Quality = 3 }],
+        SubtitleUrls = [],
+        ExternalIds = [],
+    };
+}

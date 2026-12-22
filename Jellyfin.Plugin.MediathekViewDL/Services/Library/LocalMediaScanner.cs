@@ -2,6 +2,7 @@ using System;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using Jellyfin.Plugin.MediathekViewDL.Services.Media;
 using Microsoft.Extensions.Logging;
 
@@ -10,7 +11,7 @@ namespace Jellyfin.Plugin.MediathekViewDL.Services.Library;
 /// <summary>
 /// Service to scan local directories for existing episodes.
 /// </summary>
-public class LocalMediaScanner : ILocalMediaScanner
+public partial class LocalMediaScanner : ILocalMediaScanner
 {
     private readonly ILogger<LocalMediaScanner> _logger;
     private readonly IVideoParser _videoParser;
@@ -47,6 +48,53 @@ public class LocalMediaScanner : ILocalMediaScanner
         return ScanDirectoryInternal(directoryPath, seriesName);
     }
 
+    // "S01E01 - Titel.eng.mka" -> ".eng.mka"
+    [GeneratedRegex(@"\.(?<code>[a-z]{2,3})\.[^.]+$", RegexOptions.IgnoreCase)]
+    private static partial Regex LanguageSuffix();
+
+    /// <summary>
+    /// Parses a file name, including the markers the plugin writes for versions of an episode:
+    /// "S01E01 - Titel [AD].deu.mka".
+    /// </summary>
+    private VideoInfo? ParseFileName(string seriesName, string fileName)
+    {
+        var videoInfo = _videoParser.ParseVideoInfo(seriesName, Path.GetFileNameWithoutExtension(fileName));
+        if (videoInfo == null)
+        {
+            return null;
+        }
+
+        videoInfo.Language = ReadLanguageSuffix(fileName) ?? videoInfo.Language;
+
+        // The parser knows "[AD]", but not these two: broadcasters write them out.
+        videoInfo.HasSignLanguage |= fileName.Contains("[DGS]", StringComparison.OrdinalIgnoreCase);
+        videoInfo.HasClearLanguage |= fileName.Contains("[KS]", StringComparison.OrdinalIgnoreCase);
+        return videoInfo;
+    }
+
+    /// <summary>
+    /// Reads the language from the end of a file name. It decides over the title, where "(Originalversion)"
+    /// does not say which language that is.
+    /// </summary>
+    private string? ReadLanguageSuffix(string fileName)
+    {
+        var suffix = LanguageSuffix().Match(fileName);
+        if (!suffix.Success)
+        {
+            return null;
+        }
+
+        // Written for an original version of unknown language, but no language the parser could know.
+        if (suffix.Groups["code"].Value.Equals("und", StringComparison.OrdinalIgnoreCase))
+        {
+            return "und";
+        }
+
+        // The parser recognizes the code only in front of a file extension, and takes anything unknown for German.
+        var language = _videoParser.ParseVideoInfo(string.Empty, "Titel" + suffix.Value)?.Language;
+        return language == "deu" ? null : language;
+    }
+
     private LocalScanResult ScanDirectoryInternal(string directoryPath, string seriesName)
     {
         var result = new LocalScanResult();
@@ -66,11 +114,10 @@ public class LocalMediaScanner : ILocalMediaScanner
             foreach (var file in files)
             {
                 var extension = Path.GetExtension(file).ToLowerInvariant();
-                var fileName = Path.GetFileNameWithoutExtension(file);
 
                 if (_videoExtensions.Contains(extension))
                 {
-                    var videoInfo = _videoParser.ParseVideoInfo(seriesName, fileName);
+                    var videoInfo = ParseFileName(seriesName, Path.GetFileName(file));
                     result.Files.Add(new ScannedFile
                     {
                         FilePath = file,
@@ -82,7 +129,7 @@ public class LocalMediaScanner : ILocalMediaScanner
                     {
                         if ((videoInfo.SeasonNumber.HasValue && videoInfo.EpisodeNumber.HasValue) || videoInfo.AbsoluteEpisodeNumber.HasValue)
                         {
-                            result.EpisodeCache.Add(videoInfo.SeasonNumber, videoInfo.EpisodeNumber, videoInfo.AbsoluteEpisodeNumber, file, videoInfo.Language, videoInfo.PartNumber);
+                            result.EpisodeCache.Add(videoInfo, file);
                         }
                     }
                 }
