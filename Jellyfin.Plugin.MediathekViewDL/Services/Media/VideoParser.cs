@@ -28,6 +28,7 @@ public partial class VideoParser : IVideoParser
     private readonly List<Regex> _seasonEpisodePatterns;
     private readonly List<Regex> _partPatterns;
     private readonly List<Regex> _absoluteNumberingPatterns;
+    private readonly List<Regex> _namedEpisodePatterns;
     private readonly List<Regex> _seasonOnlyPatterns;
     private readonly Regex _dateRegex;
 
@@ -75,12 +76,17 @@ public partial class VideoParser : IVideoParser
             @"\bpart(?<part>[1-9])\b",
         ]);
 
+        // "Folge 123", but not "Interview zu Folge 123" or "Rückblick: Folge 123": that is another episode.
+        // "Making of - Folge 1" is one of its own. File names have "Rückblick_ Folge 123".
+        const string AboutAnotherEpisode = @"(?<!\b(?:zu|zur|aus)\s+)(?<!\b(?:Making[- ]of|Rückblick|Vorschau)[:_]?\s+)";
+        const string NamedEpisode = AboutAnotherEpisode + @"(?:Folge\s*(?<absolute>\d+)\b)";
+        _namedEpisodePatterns = BuildPatterns([NamedEpisode]);
+
         // Compile regex patterns for Absolute Numbering (Folge ZZZ, (ZZZ), ZZZ.)
         _absoluteNumberingPatterns = BuildPatterns([
             // "123. " - Number at start
             @"^\s*(?<absolute>\d+)\.\s*",
-            // "Folge 123"
-            @"(?:Folge\s*(?<absolute>\d+)\b)",
+            NamedEpisode,
             // "(123)" - Number inside brackets
             @"(?<=\()\s*(?<absolute>\d+)\s*(?=\))",
         ]);
@@ -141,7 +147,9 @@ public partial class VideoParser : IVideoParser
                 info.PartNumber = int.Parse(collection["part"].Value, CultureInfo.InvariantCulture));
         }
 
-        TryExtractPattern(ctx, _absoluteNumberingPatterns, (collection, info) =>
+        // Any other number in an interview is about something else: "Interview mit Fred Zinnemann (1961)",
+        // "11. Etappe - Sieger Jonas Abrahamsen im Interview".
+        TryExtractPattern(ctx, ctx.Result.IsInterview ? _namedEpisodePatterns : _absoluteNumberingPatterns, (collection, info) =>
         {
             if (int.TryParse(collection["absolute"].Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int absolute))
             {

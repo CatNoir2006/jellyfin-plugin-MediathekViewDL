@@ -111,6 +111,29 @@ public class InterviewTests
         Assert.Equal(expectedJob ? 1 : 0, jobs.Count);
     }
 
+    [Theory]
+    [InlineData("Interview zu Folge 448 mit Jakob D’Aprile", "interviews/Interview zu Folge 448 mit Jakob D’Aprile.mkv")]
+    [InlineData("Interview mit Fred Zinnemann (1961)", "interviews/Interview mit Fred Zinnemann (1961).mkv")]
+    [InlineData("Behind the Scenes zu Folge 461", "extras/Behind the Scenes zu Folge 461.mkv")]
+    public async Task GetJobsForSubscriptionAsync_ShouldPutVideosAboutAnEpisodeIntoTheExtras(string title, string expectedFile)
+    {
+        // Arrange
+        SetItem(title);
+        var subscription = new Subscription
+        {
+            Name = "In aller Freundschaft",
+            Download = new DownloadSettings { DownloadPath = "/abo" },
+            Series = new SeriesSettings { TreatNonEpisodesAsExtras = true },
+        };
+
+        // Act
+        var jobs = await _processor.GetJobsForSubscriptionAsync(subscription, false, CancellationToken.None);
+
+        // Assert
+        var path = Assert.Single(Assert.Single(jobs).DownloadItems).DestinationPath;
+        Assert.Equal(expectedFile, Path.GetRelativePath("/abo", path).Replace('\\', '/'));
+    }
+
     [Fact]
     public async Task GetJobsForSubscriptionAsync_ShouldStillTakeOtherVideosForEpisodes_WithDateInTheTitle()
     {
