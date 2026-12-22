@@ -1,0 +1,138 @@
+using Jellyfin.Plugin.MediathekViewDL.Services.Media;
+using MediathekView.Api.Models;
+
+namespace Jellyfin.Plugin.MediathekViewDL.Services.Planning;
+
+/// <summary>
+/// How one version is saved. All settings of the subscription are already applied: file names, NFO files and
+/// embedded metadata only read the plan.
+/// </summary>
+public sealed record DownloadPlan
+{
+    /// <summary>
+    /// Gets what the video is saved as.
+    /// </summary>
+    public required PlanKind Kind { get; init; }
+
+    /// <summary>
+    /// Gets the name of the series, used for its folder.
+    /// </summary>
+    public required string SeriesName { get; init; }
+
+    /// <summary>
+    /// Gets the title to show.
+    /// </summary>
+    public required string Title { get; init; }
+
+    /// <summary>
+    /// Gets the title in the file name, which can end with a suffix.
+    /// </summary>
+    public required string FileTitle { get; init; }
+
+    /// <summary>
+    /// Gets the number in front of the title in the file name ("S01E05", "005"), or null for none.
+    /// </summary>
+    public string? FileNumber { get; init; }
+
+    /// <summary>
+    /// Gets the title in the NFO file, or null if none is written.
+    /// </summary>
+    public string? NfoTitle { get; init; }
+
+    /// <summary>
+    /// Gets the season number.
+    /// </summary>
+    public int? SeasonNumber { get; init; }
+
+    /// <summary>
+    /// Gets the episode number within the season.
+    /// </summary>
+    public int? EpisodeNumber { get; init; }
+
+    /// <summary>
+    /// Gets the episode number counted through all seasons.
+    /// </summary>
+    public int? AbsoluteEpisodeNumber { get; init; }
+
+    /// <summary>
+    /// Gets the part, if the broadcaster shows the episode as several videos.
+    /// </summary>
+    public int? PartNumber { get; init; }
+
+    /// <summary>
+    /// Gets the season whose folder the video belongs into, or null for none.
+    /// </summary>
+    public int? SeasonFolder { get; init; }
+
+    /// <summary>
+    /// Gets the 3-letter ISO code of the language.
+    /// </summary>
+    public required string Language { get; init; }
+
+    /// <summary>
+    /// Gets a value indicating whether the version has an audio description.
+    /// </summary>
+    public bool HasAudiodescription { get; init; }
+
+    /// <summary>
+    /// Gets a value indicating whether the version has sign language.
+    /// </summary>
+    public bool HasSignLanguage { get; init; }
+
+    /// <summary>
+    /// Gets a value indicating whether the version has clear language.
+    /// </summary>
+    public bool HasClearLanguage { get; init; }
+
+    /// <summary>
+    /// Gets a value indicating whether it is a trailer, whatever it is saved as.
+    /// </summary>
+    public bool IsTrailer { get; init; }
+
+    /// <summary>
+    /// Gets a value indicating whether it is an interview, whatever it is saved as.
+    /// </summary>
+    public bool IsInterview { get; init; }
+
+    /// <summary>
+    /// Gets the format of the subtitle that is downloaded along with the video, if known.
+    /// </summary>
+    public SubtitleType? SubtitleType { get; init; }
+
+    /// <summary>
+    /// Gets the type of the main file: the whole video, only its sound or a link to it.
+    /// </summary>
+    public required FileType FileType { get; init; }
+
+    /// <summary>
+    /// Gets the folder chosen for the subscription, or null to use the default folder.
+    /// </summary>
+    public string? DownloadDirectory { get; init; }
+
+    /// <summary>
+    /// Gets a value indicating whether films get a folder named after the series, too.
+    /// </summary>
+    public bool AlwaysCreateSubfolder { get; init; }
+
+    /// <summary>
+    /// Creates the video info the duplicate detection and the download still work with (#241).
+    /// </summary>
+    /// <returns>The video info.</returns>
+    public VideoInfo ToVideoInfo() => new()
+    {
+        Topic = SeriesName,
+        Title = Title,
+        SeasonNumber = SeasonNumber,
+        EpisodeNumber = EpisodeNumber,
+        AbsoluteEpisodeNumber = AbsoluteEpisodeNumber,
+        PartNumber = PartNumber,
+        IsShow = Kind == PlanKind.Episode,
+        IsTrailer = IsTrailer,
+        IsInterview = IsInterview,
+        Language = Language,
+        HasAudiodescription = HasAudiodescription,
+        HasSignLanguage = HasSignLanguage,
+        HasClearLanguage = HasClearLanguage,
+        SubtitleType = SubtitleType,
+    };
+}

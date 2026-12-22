@@ -5,6 +5,7 @@ using Jellyfin.Plugin.MediathekViewDL.Configuration;
 using Jellyfin.Plugin.MediathekViewDL.Configuration.SubscriptionSettings;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Models;
 using Jellyfin.Plugin.MediathekViewDL.Services.Media;
+using Jellyfin.Plugin.MediathekViewDL.Services.Planning;
 using MediaBrowser.Controller.Library;
 using MediaBrowser.Model.Entities;
 using Microsoft.Extensions.Logging;
@@ -160,7 +161,7 @@ namespace Jellyfin.Plugin.MediathekViewDL.Tests
         public void AppendFileNameSuffix_ShouldAppendOnce(string title, string? suffix, string expected)
         {
             // Arrange / Act
-            var result = FileNameBuilderService.AppendFileNameSuffix(title, suffix);
+            var result = DownloadPlanner.AppendFileNameSuffix(title, suffix);
 
             // Assert
             Assert.Equal(expected, result);

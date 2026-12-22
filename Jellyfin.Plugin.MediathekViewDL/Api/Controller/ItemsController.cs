@@ -8,6 +8,7 @@ using Jellyfin.Plugin.MediathekViewDL.Configuration;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Models;
 using Jellyfin.Plugin.MediathekViewDL.Services.Enrichment;
 using Jellyfin.Plugin.MediathekViewDL.Services.Media;
+using Jellyfin.Plugin.MediathekViewDL.Services.Planning;
 using Jellyfin.Plugin.MediathekViewDL.Services.Subscriptions;
 using MediaBrowser.Common.Api;
 using MediathekView.Api.Models;
@@ -79,8 +80,7 @@ public class ItemsController : ControllerBase
     {
         try
         {
-            var defaultSub = new Subscription() { Name = videoInfo.Topic };
-            var dlPaths = _fileNameBuilder.GenerateDownloadPaths(videoInfo, defaultSub, DownloadContext.Manual, FileType.Video);
+            var dlPaths = _fileNameBuilder.GenerateDownloadPaths(DownloadPlanner.PlanManualDownload(videoInfo), DownloadContext.Manual);
             var genPaths = new RecommendedPath()
             {
                 FileName = Path.GetFileName(dlPaths.MainFilePath),

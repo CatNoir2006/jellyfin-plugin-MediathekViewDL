@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using Jellyfin.Plugin.MediathekViewDL.Configuration;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Models;
+using Jellyfin.Plugin.MediathekViewDL.Services.Planning;
 using MediaBrowser.Controller.Library;
 using MediaBrowser.Model.Entities;
 using MediathekView.Api.Models;
@@ -42,22 +43,20 @@ public class FileNameBuilderService : IFileNameBuilderService
     }
 
     /// <inheritdoc />
-    public DownloadPaths GenerateDownloadPaths(VideoInfo videoInfo, Subscription subscription, DownloadContext context, FileType? forceType = null)
+    public DownloadPaths GenerateDownloadPaths(DownloadPlan plan, DownloadContext context)
     {
         var paths = new DownloadPaths();
 
-        string targetDirectory = BuildDirectoryName(videoInfo, subscription, context);
+        string targetDirectory = BuildDirectoryName(plan, context);
         if (string.IsNullOrWhiteSpace(targetDirectory))
         {
             return paths;
         }
 
-        paths.MainType = forceType ?? GetTargetMainType(videoInfo, subscription);
-
+        paths.MainType = plan.FileType;
         paths.DirectoryPath = targetDirectory;
-        var mainFile = BuildFileName(videoInfo, subscription, paths.MainType);
-        paths.MainFilePath = Path.Combine(paths.DirectoryPath, mainFile);
-        paths.SubtitleFilePath = Path.Combine(targetDirectory, BuildFileName(videoInfo, subscription, FileType.Subtitle));
+        paths.MainFilePath = Path.Combine(paths.DirectoryPath, BuildFileName(plan, plan.FileType));
+        paths.SubtitleFilePath = Path.Combine(targetDirectory, BuildFileName(plan, FileType.Subtitle));
         paths.NfoFilePath = Path.ChangeExtension(paths.MainFilePath, ".nfo");
 
         return paths;
@@ -125,109 +124,76 @@ public class FileNameBuilderService : IFileNameBuilderService
     }
 
     /// <summary>
-    /// Builds a sanitized file name for the given video info and subscription.
+    /// Builds a sanitized file name.
     /// </summary>
-    /// <param name="videoInfo">The video information.</param>
-    /// <param name="subscription">The subscription settings.</param>
+    /// <param name="plan">The plan.</param>
     /// <param name="targetType">The FileType we want.</param>
     /// <returns>The sanitized file name.</returns>
-    private string BuildFileName(VideoInfo videoInfo, Subscription subscription, FileType targetType)
+    private string BuildFileName(DownloadPlan plan, FileType targetType)
     {
-        string fileNamePart = videoInfo switch
-        {
-            _ when subscription.Metadata.KeepOriginalTitle => string.Empty,
-            { IsShow: true, HasSeasonEpisodeNumbering: true } when subscription.Metadata.ThreeDigitEpisodeNumbers => $"S{videoInfo.SeasonNumber!.Value:D2}E{videoInfo.EpisodeNumber!.Value:D3}",
-            { IsShow: true, HasSeasonEpisodeNumbering: true } => $"S{videoInfo.SeasonNumber!.Value:D2}E{videoInfo.EpisodeNumber!.Value:D2}",
-            { IsShow: true, HasAbsoluteNumbering: true } => $"{videoInfo.AbsoluteEpisodeNumber!.Value:D3}",
-            _ => string.Empty
-        };
-
-        // The suffix belongs to the file name only; the NFO keeps the bare title. A title that
-        // already ends with it (the broadcaster sent it along) does not get it a second time.
-        var title = AppendFileNameSuffix(videoInfo.Title, subscription.Metadata.FileNameSuffix);
-        fileNamePart = string.IsNullOrWhiteSpace(fileNamePart) ? title : $"{fileNamePart} - {title}";
+        string fileName = plan.FileNumber is null ? plan.FileTitle : $"{plan.FileNumber} - {plan.FileTitle}";
 
         // Without the part, both halves of a split episode got the same name and only one ever arrived.
         // "part2" at the end is what Jellyfin looks for to play them as one episode. A title that
         // still has the number (original title kept) needs nothing added.
-        if (videoInfo.PartNumber is { } part && !title.Contains($"({part})", StringComparison.Ordinal))
+        if (plan.PartNumber is { } part && !plan.FileTitle.Contains($"({part})", StringComparison.Ordinal))
         {
-            fileNamePart += $" - part{part}";
+            fileName += $" - part{part}";
         }
 
         if (targetType != FileType.Subtitle)
         {
-            if (videoInfo.HasAudiodescription)
+            if (plan.HasAudiodescription)
             {
-                fileNamePart += " [AD]";
+                fileName += " [AD]";
             }
 
-            if (videoInfo.HasSignLanguage)
+            if (plan.HasSignLanguage)
             {
-                fileNamePart += " [DGS]";
+                fileName += " [DGS]";
             }
 
             // Without a marker, a plain-language version got the same name as the regular one.
-            if (videoInfo.HasClearLanguage)
+            if (plan.HasClearLanguage)
             {
-                fileNamePart += " [KS]";
+                fileName += " [KS]";
             }
         }
 
-        if (videoInfo.Language != "deu" || targetType != FileType.Video)
+        if (plan.Language != "deu" || targetType != FileType.Video)
         {
-            fileNamePart += $".{videoInfo.Language}";
+            fileName += $".{plan.Language}";
         }
 
         switch (targetType)
         {
             case FileType.Subtitle:
-                fileNamePart += videoInfo.SubtitleType == SubtitleType.WEBVTT ? ".vtt" : ".ttml";
+                fileName += plan.SubtitleType == SubtitleType.WEBVTT ? ".vtt" : ".ttml";
                 break;
             case FileType.Strm:
-                fileNamePart += ".strm";
+                fileName += ".strm";
                 break;
             case FileType.Video:
-                fileNamePart += ".mkv";
+                fileName += ".mkv";
                 break;
             case FileType.Audio:
-                fileNamePart += ".mka";
+                fileName += ".mka";
                 break;
             default:
-                _logger.LogError("Unknown file type '{TargetType}' for File '{FileName}'.", targetType, videoInfo.Title);
+                _logger.LogError("Unknown file type '{TargetType}' for File '{FileName}'.", targetType, plan.Title);
                 break;
         }
 
-        string sanitizedTitle = SanitizeFileName(fileNamePart);
-        return sanitizedTitle;
+        return SanitizeFileName(fileName);
     }
 
     /// <summary>
-    /// Appends the subscription's file name suffix to a title, unless the title already ends with it.
+    /// Builds the target directory name.
     /// </summary>
-    /// <param name="title">The title.</param>
-    /// <param name="suffix">The configured suffix, e.g. " - Die Trödel-Show mit Horst Lichter".</param>
-    /// <returns>The title with the suffix.</returns>
-    internal static string AppendFileNameSuffix(string title, string? suffix)
-    {
-        var trimmed = suffix?.TrimEnd();
-        if (string.IsNullOrWhiteSpace(trimmed) || title.TrimEnd().EndsWith(trimmed.Trim(), StringComparison.OrdinalIgnoreCase))
-        {
-            return title;
-        }
-
-        // "- Die Trödel-Show" typed without the leading space would stick to the title.
-        return char.IsWhiteSpace(trimmed[0]) ? title + trimmed : title + " " + trimmed;
-    }
-
-    /// <summary>
-    /// Builds the target directory name based on video info and subscription settings.
-    /// </summary>
-    /// <param name="videoInfo">The video information.</param>
-    /// <param name="subscription">The subscription settings.</param>
+    /// <param name="plan">The plan.</param>
     /// <param name="context">The download context.</param>
     /// <returns>The target directory name. Returns an empty string if no valid path is configured.</returns>
-    private string BuildDirectoryName(VideoInfo videoInfo, Subscription subscription, DownloadContext context)
+    private string BuildDirectoryName(DownloadPlan plan, DownloadContext context)
     {
         var config = _configurationProvider.ConfigurationOrNull;
 
@@ -237,66 +203,35 @@ public class FileNameBuilderService : IFileNameBuilderService
             return string.Empty;
         }
 
-        string targetPath;
-        if (string.IsNullOrWhiteSpace(subscription.Download.DownloadPath))
+        var isMovie = plan.Kind == PlanKind.Movie;
+        var targetPath = plan.DownloadDirectory;
+        if (targetPath is null)
         {
-            bool useShowDir = videoInfo.IsShow || subscription.Series.TreatNonEpisodesAsExtras;
-            string defaultPath = GetDefaultPathForContext(config, context, useShowDir);
-            string subscriptionPath = SanitizeDirectoryName(subscription.Name);
+            string defaultPath = GetDefaultPathForContext(config, context, !isMovie);
             if (string.IsNullOrWhiteSpace(defaultPath))
             {
-                _logger.LogError("No default download path configured for {Context} {Type}. Cannot build directory name for subscription '{SubscriptionName}' and item '{Title}'.", context, videoInfo.IsShow ? "Show" : "Movie", subscription.Name, videoInfo.Title);
+                _logger.LogError("No default download path configured for {Context} {Kind}. Cannot build directory name for '{SeriesName}' and item '{Title}'.", context, plan.Kind, plan.SeriesName, plan.Title);
                 return string.Empty;
             }
 
-            if (useShowDir || config.Paths.UseTopicForMoviePath || subscription.Download.AlwaysCreateSubfolder)
-            {
-                targetPath = Path.Combine(defaultPath, subscriptionPath);
-            }
-            else
-            {
-                targetPath = defaultPath;
-            }
-        }
-        else
-        {
-            targetPath = subscription.Download.DownloadPath;
+            targetPath = !isMovie || config.Paths.UseTopicForMoviePath || plan.AlwaysCreateSubfolder
+                ? Path.Combine(defaultPath, SanitizeDirectoryName(plan.SeriesName))
+                : defaultPath;
         }
 
-        if (string.IsNullOrWhiteSpace(targetPath))
+        if (plan.SeasonFolder is { } season)
         {
-            _logger.LogError("No download path configured for subscription '{SubscriptionName}' or globally. Skipping item '{Title}'.", subscription.Name, videoInfo.Title);
-            return string.Empty;
+            targetPath = Path.Combine(targetPath, $"Staffel {season}");
         }
 
-        if (!subscription.Metadata.KeepOriginalTitle && ((videoInfo.IsShow && videoInfo.HasSeasonEpisodeNumbering) || (subscription.Series.TreatNonEpisodesAsExtras && videoInfo.SeasonNumber.HasValue)))
+        return plan.Kind switch
         {
-            targetPath = Path.Combine(targetPath, $"Staffel {videoInfo.SeasonNumber!.Value}");
-        }
-
-        if (subscription.Series.TreatNonEpisodesAsExtras && !videoInfo.IsShow)
-        {
-            if (videoInfo.IsTrailer)
-            {
-                targetPath = Path.Combine(targetPath, "trailers");
-            }
-            else if (videoInfo.IsInterview)
-            {
-                targetPath = Path.Combine(targetPath, "interviews");
-            }
-            else
-            {
-                targetPath = Path.Combine(targetPath, "extras");
-            }
-        }
-
-        if (!subscription.Series.TreatNonEpisodesAsExtras && !videoInfo.IsShow)
-        {
-            var sanitizedTitle = SanitizeDirectoryName(videoInfo.Title);
-            targetPath = Path.Combine(targetPath, sanitizedTitle);
-        }
-
-        return targetPath;
+            PlanKind.Trailer => Path.Combine(targetPath, "trailers"),
+            PlanKind.Interview => Path.Combine(targetPath, "interviews"),
+            PlanKind.Extra => Path.Combine(targetPath, "extras"),
+            PlanKind.Movie => Path.Combine(targetPath, SanitizeDirectoryName(plan.Title)),
+            _ => targetPath,
+        };
     }
 
     private string GetDefaultPathForContext(PluginConfiguration? config, DownloadContext context, bool isShow)
@@ -319,24 +254,6 @@ public class FileNameBuilderService : IFileNameBuilderService
         }
 
         return path;
-    }
-
-    private FileType GetTargetMainType(VideoInfo videoInfo, Subscription subscription)
-    {
-        bool useStrm = subscription.Download.UseStreamingUrlFiles || (subscription.Series.SaveExtrasAsStrm && subscription.Series.TreatNonEpisodesAsExtras && !videoInfo.IsShow);
-        if (useStrm)
-        {
-            return FileType.Strm;
-        }
-
-        // Audiodesc. should alwas be Audioonly, SignLang must be Video because else its nonsense
-        // Plain language, like audio description, is a second soundtrack for the same picture.
-        if ((videoInfo is { Language: "deu", HasAudiodescription: false, HasClearLanguage: false } or { HasSignLanguage: true }) || subscription.Download.DownloadFullVideoForSecondaryAudio)
-        {
-            return FileType.Video;
-        }
-
-        return FileType.Audio;
     }
 
     /// <inheritdoc />

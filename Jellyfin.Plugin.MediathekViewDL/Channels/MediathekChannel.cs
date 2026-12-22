@@ -9,6 +9,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Jellyfin.Plugin.MediathekViewDL.Configuration;
 using Jellyfin.Plugin.MediathekViewDL.Services.Library;
+using Jellyfin.Plugin.MediathekViewDL.Services.Planning;
 using Jellyfin.Plugin.MediathekViewDL.Services.Subscriptions;
 using MediaBrowser.Common;
 using MediaBrowser.Controller.Channels;
@@ -251,16 +252,16 @@ public class MediathekChannel : IChannel, IRequiresMediaInfoCallback, IDisposabl
     {
         var items = new List<ChannelItemInfo>();
 
-        await foreach (var (item, videoInfo) in _subscriptionProcessor.GetChannelItemsAsync(subscription, cancellationToken).ConfigureAwait(false))
+        await foreach (var (item, plan) in _subscriptionProcessor.GetChannelItemsAsync(subscription, cancellationToken).ConfigureAwait(false))
         {
             var itemId = ItemPrefix + subscription.Id.ToString("N", System.Globalization.CultureInfo.InvariantCulture) + "-" + item.Id;
             _memoryCache.Set(itemId, new ApiResultCacheEntry(subscription, item, DateTimeOffset.UtcNow), _defaultCacheOptions);
 
-            var isEpisode = videoInfo.IsShow;
+            var isEpisode = plan.Kind == PlanKind.Episode;
             var channelItem = new ChannelItemInfo
             {
                 Id = itemId,
-                Name = videoInfo.Title,
+                Name = plan.Title,
                 Overview = item.Description,
                 Type = ChannelItemType.Media,
                 MediaType = ChannelMediaType.Video,
@@ -269,8 +270,8 @@ public class MediathekChannel : IChannel, IRequiresMediaInfoCallback, IDisposabl
                 ProductionYear = item.Timestamp.Year,
                 RunTimeTicks = GetRunTimeTicks(item),
                 DateCreated = item.Timestamp.DateTime,
-                IndexNumber = videoInfo.EpisodeNumber,
-                ParentIndexNumber = videoInfo.SeasonNumber,
+                IndexNumber = plan.EpisodeNumber,
+                ParentIndexNumber = plan.SeasonNumber,
             };
 
             if (!string.IsNullOrWhiteSpace(item.Channel))

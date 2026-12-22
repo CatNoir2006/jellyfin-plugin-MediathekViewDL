@@ -18,6 +18,7 @@ using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Models;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Queue;
 using Jellyfin.Plugin.MediathekViewDL.Services.Library;
 using Jellyfin.Plugin.MediathekViewDL.Services.Media;
+using Jellyfin.Plugin.MediathekViewDL.Services.Planning;
 using Jellyfin.Plugin.MediathekViewDL.Services.Subscriptions;
 using Microsoft.Extensions.Logging;
 using Moq;
@@ -107,7 +108,7 @@ namespace Jellyfin.Plugin.MediathekViewDL.Tests
                 .Setup(x => x.ParseVideoInfo(It.IsAny<string>(), It.IsAny<string>()))
                 .Returns(new VideoInfo { Title = "Folge", Language = language, HasClearLanguage = clearLanguage });
             _fileNameBuilderServiceMock
-                .Setup(x => x.GenerateDownloadPaths(It.IsAny<VideoInfo>(), It.IsAny<Subscription>(), It.IsAny<DownloadContext>(), It.IsAny<FileType?>()))
+                .Setup(x => x.GenerateDownloadPaths(It.IsAny<DownloadPlan>(), It.IsAny<DownloadContext>()))
                 .Returns(new DownloadPaths { DirectoryPath = "/tmp", MainFilePath = "/tmp/video.mkv" });
 
             // Act
@@ -143,10 +144,10 @@ namespace Jellyfin.Plugin.MediathekViewDL.Tests
             _videoParserMock
                 .Setup(x => x.ParseVideoInfo(It.IsAny<string>(), It.IsAny<string>()))
                 .Returns(new VideoInfo { Title = item.Title, Language = "deu", SeasonNumber = 2026, EpisodeNumber = 223, IsShow = true });
-            VideoInfo? fileNameInfo = null;
+            DownloadPlan? fileNamePlan = null;
             _fileNameBuilderServiceMock
-                .Setup(x => x.GenerateDownloadPaths(It.IsAny<VideoInfo>(), It.IsAny<Subscription>(), It.IsAny<DownloadContext>(), It.IsAny<FileType?>()))
-                .Callback((VideoInfo v, Subscription _, DownloadContext _, FileType? _) => fileNameInfo ??= v)
+                .Setup(x => x.GenerateDownloadPaths(It.IsAny<DownloadPlan>(), It.IsAny<DownloadContext>()))
+                .Callback((DownloadPlan plan, DownloadContext _) => fileNamePlan ??= plan)
                 .Returns(new DownloadPaths { DirectoryPath = "/tmp", MainFilePath = "/tmp/video.mkv", NfoFilePath = "/tmp/video.nfo" });
 
             // Act
@@ -155,7 +156,7 @@ namespace Jellyfin.Plugin.MediathekViewDL.Tests
             // Assert: the NFO title loses the part, the file name keeps the broadcaster's title.
             var job = Assert.Single(jobs);
             Assert.Equal("Wer setzt sich ins Eis?", job.NfoMetadata?.Title);
-            Assert.Equal("Wer setzt sich ins Eis? - Die Trödel-Show mit Horst Lichter", fileNameInfo?.Title);
+            Assert.Equal("Wer setzt sich ins Eis? - Die Trödel-Show mit Horst Lichter", fileNamePlan?.FileTitle);
         }
 
         [Fact]
@@ -186,7 +187,7 @@ namespace Jellyfin.Plugin.MediathekViewDL.Tests
                 .Returns(videoInfo);
 
             _fileNameBuilderServiceMock
-                .Setup(x => x.GenerateDownloadPaths(It.IsAny<VideoInfo>(), It.IsAny<Subscription>(), It.IsAny<DownloadContext>(), It.IsAny<FileType?>()))
+                .Setup(x => x.GenerateDownloadPaths(It.IsAny<DownloadPlan>(), It.IsAny<DownloadContext>()))
                 .Returns(new DownloadPaths { DirectoryPath = "/tmp", MainFilePath = "/tmp/video.mp4" });
 
             // Act
@@ -241,8 +242,37 @@ namespace Jellyfin.Plugin.MediathekViewDL.Tests
             // Act
             var jobs = await _processor.GetJobsForSubscriptionAsync(subscription, false, CancellationToken.None);
 
-            // Assert
+            // Assert: remembered, so that it is not looked for again
             Assert.Empty(jobs);
+            _downloadHistoryRepositoryMock.Verify(x => x.AddAsync(string.Empty, "456", subscription.Id, "path/to/file.mp4", "ExistingTitle", "deu"), Times.Once);
+        }
+
+        [Theory]
+        [InlineData(true, false, false)] // processed before
+        [InlineData(true, true, true)] // but the subscription ignores that
+        [InlineData(false, false, true)]
+        public async Task GetEligibleItemsAsync_ShouldHonourTheHistory_UnlikeTheChannel(bool isProcessed, bool ignoreHistory, bool expectedEligible)
+        {
+            // Arrange
+            var subscription = new Subscription { Name = "TestSub", IgnoreHistory = ignoreHistory };
+            var resultChannels = new ResultChannels
+            {
+                Results = new Collection<ResultItem> { new() { Id = "123", Title = "TestTitle", UrlVideo = "http://test.com/video.mp4" } },
+                QueryInfo = new QueryInfo { TotalResults = 1 }
+            };
+            _apiClientMock.Setup(x => x.SearchAsync(It.IsAny<ApiQueryDto>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(resultChannels.ToDto(false));
+            _videoParserMock.Setup(x => x.ParseVideoInfo(It.IsAny<string>(), It.IsAny<string>()))
+                .Returns(new VideoInfo { Title = "TestTitle", Language = "deu" });
+            _downloadHistoryRepositoryMock.Setup(x => x.ExistsByItemIdAndSubscriptionIdAsync("123", subscription.Id)).ReturnsAsync(isProcessed);
+
+            // Act
+            var eligible = await _processor.GetEligibleItemsAsync(subscription, CancellationToken.None).ToListAsync();
+            var channelItems = await _processor.GetChannelItemsAsync(subscription, CancellationToken.None).ToListAsync();
+
+            // Assert
+            Assert.Equal(expectedEligible ? 1 : 0, eligible.Count);
+            Assert.Single(channelItems);
         }
 
         [Fact]
@@ -300,7 +330,7 @@ namespace Jellyfin.Plugin.MediathekViewDL.Tests
                 .Returns(videoInfo);
 
             _fileNameBuilderServiceMock
-                .Setup(x => x.GenerateDownloadPaths(It.IsAny<VideoInfo>(), It.IsAny<Subscription>(), It.IsAny<DownloadContext>(), It.IsAny<FileType?>()))
+                .Setup(x => x.GenerateDownloadPaths(It.IsAny<DownloadPlan>(), It.IsAny<DownloadContext>()))
                 .Returns(new DownloadPaths { DirectoryPath = "/tmp", MainFilePath = "/tmp/v.mp4", SubtitleFilePath = "/tmp/s.ttml" });
 
             // Act
@@ -338,7 +368,7 @@ namespace Jellyfin.Plugin.MediathekViewDL.Tests
                 .Returns(videoInfo);
 
             _fileNameBuilderServiceMock
-                .Setup(x => x.GenerateDownloadPaths(It.IsAny<VideoInfo>(), It.IsAny<Subscription>(), It.IsAny<DownloadContext>(), It.IsAny<FileType?>()))
+                .Setup(x => x.GenerateDownloadPaths(It.IsAny<DownloadPlan>(), It.IsAny<DownloadContext>()))
                 .Returns(new DownloadPaths { DirectoryPath = "/tmp", MainFilePath = "/tmp/v.mp4", SubtitleFilePath = "/tmp/s.ttml" });
 
             // Act
@@ -381,7 +411,7 @@ namespace Jellyfin.Plugin.MediathekViewDL.Tests
                 .Returns(videoInfo);
 
             _fileNameBuilderServiceMock
-                .Setup(x => x.GenerateDownloadPaths(It.IsAny<VideoInfo>(), It.IsAny<Subscription>(), It.IsAny<DownloadContext>(), It.IsAny<FileType?>()))
+                .Setup(x => x.GenerateDownloadPaths(It.IsAny<DownloadPlan>(), It.IsAny<DownloadContext>()))
                 .Returns(new DownloadPaths { DirectoryPath = "/tmp", MainFilePath = "/tmp/v.mp4" });
 
             // Probing: HD fails (invalid/unmeasurable), SD=720p, Low=480p
@@ -431,7 +461,7 @@ namespace Jellyfin.Plugin.MediathekViewDL.Tests
                 .Returns(videoInfo);
 
             _fileNameBuilderServiceMock
-                .Setup(x => x.GenerateDownloadPaths(It.IsAny<VideoInfo>(), It.IsAny<Subscription>(), It.IsAny<DownloadContext>(), It.IsAny<FileType?>()))
+                .Setup(x => x.GenerateDownloadPaths(It.IsAny<DownloadPlan>(), It.IsAny<DownloadContext>()))
                 .Returns(new DownloadPaths { DirectoryPath = "/tmp", MainFilePath = "/tmp/v.mp4" });
 
             // Probing fails for every stream (resolution unknown)
@@ -479,7 +509,7 @@ namespace Jellyfin.Plugin.MediathekViewDL.Tests
                 .Returns(videoInfo);
 
             _fileNameBuilderServiceMock
-                .Setup(x => x.GenerateDownloadPaths(It.IsAny<VideoInfo>(), It.IsAny<Subscription>(), It.IsAny<DownloadContext>(), It.IsAny<FileType?>()))
+                .Setup(x => x.GenerateDownloadPaths(It.IsAny<DownloadPlan>(), It.IsAny<DownloadContext>()))
                 .Returns(new DownloadPaths { DirectoryPath = "/tmp", MainFilePath = "/tmp/v.mp4" });
 
             // Proberesulte: HD=1080p (excluded), SD=720p (matches), Low=480p (matches, lower rank)
@@ -534,7 +564,7 @@ namespace Jellyfin.Plugin.MediathekViewDL.Tests
                 .Returns(videoInfo);
 
             _fileNameBuilderServiceMock
-                .Setup(x => x.GenerateDownloadPaths(It.IsAny<VideoInfo>(), It.IsAny<Subscription>(), It.IsAny<DownloadContext>(), It.IsAny<FileType?>()))
+                .Setup(x => x.GenerateDownloadPaths(It.IsAny<DownloadPlan>(), It.IsAny<DownloadContext>()))
                 .Returns(new DownloadPaths { DirectoryPath = "/tmp", MainFilePath = "/tmp/v.mp4" });
 
             _ffmpegServiceMock
@@ -578,7 +608,7 @@ namespace Jellyfin.Plugin.MediathekViewDL.Tests
                 .Returns(videoInfo);
 
             _fileNameBuilderServiceMock
-                .Setup(x => x.GenerateDownloadPaths(It.IsAny<VideoInfo>(), It.IsAny<Subscription>(), It.IsAny<DownloadContext>(), It.IsAny<FileType?>()))
+                .Setup(x => x.GenerateDownloadPaths(It.IsAny<DownloadPlan>(), It.IsAny<DownloadContext>()))
                 .Returns(new DownloadPaths { DirectoryPath = "/tmp", MainFilePath = "/tmp/v.mp4" });
 
             // Fail all probes (URLs invalid or resolution unmeasurable)
@@ -623,7 +653,7 @@ namespace Jellyfin.Plugin.MediathekViewDL.Tests
                 .Returns(videoInfo);
 
             _fileNameBuilderServiceMock
-                .Setup(x => x.GenerateDownloadPaths(It.IsAny<VideoInfo>(), It.IsAny<Subscription>(), It.IsAny<DownloadContext>(), It.IsAny<FileType?>()))
+                .Setup(x => x.GenerateDownloadPaths(It.IsAny<DownloadPlan>(), It.IsAny<DownloadContext>()))
                 .Returns(new DownloadPaths { DirectoryPath = "/tmp", MainFilePath = "/tmp/video.mp4" });
 
             _downloadHistoryRepositoryMock
@@ -673,7 +703,7 @@ namespace Jellyfin.Plugin.MediathekViewDL.Tests
                 .Returns(videoInfo);
 
             _fileNameBuilderServiceMock
-                .Setup(x => x.GenerateDownloadPaths(It.IsAny<VideoInfo>(), It.IsAny<Subscription>(), It.IsAny<DownloadContext>(), It.IsAny<FileType?>()))
+                .Setup(x => x.GenerateDownloadPaths(It.IsAny<DownloadPlan>(), It.IsAny<DownloadContext>()))
                 .Returns(new DownloadPaths { DirectoryPath = "/tmp", MainFilePath = "/tmp/video.mp4" });
 
             var config = new PluginConfiguration();
@@ -717,15 +747,15 @@ namespace Jellyfin.Plugin.MediathekViewDL.Tests
                 .Returns(new VideoInfo { Title = "Nachrichten", Language = "deu" });
 
             // Act
-            var eligible = new List<(ResultItemDto Item, VideoInfo VideoInfo)>();
+            var eligible = new List<PlannedVersion>();
             await foreach (var entry in _processor.GetEligibleItemsAsync(subscription, CancellationToken.None))
             {
                 eligible.Add(entry);
             }
 
             // Assert
-            var (_, info) = Assert.Single(eligible);
-            Assert.Equal("Nachrichten - 2024-07-05 20-15", info.Title);
+            var (_, plan) = Assert.Single(eligible);
+            Assert.Equal("Nachrichten - 2024-07-05 20-15", plan.Title);
         }
 }
 }

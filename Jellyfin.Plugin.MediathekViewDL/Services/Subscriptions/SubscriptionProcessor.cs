@@ -17,6 +17,7 @@ using Jellyfin.Plugin.MediathekViewDL.Services.Grouping;
 using Jellyfin.Plugin.MediathekViewDL.Services.Library;
 using Jellyfin.Plugin.MediathekViewDL.Services.Media;
 using Jellyfin.Plugin.MediathekViewDL.Services.Metadata;
+using Jellyfin.Plugin.MediathekViewDL.Services.Planning;
 using MediathekView.Api.Exceptions;
 using MediathekView.Api.External;
 using MediathekView.Api.Models;
@@ -118,7 +119,7 @@ public class SubscriptionProcessor : ISubscriptionProcessor
     }
 
     /// <inheritdoc/>
-    public async IAsyncEnumerable<(ResultItemDto Item, VideoInfo VideoInfo)> GetEligibleItemsAsync(
+    public async IAsyncEnumerable<PlannedVersion> GetEligibleItemsAsync(
         Subscription subscription,
         [EnumeratorCancellation] CancellationToken cancellationToken)
     {
@@ -136,7 +137,7 @@ public class SubscriptionProcessor : ISubscriptionProcessor
     /// <param name="subscription">The subscription.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The matching items.</returns>
-    public async IAsyncEnumerable<(ResultItemDto Item, VideoInfo VideoInfo)> GetChannelItemsAsync(
+    public async IAsyncEnumerable<PlannedVersion> GetChannelItemsAsync(
         Subscription subscription,
         [EnumeratorCancellation] CancellationToken cancellationToken)
     {
@@ -167,7 +168,7 @@ public class SubscriptionProcessor : ISubscriptionProcessor
     /// <param name="honorHistory">Whether to skip items already present in the download history.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The matching items.</returns>
-    private async IAsyncEnumerable<(ResultItemDto Item, VideoInfo VideoInfo)> GetEligibleItemsAsync(
+    private async IAsyncEnumerable<PlannedVersion> GetEligibleItemsAsync(
         Subscription subscription,
         bool honorHistory,
         [EnumeratorCancellation] CancellationToken cancellationToken)
@@ -194,9 +195,16 @@ public class SubscriptionProcessor : ISubscriptionProcessor
 
         foreach (var group in _groupMerger.Merge(groups))
         {
-            // Every version is still processed on its own (#241).
-            foreach (var item in group.Versions.Select(version => version.Entry))
+            var plan = DownloadPlanner.Plan(group, subscription);
+            foreach (var skipped in plan.Skipped)
             {
+                _logger.LogDebug("Skipping '{Title}' (ID: {Id}) for subscription '{SubscriptionName}': {Reason}.", skipped.Entry.Title, skipped.Entry.Id, subscription.Name, skipped.Text);
+            }
+
+            // Every version is still processed on its own (#241).
+            foreach (var version in plan.Versions)
+            {
+                var item = version.Entry;
                 if (burnedInDuplicates.Contains(item))
                 {
                     _logger.LogDebug("Skipping '{Title}' (ID: {Id}): the same version without burned-in subtitles is listed too.", item.Title, item.Id);
@@ -209,80 +217,14 @@ public class SubscriptionProcessor : ISubscriptionProcessor
                     continue;
                 }
 
-                var tempVideoInfo = CreateVideoInfo(group, item, subscription);
-
-                if (!await MatchesSubCriteriaAsync(tempVideoInfo, subscription, item, localEpisodeCache).ConfigureAwait(false))
+                if (localEpisodeCache is not null && await ExistsLocallyAsync(version, subscription, localEpisodeCache).ConfigureAwait(false))
                 {
                     continue;
                 }
 
-                yield return (item, tempVideoInfo!);
+                yield return version;
             }
         }
-    }
-
-    /// <summary>
-    /// Describes a version the way the subscription wants it: its name for the series, its rules for the title
-    /// and the language.
-    /// </summary>
-    /// <param name="group">The group with everything that is known about it.</param>
-    /// <param name="item">The version.</param>
-    /// <param name="subscription">The subscription.</param>
-    /// <returns>The video info, or null if not even a title is known.</returns>
-    private static VideoInfo? CreateVideoInfo(EnrichedGroup group, ResultItemDto item, Subscription subscription)
-    {
-        var videoInfo = group.ToVideoInfo(item);
-        if (videoInfo is null)
-        {
-            return null;
-        }
-
-        videoInfo.Topic = subscription.Name;
-        if (subscription.Metadata.KeepOriginalTitle)
-        {
-            videoInfo.Title = item.Title;
-        }
-
-        SetOvLanguageIfSet(subscription, videoInfo);
-
-        if (subscription.Metadata.AppendDateToTitle || subscription.Metadata.AppendTimeToTitle)
-        {
-            var suffixParts = new List<string>();
-
-            // MediathekView's timestamps are UTC: the viewer knows the programme by its German
-            // time (20:15, not 18-15 in summer), and just after midnight by its German date.
-            var airTime = BroadcastTime.ToGermanTime(item.Timestamp);
-
-            if (subscription.Metadata.AppendDateToTitle)
-            {
-                var dateStr = airTime.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-                if (!videoInfo.Title.Contains(dateStr, StringComparison.OrdinalIgnoreCase))
-                {
-                    suffixParts.Add(dateStr);
-                }
-            }
-
-            if (subscription.Metadata.AppendTimeToTitle)
-            {
-                // using HH-mm because : is invalid in filenames
-                var timeStr = airTime.ToString("HH-mm", CultureInfo.InvariantCulture);
-                if (!videoInfo.Title.Contains(timeStr, StringComparison.OrdinalIgnoreCase))
-                {
-                    suffixParts.Add(timeStr);
-                }
-            }
-
-            if (suffixParts.Count > 0)
-            {
-                videoInfo.Title = $"{videoInfo.Title} - {string.Join(" ", suffixParts)}";
-            }
-
-            // A date makes "Tagesschau" an episode, but not a trailer or an interview. An interview with
-            // an episode number already is one.
-            videoInfo.IsShow |= videoInfo is { IsTrailer: false, IsInterview: false };
-        }
-
-        return videoInfo;
     }
 
     /// <inheritdoc/>
@@ -293,9 +235,9 @@ public class SubscriptionProcessor : ISubscriptionProcessor
     {
         var jobs = new List<DownloadJob>();
 
-        await foreach (var (item, tempVideoInfo) in GetEligibleItemsAsync(subscription, cancellationToken).ConfigureAwait(false))
+        await foreach (var (item, plan) in GetEligibleItemsAsync(subscription, cancellationToken).ConfigureAwait(false))
         {
-            var paths = _fileNameBuilderService.GenerateDownloadPaths(tempVideoInfo, subscription, DownloadContext.Subscription);
+            var paths = _fileNameBuilderService.GenerateDownloadPaths(plan, DownloadContext.Subscription);
             if (!paths.IsValid)
             {
                 continue;
@@ -315,9 +257,9 @@ public class SubscriptionProcessor : ISubscriptionProcessor
             var downloadJob = new DownloadJob
             {
                 ItemId = item.Id,
-                Title = tempVideoInfo.Title,
-                ItemInfo = tempVideoInfo,
-                MediaMetadata = MediaMetadataFactory.Create(item, videoUrl, preferredSubtitleUrl, tempVideoInfo),
+                Title = plan.Title,
+                ItemInfo = plan.ToVideoInfo(),
+                MediaMetadata = MediaMetadataFactory.Create(item, videoUrl, preferredSubtitleUrl, plan),
             };
 
             // Video/Main Item
@@ -360,21 +302,17 @@ public class SubscriptionProcessor : ISubscriptionProcessor
                 }
             }
 
-            if (subscription.Metadata.CreateNfo)
+            if (plan.NfoTitle is not null)
             {
-                var topic = string.IsNullOrWhiteSpace(subscription.Name) ? item.Topic : subscription.Name;
+                var seriesName = string.IsNullOrWhiteSpace(plan.SeriesName) ? item.Topic : plan.SeriesName;
 
                 downloadJob.NfoMetadata = new NfoDTO()
                 {
-                    // "Aus dem Titel entfernen" applies to the NFO title only - the episode title
-                    // Jellyfin shows. The file name keeps the title as the broadcaster sent it.
-                    Title = subscription.Metadata.KeepOriginalTitle
-                        ? tempVideoInfo.Title
-                        : TitleCleanup.RemoveParts(tempVideoInfo.Title, subscription.Metadata.TitleRemovals),
+                    Title = plan.NfoTitle,
                     Description = item.Description,
-                    Show = tempVideoInfo.SeasonNumber.HasValue ? topic : string.Empty,
-                    Season = tempVideoInfo.SeasonNumber,
-                    Episode = tempVideoInfo.EpisodeNumber,
+                    Show = plan.SeasonNumber.HasValue ? seriesName : string.Empty,
+                    Season = plan.SeasonNumber,
+                    Episode = plan.EpisodeNumber,
                     Id = item.Id,
                     FilePath = paths.NfoFilePath,
                     Studio = item.Channel,
@@ -400,9 +338,9 @@ public class SubscriptionProcessor : ISubscriptionProcessor
         // We ensure IgnoreLocalFiles is set for this call.
         var testSub = subscription with { IgnoreLocalFiles = true };
 
-        await foreach (var (item, tempVideoInfo) in GetEligibleItemsAsync(testSub, cancellationToken).ConfigureAwait(false))
+        await foreach (var (item, plan) in GetEligibleItemsAsync(testSub, cancellationToken).ConfigureAwait(false))
         {
-            var paths = _fileNameBuilderService.GenerateDownloadPaths(tempVideoInfo, testSub, DownloadContext.Subscription);
+            var paths = _fileNameBuilderService.GenerateDownloadPaths(plan, DownloadContext.Subscription);
             string path = paths.MainFilePath;
             if (!paths.IsValid)
             {
@@ -420,108 +358,25 @@ public class SubscriptionProcessor : ISubscriptionProcessor
     }
 
     /// <summary>
-    /// Tells whether an item was broadcast on one of the selected weekdays, German local time.
+    /// Tells whether the version is already in the library, and remembers it in the history if so.
     /// </summary>
-    /// <param name="item">The item.</param>
-    /// <param name="weekdays">The selected weekdays; null or empty means every day.</param>
-    /// <returns>True when the item passes.</returns>
-    internal static bool IsOnSelectedWeekday(ResultItemDto item, IReadOnlyCollection<DayOfWeek>? weekdays)
+    /// <returns>True if the version exists.</returns>
+    private async Task<bool> ExistsLocallyAsync(PlannedVersion version, Subscription subscription, LocalEpisodeCache localEpisodeCache)
     {
-        return weekdays is not { Count: > 0 }
-            || weekdays.Contains(BroadcastTime.ToGermanTime(item.Timestamp).DayOfWeek);
-    }
-
-    /// <summary>
-    /// Applies filtering rules to determine if the item should be processed.
-    /// </summary>
-    /// <returns>True if the item passes all filters; otherwise, false.</returns>
-    private async Task<bool> MatchesSubCriteriaAsync([NotNullWhen(true)] VideoInfo? tempVideoInfo, Subscription subscription, ResultItemDto item, LocalEpisodeCache? localEpisodeCache)
-    {
-        if (tempVideoInfo == null)
+        var (item, plan) = version;
+        if (localEpisodeCache.GetExistingFilePath(plan.ToVideoInfo()) is not { } localPath)
         {
-            _logger.LogDebug("Skipping item '{Title}' due to video info parsing failure.", item.Title);
             return false;
         }
 
-        if (!IsOnSelectedWeekday(item, subscription.Search.BroadcastWeekdays))
-        {
-            _logger.LogDebug("Skipping item '{Title}': it was not broadcast on one of the selected weekdays.", item.Title);
-            return false;
-        }
+        _logger.LogInformation(
+            "Skipping item '{Title}' (S{Season}E{Episode} / Abs: {Abs}) as it was found locally via enhanced duplicate detection.",
+            item.Title,
+            plan.SeasonNumber,
+            plan.EpisodeNumber,
+            plan.AbsoluteEpisodeNumber);
 
-        if (localEpisodeCache != null && localEpisodeCache.Contains(tempVideoInfo))
-        {
-            _logger.LogInformation(
-                "Skipping item '{Title}' (S{Season}E{Episode} / Abs: {Abs}) as it was found locally via enhanced duplicate detection.",
-                item.Title,
-                tempVideoInfo.SeasonNumber,
-                tempVideoInfo.EpisodeNumber,
-                tempVideoInfo.AbsoluteEpisodeNumber);
-
-            var localPath = localEpisodeCache.GetExistingFilePath(tempVideoInfo);
-            await _downloadHistoryRepository.AddAsync(string.Empty, item.Id, subscription.Id, localPath!, item.Title, tempVideoInfo.Language).ConfigureAwait(false);
-            return false;
-        }
-
-        if (!subscription.Accessibility.AllowAudioDescription && tempVideoInfo.HasAudiodescription)
-        {
-            _logger.LogDebug("Skipping item '{Title}' due to Audiodescription and subscription preference.", item.Title);
-            return false;
-        }
-
-        if (!subscription.Accessibility.AllowSignLanguage && tempVideoInfo.HasSignLanguage)
-        {
-            _logger.LogDebug("Skipping item '{Title}' due to Sign Language and subscription preference.", item.Title);
-            return false;
-        }
-
-        if (!subscription.Accessibility.AllowClearLanguage && tempVideoInfo.HasClearLanguage)
-        {
-            _logger.LogDebug("Skipping item '{Title}' due to plain language (klare Sprache) and subscription preference.", item.Title);
-            return false;
-        }
-
-        if (!AudioLanguageList.Allows(subscription.Download.SelectedAudioLanguages, tempVideoInfo.Language))
-        {
-            _logger.LogDebug("Skipping item '{Title}': its language '{Language}' is not one the subscription keeps.", item.Title, tempVideoInfo.Language);
-            return false;
-        }
-
-        if (subscription.Series.EnforceSeriesParsing && !tempVideoInfo.IsShow && !subscription.Series.TreatNonEpisodesAsExtras)
-        {
-            _logger.LogDebug("Skipping item '{Title}' due to EnforceSeriesParsing and parsing result.", item.Title);
-            return false;
-        }
-
-        if ((subscription.Series.EnforceSeriesParsing && !subscription.Series.AllowAbsoluteEpisodeNumbering && !tempVideoInfo.HasSeasonEpisodeNumbering) && (!subscription.Series.TreatNonEpisodesAsExtras && !tempVideoInfo.IsShow))
-        {
-            _logger.LogDebug("Skipping item '{Title}' due to absolute episode numbering and subscription preference.", item.Title);
-            return false;
-        }
-
-        if (subscription.Series.TreatNonEpisodesAsExtras)
-        {
-            if (tempVideoInfo.IsTrailer && !subscription.Series.SaveTrailers)
-            {
-                _logger.LogDebug("Skipping item '{Title}' because it is a trailer and SaveTrailers is disabled.", item.Title);
-                return false;
-            }
-
-            // "Das Interview (S01/E05)" is an episode by that name. Any other number belongs to something
-            // else: "Interview zu Folge 448", "Interview mit Fred Zinnemann (1961)".
-            if (tempVideoInfo is { IsInterview: true, HasSeasonEpisodeNumbering: false } && !subscription.Series.SaveInterviews)
-            {
-                _logger.LogDebug("Skipping item '{Title}' because it is an interview and SaveInterviews is disabled.", item.Title);
-                return false;
-            }
-
-            if (tempVideoInfo is { IsTrailer: false, IsInterview: false, IsShow: false } && !subscription.Series.SaveGenericExtras)
-            {
-                _logger.LogDebug("Skipping item '{Title}' because it is a generic extra and SaveGenericExtras is disabled.", item.Title);
-                return false;
-            }
-        }
-
+        await _downloadHistoryRepository.AddAsync(string.Empty, item.Id, subscription.Id, localPath, item.Title, plan.Language).ConfigureAwait(false);
         return true;
     }
 
@@ -538,15 +393,6 @@ public class SubscriptionProcessor : ISubscriptionProcessor
         // extras and one-off (non-series) items from being downloaded again and again.
         var urls = item.VideoUrls.Select(v => v.Url).Where(u => !string.IsNullOrWhiteSpace(u));
         return await _downloadHistoryRepository.ExistsByAnyUrlAndSubscriptionIdAsync(urls, subscriptionId).ConfigureAwait(false);
-    }
-
-    private static void SetOvLanguageIfSet(Subscription subscription, VideoInfo videoInfo)
-    {
-        if (videoInfo.Language == "und" && !string.IsNullOrWhiteSpace(subscription.Metadata.OriginalLanguage))
-        {
-            // "en" is accepted, too, but the plugin writes and compares "eng".
-            videoInfo.Language = AudioLanguageList.Normalize(subscription.Metadata.OriginalLanguage);
-        }
     }
 
     /// <summary>
