@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using MediathekView.Api.Converters;
 
 namespace MediathekView.Api.External.Models;
 
@@ -46,9 +47,10 @@ public class ResultItem
     public long Timestamp { get; set; }
 
     /// <summary>
-    /// Gets or sets the duration of the video in seconds.
+    /// Gets or sets the duration of the video in seconds; 0 if the API does not know it.
     /// </summary>
     [JsonPropertyName("duration")]
+    [JsonConverter(typeof(LenientInt32Converter))]
     public int Duration { get; set; }
 
     /// <summary>
