@@ -310,7 +310,8 @@ public sealed class MediathekSubtitleProvider : ISubtitleProvider, IDisposable
 
         try
         {
-            return await _apiClient.GetEntryByIdAsync(id, cancellationToken).ConfigureAwait(false);
+            var group = await _apiClient.GetEntryByIdAsync(id, cancellationToken).ConfigureAwait(false);
+            return group?.GetVersion(id);
         }
         catch (MediathekException ex)
         {

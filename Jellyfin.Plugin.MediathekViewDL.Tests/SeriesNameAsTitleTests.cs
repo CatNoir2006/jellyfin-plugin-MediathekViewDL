@@ -121,9 +121,9 @@ public class SeriesNameAsTitleTests
         .ReturnsAsync(new QueryResultDto
         {
             QueryInfo = new QueryInfoDto { TotalResults = 1 },
-            Results =
+            Groups =
             [
-                new ResultItemDto
+                ResultGroupDto.FromSingleVersion(new ResultItemDto
                 {
                     Id = "1",
                     Channel = "ARTE.DE",
@@ -135,7 +135,7 @@ public class SeriesNameAsTitleTests
                     VideoUrls = [new VideoUrlDto { Url = "https://example.org/video.mp4", Quality = 3 }],
                     SubtitleUrls = [],
                     ExternalIds = [],
-                },
+                }),
             ],
         });
 

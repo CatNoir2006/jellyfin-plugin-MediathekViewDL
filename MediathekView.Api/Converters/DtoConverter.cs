@@ -162,36 +162,23 @@ public static class DtoConverter
     }
 
     /// <summary>
-    /// Converts a <see cref="ResultChannels"/> to a <see cref="QueryResultDto"/>.
+    /// Converts a <see cref="ResultChannels"/> to a <see cref="QueryResultDto"/>. MediathekView does not group
+    /// the versions of an episode, so every entry becomes a group of its own.
     /// </summary>
     /// <param name="resultChannels">The result channels object.</param>
-    /// <param name="apiQueryDto">The API Query.</param>
     /// <param name="upgradeToHttps">If upgrade to https should be performed.</param>
     /// <returns>The converted DTO.</returns>
-    public static QueryResultDto ToDto(this ResultChannels resultChannels, ApiQueryDto apiQueryDto, bool upgradeToHttps)
+    public static QueryResultDto ToDto(this ResultChannels resultChannels, bool upgradeToHttps)
     {
         ArgumentNullException.ThrowIfNull(resultChannels);
 
-        var itemDtos = new List<ResultItemDto>();
+        var groups = new List<ResultGroupDto>();
         if (resultChannels.Results != null)
         {
-            itemDtos.AddRange(resultChannels.Results.Select(r => r.ToDto(upgradeToHttps)).Where(r =>
-            {
-                if (apiQueryDto.MinBroadcastDate.HasValue && r.Timestamp < apiQueryDto.MinBroadcastDate.Value)
-                {
-                    return false;
-                }
-
-                if (apiQueryDto.MaxBroadcastDate.HasValue && r.Timestamp > apiQueryDto.MaxBroadcastDate.Value)
-                {
-                    return false;
-                }
-
-                return true;
-            }));
+            groups.AddRange(resultChannels.Results.Select(r => ResultGroupDto.FromSingleVersion(r.ToDto(upgradeToHttps))));
         }
 
-        return new QueryResultDto { QueryInfo = resultChannels.QueryInfo.ToDto(), Results = itemDtos };
+        return new QueryResultDto { QueryInfo = resultChannels.QueryInfo.ToDto(), Groups = groups };
     }
 
     private static SubtitleType DetermineSubtitleType(string url)

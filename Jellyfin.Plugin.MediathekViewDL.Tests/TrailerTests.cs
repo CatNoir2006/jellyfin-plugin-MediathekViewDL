@@ -37,7 +37,7 @@ public sealed class TrailerTests : IDisposable
             .ReturnsAsync(new QueryResultDto
             {
                 QueryInfo = new QueryInfoDto { TotalResults = 2 },
-                Results = [CreateItem("1", "Trailer zur Folge 1159: Kleine Risse (S29/E29)"), CreateItem("2", "Folge 1159: Kleine Risse (S29/E29)")],
+                Groups = [ResultGroupDto.FromSingleVersion(CreateItem("1", "Trailer zur Folge 1159: Kleine Risse (S29/E29)")), ResultGroupDto.FromSingleVersion(CreateItem("2", "Folge 1159: Kleine Risse (S29/E29)"))],
             });
 
         var videoParser = new VideoParser(Mock.Of<ILogger<VideoParser>>(), new LanguageDetectionService());

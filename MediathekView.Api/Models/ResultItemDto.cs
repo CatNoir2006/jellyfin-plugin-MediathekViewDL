@@ -6,7 +6,7 @@ using MediathekView.Api.Models.ResourceItem;
 namespace MediathekView.Api.Models;
 
 /// <summary>
-/// Data transfer object for result items.
+/// One MediathekView entry. It is a single version of an episode or film, see <see cref="ResultGroupDto"/>.
 /// </summary>
 public record ResultItemDto
 {
@@ -54,6 +54,26 @@ public record ResultItemDto
     /// Gets the URL of the broadcaster's website for this item, if available.
     /// </summary>
     public string? WebsiteUrl { get; init; }
+
+    /// <summary>
+    /// Gets the language of this version, or null if MediathekView does not name it.
+    /// </summary>
+    public string? Language { get; init; }
+
+    /// <summary>
+    /// Gets a value indicating whether this version has an audio description, or null if MediathekView does not say so.
+    /// </summary>
+    public bool? HasAudiodescription { get; init; }
+
+    /// <summary>
+    /// Gets a value indicating whether this version has sign language, or null if MediathekView does not say so.
+    /// </summary>
+    public bool? HasSignLanguage { get; init; }
+
+    /// <summary>
+    /// Gets a value indicating whether this version has clear language, or null if MediathekView does not say so.
+    /// </summary>
+    public bool? HasClearLanguage { get; init; }
 
     /// <summary>
     /// Gets the list of video URLs.

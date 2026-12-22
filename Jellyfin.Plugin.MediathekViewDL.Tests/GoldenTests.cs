@@ -149,7 +149,7 @@ public class GoldenTests
             }
         }
 
-        var items = (await _apiClient.SearchAsync(new ApiQueryDto { Size = scenario.Entries.Count }, CancellationToken.None)).Results;
+        var items = (await _apiClient.SearchAsync(new ApiQueryDto { Size = scenario.Entries.Count }, CancellationToken.None)).Groups.SelectMany(g => g.Versions).ToList();
 
         AppendLine(output, "\n== Manual download");
         foreach (var entry in scenario.Entries)

@@ -166,19 +166,19 @@ public class MediathekViewApiClient : IMediathekViewApiClient
     {
         var pageSize = apiQueryDto.Size;
         var maxPages = _optionsMonitor.CurrentValue.MaxSearchPages;
-        var allResults = new List<ResultItemDto>();
+        var allGroups = new List<ResultGroupDto>();
         QueryInfoDto? lastQueryInfo = null;
         var currentOffset = apiQueryDto.Offset;
         var page = 0;
 
-        while (allResults.Count < pageSize && page < maxPages)
+        while (allGroups.Count < pageSize && page < maxPages)
         {
             var currentQuery = apiQueryDto with { Size = pageSize, Offset = currentOffset };
             var res = await PerformSearchInternalAsync(currentQuery, cancellationToken).ConfigureAwait(false);
-            allResults.AddRange(res.Results);
+            allGroups.AddRange(res.Groups);
             lastQueryInfo = res.QueryInfo;
 
-            if (currentOffset + pageSize >= res.QueryInfo.TotalResults || allResults.Count >= pageSize)
+            if (currentOffset + pageSize >= res.QueryInfo.TotalResults || allGroups.Count >= pageSize)
             {
                 break;
             }
@@ -190,7 +190,7 @@ public class MediathekViewApiClient : IMediathekViewApiClient
         return new QueryResultDto
         {
             QueryInfo = lastQueryInfo ?? new QueryInfoDto(),
-            Results = allResults.Take(pageSize).ToList()
+            Groups = allGroups.Take(pageSize).ToList()
         };
     }
 
@@ -226,35 +226,26 @@ public class MediathekViewApiClient : IMediathekViewApiClient
             _logger.LogInformation("API search returned {Count} results", apiResult.Result.Results.Count);
 
             var upgradeToHttps = !_optionsMonitor.CurrentValue.AllowHttp;
-            var dto = apiResult.Result.ToDto(apiQueryDto, upgradeToHttps);
+            var dto = apiResult.Result.ToDto(upgradeToHttps);
 
-            // Filter results locally based on exclusion criteria
-            dto = FilterResults(dto, apiQueryDto);
+            // The API does not know all search criteria, the others are applied here
+            dto = dto with { Groups = LocalSearchFilter.Apply(dto.Groups, apiQueryDto) };
 
             if (_optionsMonitor.CurrentValue.FetchStreamSizes)
             {
-                var newResults = new List<ResultItemDto>();
-                foreach (var item in dto.Results)
+                var groups = new List<ResultGroupDto>();
+                foreach (var group in dto.Groups)
                 {
-                    var videoUrlTasks = item.VideoUrls.Select(async v =>
+                    var versions = new List<ResultItemDto>();
+                    foreach (var version in group.Versions)
                     {
-                        try
-                        {
-                            var size = await GetStreamSizeAsync(v.Url, cancellationToken).ConfigureAwait(false);
-                            return v with { Size = size };
-                        }
-                        catch (Exception ex)
-                        {
-                            _logger.LogWarning(ex, "Failed to retrieve size for video URL: {Url}", v.Url);
-                            return v;
-                        }
-                    });
+                        versions.Add(await AddStreamSizesAsync(version, cancellationToken).ConfigureAwait(false));
+                    }
 
-                    var newVideoUrls = await Task.WhenAll(videoUrlTasks).ConfigureAwait(false);
-                    newResults.Add(item with { VideoUrls = newVideoUrls.ToList() });
+                    groups.Add(group with { Versions = versions });
                 }
 
-                return dto with { Results = newResults };
+                return dto with { Groups = groups };
             }
 
             return dto;
@@ -276,8 +267,28 @@ public class MediathekViewApiClient : IMediathekViewApiClient
         }
     }
 
+    private async Task<ResultItemDto> AddStreamSizesAsync(ResultItemDto version, CancellationToken cancellationToken)
+    {
+        var videoUrlTasks = version.VideoUrls.Select(async v =>
+        {
+            try
+            {
+                var size = await GetStreamSizeAsync(v.Url, cancellationToken).ConfigureAwait(false);
+                return v with { Size = size };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Failed to retrieve size for video URL: {Url}", v.Url);
+                return v;
+            }
+        });
+
+        var videoUrls = await Task.WhenAll(videoUrlTasks).ConfigureAwait(false);
+        return version with { VideoUrls = videoUrls.ToList() };
+    }
+
     /// <inheritdoc />
-    public async Task<ResultItemDto?> GetEntryByIdAsync(string id, CancellationToken cancellationToken)
+    public async Task<ResultGroupDto?> GetEntryByIdAsync(string id, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(id))
         {
@@ -322,7 +333,7 @@ public class MediathekViewApiClient : IMediathekViewApiClient
 
                 // The entries endpoint does not return the ID, so it is restored from the request.
                 resultItem.Id = id;
-                return resultItem.ToDto(!_optionsMonitor.CurrentValue.AllowHttp);
+                return ResultGroupDto.FromSingleVersion(resultItem.ToDto(!_optionsMonitor.CurrentValue.AllowHttp));
             }
         }
         catch (HttpRequestException ex)
@@ -447,49 +458,6 @@ public class MediathekViewApiClient : IMediathekViewApiClient
             _logger.LogError("The connection check of the Zapp API server at {BaseUrl} timed out", baseUrl);
             throw new MediathekConnectionException($"The Zapp API server at '{baseUrl}' did not respond within {_optionsMonitor.CurrentValue.ConnectionCheckTimeoutSeconds} seconds.");
         }
-    }
-
-    private static QueryResultDto FilterResults(QueryResultDto dto, ApiQueryDto apiQueryDto)
-    {
-        var excludes = apiQueryDto.Queries.Where(q => q.IsExclude).ToList();
-        if (excludes.Count == 0)
-        {
-            return dto;
-        }
-
-        var filteredResults = dto.Results.Where(item =>
-        {
-            return !excludes.Any(exclude => MatchesExclude(item, exclude));
-        }).ToList();
-
-        return dto with { Results = filteredResults };
-    }
-
-    private static bool MatchesExclude(ResultItemDto item, QueryFieldsDto exclude)
-    {
-        if (string.IsNullOrWhiteSpace(exclude.Query))
-        {
-            return false;
-        }
-
-        foreach (var field in exclude.Fields)
-        {
-            var valueToSearch = field switch
-            {
-                QueryFieldType.Title => item.Title,
-                QueryFieldType.Topic => item.Topic,
-                QueryFieldType.Description => item.Description,
-                QueryFieldType.Channel => item.Channel,
-                _ => string.Empty
-            };
-
-            if (valueToSearch.Contains(exclude.Query, StringComparison.OrdinalIgnoreCase))
-            {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     /// <inheritdoc />

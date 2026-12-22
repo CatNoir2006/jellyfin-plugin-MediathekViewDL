@@ -122,7 +122,7 @@ public sealed class MediathekSubtitleProviderTests : IDisposable
     {
         // Arrange
         SetupHistoryId("hist-id");
-        _apiClientMock.Setup(a => a.GetEntryByIdAsync("hist-id", It.IsAny<CancellationToken>())).ReturnsAsync(Entry("hist-id", Ttml(), Vtt()));
+        _apiClientMock.Setup(a => a.GetEntryByIdAsync("hist-id", It.IsAny<CancellationToken>())).ReturnsAsync(ResultGroupDto.FromSingleVersion(Entry("hist-id", Ttml(), Vtt())));
 
         // Act
         var results = (await _provider.Search(Request(), CancellationToken.None)).ToList();
@@ -153,11 +153,34 @@ public sealed class MediathekSubtitleProviderTests : IDisposable
     }
 
     [Fact]
+    public async Task Search_ShouldUseTheSubtitleOfTheDownloadedVersion_WhenTheGroupHasSeveral()
+    {
+        // Arrange: every subtitle address answers with its own address
+        const string mainUrl = "https://example.org/main.vtt";
+        const string clearLanguageUrl = "https://example.org/clear-language.vtt";
+        SetupHistoryId("clear-id");
+        _apiClientMock
+            .Setup(a => a.GetEntryByIdAsync("clear-id", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new ResultGroupDto { Versions = [Entry("main-id", Vtt(mainUrl)), Entry("clear-id", Vtt(clearLanguageUrl))] });
+        _httpHandlerMock.Protected()
+            .Setup<Task<HttpResponseMessage>>("SendAsync", ItExpr.IsAny<HttpRequestMessage>(), ItExpr.IsAny<CancellationToken>())
+            .ReturnsAsync((HttpRequestMessage request, CancellationToken _) => new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(request.RequestUri!.ToString()) });
+
+        // Act
+        var results = await _provider.Search(Request(), CancellationToken.None);
+
+        // Assert
+        var subtitle = await _provider.GetSubtitles(Assert.Single(results).Id, CancellationToken.None);
+        using var reader = new StreamReader(subtitle.Stream);
+        Assert.Equal(clearLanguageUrl, await reader.ReadToEndAsync());
+    }
+
+    [Fact]
     public async Task Search_ShouldAskApiWithEmbeddedId_WhenEmbeddedSubtitleIsNoWebVtt()
     {
         // Arrange
         SetupEmbedded("emb-id", TtmlUrl);
-        _apiClientMock.Setup(a => a.GetEntryByIdAsync("emb-id", It.IsAny<CancellationToken>())).ReturnsAsync(Entry("emb-id", Vtt()));
+        _apiClientMock.Setup(a => a.GetEntryByIdAsync("emb-id", It.IsAny<CancellationToken>())).ReturnsAsync(ResultGroupDto.FromSingleVersion(Entry("emb-id", Vtt())));
 
         // Act
         var results = (await _provider.Search(Request(), CancellationToken.None)).ToList();
