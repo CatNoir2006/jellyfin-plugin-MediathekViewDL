@@ -87,6 +87,65 @@ public class VideoParserTests
     }
 
     [Theory]
+    [InlineData("Interview zu Folge 448 \"Ungeduld\" mit Jakob D’Aprile")]
+    [InlineData("Die Kanzlei I Interview Catherine Bode zu Folge 80 + 81")]
+    [InlineData("Der Wildangler aus Folge 3 im Interview")]
+    [InlineData("Interview mit Fred Zinnemann (1961)")]
+    [InlineData("11. Etappe - Sieger Jonas Abrahamsen im Interview")]
+    [InlineData("Behind the Scenes zu Folge 461 \"Miteinander\"")]
+    [InlineData("Making-of zur Folge 2000: Der Dreh in Wien")]
+    [InlineData("Outtakes aus Folge 1670")]
+    [InlineData("Making-of Folge 82: Der Unbestechliche")]
+    [InlineData("Making of Folge 82: Der Unbestechliche")]
+    [InlineData("Rückblick: Folge 59 - Unterwegs zu Hause")]
+    [InlineData("Rückblick Folge 9 - Es ist wie es ist")]
+    [InlineData("Vorschau Folge 1746 \"Zum letzten Mal\"")]
+    [InlineData("Vorschau: Folge 1")]
+    public void ParseVideoInfo_ShouldNotTakeTheNumberOfAnotherEpisode(string title)
+    {
+        // Act
+        var result = _videoParser.ParseVideoInfo("Serie", title);
+
+        // Assert
+        Assert.NotNull(result);
+        Assert.Null(result.AbsoluteEpisodeNumber);
+        Assert.False(result.IsShow);
+        Assert.Equal(title, result.Title);
+    }
+
+    [Theory]
+    [InlineData("Folge 1/51: An Interview", 1, null)]
+    [InlineData("Das große Infantino Interview // Faking Katar Folge 4", 4, null)]
+    [InlineData("Folge 12: Neues aus Folge 11", 12, null)]
+    [InlineData("Neues aus Folge 11 - Folge 12", 12, null)]
+    [InlineData("Making of - Folge 1 - Once in a Lifetime", 1, null)] // the dash sets the number apart
+    [InlineData("\"Making-of\" - Folge 12", 12, null)]
+    [InlineData("Making of \"Lindenstraße\" Folge 1700", 1700, null)]
+    [InlineData("Making Of: All Female Cypher (Staffel 1, Folge 7)", null, 7)]
+    [InlineData("Chantez-vous Suisse: Ein Rückblick (Staffel 1, Folge 2)", null, 2)]
+    [InlineData("Die absoluten Highlights aus Folge 3 (S01/E11)", null, 11)]
+    public void ParseVideoInfo_ShouldTakeItsOwnNumber_NextToThatOfAnotherEpisode(string title, int? expectedAbsolute, int? expectedEpisode)
+    {
+        // Act
+        var result = _videoParser.ParseVideoInfo("Serie", title);
+
+        // Assert
+        Assert.NotNull(result);
+        Assert.Equal((expectedAbsolute, expectedEpisode, true), (result.AbsoluteEpisodeNumber, result.EpisodeNumber, result.IsShow));
+    }
+
+    [Fact]
+    public void ParseVideoInfo_ShouldTakeItsOwnNumber_WhenTheTitleNamesItTwice()
+    {
+        // Act
+        var result = _videoParser.ParseVideoInfo("Serie", "Folge 7: Making Of - Die Saat (S01/E07)");
+
+        // Assert
+        Assert.NotNull(result);
+        Assert.Equal((1, 7, 7), (result.SeasonNumber, result.EpisodeNumber, result.AbsoluteEpisodeNumber));
+    }
+
+    [Theory]
     [InlineData("Das Finale der 4x100-Meter-Staffel der Frauen")]
     [InlineData("Wechselfehler: 4x100-m-Staffel scheitert im Vorlauf")]
     [InlineData("Der Vorlauf der deutschen 4x100 Meter Staffel der Frauen")]

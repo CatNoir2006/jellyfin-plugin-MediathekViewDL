@@ -235,6 +235,41 @@ public sealed class DuplicateDetectionVersionTests : IDisposable
         }
     }
 
+    [Theory]
+    [InlineData("Folge 448: Ungeduld (S11/E28)", "Interview zu Folge 448 _Ungeduld_ mit Jakob.mkv")]
+    [InlineData("Folge 448: Ungeduld (S11/E28)", "448 - Interview zu _Ungeduld_ mit Jakob.mkv")] // its name in older versions
+    [InlineData("Folge 461: Miteinander", "Behind the Scenes zu Folge 461 _Miteinander_.mkv")]
+    [InlineData("Folge 9 - Es ist wie es ist", "Rückblick Folge 9 - Es ist wie es ist.mkv")]
+    [InlineData("Folge 59 - Unterwegs zu Hause", "Rückblick_ Folge 59 - Unterwegs zu Hause.mkv")]
+    [InlineData("Folge 82 - Der Unbestechliche", "Making-of Folge 82 - Der Unbestechliche.mkv")]
+    [InlineData("Folge 1746 \"Zum letzten Mal\"", "Vorschau Folge 1746 _Zum letzten Mal_.mkv")]
+    public async Task GetJobsForSubscriptionAsync_ShouldDownloadTheEpisode_WhenOnlyAVideoAboutItExists(string episode, string existingFile)
+    {
+        // Arrange: saved with the original title
+        _titles = [episode];
+        await File.WriteAllTextAsync(Path.Combine(_library.FullName, existingFile), string.Empty);
+
+        // Act
+        var files = await GetFilesAsync(new Subscription());
+
+        // Assert
+        Assert.Equal(_titles, files.Keys);
+    }
+
+    [Fact]
+    public async Task GetJobsForSubscriptionAsync_ShouldStillSkipTheEpisode_WhenItExistsWithItsOriginalTitle()
+    {
+        // Arrange
+        _titles = ["Folge 9 - Es ist wie es ist", "Rückblick Folge 9 - Es ist wie es ist"];
+        await File.WriteAllTextAsync(Path.Combine(_library.FullName, "Folge 9 - Es ist wie es ist.mkv"), string.Empty);
+
+        // Act
+        var files = await GetFilesAsync(new Subscription());
+
+        // Assert
+        Assert.Equal(["Rückblick Folge 9 - Es ist wie es ist"], files.Keys);
+    }
+
     // Title of the entry -> file it is saved to.
     private async Task<Dictionary<string, string>> GetFilesAsync(Subscription settings)
     {
