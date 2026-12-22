@@ -1195,6 +1195,39 @@ namespace Jellyfin.Plugin.MediathekViewDL.Tests
                 async () => await client.GetEntryByIdAsync("abc", CancellationToken.None).ConfigureAwait(false));
         }
 
+        [Theory]
+        [InlineData("\"\"", 0)] // livestream
+        [InlineData("null", 0)]
+        [InlineData("\"5400\"", 5400)]
+        [InlineData("5400", 5400)]
+        public async Task SearchAsync_ShouldReturnAllEntries_WhateverTheDurationOfOneIs(string duration, int expectedSeconds)
+        {
+            // Arrange: as the API sends it
+            var json = """
+                {"err":null,"result":{"results":[
+                    {"id":"live","channel":"WDR","topic":"Sport im Westen","title":"VfL Gummersbach gegen Füchse Berlin","description":"","timestamp":1797965100,"duration":DURATION,"size":null,"url_website":"https://www.ardmediathek.de/video/1","url_subtitle":"","url_video":"https://example.org/live.m3u8","url_video_low":"","url_video_hd":""},
+                    {"id":"film","channel":"WDR","topic":"Sport im Westen","title":"Die Reportage","description":"","timestamp":1797965100,"duration":1800,"size":1,"url_website":"https://www.ardmediathek.de/video/2","url_subtitle":"","url_video":"https://example.org/film.mp4","url_video_low":"","url_video_hd":""}
+                ],"queryInfo":{"filmlisteTimestamp":0,"searchEngineTime":"1","resultCount":2,"totalResults":2,"totalRelation":"eq","totalEntries":2}}}
+                """.Replace("DURATION", duration, StringComparison.Ordinal);
+            var handler = new Mock<HttpMessageHandler>();
+            handler
+                .Protected()
+                .Setup<Task<HttpResponseMessage>>("SendAsync", ItExpr.IsAny<HttpRequestMessage>(), ItExpr.IsAny<CancellationToken>())
+                .ReturnsAsync(() => new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(json) });
+            var client = new MediathekViewApiClient(
+                new HttpClient(handler.Object),
+                Mock.Of<ILogger<MediathekViewApiClient>>(),
+                new TestOptionsMonitor(new MediathekViewApiClientOptions()));
+
+            // Act
+            var result = await client.SearchAsync(new ApiQueryDto(), CancellationToken.None);
+
+            // Assert
+            Assert.Equal(["live", "film"], result.Results.Select(r => r.Id));
+            Assert.Equal(TimeSpan.FromSeconds(expectedSeconds), result.Results[0].Duration);
+            Assert.Equal(TimeSpan.FromSeconds(1800), result.Results[1].Duration);
+        }
+
         private sealed class TestOptionsMonitor : IOptionsMonitor<MediathekViewApiClientOptions>
         {
             private readonly MediathekViewApiClientOptions _options;
