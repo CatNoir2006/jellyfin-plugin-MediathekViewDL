@@ -81,6 +81,24 @@ public class SeriesNameAsTitleTests
     }
 
     [Fact]
+    public async Task GetJobsForSubscriptionAsync_ShouldNotSaveProgrammesOfTheSameDayToOneFile()
+    {
+        // Arrange
+        string[] programmes = ["MDR um 2", "MDR SACHSENSPIEGEL", "Riverboat"];
+        var paths = new List<string>();
+
+        // Act
+        foreach (var name in programmes)
+        {
+            SetItem($"{name} vom 11. Dezember", string.Empty);
+            paths.Add(await GetPathAsync(new Subscription { Name = name }));
+        }
+
+        // Assert
+        Assert.Equal(programmes.Select(name => $"/movies/{name} vom 11. Dezember/{name} vom 11. Dezember.mkv"), paths);
+    }
+
+    [Fact]
     public async Task GetJobsForSubscriptionAsync_ShouldPutTheDateBehindTheTitle_WhenTheTitleIsTheSeriesName()
     {
         // Arrange
