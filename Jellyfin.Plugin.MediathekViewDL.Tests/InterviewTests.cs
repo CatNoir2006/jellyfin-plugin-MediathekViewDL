@@ -85,6 +85,32 @@ public class InterviewTests
         }
     }
 
+    [Theory]
+    [InlineData("Das Interview (S01/E05)", true)]
+    [InlineData("Interview zu Folge 448 \"Ungeduld\" mit Dieter Bellmann", false)]
+    [InlineData("Extra zur Folge 498: Interview mit Beatrice Richter", false)]
+    [InlineData("11. Etappe - Sieger Jonas Abrahamsen im Interview", false)]
+    [InlineData("Interview mit Fred Zinnemann (1961)", false)]
+    [InlineData("Die 4x100-m-Staffel im Interview", false)]
+    [InlineData("Die deutsche 4x100 Meter Staffel der Frauen im Interview", false)]
+    public async Task GetJobsForSubscriptionAsync_ShouldOnlyKeepInterviewsWithSeasonAndEpisode_WhenInterviewsAreNotSaved(string title, bool expectedJob)
+    {
+        // Arrange
+        SetItem(title);
+        var subscription = new Subscription
+        {
+            Name = "Kulturzeit",
+            Download = new DownloadSettings { DownloadPath = "/abo" },
+            Series = new SeriesSettings { TreatNonEpisodesAsExtras = true, SaveInterviews = false },
+        };
+
+        // Act
+        var jobs = await _processor.GetJobsForSubscriptionAsync(subscription, false, CancellationToken.None);
+
+        // Assert
+        Assert.Equal(expectedJob ? 1 : 0, jobs.Count);
+    }
+
     [Fact]
     public async Task GetJobsForSubscriptionAsync_ShouldStillTakeOtherVideosForEpisodes_WithDateInTheTitle()
     {

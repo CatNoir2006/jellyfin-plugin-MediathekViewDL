@@ -507,8 +507,9 @@ public class SubscriptionProcessor : ISubscriptionProcessor
                 return false;
             }
 
-            // "Das Interview (S01/E05)" is an episode by that name.
-            if (tempVideoInfo is { IsInterview: true, IsShow: false } && !subscription.Series.SaveInterviews)
+            // "Das Interview (S01/E05)" is an episode by that name. Any other number belongs to something
+            // else: "Interview zu Folge 448", "Interview mit Fred Zinnemann (1961)".
+            if (tempVideoInfo is { IsInterview: true, HasSeasonEpisodeNumbering: false } && !subscription.Series.SaveInterviews)
             {
                 _logger.LogDebug("Skipping item '{Title}' because it is an interview and SaveInterviews is disabled.", item.Title);
                 return false;
