@@ -87,6 +87,24 @@ public class VideoParserTests
     }
 
     [Theory]
+    [InlineData("Das Finale der 4x100-Meter-Staffel der Frauen")]
+    [InlineData("Wechselfehler: 4x100-m-Staffel scheitert im Vorlauf")]
+    [InlineData("Der Vorlauf der deutschen 4x100 Meter Staffel der Frauen")]
+    [InlineData("4 x 400 m der Männer")]
+    [InlineData("4x100m")]
+    public void ParseVideoInfo_ShouldNotTakeARelayRaceForSeasonAndEpisode(string title)
+    {
+        // Act
+        var result = _videoParser.ParseVideoInfo("Leichtathletik", title);
+
+        // Assert
+        Assert.NotNull(result);
+        Assert.Null(result.SeasonNumber);
+        Assert.Null(result.EpisodeNumber);
+        Assert.Equal(title, result.Title);
+    }
+
+    [Theory]
     [InlineData("Am Limit (S02/E03)", "Am Limit", 2, 3, null)]
     [InlineData("Am Limit (S02/E03) (Englisch)", "Am Limit", 2, 3, null)]
     [InlineData("Folge 168: Lehrer sind auch nur Menschen (S11/E04)", "Lehrer sind auch nur Menschen", 11, 4, null)]

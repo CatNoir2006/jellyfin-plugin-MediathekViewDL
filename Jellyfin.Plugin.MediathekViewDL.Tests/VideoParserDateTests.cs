@@ -40,4 +40,18 @@ public class VideoParserDateTests
         Assert.True(result.IsShow, "Should be identified as a show due to date in title.");
         Assert.Contains("06.01.2026", result.Title); // Date should be preserved
     }
+
+    [Theory]
+    [InlineData("Interview mit Michael Kessler vom 06.01.2026", false)]
+    [InlineData("Interview mit Michael Kessler vom 06.01.2026 (S02/E05)", true)]
+    public void ParseVideoInfo_ShouldNotTakeAnInterviewForAnEpisode_WhenItOnlyNamesADate(string title, bool expectedShow)
+    {
+        // Act
+        var result = _videoParser.ParseVideoInfo("Serie", title);
+
+        // Assert
+        Assert.NotNull(result);
+        Assert.True(result.IsInterview);
+        Assert.Equal(expectedShow, result.IsShow);
+    }
 }

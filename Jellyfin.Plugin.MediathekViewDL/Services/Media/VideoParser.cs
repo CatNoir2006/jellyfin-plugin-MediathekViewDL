@@ -62,8 +62,8 @@ public partial class VideoParser : IVideoParser
         // Compile regex patterns for Normal Numbering (SXXEXX, SXX/EXX, Staffel X Episode Y, XxY, (SXX/EXX), (Staffel X, Folge Y))
         _seasonEpisodePatterns = BuildPatterns([
             @"(Staffel|Season|S)[\s/,_]?(?<season>\d+)[\s/,_]{0,3}(Episode|Folge|E)[\s/,_]?(?<episode>\d+)",
-            // X-Notation: 1x01, 1X01
-            @"(?<season>\d+)\s*[xX]\s*(?<episode>\d+)",
+            // X-Notation: 1x01, 1X01, but not the relay race "4x100 m". Without the "\d" it would be read as "4x10".
+            @"(?<season>\d+)\s*[xX]\s*(?<episode>\d+)(?!\d|[\s-]*m(?:eter)?\b)",
         ]);
 
         // Compile regex patterns for the part of an episode, only used next to season and episode
@@ -163,7 +163,8 @@ public partial class VideoParser : IVideoParser
             });
         }
 
-        if (!ctx.Result.IsShow)
+        // "tagesschau 20:00 Uhr, 06.01.2026" is an episode, an interview from that day is an extra.
+        if (!ctx.Result.IsShow && !ctx.Result.IsInterview)
         {
             CheckFlag(ctx, _dateRegex, v => v.IsShow = true, false);
         }
