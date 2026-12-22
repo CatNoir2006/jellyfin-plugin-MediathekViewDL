@@ -101,6 +101,13 @@ public class VideoParserTests
     [InlineData("Rückblick Folge 9 - Es ist wie es ist")]
     [InlineData("Vorschau Folge 1746 \"Zum letzten Mal\"")]
     [InlineData("Vorschau: Folge 1")]
+    [InlineData("Behind the Scenes zu Folge 446 \"Vorurteil\" (2)")]
+    [InlineData("Outtakes | Folge 1: Schweres Erbe")]
+    [InlineData("Outtakes: Folge 1")]
+    [InlineData("Outtakes Folge 1")]
+    [InlineData("Schloss Einstein: Outtakes (1)")]
+    [InlineData("Outtakes: Wenn's mal schief geht - Pannen beim Dreh (2020)")]
+    [InlineData("18. \"Sturm der Liebe\"-Geburtstag: Best-of Outtakes – Teil 1")]
     public void ParseVideoInfo_ShouldNotTakeTheNumberOfAnotherEpisode(string title)
     {
         // Act
@@ -119,6 +126,9 @@ public class VideoParserTests
     [InlineData("Folge 12: Neues aus Folge 11", 12, null)]
     [InlineData("Neues aus Folge 11 - Folge 12", 12, null)]
     [InlineData("Making of - Folge 1 - Once in a Lifetime", 1, null)] // the dash sets the number apart
+    [InlineData("Outtakes - Folge 1", 1, null)]
+    [InlineData("Folge 1: Outtakes", 1, null)]
+    [InlineData("Outtakes der ersten Staffel (Staffel 1, Folge 11)", null, 11)]
     [InlineData("\"Making-of\" - Folge 12", 12, null)]
     [InlineData("Making of \"Lindenstraße\" Folge 1700", 1700, null)]
     [InlineData("Making Of: All Female Cypher (Staffel 1, Folge 7)", null, 7)]
@@ -132,6 +142,16 @@ public class VideoParserTests
         // Assert
         Assert.NotNull(result);
         Assert.Equal((expectedAbsolute, expectedEpisode, true), (result.AbsoluteEpisodeNumber, result.EpisodeNumber, result.IsShow));
+    }
+
+    [Fact]
+    public void ParseVideoInfo_ShouldNotCutTheNumberOffTheRestOfAWord()
+    {
+        // Act
+        var result = _videoParser.ParseVideoInfo("Serie", "Folge 12a: Der Anhang");
+
+        // Assert
+        Assert.Null(result?.AbsoluteEpisodeNumber);
     }
 
     [Fact]

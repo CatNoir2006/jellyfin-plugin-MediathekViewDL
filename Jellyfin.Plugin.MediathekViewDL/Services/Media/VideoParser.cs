@@ -31,6 +31,7 @@ public partial class VideoParser : IVideoParser
     private readonly List<Regex> _namedEpisodePatterns;
     private readonly List<Regex> _seasonOnlyPatterns;
     private readonly Regex _dateRegex;
+    private readonly Regex _aboutAnotherEpisodeRegex;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="VideoParser"/> class.
@@ -75,10 +76,16 @@ public partial class VideoParser : IVideoParser
             @"\bpart(?<part>[1-9])\b",
         ]);
 
-        // "Folge 123", but not "Interview zu Folge 123" or "Rückblick: Folge 123": that is another episode.
-        // "Making of - Folge 1" is one of its own. File names have "Rückblick_ Folge 123".
-        const string AboutAnotherEpisode = @"(?<!\b(?:zu|zur|aus)\s+)(?<!\b(?:Making[- ]of|Rückblick|Vorschau)[:_]?\s+)";
-        const string NamedEpisode = AboutAnotherEpisode + @"(?:Folge\s*(?<absolute>\d+)\b)";
+        // What stands in front of the number of another episode: "Interview zu Folge 123", "Rückblick: Folge 123",
+        // "Outtakes | Folge 123". File names have "Rückblick_ Folge 123" and "Outtakes _ Folge 123".
+        // "Making of - Folge 1" is an episode of its own.
+        const string AboutAnotherEpisode = @"\b(?:zu|zur|aus|(?:Making[- ]of|Rückblick|Vorschau)[:_]?|Outtakes\s*[|:_]?)\s+";
+
+        // Outtakes can have a number, "Outtakes (1)", but are never the first episode.
+        _aboutAnotherEpisodeRegex = BuildPattern(AboutAnotherEpisode + @"Folge\s*\d|\bOuttakes\b");
+
+        // "Folge 123", also as "Folge 123_ Titel" in a file name, where "_" replaces the colon
+        const string NamedEpisode = "(?<!" + AboutAnotherEpisode + @")(?:Folge\s*(?<absolute>\d+)(?![\p{L}\d]))";
         _namedEpisodePatterns = BuildPatterns([NamedEpisode]);
 
         // Compile regex patterns for Absolute Numbering (Folge ZZZ, (ZZZ), ZZZ.)
@@ -146,9 +153,10 @@ public partial class VideoParser : IVideoParser
                 info.PartNumber = int.Parse(collection["part"].Value, CultureInfo.InvariantCulture));
         }
 
-        // Any other number in an interview is about something else: "Interview mit Fred Zinnemann (1961)",
-        // "11. Etappe - Sieger Jonas Abrahamsen im Interview".
-        TryExtractPattern(ctx, ctx.Result.IsInterview ? _namedEpisodePatterns : _absoluteNumberingPatterns, (collection, info) =>
+        // Any other number in an interview or in a video about an episode means something else:
+        // "Interview mit Fred Zinnemann (1961)", "Behind the Scenes zu Folge 446 (2)".
+        var isAboutSomething = ctx.Result.IsInterview || _aboutAnotherEpisodeRegex.IsMatch(ctx.CurrentTitle);
+        TryExtractPattern(ctx, isAboutSomething ? _namedEpisodePatterns : _absoluteNumberingPatterns, (collection, info) =>
         {
             if (int.TryParse(collection["absolute"].Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int absolute))
             {
