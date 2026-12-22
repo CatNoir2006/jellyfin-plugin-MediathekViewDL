@@ -19,10 +19,15 @@ public class LanguageDetectionService : ILanguageDetectionService
     {
         // Not "Originalfassung" alone: "An American in Paris (Originalfassung)" is about the piece of music.
         "OV", "OmU", "OmeU", "Originalversion", "Originalversion mit Untertitel",
-        "Originalfassung mit Untertiteln", "Original mit Untertitel", "Original mit Untertiteln"
+        "Originalfassung mit Untertiteln", "Originalfassung mit deutschen Untertiteln", "Original mit Untertitel", "Original mit Untertiteln"
     };
 
     private readonly Regex _parenthesesRegex;
+
+    // "englische Originalfassung mit deutschen Untertiteln": names the language, but as an adjective
+    private readonly Regex _originalInLanguageRegex = new(
+        @"^(?<language>\p{L}+?)(?:e|es|er|en)\s+(?:Originalfassung|Originalversion|Original|OV)(?:\s+mit\s+(?:deutschen\s+)?Untertiteln?)?$",
+        RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
     // "OmU, 3/5": the language shares its parentheses with the episode counter
     private readonly Regex _languageWithCounterRegex = new(@"^(?<language>[^,]+),\s*(?<counter>\d{1,3}\s*/\s*\d{1,3})$", RegexOptions.Compiled);
@@ -103,6 +108,13 @@ public class LanguageDetectionService : ILanguageDetectionService
             {
                 content = withCounter.Groups["language"].Value.Trim();
                 remaining = $"({withCounter.Groups["counter"].Value})";
+            }
+
+            // "restaurierte Originalfassung" leaves "restauriert", which is no language and ignored below.
+            var inLanguage = _originalInLanguageRegex.Match(content);
+            if (inLanguage.Success)
+            {
+                content = inLanguage.Groups["language"].Value;
             }
 
             if (_ovIdentifiers.Contains(content))
