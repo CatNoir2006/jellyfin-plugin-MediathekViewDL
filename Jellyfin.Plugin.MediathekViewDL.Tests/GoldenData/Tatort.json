@@ -1,0 +1,184 @@
+{
+  "Description": "Films in all accessible versions, trailers and special characters.",
+  "Subscriptions": [
+    {
+      "Label": "Defaults",
+      "Subscription": {
+        "Name": "Tatort"
+      }
+    },
+    {
+      "Label": "All versions, own subfolder, NFO",
+      "Subscription": {
+        "Name": "Tatort",
+        "Accessibility": {
+          "AllowAudioDescription": true,
+          "AllowSignLanguage": true,
+          "AllowClearLanguage": true
+        },
+        "Download": {
+          "AlwaysCreateSubfolder": true
+        },
+        "Metadata": {
+          "CreateNfo": true
+        }
+      }
+    },
+    {
+      "Label": "Extras without trailers",
+      "Subscription": {
+        "Name": "Tatort",
+        "Series": {
+          "TreatNonEpisodesAsExtras": true,
+          "SaveTrailers": false
+        }
+      }
+    },
+    {
+      "Label": "Own download path",
+      "Subscription": {
+        "Name": "Tatort",
+        "Download": {
+          "DownloadPath": "/medien/krimis"
+        }
+      }
+    }
+  ],
+  "Entries": [
+    {
+      "channel": "ARD",
+      "topic": "Tatort",
+      "title": "Stille Nacht",
+      "description": "Spielfilm Deutschland 2024 Weihnachten in Bremen: Die Ermittlerinnen Liv Moor...",
+      "timestamp": 1797799500,
+      "duration": 5323,
+      "size": 1064304640,
+      "url_website": "https://www.ardmediathek.de/video/Y3JpZDovL2FyZC5kZS9wbGFuQVJEXzY2OWE4YjA5LWJhOTYtNGM2Ni05MThmLTVhZDA2YzQxMjVjNl9nYW56ZVNlbmR1bmc",
+      "url_subtitle": "https://api.ardmediathek.de/player-service/subtitle/ebutt/urn:ard:subtitle:5fabfb5794141fc5",
+      "url_video": "https://ctv-videos.daserste.de/int/2026/12/20/DEGSM334958/DEGSM334958_3938152_sendeton_1280x720-50p-3200kbit.mp4",
+      "url_video_low": "https://ctv-videos.daserste.de/int/2026/12/20/DEGSM334958/DEGSM334958_3938152_sendeton_640x360-50p-1200kbit.mp4",
+      "url_video_hd": "https://ctv-videos.daserste.de/int/2026/12/20/DEGSM334958/DEGSM334958_3938152_sendeton_1920x1080-50p-5000kbit.mp4",
+      "id": "fEm509prAu4zQY/yGwFzzuBqfnsB1+m/wD4Nhs0n87o="
+    },
+    {
+      "channel": "ARD",
+      "topic": "Tatort",
+      "title": "Stille Nacht (Audiodeskription)",
+      "description": "Spielfilm Deutschland 2024 Weihnachten in Bremen: Die Ermittlerinnen Liv Moor...",
+      "timestamp": 1797799500,
+      "duration": 5323,
+      "size": 1064304640,
+      "url_website": "https://www.ardmediathek.de/video/Y3JpZDovL2FyZC5kZS9wbGFuQVJEXzY2OWE4YjA5LWJhOTYtNGM2Ni05MThmLTVhZDA2YzQxMjVjNl9nYW56ZVNlbmR1bmc",
+      "url_subtitle": "https://api.ardmediathek.de/player-service/subtitle/ebutt/urn:ard:subtitle:5fabfb5794141fc5",
+      "url_video": "https://ctv-videos.daserste.de/int/2026/12/20/DEGSM334958/DEGSM334958_3938152_audiodeskription_1280x720-50p-3200kbit.mp4",
+      "url_video_low": "https://ctv-videos.daserste.de/int/2026/12/20/DEGSM334958/DEGSM334958_3938152_audiodeskription_640x360-50p-1200kbit.mp4",
+      "url_video_hd": "https://ctv-videos.daserste.de/int/2026/12/20/DEGSM334958/DEGSM334958_3938152_audiodeskription_1920x1080-50p-5000kbit.mp4",
+      "id": "dWgSm70yAfmpKbOo0GyOjHhTwK83w5pIWaEyoYhW7jU="
+    },
+    {
+      "channel": "ARD",
+      "topic": "Tatort",
+      "title": "Stille Nacht (Gebärdensprache)",
+      "description": "Spielfilm Deutschland 2024 Weihnachten in Bremen: Die Ermittlerinnen Liv Moor...",
+      "timestamp": 1797799500,
+      "duration": 5323,
+      "size": 1196425216,
+      "url_website": "https://www.ardmediathek.de/video/Y3JpZDovL2FyZC5kZS9wbGFuQVJEXzY2OWE4YjA5LWJhOTYtNGM2Ni05MThmLTVhZDA2YzQxMjVjNl9nYW56ZVNlbmR1bmc",
+      "url_subtitle": "https://api.ardmediathek.de/player-service/subtitle/ebutt/urn:ard:subtitle:5fabfb5794141fc5",
+      "url_video": "https://ctv-videos.daserste.de/int/2026/12/20/DEGGS334958/DEGGS334958_3961035_sendeton_1280x720-50p-3200kbit.mp4",
+      "url_video_low": "https://ctv-videos.daserste.de/int/2026/12/20/DEGGS334958/DEGGS334958_3961035_sendeton_640x360-50p-1200kbit.mp4",
+      "url_video_hd": "https://ctv-videos.daserste.de/int/2026/12/20/DEGGS334958/DEGGS334958_3961035_sendeton_1920x1080-50p-5000kbit.mp4",
+      "id": "NeQ/tJiPHo/Yn0Is73pV5xuXZ20PI1o+r6A12H47FHk="
+    },
+    {
+      "channel": "ARD",
+      "topic": "Tatort",
+      "title": "Siebte Etage (2024) (klare Sprache)",
+      "description": "Fernsehfilm Deutschland 2024 +++ Haustechniker Malik Zeman wurde aus dem sieb...",
+      "timestamp": 1782503100,
+      "duration": 5319,
+      "size": 1152385024,
+      "url_website": "https://www.ardmediathek.de/video/Y3JpZDovL3dkci5kZS9CZWl0cmFnLXNvcGhvcmEtZmY3ZDMzMTgtNjMwYy00ZGQ5LTgwZTgtZWU0Y2RhZGJhOWVm",
+      "url_subtitle": "https://api.ardmediathek.de/player-service/subtitle/ebutt/urn:ard:subtitle:c2869878a366392c",
+      "url_video": "https://wdrmedien-a.akamaihd.net/medp/ondemand/weltweit/fsk12/320/3209825/3209825_60021445.mp4",
+      "url_video_low": "https://wdrmedien-a.akamaihd.net/medp/ondemand/weltweit/fsk12/320/3209825/3209825_60021443.mp4",
+      "url_video_hd": "https://wdrmedien-a.akamaihd.net/medp/ondemand/weltweit/fsk12/320/3209825/3209825_60021441.mp4",
+      "id": "3uUneUhTxq6UZoZxh9wkIidgHFV98x4w/om8Y1m2RUk="
+    },
+    {
+      "channel": "ARD",
+      "topic": "Tatort",
+      "title": "Tatort: Die ewige Welle",
+      "description": "Mikesch wird das Opfer einer Messerattacke. Er überlebt schwer verletzt. Mike...",
+      "timestamp": 1687982400,
+      "duration": 5339,
+      "size": 883949568,
+      "url_website": "https://www.ardmediathek.de/video/Y3JpZDovL3N3ci5kZS9hZXgvbzE4NzUzNjA",
+      "url_subtitle": "https://api.ardmediathek.de/player-service/subtitle/ebutt/urn:ard:subtitle:744081ab29954905",
+      "url_video": "https://pdodswr-a.akamaihd.net/swrfernsehen/tatort/1875360.l.mp4",
+      "url_video_low": "https://pdodswr-a.akamaihd.net/swrfernsehen/tatort/1875360.ml.mp4",
+      "url_video_hd": "https://pdodswr-a.akamaihd.net/swrfernsehen/tatort/1875360.xxl.mp4",
+      "id": "61ZMoQQoLmdLWlZ7m/hzjA3JtAfcgjGYAYDAQokD/xc="
+    },
+    {
+      "channel": "ARD",
+      "topic": "Tatort",
+      "title": "Tatort: Die ewige Welle - Audiodeskription",
+      "description": "Mikesch wird das Opfer einer Messerattacke. Er überlebt schwer verletzt. Mike...",
+      "timestamp": 1687982400,
+      "duration": 5339,
+      "size": 904921088,
+      "url_website": "https://www.ardmediathek.de/video/Y3JpZDovL3N3ci5kZS9hZXgvbzE4NzUzNjE",
+      "url_subtitle": "https://api.ardmediathek.de/player-service/subtitle/ebutt/urn:ard:subtitle:c8cbeefc602eb327",
+      "url_video": "https://pdodswr-a.akamaihd.net/swrfernsehen/tatort/1875360.audio_description.l.mp4",
+      "url_video_low": "https://pdodswr-a.akamaihd.net/swrfernsehen/tatort/1875360.audio_description.ml.mp4",
+      "url_video_hd": "https://pdodswr-a.akamaihd.net/swrfernsehen/tatort/1875360.audio_description.xxl.mp4",
+      "id": "wb4sCED0dbEU3BjBi8ALZ7VxnLcJX+/vXwwilmjMipQ="
+    },
+    {
+      "channel": "BR",
+      "topic": "Tatort",
+      "title": "Tatort: Die ewige Welle (Hörfassung)",
+      "description": "Mikesch hat einen gänzlich anderen Weg eingeschlagen als sein ehemals bester...",
+      "timestamp": 1784657700,
+      "duration": 5339,
+      "size": 2405433344,
+      "url_website": "https://www.ardmediathek.de/video/Y3JpZDovL2JyLmRlL2Jyb2FkY2FzdC9GMjAxOVdPMDEwMDIyQTAvc2VjdGlvbi84ZDE4YWE4Yi1hYjcyLTRhN2QtOWNkNi1hNDlkZTVhZmQxOWI",
+      "url_subtitle": "",
+      "url_video": "https://cdn-storage.br.de/8d/18/8d18aa8b-ab72-4a7d-9cd6-a49de5afd19b/8d18aa8b-ab72-4a7d-9cd6-a49de5afd19b_X.mp4",
+      "url_video_low": "https://cdn-storage.br.de/8d/18/8d18aa8b-ab72-4a7d-9cd6-a49de5afd19b/8d18aa8b-ab72-4a7d-9cd6-a49de5afd19b_E.mp4",
+      "url_video_hd": "https://cdn-storage.br.de/8d/18/8d18aa8b-ab72-4a7d-9cd6-a49de5afd19b/8d18aa8b-ab72-4a7d-9cd6-a49de5afd19b_HD.mp4",
+      "id": "oX8Q+eEQHam3IolHxhuspP+LJQBPhgkoylko8BZ4bLI="
+    },
+    {
+      "channel": "ARD",
+      "topic": "Tatort",
+      "title": "Trailer: Tatort – Heilung",
+      "description": "Hängen die Morde an einer Kinderärztin und einer Medizinstudentin miteinander...",
+      "timestamp": 1796961607,
+      "duration": 29,
+      "size": 6291456,
+      "url_website": "https://www.ardmediathek.de/video/Y3JpZDovL2FyZC5kZS92aWRlby0xODI5OQ",
+      "url_subtitle": "",
+      "url_video": "https://ctv-videos.daserste.de/int/2026/12/10/18299/18299_34464_sendeton_1280x720-50p-3200kbit.mp4",
+      "url_video_low": "https://ctv-videos.daserste.de/int/2026/12/10/18299/18299_34464_sendeton_640x360-50p-1200kbit.mp4",
+      "url_video_hd": "https://ctv-videos.daserste.de/int/2026/12/10/18299/18299_34464_sendeton_1920x1080-50p-5000kbit.mp4",
+      "id": "zEXvkc29Tpzn/te9Gw/owbYO9VPTMroSQqbu2bpMY98="
+    },
+    {
+      "channel": "ARD",
+      "topic": "Tatort",
+      "title": "Szene aus \"Tatort: Im Schmerz geboren\"",
+      "description": "Im \"Tatort: Im Schmerz geboren\" (Erstausstrahlung am 12. Oktober 2014 im Erst...",
+      "timestamp": 1797586027,
+      "duration": 22,
+      "size": 4194304,
+      "url_website": "https://www.ardmediathek.de/video/Y3JpZDovL2FyZC5kZS92aWRlby0xMDQ2NA",
+      "url_subtitle": "",
+      "url_video": "https://ctv-videos.daserste.de/int/2026/12/18/10464/10464_35447_sendeton_1280x720-50p-3200kbit.mp4",
+      "url_video_low": "https://ctv-videos.daserste.de/int/2026/12/18/10464/10464_35447_sendeton_640x360-50p-1200kbit.mp4",
+      "url_video_hd": "https://ctv-videos.daserste.de/int/2026/12/18/10464/10464_35447_sendeton_1920x1080-50p-5000kbit.mp4",
+      "id": "KQBvZt7YQiNio1FiiGt+Rh0WmS5Yk6V7afJaPSyuCz4="
+    }
+  ]
+}

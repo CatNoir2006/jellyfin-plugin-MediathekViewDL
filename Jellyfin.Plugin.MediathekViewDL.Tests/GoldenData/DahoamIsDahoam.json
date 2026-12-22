@@ -1,0 +1,52 @@
+{
+  "Description": "Absolute number and broadcast date in the title.",
+  "Subscriptions": [
+    {
+      "Label": "Defaults",
+      "Subscription": {
+        "Name": "Dahoam is Dahoam"
+      }
+    },
+    {
+      "Label": "Date appended",
+      "Subscription": {
+        "Name": "Dahoam is Dahoam",
+        "Metadata": {
+          "AppendDateToTitle": true
+        }
+      }
+    }
+  ],
+  "Entries": [
+    {
+      "channel": "BR",
+      "topic": "Dahoam is Dahoam",
+      "title": "Die (wirklich) große Liebe · 15.12.15 | Folge 1631",
+      "description": "Hubert will Brettschneider bei seinen Eheproblemen helfen, bekommt aber nicht...",
+      "timestamp": 1799743500,
+      "duration": 1743,
+      "size": 791674880,
+      "url_website": "https://www.ardmediathek.de/video/Y3JpZDovL2JyLmRlL2Jyb2FkY2FzdC9GMjAyMVdPMDAxNTI1QTA",
+      "url_subtitle": "https://api.ardmediathek.de/player-service/subtitle/ebutt/urn:ard:subtitle:637e457a06b71c12",
+      "url_video": "https://cdn-storage.br.de/MUJIuUOVBwQIbtC2uKJDM6OhuLnC_2rH5K1S/_-TS/_28G52rH9U1S/e3f9e996-8346-4ff3-875d-8ab116cce9dc_X.mp4",
+      "url_video_low": "https://cdn-storage.br.de/MUJIuUOVBwQIbtC2uKJDM6OhuLnC_2rH5K1S/_-TS/_28G52rH9U1S/e3f9e996-8346-4ff3-875d-8ab116cce9dc_E.mp4",
+      "url_video_hd": "https://cdn-storage.br.de/MUJIuUOVBwQIbtC2uKJDM6OhuLnC_2rH5K1S/_-TS/_28G52rH9U1S/e3f9e996-8346-4ff3-875d-8ab116cce9dc_HD.mp4",
+      "id": "15bS5TE1XJ1UYQ77ThzO1mfzO+K7XX3zRNOQXFP85Ok="
+    },
+    {
+      "channel": "BR",
+      "topic": "Dahoam is Dahoam",
+      "title": "Dinner für Zwoa? · 29.12.15 | Folge 1638",
+      "description": "Vronis und Bambergers erstes Silvester zu zweit soll etwas Besonderes werden.",
+      "timestamp": 1799918100,
+      "duration": 1737,
+      "size": 789577728,
+      "url_website": "https://www.ardmediathek.de/video/Y3JpZDovL2JyLmRlL2Jyb2FkY2FzdC9GMjAyMVdPMDAxNTMxQTA",
+      "url_subtitle": "https://api.ardmediathek.de/player-service/subtitle/ebutt/urn:ard:subtitle:df9fe6749176981a",
+      "url_video": "https://cdn-storage.br.de/MUJIuUOVBwQIbtC2uKJDM6OhuLnC_2rH5K1S/_-TS/_28G52rG_H1S/99a6f34d-0f69-4102-9304-a9226ebf202a_X.mp4",
+      "url_video_low": "https://cdn-storage.br.de/MUJIuUOVBwQIbtC2uKJDM6OhuLnC_2rH5K1S/_-TS/_28G52rG_H1S/99a6f34d-0f69-4102-9304-a9226ebf202a_E.mp4",
+      "url_video_hd": "https://cdn-storage.br.de/MUJIuUOVBwQIbtC2uKJDM6OhuLnC_2rH5K1S/_-TS/_28G52rG_H1S/99a6f34d-0f69-4102-9304-a9226ebf202a_HD.mp4",
+      "id": "oU41ZNpaSeLQd79hNB6y0BYuNjq7OtWNyMIdaJE+h/o="
+    }
+  ]
+}

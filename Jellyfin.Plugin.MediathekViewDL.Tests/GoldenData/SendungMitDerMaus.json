@@ -1,0 +1,139 @@
+{
+  "Description": "The date is the only thing that tells the episodes apart.",
+  "Subscriptions": [
+    {
+      "Label": "Defaults",
+      "Subscription": {
+        "Name": "Die Sendung mit der Maus"
+      }
+    },
+    {
+      "Label": "Date appended, NFO",
+      "Subscription": {
+        "Name": "Die Sendung mit der Maus",
+        "Metadata": {
+          "AppendDateToTitle": true,
+          "CreateNfo": true
+        }
+      }
+    },
+    {
+      "Label": "Sundays only",
+      "Subscription": {
+        "Name": "Die Sendung mit der Maus",
+        "Search": {
+          "BroadcastWeekdays": [
+            "Sunday"
+          ]
+        }
+      }
+    }
+  ],
+  "Entries": [
+    {
+      "channel": "KiKA",
+      "topic": "Die Sendung mit der Maus",
+      "title": "Die Sendung vom 06.12.2026",
+      "description": "Lach- und Sachgeschichten, heute mit Siham und einer Schneemobil-Fahrt, dem H...",
+      "timestamp": 1796553000,
+      "duration": 1749,
+      "size": 304087040,
+      "url_website": "https://www.kika.de/die-sendung-mit-der-maus/videos/die-sendung-mit-der-maus-vom-zwoelfzweitausendsechsundzwanzig-118",
+      "url_subtitle": "https://www.kika.de/ackley/v1/videos/die-sendung-mit-der-maus-vom-zwoelfzweitausendsechsundzwanzig-118/subtitle",
+      "url_video": "https://wdr-progressive.ard-mcdn.de/media/p/public/deChAt/2026/12/02/935ec89a-3cb7-480a-93f5-f08beb0905c8/935ec89a-3cb7-480a-93f5-f08beb0905c8_AVC-540.mp4",
+      "url_video_low": "https://wdr-progressive.ard-mcdn.de/media/p/public/deChAt/2026/12/02/935ec89a-3cb7-480a-93f5-f08beb0905c8/935ec89a-3cb7-480a-93f5-f08beb0905c8_AVC-360.mp4",
+      "url_video_hd": "https://wdr-progressive.ard-mcdn.de/media/p/public/deChAt/2026/12/02/935ec89a-3cb7-480a-93f5-f08beb0905c8/935ec89a-3cb7-480a-93f5-f08beb0905c8_AVC-1080.mp4",
+      "id": "8YxvS62kK/g3OIqwU+2mLzuRC0eIAqHkF3tquDdNcPs="
+    },
+    {
+      "channel": "WDR",
+      "topic": "Die Sendung mit der Maus",
+      "title": "Die Sendung mit der Maus vom 06.12.2026",
+      "description": "In dieser Folge gibt es Lach- und Sachgeschichten mit Siham und einer Schneem...",
+      "timestamp": 1796545800,
+      "duration": 1749,
+      "size": 522190848,
+      "url_website": "https://www.ardmediathek.de/video/Y3JpZDovL3dkci5kZS9CZWl0cmFnLXNvcGhvcmEtMGNhMzk0ZmYtYzAwNS00NDdiLWJmNTgtNWNmZjc3ZDEwYTJm",
+      "url_subtitle": "https://api.ardmediathek.de/player-service/subtitle/ebutt/urn:ard:subtitle:d2828936c428b10b",
+      "url_video": "https://wdr-progressive.ard-mcdn.de/media/p/public/deChAt/2026/12/02/935ec89a-3cb7-480a-93f5-f08beb0905c8/935ec89a-3cb7-480a-93f5-f08beb0905c8_AVC-720.mp4",
+      "url_video_low": "https://wdr-progressive.ard-mcdn.de/media/p/public/deChAt/2026/12/02/935ec89a-3cb7-480a-93f5-f08beb0905c8/935ec89a-3cb7-480a-93f5-f08beb0905c8_AVC-360.mp4",
+      "url_video_hd": "https://wdr-progressive.ard-mcdn.de/media/p/public/deChAt/2026/12/02/935ec89a-3cb7-480a-93f5-f08beb0905c8/935ec89a-3cb7-480a-93f5-f08beb0905c8_AVC-1080.mp4",
+      "id": "AIhI1cOcJfi+8sJr5KKBMARKnWjEKJzPHrNMyI4KbTs="
+    },
+    {
+      "channel": "WDR",
+      "topic": "Die Sendung mit der Maus",
+      "title": "Die Sendung mit der Maus vom 06.12.2026 (Audiodeskription)",
+      "description": "In dieser Folge gibt es Lach- und Sachgeschichten mit Siham und einer Schneem...",
+      "timestamp": 1796545800,
+      "duration": 1749,
+      "size": 521142272,
+      "url_website": "https://www.ardmediathek.de/video/Y3JpZDovL3dkci5kZS9CZWl0cmFnLXNvcGhvcmEtMGNhMzk0ZmYtYzAwNS00NDdiLWJmNTgtNWNmZjc3ZDEwYTJm",
+      "url_subtitle": "https://api.ardmediathek.de/player-service/subtitle/ebutt/urn:ard:subtitle:d2828936c428b10b",
+      "url_video": "https://wdr-progressive.ard-mcdn.de/media/p/public/deChAt/2026/12/02/ad256e2d-4a51-4e66-93b1-6cb3b15e653e/ad256e2d-4a51-4e66-93b1-6cb3b15e653e_AVC-720.mp4",
+      "url_video_low": "https://wdr-progressive.ard-mcdn.de/media/p/public/deChAt/2026/12/02/ad256e2d-4a51-4e66-93b1-6cb3b15e653e/ad256e2d-4a51-4e66-93b1-6cb3b15e653e_AVC-360.mp4",
+      "url_video_hd": "https://wdr-progressive.ard-mcdn.de/media/p/public/deChAt/2026/12/02/ad256e2d-4a51-4e66-93b1-6cb3b15e653e/ad256e2d-4a51-4e66-93b1-6cb3b15e653e_AVC-1080.mp4",
+      "id": "/vRiC+n+ZUYiFQjuOOnbODub2HpUeSsLrQMEZDmXYbI="
+    },
+    {
+      "channel": "WDR",
+      "topic": "Die Sendung mit der Maus",
+      "title": "Deine Sendung mit der Maus - Türen auf mit der Maus 2026 - Kleine Wunder",
+      "description": "Kleine Wunder entstehen jeden Tag - in Unternehmen, Vereinen, Werkstätten, At...",
+      "timestamp": 1791019800,
+      "duration": 1796,
+      "size": 627048448,
+      "url_website": "https://www.ardmediathek.de/video/Y3JpZDovL3dkci5kZS9CZWl0cmFnLXNvcGhvcmEtYjg1NGYwYzUtMWY3MC00MWE4LTkwMTktZjg5MDdjNDNjZDRm",
+      "url_subtitle": "https://api.ardmediathek.de/player-service/subtitle/ebutt/urn:ard:subtitle:5e1737b16a592f8e",
+      "url_video": "https://wdr-progressive.ard-mcdn.de/media/p/public/weltweit/2026/10/20/fe0e4a0e-01ac-4875-abae-7f58575f95f6/fe0e4a0e-01ac-4875-abae-7f58575f95f6_AVC-720.mp4",
+      "url_video_low": "https://wdr-progressive.ard-mcdn.de/media/p/public/weltweit/2026/10/20/fe0e4a0e-01ac-4875-abae-7f58575f95f6/fe0e4a0e-01ac-4875-abae-7f58575f95f6_AVC-360.mp4",
+      "url_video_hd": "https://wdr-progressive.ard-mcdn.de/media/p/public/weltweit/2026/10/20/fe0e4a0e-01ac-4875-abae-7f58575f95f6/fe0e4a0e-01ac-4875-abae-7f58575f95f6_AVC-1080.mp4",
+      "id": "/It1saSPp4sM2DoY0dYLyAE8w8ySPVcjPyHa9A5X70g="
+    },
+    {
+      "channel": "WDR",
+      "topic": "Die Sendung mit der Maus",
+      "title": "Deine Sendung mit der Maus - Türen auf mit der Maus 2026 - Kleine Wunder (Audiodeskription)",
+      "description": "Kleine Wunder entstehen jeden Tag - in Unternehmen, Vereinen, Werkstätten, At...",
+      "timestamp": 1791019800,
+      "duration": 1796,
+      "size": 627048448,
+      "url_website": "https://www.ardmediathek.de/video/Y3JpZDovL3dkci5kZS9CZWl0cmFnLXNvcGhvcmEtYjg1NGYwYzUtMWY3MC00MWE4LTkwMTktZjg5MDdjNDNjZDRm",
+      "url_subtitle": "https://api.ardmediathek.de/player-service/subtitle/ebutt/urn:ard:subtitle:5e1737b16a592f8e",
+      "url_video": "https://wdr-progressive.ard-mcdn.de/media/p/public/weltweit/2026/10/20/dea8afb0-b8a8-4eb7-9cb7-140ed420bb82/dea8afb0-b8a8-4eb7-9cb7-140ed420bb82_AVC-720.mp4",
+      "url_video_low": "https://wdr-progressive.ard-mcdn.de/media/p/public/weltweit/2026/10/20/dea8afb0-b8a8-4eb7-9cb7-140ed420bb82/dea8afb0-b8a8-4eb7-9cb7-140ed420bb82_AVC-360.mp4",
+      "url_video_hd": "https://wdr-progressive.ard-mcdn.de/media/p/public/weltweit/2026/10/20/dea8afb0-b8a8-4eb7-9cb7-140ed420bb82/dea8afb0-b8a8-4eb7-9cb7-140ed420bb82_AVC-1080.mp4",
+      "id": "0es/q61kFfEjmzXTTGIbCBMWLOVnfaJ1frc0WFKIPy4="
+    },
+    {
+      "channel": "WDR",
+      "topic": "Die Sendung mit der Maus",
+      "title": "Deine Sendung mit der Maus - Türen auf mit der Maus 2026 - Kleine Wunder (Gebärdensprache)",
+      "description": "Kleine Wunder entstehen jeden Tag - in Unternehmen, Vereinen, Werkstätten, At...",
+      "timestamp": 1791019800,
+      "duration": 1796,
+      "size": 567279616,
+      "url_website": "https://www.ardmediathek.de/video/Y3JpZDovL3dkci5kZS9CZWl0cmFnLXNvcGhvcmEtYjg1NGYwYzUtMWY3MC00MWE4LTkwMTktZjg5MDdjNDNjZDRm",
+      "url_subtitle": "https://api.ardmediathek.de/player-service/subtitle/ebutt/urn:ard:subtitle:5e1737b16a592f8e",
+      "url_video": "https://wdr-progressive.ard-mcdn.de/media/p/public/weltweit/2026/10/21/9b060a87-95a9-4bff-894b-371250e44dea/9b060a87-95a9-4bff-894b-371250e44dea_AVC-720.mp4",
+      "url_video_low": "https://wdr-progressive.ard-mcdn.de/media/p/public/weltweit/2026/10/21/9b060a87-95a9-4bff-894b-371250e44dea/9b060a87-95a9-4bff-894b-371250e44dea_AVC-360.mp4",
+      "url_video_hd": "https://wdr-progressive.ard-mcdn.de/media/p/public/weltweit/2026/10/21/9b060a87-95a9-4bff-894b-371250e44dea/9b060a87-95a9-4bff-894b-371250e44dea_AVC-1080.mp4",
+      "id": "Ixt0Q214RhtNMaCr5J3KjyCxhPS9RIwb9Q86YqHMWSI="
+    },
+    {
+      "channel": "WDR",
+      "topic": "Die Sendung mit der Maus",
+      "title": "MausSpezial: Wie wird das höchste Windrad der Welt gebaut? (Langfassung)",
+      "description": "In dieser Folge gibt es Sachgeschichten mit Clarissa in windiger Höhe, einem...",
+      "timestamp": 1794731400,
+      "duration": 2329,
+      "size": 748683264,
+      "url_website": "https://www.ardmediathek.de/video/Y3JpZDovL3dkci5kZS9CZWl0cmFnLXNvcGhvcmEtNWU4NjZkM2ItMGU4Yy00NWMyLThkMjAtYjZlM2FiNTI3Zjc2",
+      "url_subtitle": "https://api.ardmediathek.de/player-service/subtitle/ebutt/urn:ard:subtitle:8377a12a6873de11",
+      "url_video": "https://wdr-progressive.ard-mcdn.de/media/p/public/weltweit/2026/11/12/bba5f29c-0f07-453e-b05e-8a7f56578d07/bba5f29c-0f07-453e-b05e-8a7f56578d07_AVC-720.mp4",
+      "url_video_low": "https://wdr-progressive.ard-mcdn.de/media/p/public/weltweit/2026/11/12/bba5f29c-0f07-453e-b05e-8a7f56578d07/bba5f29c-0f07-453e-b05e-8a7f56578d07_AVC-360.mp4",
+      "url_video_hd": "https://wdr-progressive.ard-mcdn.de/media/p/public/weltweit/2026/11/12/bba5f29c-0f07-453e-b05e-8a7f56578d07/bba5f29c-0f07-453e-b05e-8a7f56578d07_AVC-1080.mp4",
+      "id": "RBoyfhyDagMgwgcwvbMiIjgF2r3avBxj0zpOTbgAzWE="
+    }
+  ]
+}

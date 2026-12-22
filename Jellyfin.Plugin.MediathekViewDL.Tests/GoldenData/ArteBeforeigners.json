@@ -1,0 +1,147 @@
+{
+  "Description": "arte series: the season comes from the page URL, the title only counts the episodes.",
+  "Subscriptions": [
+    {
+      "Label": "Defaults",
+      "Subscription": {
+        "Name": "Beforeigners - Mörderische Zeiten"
+      }
+    },
+    {
+      "Label": "Original language, audio description, NFO",
+      "Subscription": {
+        "Name": "Ashes to Ashes",
+        "Accessibility": {
+          "AllowAudioDescription": true,
+          "AllowSignLanguage": true,
+          "AllowClearLanguage": true
+        },
+        "Metadata": {
+          "OriginalLanguage": "eng",
+          "CreateNfo": true
+        }
+      }
+    },
+    {
+      "Label": "Original title",
+      "Subscription": {
+        "Name": "Hungry",
+        "Accessibility": {
+          "AllowAudioDescription": true,
+          "AllowSignLanguage": true,
+          "AllowClearLanguage": true
+        },
+        "Metadata": {
+          "KeepOriginalTitle": true
+        }
+      }
+    }
+  ],
+  "Entries": [
+    {
+      "channel": "ARTE.DE",
+      "topic": "Fernsehfilme und Serien - Serien",
+      "title": "Beforeigners - Mörderische Zeiten - Staffel 1 (1/6)",
+      "description": "In einer nahen Zukunft tauchen in Oslo Migranten aus anderen Zeiten auf. Nach...",
+      "timestamp": 1789984124,
+      "duration": 2938,
+      "size": null,
+      "url_website": "https://www.arte.tv/de/videos/129848-001-A/beforeigners-moerderische-zeiten-staffel-1-1-6/",
+      "url_subtitle": "https://arte-cmafhls.akamaized.net/am/cmaf/129000/129800/129848-001-A/202611180565BEF69E6E7E89BD8CC850C23E01C817/medias/129848-001-A_st_VA-ALL_44082961_7879139_20261118052446.vtt",
+      "url_video": "https://manifest-arte.akamaized.net/api/manifest/v1/Generate/1e08fda4-0241-4ddf-a43f-546888cb9ce2/VA-STA/XQ+KS+CHEV1/129848-001-A.m3u8",
+      "url_video_low": "",
+      "url_video_hd": "",
+      "id": "sFC8cd1KFWxu1xl6U1PAdQt2eyB0++3AKypWCgrGcJ8="
+    },
+    {
+      "channel": "ARTE.DE",
+      "topic": "Fernsehfilme und Serien - Serien",
+      "title": "Beforeigners - Mörderische Zeiten - Staffel 1 (2/6)",
+      "description": "In einer nahen Zukunft tauchen in Oslo Migranten aus anderen Zeiten auf. Nach...",
+      "timestamp": 1789984126,
+      "duration": 2699,
+      "size": null,
+      "url_website": "https://www.arte.tv/de/videos/129848-002-A/beforeigners-moerderische-zeiten-staffel-1-2-6/",
+      "url_subtitle": "https://arte-cmafhls.akamaized.net/am/cmaf/129000/129800/129848-002-A/2026111805FC151A6B63815D5BFDB6C895716F965F/medias/129848-002-A_st_VA-ALL_44082962_7879279_20261118052433.vtt",
+      "url_video": "https://manifest-arte.akamaized.net/api/manifest/v1/Generate/d0fb98e9-5200-4d6d-b4ef-12cdbf74a3b5/VA-STA/XQ+KS+CHEV1/129848-002-A.m3u8",
+      "url_video_low": "",
+      "url_video_hd": "",
+      "id": "j4KQcJhadafkLOapYEKydQ9D6hiljdPujoeZoAruxgo="
+    },
+    {
+      "channel": "ARTE.DE",
+      "topic": "Fernsehfilme und Serien - Serien",
+      "title": "Beforeigners - Mörderische Zeiten - Staffel 2 (1/6)",
+      "description": "In einer nahen Zukunft tauchen in Oslo Migranten aus anderen Zeiten auf. Nach...",
+      "timestamp": 1789984136,
+      "duration": 2835,
+      "size": null,
+      "url_website": "https://www.arte.tv/de/videos/129848-007-A/beforeigners-moerderische-zeiten-staffel-2-1-6/",
+      "url_subtitle": "https://arte-cmafhls.akamaized.net/am/cmaf/129000/129800/129848-007-A/202611180625217C406DBA1F9D75DA23BAEF33E463/medias/129848-007-A_st_VA-ALL_44083108_7882616_20261118061509.vtt",
+      "url_video": "https://manifest-arte.akamaized.net/api/manifest/v1/Generate/f521d38e-bcdb-4d7c-a08b-b45771f37819/VA-STA/XQ+KS+CHEV1/129848-007-A.m3u8",
+      "url_video_low": "",
+      "url_video_hd": "",
+      "id": "DEB9tTyTzejrRxYP+hqAsGQF6nwpdFk8dQvxXDQeeHM="
+    },
+    {
+      "channel": "ARTE.DE",
+      "topic": "Fernsehfilme und Serien - Serien",
+      "title": "Ashes to Ashes – Zurück in die 80er - Staffel 1 (1/8) (Originalversion mit Untertitel)",
+      "description": "Die junge Polizistin Alex Drake ist nach einer Schießerei ins Koma gefallen u...",
+      "timestamp": 1774361504,
+      "duration": 3117,
+      "size": 657457152,
+      "url_website": "https://www.arte.tv/de/videos/123331-001-A/ashes-to-ashes-zurueck-in-die-80er-staffel-1-1-8/",
+      "url_subtitle": "",
+      "url_video": "https://arteptweb-a.akamaihd.net/am/ptweb/123000/123300/123331-001-A_EQ_0_VO-STA_11106398_MP4-1500_AMM-PTWEB-60762467476450_1wgfk9YBbYn.mp4",
+      "url_video_low": "https://arteptweb-a.akamaihd.net/am/ptweb/123000/123300/123331-001-A_HQ_0_VO-STA_11106395_MP4-800_AMM-PTWEB-60762467476450_YBbfN.mp4",
+      "url_video_hd": "https://arteptweb-a.akamaihd.net/am/ptweb/123000/123300/123331-001-A_SQ_0_VO-STA_11106396_MP4-2200_AMM-PTWEB-60762467476450_1aPbx1YBbHd.mp4",
+      "id": "yLOIYk7xfdRTM4ADPJFWVpFehFPZn4f+vKeOdaKv55E="
+    },
+    {
+      "channel": "ARTE.DE",
+      "topic": "Fernsehfilme und Serien - Serien",
+      "title": "Ashes to Ashes – Zurück in die 80er - Staffel 2 (1/8) (Originalversion mit Untertitel)",
+      "description": "Anfang der 80er Jahre, in einem Großbritannien, das vom Falklandkrieg erschüt...",
+      "timestamp": 1774361535,
+      "duration": 3016,
+      "size": 636485632,
+      "url_website": "https://www.arte.tv/de/videos/123331-009-A/ashes-to-ashes-zurueck-in-die-80er-staffel-2-1-8/",
+      "url_subtitle": "",
+      "url_video": "https://arteptweb-a.akamaihd.net/am/ptweb/123000/123300/123331-009-A_EQ_0_VO-STA_11106598_MP4-1500_AMM-PTWEB-60762707528048_Ft0fnYBUfg.mp4",
+      "url_video_low": "https://arteptweb-a.akamaihd.net/am/ptweb/123000/123300/123331-009-A_HQ_0_VO-STA_11106595_MP4-800_AMM-PTWEB-60762707528048_9yuhzYBbBz.mp4",
+      "url_video_hd": "https://arteptweb-a.akamaihd.net/am/ptweb/123000/123300/123331-009-A_SQ_0_VO-STA_11106596_MP4-2200_AMM-PTWEB-60762707528048_1qHF7TYBWpj.mp4",
+      "id": "+55oCYHII49HVid8irO1l097cb0kbyrdJrmlMFZdInU="
+    },
+    {
+      "channel": "ARTE.DE",
+      "topic": "Fernsehfilme und Serien - Serien",
+      "title": "Hungry - Staffel 1 (3/6) - Crush",
+      "description": "Ronnie besucht erstmals freiwillig die Therapie, lässt sich wiegen und isst s...",
+      "timestamp": 1789392138,
+      "duration": 1006,
+      "size": null,
+      "url_website": "https://www.arte.tv/de/videos/127262-003-A/hungry-staffel-1-3-6/",
+      "url_subtitle": "https://arte-cmafhls.akamaized.net/am/cmaf-webonly/127000/127200/127262-003-A_VOA-STA/2026110610273BB9449F08B7812D958032D25E8D02/medias/127262-003-A_st_VA-ALL_43968685_7795404_20261106101921.vtt",
+      "url_video": "https://manifest-arte.akamaized.net/api/manifest/v1/Generate/dae8b473-8ba9-40b3-840a-b1ac8cd6b23a/VOA-STA/XQ+KS+CHEV1/127262-003-A.m3u8",
+      "url_video_low": "",
+      "url_video_hd": "",
+      "id": "YL8xraFUmnx40Mg791Y9rt9X8SnQx7y3MQrngmi/wVk="
+    },
+    {
+      "channel": "ARTE.DE",
+      "topic": "Fernsehfilme und Serien - Serien",
+      "title": "Hungry - Staffel 1 (3/6) - Crush (Audiodeskription)",
+      "description": "Ronnie besucht erstmals freiwillig die Therapie, lässt sich wiegen und isst s...",
+      "timestamp": 1789392138,
+      "duration": 1006,
+      "size": null,
+      "url_website": "https://www.arte.tv/de/videos/127262-003-A/hungry-staffel-1-3-6/",
+      "url_subtitle": "",
+      "url_video": "https://manifest-arte.akamaized.net/api/manifest/v1/Generate/38cc6820-011c-4faa-9518-cbf58eb489a4/VAAUD/XQ+KS+CHEV1/127262-003-A.m3u8",
+      "url_video_low": "",
+      "url_video_hd": "",
+      "id": "TTzU+JDcIC5s21Y8AgQb3Zjb16lvoEJUTlRi/gejhvw="
+    }
+  ]
+}

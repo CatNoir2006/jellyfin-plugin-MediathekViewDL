@@ -1,0 +1,134 @@
+{
+  "Description": "Two-part film on two channels; arte lists versions with burned-in subtitles separately.",
+  "Subscriptions": [
+    {
+      "Label": "Defaults",
+      "Subscription": {
+        "Name": "Sturm kommt auf"
+      }
+    },
+    {
+      "Label": "All versions, German only",
+      "Subscription": {
+        "Name": "Sturm kommt auf",
+        "Accessibility": {
+          "AllowAudioDescription": true,
+          "AllowSignLanguage": true,
+          "AllowClearLanguage": true
+        },
+        "Download": {
+          "SelectedAudioLanguages": [
+            "deu"
+          ]
+        }
+      }
+    }
+  ],
+  "Entries": [
+    {
+      "channel": "ARTE.DE",
+      "topic": "Fernsehfilme und Serien - Fernsehfilme",
+      "title": "Sturm kommt auf (1/2)",
+      "description": "Schuster Julius Kraus lebt zurückgezogen, doch zwischen 1918 und Hitlers Mach...",
+      "timestamp": 1797621300,
+      "duration": 5373,
+      "size": null,
+      "url_website": "https://www.arte.tv/de/videos/133087-001-A/sturm-kommt-auf-1-2/",
+      "url_subtitle": "",
+      "url_video": "https://manifest-arte.akamaized.net/api/manifest/v1/Generate/cf8a6c37-adb2-4acd-b298-67e83c2e202e/VOA/XQ+KS+CHEV1/133087-001-A.m3u8",
+      "url_video_low": "",
+      "url_video_hd": "",
+      "id": "vkuKuuC8/W5h5SjA6hf1aqhnGcvfx9mnzpcXkBRQru8="
+    },
+    {
+      "channel": "ARTE.DE",
+      "topic": "Fernsehfilme und Serien - Fernsehfilme",
+      "title": "Sturm kommt auf (1/2) (Audiodeskription)",
+      "description": "Schuster Julius Kraus lebt zurückgezogen, doch zwischen 1918 und Hitlers Mach...",
+      "timestamp": 1797621300,
+      "duration": 5373,
+      "size": null,
+      "url_website": "https://www.arte.tv/de/videos/133087-001-A/sturm-kommt-auf-1-2/",
+      "url_subtitle": "",
+      "url_video": "https://manifest-arte.akamaized.net/api/manifest/v1/Generate/cf8a6c37-adb2-4acd-b298-67e83c2e202e/VAAUD/XQ+KS+CHEV1/133087-001-A.m3u8",
+      "url_video_low": "",
+      "url_video_hd": "",
+      "id": "jBItt+qorG+t75715RVRLBnYgHZR0KK24dUzgDLd5nw="
+    },
+    {
+      "channel": "ARTE.DE",
+      "topic": "Fernsehfilme und Serien - Fernsehfilme",
+      "title": "Sturm kommt auf (1/2) (Originalversion mit Untertitel)",
+      "description": "Schuster Julius Kraus lebt zurückgezogen, doch zwischen 1918 und Hitlers Mach...",
+      "timestamp": 1797621300,
+      "duration": 5373,
+      "size": null,
+      "url_website": "https://www.arte.tv/de/videos/133087-001-A/sturm-kommt-auf-1-2/",
+      "url_subtitle": "https://arte-cmafhls.akamaized.net/am/cmaf/133000/133000/133087-001-A/20261218125FEAEFE2CA80C4CAAC941A6E28E8D030/medias/133087-001-A_st_VO-FRA_44441589_8151807_20261218120755.vtt",
+      "url_video": "https://manifest-arte.akamaized.net/api/manifest/v1/Generate/cf8a6c37-adb2-4acd-b298-67e83c2e202e/VOA-STF/XQ+KS+CHEV1/133087-001-A.m3u8",
+      "url_video_low": "",
+      "url_video_hd": "",
+      "id": "HwcDZWYQZzu/zSlmyA/3R7Y0u02e+5NnX5rPrLpc3/w="
+    },
+    {
+      "channel": "ARTE.DE",
+      "topic": "Fernsehfilme und Serien - Fernsehfilme",
+      "title": "Sturm kommt auf (1/2) (mit Untertitel)",
+      "description": "Schuster Julius Kraus lebt zurückgezogen, doch zwischen 1918 und Hitlers Mach...",
+      "timestamp": 1797621300,
+      "duration": 5373,
+      "size": null,
+      "url_website": "https://www.arte.tv/de/videos/133087-001-A/sturm-kommt-auf-1-2/",
+      "url_subtitle": "https://arte-cmafhls.akamaized.net/am/cmaf/133000/133000/133087-001-A/20261218125FEAEFE2CA80C4CAAC941A6E28E8D030/medias/133087-001-A_st_VA-MAL_44441589_8155606_20261218120755.vtt",
+      "url_video": "https://manifest-arte.akamaized.net/api/manifest/v1/Generate/cf8a6c37-adb2-4acd-b298-67e83c2e202e/VOA-STMA/XQ+KS+CHEV1/133087-001-A.m3u8",
+      "url_video_low": "",
+      "url_video_hd": "",
+      "id": "a3Gs8fnbLYJ/XUcL9gTty8jZwyREVxdafV/hmvun420="
+    },
+    {
+      "channel": "ARTE.DE",
+      "topic": "Fernsehfilme und Serien - Fernsehfilme",
+      "title": "Sturm kommt auf (2/2)",
+      "description": "Um das Jahr 1928 ist der Einfluss der Nationalsozialisten im Dorf gewachsen....",
+      "timestamp": 1797626741,
+      "duration": 5383,
+      "size": null,
+      "url_website": "https://www.arte.tv/de/videos/133087-002-A/sturm-kommt-auf-2-2/",
+      "url_subtitle": "",
+      "url_video": "https://manifest-arte.akamaized.net/api/manifest/v1/Generate/ea7a699c-9eca-4e86-807d-5f814b3f0a48/VOA/XQ+KS+CHEV1/133087-002-A.m3u8",
+      "url_video_low": "",
+      "url_video_hd": "",
+      "id": "Zm3gqFpZc8KQ+3ashVLS/bJ1ERugzq9oQRQP1xAgmF8="
+    },
+    {
+      "channel": "3Sat",
+      "topic": "Fernsehfilm",
+      "title": "Sturm kommt auf (1/2) - Historischer Zweiteiler (S01/E01)",
+      "description": "Die beklemmende Darstellung des aufkommenden Faschismus in der Provinz anhand...",
+      "timestamp": 1762802100,
+      "duration": 5372,
+      "size": 1950351360,
+      "url_website": "https://www.3sat.de/film/fernsehfilm/sturm-kommt-auf-neu-1-100.html",
+      "url_subtitle": "",
+      "url_video": "https://nrodlzdf-a.akamaihd.net/dach/3sat/26/11/261124_sturm_kommt_auf_teil_1_film_publikumspreis/1/261124_sturm_kommt_auf_teil_1_film_publikumspreis_a1a2_3360k_p36v17.mp4",
+      "url_video_low": "https://rodlzdf-a.akamaihd.net/dach/3sat/26/11/261124_sturm_kommt_auf_teil_1_film_publikumspreis/1/261124_sturm_kommt_auf_teil_1_film_publikumspreis_a1a2_808k_p11v17.mp4",
+      "url_video_hd": "https://nrodlzdf-a.akamaihd.net/dach/3sat/26/11/261124_sturm_kommt_auf_teil_1_film_publikumspreis/1/261124_sturm_kommt_auf_teil_1_film_publikumspreis_a1a2_6660k_p37v17.mp4",
+      "id": "VXtWKNDJgO/VTvSizLD2GFvUDJYGYrSgKP4GTeLP8iI="
+    },
+    {
+      "channel": "3Sat",
+      "topic": "Fernsehfilm",
+      "title": "Sturm kommt auf (1/2) - Historischer Zweiteiler (S01/E01) (Audiodeskription)",
+      "description": "Die beklemmende Darstellung des aufkommenden Faschismus in der Provinz anhand...",
+      "timestamp": 1762802100,
+      "duration": 5372,
+      "size": 1950351360,
+      "url_website": "https://www.3sat.de/film/fernsehfilm/sturm-kommt-auf-neu-1-100.html",
+      "url_subtitle": "",
+      "url_video": "https://nrodlzdf-a.akamaihd.net/dach/3sat/26/11/261124_sturm_kommt_auf_teil_1_film_publikumspreis/1/261124_sturm_kommt_auf_teil_1_film_publikumspreis_a3a4_3360k_p36v17.mp4",
+      "url_video_low": "https://rodlzdf-a.akamaihd.net/dach/3sat/26/11/261124_sturm_kommt_auf_teil_1_film_publikumspreis/1/261124_sturm_kommt_auf_teil_1_film_publikumspreis_a3a4_808k_p11v17.mp4",
+      "url_video_hd": "https://nrodlzdf-a.akamaihd.net/dach/3sat/26/11/261124_sturm_kommt_auf_teil_1_film_publikumspreis/1/261124_sturm_kommt_auf_teil_1_film_publikumspreis_a3a4_6660k_p37v17.mp4",
+      "id": "qjIgq0ErmifhI63jReI+LAPr5882cq0RDN1I9gIYxBw="
+    }
+  ]
+}
