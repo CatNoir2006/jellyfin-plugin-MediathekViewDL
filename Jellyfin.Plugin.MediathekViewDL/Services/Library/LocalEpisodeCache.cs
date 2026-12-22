@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Jellyfin.Plugin.MediathekViewDL.Services.Media;
@@ -14,7 +15,7 @@ namespace Jellyfin.Plugin.MediathekViewDL.Services.Library;
 public class LocalEpisodeCache
 {
     private readonly Dictionary<(int Season, int Episode, EpisodeVersion Version), List<(int? Part, string Path)>> _seasonEpisodes = new();
-    private readonly Dictionary<(int Absolute, EpisodeVersion Version), string> _absoluteEpisodes = new();
+    private readonly Dictionary<(int Absolute, EpisodeVersion Version), List<(string? Title, string Path)>> _absoluteEpisodes = new();
 
     /// <summary>
     /// Gets the count of unique Season/Episode pairs in the cache.
@@ -31,7 +32,11 @@ public class LocalEpisodeCache
     /// </summary>
     /// <param name="videoInfo">Number and version of the episode.</param>
     /// <param name="filePath">The full path to the file.</param>
-    public void Add(VideoInfo videoInfo, string filePath)
+    /// <param name="absoluteTitle">
+    /// The title that has to match along with the absolute number, or null if the number is enough. Absolute
+    /// numbers are not always unique: "Filme" has a fourth part of several series, and "(1963)" is a year.
+    /// </param>
+    public void Add(VideoInfo videoInfo, string filePath, string? absoluteTitle = null)
     {
         if (videoInfo == null)
         {
@@ -53,7 +58,14 @@ public class LocalEpisodeCache
 
         if (videoInfo.AbsoluteEpisodeNumber.HasValue)
         {
-            _absoluteEpisodes[(videoInfo.AbsoluteEpisodeNumber.Value, version)] = filePath;
+            var key = (videoInfo.AbsoluteEpisodeNumber.Value, version);
+            if (!_absoluteEpisodes.TryGetValue(key, out var files))
+            {
+                files = [];
+                _absoluteEpisodes[key] = files;
+            }
+
+            files.Add((absoluteTitle is null ? null : Normalize(absoluteTitle), filePath));
         }
     }
 
@@ -106,10 +118,11 @@ public class LocalEpisodeCache
             return seasonEpisodePath;
         }
 
-        return videoInfo.AbsoluteEpisodeNumber.HasValue
-            ? _absoluteEpisodes.GetValueOrDefault((videoInfo.AbsoluteEpisodeNumber.Value, version))
-            : null;
+        return FindAbsoluteEpisode(videoInfo.AbsoluteEpisodeNumber, version, videoInfo.Title);
     }
+
+    // File names have "_" for characters that are not allowed there.
+    private static string Normalize(string title) => string.Concat(title.Where(char.IsLetterOrDigit)).ToLowerInvariant();
 
     private static VideoInfo CreateVideoInfo(int? season, int? episode, int? absolute, string language, int? part) => new()
     {
@@ -129,6 +142,18 @@ public class LocalEpisodeCache
 
         // A file without a part number may be the whole episode, so it counts for every part.
         return files.LastOrDefault(f => f.Part is null || part is null || f.Part == part).Path;
+    }
+
+    private string? FindAbsoluteEpisode(int? absolute, EpisodeVersion version, string title)
+    {
+        if (!absolute.HasValue || !_absoluteEpisodes.TryGetValue((absolute.Value, version), out var files))
+        {
+            return null;
+        }
+
+        // The file name may go on after the title, e.g. with the configured suffix or "[AD]".
+        var wanted = Normalize(title);
+        return files.LastOrDefault(f => f.Title is null || (wanted.Length > 0 && f.Title.StartsWith(wanted, StringComparison.Ordinal))).Path;
     }
 
     private readonly record struct EpisodeVersion(string Language, bool HasAudiodescription, bool HasSignLanguage, bool HasClearLanguage)

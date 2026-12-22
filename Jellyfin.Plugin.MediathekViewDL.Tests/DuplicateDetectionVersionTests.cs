@@ -32,6 +32,7 @@ public sealed class DuplicateDetectionVersionTests : IDisposable
 
     private readonly DirectoryInfo _library = Directory.CreateTempSubdirectory("duplicate-versions");
     private readonly SubscriptionProcessor _processor;
+    private string[] _titles = AllTitles;
 
     public DuplicateDetectionVersionTests()
     {
@@ -42,10 +43,10 @@ public sealed class DuplicateDetectionVersionTests : IDisposable
         var apiClientMock = new Mock<IMediathekViewApiClient>();
         apiClientMock
             .Setup(x => x.SearchAsync(It.IsAny<ApiQueryDto>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new QueryResultDto
+            .ReturnsAsync(() => new QueryResultDto
             {
-                QueryInfo = new QueryInfoDto { TotalResults = AllTitles.Length },
-                Results = AllTitles.Select(CreateItem).ToList(),
+                QueryInfo = new QueryInfoDto { TotalResults = _titles.Length },
+                Results = _titles.Select(CreateItem).ToList(),
             });
 
         var videoParser = new VideoParser(Mock.Of<ILogger<VideoParser>>(), new LanguageDetectionService());
@@ -116,6 +117,39 @@ public sealed class DuplicateDetectionVersionTests : IDisposable
 
             // Assert
             Assert.True(AllTitles.Except([title]).SequenceEqual(missing), $"{label}: '{Path.GetFileName(path)}' leaves {string.Join(", ", missing)}");
+            File.Delete(path);
+        }
+    }
+
+    [Fact]
+    public async Task GetJobsForSubscriptionAsync_ShouldRecognizeItsOwnFiles_WithAbsoluteNumbers()
+    {
+        // Arrange: the last three share their numbers with others
+        _titles =
+        [
+            "Folge 5: Das Fest vom Ölwunder",
+            "Folge 1121: Weil Weihnachten ist?",
+            "Folge 1121: Weil Weihnachten ist? (Audiodeskription)",
+            "12. Der Wassergeist (2)",
+            "Ostwind - Aris Ankunft (4)",
+            "Die Heimkehr (4)",
+            "Alle Jahre wieder (1963)",
+            "Schafkopfrennen (1963)",
+        ];
+        var settings = new Subscription { Metadata = new MetadataSettings { FileNameSuffix = " - Die Brücke" } };
+        var files = await GetFilesAsync(settings);
+        Assert.Equal(_titles, files.Keys);
+        Assert.Equal("1121 - Weil Weihnachten ist_ - Die Brücke.mkv", Path.GetFileName(files["Folge 1121: Weil Weihnachten ist?"]));
+
+        foreach (var (title, path) in files)
+        {
+            await File.WriteAllTextAsync(path, string.Empty);
+
+            // Act
+            var missing = (await GetFilesAsync(settings)).Keys;
+
+            // Assert
+            Assert.Equal(_titles.Except([title]), missing);
             File.Delete(path);
         }
     }

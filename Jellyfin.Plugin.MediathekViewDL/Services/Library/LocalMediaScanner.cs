@@ -1,5 +1,6 @@
 using System;
 using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -52,16 +53,31 @@ public partial class LocalMediaScanner : ILocalMediaScanner
     [GeneratedRegex(@"\.(?<code>[a-z]{2,3})\.[^.]+$", RegexOptions.IgnoreCase)]
     private static partial Regex LanguageSuffix();
 
+    // The plugin's own file names for absolute numbers: "005 - Titel"
+    [GeneratedRegex(@"^(?<absolute>\d{3,9}) - (?<title>.+)$")]
+    private static partial Regex OwnAbsoluteName();
+
     /// <summary>
     /// Parses a file name, including the markers the plugin writes for versions of an episode:
     /// "S01E01 - Titel [AD].deu.mka".
     /// </summary>
-    private VideoInfo? ParseFileName(string seriesName, string fileName)
+    private VideoInfo? ParseFileName(string seriesName, string fileName, out string? absoluteTitle)
     {
+        absoluteTitle = null;
         var videoInfo = _videoParser.ParseVideoInfo(seriesName, Path.GetFileNameWithoutExtension(fileName));
         if (videoInfo == null)
         {
             return null;
+        }
+
+        // The parser reads titles, where a bare number at the start means nothing. A number it found
+        // further back, like the "(2)" in "005 - Titel (2)", is part of the title.
+        var ownName = OwnAbsoluteName().Match(Path.GetFileNameWithoutExtension(fileName));
+        if (ownName.Success && !videoInfo.HasSeasonEpisodeNumbering)
+        {
+            videoInfo.AbsoluteEpisodeNumber = int.Parse(ownName.Groups["absolute"].Value, CultureInfo.InvariantCulture);
+            videoInfo.IsShow = true;
+            absoluteTitle = ownName.Groups["title"].Value;
         }
 
         videoInfo.Language = ReadLanguageSuffix(fileName) ?? videoInfo.Language;
@@ -117,7 +133,7 @@ public partial class LocalMediaScanner : ILocalMediaScanner
 
                 if (_videoExtensions.Contains(extension))
                 {
-                    var videoInfo = ParseFileName(seriesName, Path.GetFileName(file));
+                    var videoInfo = ParseFileName(seriesName, Path.GetFileName(file), out var absoluteTitle);
                     result.Files.Add(new ScannedFile
                     {
                         FilePath = file,
@@ -129,7 +145,7 @@ public partial class LocalMediaScanner : ILocalMediaScanner
                     {
                         if ((videoInfo.SeasonNumber.HasValue && videoInfo.EpisodeNumber.HasValue) || videoInfo.AbsoluteEpisodeNumber.HasValue)
                         {
-                            result.EpisodeCache.Add(videoInfo, file);
+                            result.EpisodeCache.Add(videoInfo, file, absoluteTitle);
                         }
                     }
                 }
