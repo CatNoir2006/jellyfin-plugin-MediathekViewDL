@@ -45,6 +45,32 @@ public class VideoParserTests
     }
 
     [Theory]
+    // The series name is part of a word
+    [InlineData("Krause", "Krauses Fest", "Krauses Fest")]
+    [InlineData("Frühling", "Frühlingskinder (S02/E01)", "Frühlingskinder")]
+    // No separator: the title goes on
+    [InlineData("Hirschhausen", "Hirschhausen und die Deepfake-Mafia", "Hirschhausen und die Deepfake-Mafia")]
+    [InlineData("Riverboat", "Riverboat vom 11. Dezember", "Riverboat vom 11. Dezember")]
+    // Nothing but a date, a time or a part is left
+    [InlineData("KiDS Adventkalender", "KiDS Adventkalender: 24. Dezember", "KiDS Adventkalender: 24. Dezember")]
+    [InlineData("SR info", "SR info - 18.00 Uhr", "SR info - 18.00 Uhr")]
+    [InlineData("Sturm der Liebe", "Sturm der Liebe: Teil 4693", "Sturm der Liebe: Teil 4693")]
+    [InlineData("Being Sven Hannawald", "Being Sven Hannawald | Trailer", "Being Sven Hannawald | Trailer")]
+    public void ParseVideoInfo_ShouldKeepTheSeriesName_WhenItBelongsToTheTitle(string topic, string title, string expectedTitle)
+    {
+        // Act
+        var result = _videoParser.ParseVideoInfo(topic, title);
+
+        // Assert
+        Assert.Equal(expectedTitle, result!.Title);
+    }
+
+    [Theory]
+    [InlineData("James Bond 007", "James Bond 007 - Skyfall", "Skyfall")]
+    [InlineData("Polizeiruf 110", "Polizeiruf 110: Stalker", "Stalker")]
+    [InlineData("Lieselotte", "Lieselotte lauert (S01/E01)", "lauert")] // episodes have a folder of their own
+    [InlineData("Landesschau", "Landesschau vom 1.6.2026", "vom 1.6.2026")]
+    [InlineData("Unterwegs!", "Unterwegs!Spezial: Rom", "Spezial: Rom")]
     [InlineData("Hungry", "Hungry - (3/6) - Crush", "(3/6) - Crush")]
     [InlineData("aktueller bericht", "aktueller bericht (21.12.2026)", "(21.12.2026)")]
     [InlineData("Rund um den Michel", "Rund um den Michel | 22.02.2026", "22.02.2026")]

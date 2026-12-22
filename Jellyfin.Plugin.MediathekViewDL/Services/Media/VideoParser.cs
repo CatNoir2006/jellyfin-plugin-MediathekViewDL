@@ -194,6 +194,13 @@ public partial class VideoParser : IVideoParser
     [GeneratedRegex(@"^(?:\(\s*\d{1,3}\s*[/_ ]\s*\d{1,3}\s*\)|[^\p{L}\p{N}])+$")]
     private static partial Regex NothingButCounter();
 
+    // Dates, times and parts, which programmes without a title of their own have in common:
+    // "24. Dezember", "vom 1.6.2026", "18.00 Uhr", "Teil 4693", "2026/2027", "Trailer".
+    [GeneratedRegex(
+        @"^(?:\d|vom|am|um|uhr|teil|part|trailer|januar|februar|märz|april|mai|juni|juli|august|september|oktober|november|dezember|(?:mon|diens|donners|frei|sams|sonn)tag|mittwoch|[^\p{L}\p{N}])+$",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex NothingButDateOrPart();
+
     private List<Regex> BuildPatterns([StringSyntax(StringSyntaxAttribute.Regex)] IEnumerable<string> patternStrings)
     {
         return patternStrings.Select(BuildPattern).ToList();
@@ -286,26 +293,53 @@ public partial class VideoParser : IVideoParser
 
         public void FinalizeTitle()
         {
-            string cleaned = CurrentTitle;
-
             // Final title cleanup (topic removal, general cleanup)
-            // Try to remove common series names/prefixes that might still be in the title
-            if (!string.IsNullOrWhiteSpace(Topic) && cleaned.StartsWith(Topic, StringComparison.OrdinalIgnoreCase))
+            var cleaned = CleanUp(CurrentTitle);
+            if (TryRemoveTopic(out var remaining))
             {
-                var remaining = cleaned.Substring(Topic.Length);
-                // Manually trim start chars that match [\s:_-]
-                remaining = CleanUp(remaining.TrimStart(' ', '\t', ':', '_', '-'));
+                remaining = CleanUp(remaining);
 
                 // "Teamgeist - Unser Weg (6/8)": without the series name only "(6/8)" is left, the
                 // same file name as for every other series. The name is the only title there is.
-                cleaned = NothingButCounter().IsMatch(remaining) ? CleanUp(cleaned) : remaining;
-            }
-            else
-            {
-                cleaned = CleanUp(cleaned);
+                // Episodes have a folder of their own, there "22.02.2026" is a fine title.
+                var isNoTitle = NothingButCounter().IsMatch(remaining) || (!Result.IsShow && NothingButDateOrPart().IsMatch(remaining));
+                cleaned = isNoTitle ? cleaned : remaining;
             }
 
             Result.Title = string.IsNullOrWhiteSpace(cleaned) ? Result.Title : cleaned;
+        }
+
+        /// <summary>
+        /// Removes the series name from the start of the title, if it is set apart from the rest.
+        /// </summary>
+        private bool TryRemoveTopic(out string remaining)
+        {
+            remaining = string.Empty;
+            var topic = Topic.Trim();
+            if (topic.Length == 0 || !CurrentTitle.StartsWith(topic, StringComparison.OrdinalIgnoreCase))
+            {
+                return false;
+            }
+
+            var rest = CurrentTitle.Substring(topic.Length);
+
+            // "Krause" is not the series name in "Krauses Fest".
+            if (rest.Length > 0 && char.IsLetterOrDigit(rest[0]) && char.IsLetterOrDigit(topic[^1]))
+            {
+                return false;
+            }
+
+            // Movies and single programmes of all subscriptions share a folder. "Riverboat vom 11. Dezember"
+            // is one title there, and "vom 11. Dezember" the name of other programmes, too.
+            var next = rest.TrimStart();
+            if (!Result.IsShow && next.Length > 0 && next.Length < rest.Length && char.IsLetterOrDigit(next[0]))
+            {
+                return false;
+            }
+
+            // Manually trim start chars that match [\s:_-]
+            remaining = rest.TrimStart(' ', '\t', ':', '_', '-');
+            return true;
         }
 
         private string CleanUp(string title)
