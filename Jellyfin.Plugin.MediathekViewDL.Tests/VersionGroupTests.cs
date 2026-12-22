@@ -108,6 +108,28 @@ public class VersionGroupTests
     }
 
     [Fact]
+    public async Task GetJobsForSubscriptionAsync_ShouldMergeAGroupThatIsSpreadOverSeveralResults()
+    {
+        // Arrange: only the first part of the group names season and episode
+        ResultGroupDto[] parts =
+        [
+            new() { GroupId = "group", Versions = [CreateVersion("1", "Zerrissen (S02/E05)", 100)] },
+            new() { GroupId = "group", Versions = [CreateVersion("2", "Zerrissen (Englisch)", 100)] },
+        ];
+        _apiClientMock
+            .Setup(x => x.SearchAsync(It.IsAny<ApiQueryDto>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new QueryResultDto { QueryInfo = new QueryInfoDto { TotalResults = 2 }, Groups = parts });
+        var processor = CreateProcessor();
+        var subscription = new Subscription { Name = "Tatort", Download = new DownloadSettings { DownloadPath = "/abo" } };
+
+        // Act
+        var jobs = await processor.GetJobsForSubscriptionAsync(subscription, false, CancellationToken.None);
+
+        // Assert
+        Assert.Equal([("1", 2, 5, "deu"), ("2", 2, 5, "eng")], jobs.Select(job => (job.ItemId, job.ItemInfo.SeasonNumber ?? 0, job.ItemInfo.EpisodeNumber ?? 0, job.ItemInfo.Language)));
+    }
+
+    [Fact]
     public async Task Search_ShouldListEveryVersion()
     {
         // Arrange
@@ -128,6 +150,7 @@ public class VersionGroupTests
             Mock.Of<ILogger<SubscriptionProcessor>>(),
             _apiClientMock.Object,
             EnrichmentTestHelper.CreateService(videoParser),
+            EnrichmentTestHelper.CreateMerger(),
             new LocalMediaScanner(Mock.Of<ILogger<LocalMediaScanner>>(), videoParser),
             new FileNameBuilderService(Mock.Of<ILogger<FileNameBuilderService>>(), _configurationMock.Object, Mock.Of<ILibraryManager>()),
             Mock.Of<IFFmpegService>(),

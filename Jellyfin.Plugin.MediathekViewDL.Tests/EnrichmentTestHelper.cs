@@ -1,4 +1,5 @@
 using Jellyfin.Plugin.MediathekViewDL.Services.Enrichment;
+using Jellyfin.Plugin.MediathekViewDL.Services.Grouping;
 using Jellyfin.Plugin.MediathekViewDL.Services.Media;
 using Microsoft.Extensions.Logging;
 using Moq;
@@ -13,4 +14,9 @@ internal static class EnrichmentTestHelper
     public static EnrichmentService CreateService(IVideoParser videoParser) => new(
         [new TitleEnricher(videoParser), new ArteUrlEnricher(), new MediathekViewEnricher()],
         Mock.Of<ILogger<EnrichmentService>>());
+
+    /// <summary>
+    /// Creates the group merger with the rules the plugin registers.
+    /// </summary>
+    public static GroupMerger CreateMerger() => new([new MediathekViewGroupingRule()], Mock.Of<ILogger<GroupMerger>>());
 }

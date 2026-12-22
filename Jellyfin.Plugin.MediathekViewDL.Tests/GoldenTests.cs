@@ -82,6 +82,7 @@ public class GoldenTests
             Mock.Of<ILogger<SubscriptionProcessor>>(),
             _apiClient,
             EnrichmentTestHelper.CreateService(videoParser),
+            EnrichmentTestHelper.CreateMerger(),
             Mock.Of<ILocalMediaScanner>(),
             fileNameBuilder,
             ffmpeg,

@@ -38,6 +38,7 @@ public class SeriesNameAsTitleTests
             Mock.Of<ILogger<SubscriptionProcessor>>(),
             _apiClientMock.Object,
             EnrichmentTestHelper.CreateService(new VideoParser(Mock.Of<ILogger<VideoParser>>(), new LanguageDetectionService())),
+            EnrichmentTestHelper.CreateMerger(),
             Mock.Of<ILocalMediaScanner>(),
             new FileNameBuilderService(Mock.Of<ILogger<FileNameBuilderService>>(), configurationMock.Object, Mock.Of<ILibraryManager>()),
             Mock.Of<IFFmpegService>(),

@@ -1,0 +1,16 @@
+using Jellyfin.Plugin.MediathekViewDL.Services.Enrichment;
+
+namespace Jellyfin.Plugin.MediathekViewDL.Services.Grouping;
+
+/// <summary>
+/// A hint that several groups are the same episode or film.
+/// </summary>
+public interface IGroupingRule
+{
+    /// <summary>
+    /// Gets what identifies the episode according to this rule. Groups with the same key are merged.
+    /// </summary>
+    /// <param name="group">The group.</param>
+    /// <returns>The key, or null if the rule does not apply to the group.</returns>
+    string? GetKey(EnrichedGroup group);
+}
