@@ -62,6 +62,7 @@ namespace Jellyfin.Plugin.MediathekViewDL.Tests
                 _loggerMock.Object,
                 _apiClientMock.Object,
                 EnrichmentTestHelper.CreateService(_videoParserMock.Object),
+                EnrichmentTestHelper.CreateMerger(),
                 _localMediaScannerMock.Object,
                 _fileNameBuilderServiceMock.Object,
                 _ffmpegServiceMock.Object,

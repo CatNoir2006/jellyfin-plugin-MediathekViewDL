@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Jellyfin.Plugin.MediathekViewDL.Services.Grouping;
 using Jellyfin.Plugin.MediathekViewDL.Services.Media;
 using MediathekView.Api.Models;
 
@@ -27,6 +28,32 @@ public sealed record EnrichedGroup
     /// Gets the versions, at least one.
     /// </summary>
     public required IReadOnlyList<EnrichedVersion> Versions { get; init; }
+
+    /// <summary>
+    /// Gets the key of the group. Without a group ID of MediathekView it is the ID of the first version,
+    /// until the plugin recognizes episodes itself (#241).
+    /// </summary>
+    public GroupKey Key => string.IsNullOrWhiteSpace(GroupId)
+        ? new GroupKey(Versions[0].Entry.Id, GroupKeyOrigin.Derived)
+        : new GroupKey(GroupId, GroupKeyOrigin.MediathekView);
+
+    /// <summary>
+    /// Adds a group that is the same episode or film. The facts are merged like those of several sources,
+    /// the versions are lined up.
+    /// </summary>
+    /// <param name="other">The other group.</param>
+    /// <returns>The merged group.</returns>
+    public EnrichedGroup MergeWith(EnrichedGroup other)
+    {
+        ArgumentNullException.ThrowIfNull(other);
+
+        return new EnrichedGroup
+        {
+            GroupId = GroupId ?? other.GroupId,
+            Episode = Episode.MergeWith(other.Episode),
+            Versions = [.. Versions, .. other.Versions],
+        };
+    }
 
     /// <summary>
     /// Creates the video info of one version, which the stages after the enrichment still work with (#241).

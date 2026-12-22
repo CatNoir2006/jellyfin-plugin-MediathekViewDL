@@ -55,6 +55,7 @@ public sealed class DuplicateDetectionVersionTests : IDisposable
             Mock.Of<ILogger<SubscriptionProcessor>>(),
             apiClientMock.Object,
             EnrichmentTestHelper.CreateService(videoParser),
+            EnrichmentTestHelper.CreateMerger(),
             new LocalMediaScanner(Mock.Of<ILogger<LocalMediaScanner>>(), videoParser),
             new FileNameBuilderService(Mock.Of<ILogger<FileNameBuilderService>>(), configurationMock.Object, Mock.Of<ILibraryManager>()),
             Mock.Of<IFFmpegService>(),

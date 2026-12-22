@@ -11,6 +11,7 @@ using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Clients;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Handlers;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Queue;
 using Jellyfin.Plugin.MediathekViewDL.Services.Enrichment;
+using Jellyfin.Plugin.MediathekViewDL.Services.Grouping;
 using Jellyfin.Plugin.MediathekViewDL.Services.Library;
 using Jellyfin.Plugin.MediathekViewDL.Services.Media;
 using Jellyfin.Plugin.MediathekViewDL.Services.Metadata;
@@ -70,6 +71,10 @@ namespace Jellyfin.Plugin.MediathekViewDL
             serviceCollection.AddSingleton<IEnricher, ArteUrlEnricher>();
             serviceCollection.AddSingleton<IEnricher, MediathekViewEnricher>();
             serviceCollection.AddSingleton<IEnrichmentService, EnrichmentService>();
+
+            // Rules for which groups are the same episode
+            serviceCollection.AddSingleton<IGroupingRule, MediathekViewGroupingRule>();
+            serviceCollection.AddSingleton<IGroupMerger, GroupMerger>();
 
             serviceCollection.AddSingleton<IFileNameBuilderService, FileNameBuilderService>();
             serviceCollection.AddSingleton<ILocalMediaScanner, LocalMediaScanner>();

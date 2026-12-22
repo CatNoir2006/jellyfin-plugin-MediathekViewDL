@@ -13,6 +13,7 @@ using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Clients;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Models;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Queue;
 using Jellyfin.Plugin.MediathekViewDL.Services.Enrichment;
+using Jellyfin.Plugin.MediathekViewDL.Services.Grouping;
 using Jellyfin.Plugin.MediathekViewDL.Services.Library;
 using Jellyfin.Plugin.MediathekViewDL.Services.Media;
 using Jellyfin.Plugin.MediathekViewDL.Services.Metadata;
@@ -31,6 +32,7 @@ public class SubscriptionProcessor : ISubscriptionProcessor
     private readonly ILogger<SubscriptionProcessor> _logger;
     private readonly IMediathekViewApiClient _apiClient;
     private readonly IEnrichmentService _enrichmentService;
+    private readonly IGroupMerger _groupMerger;
     private readonly ILocalMediaScanner _localMediaScanner;
     private readonly IFileNameBuilderService _fileNameBuilderService;
     private readonly IFFmpegService _ffmpegService;
@@ -45,6 +47,7 @@ public class SubscriptionProcessor : ISubscriptionProcessor
     /// <param name="logger">The logger.</param>
     /// <param name="apiClient">The API client.</param>
     /// <param name="enrichmentService">The enrichment service.</param>
+    /// <param name="groupMerger">The group merger.</param>
     /// <param name="localMediaScanner">The local media scanner.</param>
     /// <param name="fileNameBuilderService">The file name builder service.</param>
     /// <param name="ffmpegService">The ffmpeg Service.</param>
@@ -56,6 +59,7 @@ public class SubscriptionProcessor : ISubscriptionProcessor
         ILogger<SubscriptionProcessor> logger,
         IMediathekViewApiClient apiClient,
         IEnrichmentService enrichmentService,
+        IGroupMerger groupMerger,
         ILocalMediaScanner localMediaScanner,
         IFileNameBuilderService fileNameBuilderService,
         IFFmpegService ffmpegService,
@@ -67,6 +71,7 @@ public class SubscriptionProcessor : ISubscriptionProcessor
         _logger = logger;
         _apiClient = apiClient;
         _enrichmentService = enrichmentService;
+        _groupMerger = groupMerger;
         _localMediaScanner = localMediaScanner;
         _fileNameBuilderService = fileNameBuilderService;
         _ffmpegService = ffmpegService;
@@ -177,22 +182,20 @@ public class SubscriptionProcessor : ISubscriptionProcessor
             }
         }
 
-        // Collected up front: whether an item is a burned-in duplicate depends on the other results.
-        var groups = new List<ResultGroupDto>();
+        // Collected up front: which groups belong together and whether an item is a burned-in duplicate
+        // depends on the other results.
+        var groups = new List<EnrichedGroup>();
         await foreach (var group in QueryApiAsync(subscription, cancellationToken: cancellationToken).ConfigureAwait(false))
         {
-            groups.Add(group);
+            groups.Add(await _enrichmentService.EnrichAsync(group, subscription.Name, cancellationToken).ConfigureAwait(false));
         }
 
-        var burnedInDuplicates = BurnedInSubtitleVariants.FindDuplicates(groups.SelectMany(group => group.Versions).ToList());
+        var burnedInDuplicates = BurnedInSubtitleVariants.FindDuplicates(groups.SelectMany(group => group.Versions).Select(version => version.Entry).ToList());
 
-        foreach (var group in groups)
+        foreach (var group in _groupMerger.Merge(groups))
         {
-            // Not looked up before a version turns out to be new, most of them were processed long ago.
-            EnrichedGroup? enrichedGroup = null;
-
             // Every version is still processed on its own (#241).
-            foreach (var item in group.Versions)
+            foreach (var item in group.Versions.Select(version => version.Entry))
             {
                 if (burnedInDuplicates.Contains(item))
                 {
@@ -206,8 +209,7 @@ public class SubscriptionProcessor : ISubscriptionProcessor
                     continue;
                 }
 
-                enrichedGroup ??= await _enrichmentService.EnrichAsync(group, subscription.Name, cancellationToken).ConfigureAwait(false);
-                var tempVideoInfo = CreateVideoInfo(enrichedGroup, item, subscription);
+                var tempVideoInfo = CreateVideoInfo(group, item, subscription);
 
                 if (!await MatchesSubCriteriaAsync(tempVideoInfo, subscription, item, localEpisodeCache).ConfigureAwait(false))
                 {
