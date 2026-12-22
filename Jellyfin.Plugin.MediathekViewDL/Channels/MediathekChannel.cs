@@ -196,7 +196,7 @@ public class MediathekChannel : IChannel, IRequiresMediaInfoCallback, IDisposabl
             Path = url,
             IsRemote = true,
             Name = entry.Item.Title,
-            RunTimeTicks = entry.Item.Duration.Ticks,
+            RunTimeTicks = GetRunTimeTicks(entry.Item),
             SupportsTranscoding = true,
             SupportsDirectStream = true,
             SupportsDirectPlay = true,
@@ -267,7 +267,7 @@ public class MediathekChannel : IChannel, IRequiresMediaInfoCallback, IDisposabl
                 ContentType = isEpisode ? ChannelMediaContentType.Episode : ChannelMediaContentType.Clip,
                 PremiereDate = item.Timestamp.DateTime,
                 ProductionYear = item.Timestamp.Year,
-                RunTimeTicks = item.Duration.Ticks,
+                RunTimeTicks = GetRunTimeTicks(item),
                 DateCreated = item.Timestamp.DateTime,
                 IndexNumber = videoInfo.EpisodeNumber,
                 ParentIndexNumber = videoInfo.SeasonNumber,
@@ -314,6 +314,10 @@ public class MediathekChannel : IChannel, IRequiresMediaInfoCallback, IDisposabl
         // Die generische Extension-Method TryGetValue<T> wandelt den Wert automatisch um
         return _memoryCache.TryGetValue(id, out entry);
     }
+
+    // MediathekView does not know the duration of every entry, e.g. of livestreams. Jellyfin has null for that.
+    private static long? GetRunTimeTicks(MediathekView.Api.Models.ResultItemDto item)
+        => item.Duration > TimeSpan.Zero ? item.Duration.Ticks : null;
 
     /// <summary>
     /// Creates a stable <see cref="Guid"/> from an arbitrary string.
