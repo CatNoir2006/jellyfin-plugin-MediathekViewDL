@@ -163,7 +163,8 @@ public partial class VideoParser : IVideoParser
             });
         }
 
-        if (!ctx.Result.IsShow)
+        // "tagesschau 20:00 Uhr, 06.01.2026" is an episode, an interview from that day is an extra.
+        if (!ctx.Result.IsShow && !ctx.Result.IsInterview)
         {
             CheckFlag(ctx, _dateRegex, v => v.IsShow = true, false);
         }

@@ -277,8 +277,9 @@ public class SubscriptionProcessor : ISubscriptionProcessor
                 videoInfo.Title = $"{videoInfo.Title} - {string.Join(" ", suffixParts)}";
             }
 
-            // A date makes "Tagesschau" an episode, but not a trailer.
-            videoInfo.IsShow = !videoInfo.IsTrailer;
+            // A date makes "Tagesschau" an episode, but not a trailer or an interview. An interview with
+            // an episode number already is one.
+            videoInfo.IsShow |= videoInfo is { IsTrailer: false, IsInterview: false };
         }
 
         return videoInfo;
@@ -506,7 +507,8 @@ public class SubscriptionProcessor : ISubscriptionProcessor
                 return false;
             }
 
-            if (tempVideoInfo.IsInterview && !subscription.Series.SaveInterviews)
+            // "Das Interview (S01/E05)" is an episode by that name.
+            if (tempVideoInfo is { IsInterview: true, IsShow: false } && !subscription.Series.SaveInterviews)
             {
                 _logger.LogDebug("Skipping item '{Title}' because it is an interview and SaveInterviews is disabled.", item.Title);
                 return false;
