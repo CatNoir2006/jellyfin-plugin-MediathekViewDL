@@ -249,7 +249,8 @@ public class SubscriptionProcessor : ISubscriptionProcessor
                     tempVideoInfo.Title = $"{tempVideoInfo.Title} - {string.Join(" ", suffixParts)}";
                 }
 
-                tempVideoInfo.IsShow = true;
+                // A date makes "Tagesschau" an episode, but not a trailer.
+                tempVideoInfo.IsShow = !tempVideoInfo.IsTrailer;
             }
 
             if (!await MatchesSubCriteriaAsync(tempVideoInfo, subscription, item, localEpisodeCache).ConfigureAwait(false))
