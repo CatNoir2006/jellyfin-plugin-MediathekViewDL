@@ -92,7 +92,13 @@ public class VideoParserTests
     [InlineData("Der Vorlauf der deutschen 4x100 Meter Staffel der Frauen")]
     [InlineData("4 x 400 m der Männer")]
     [InlineData("4x100m")]
-    public void ParseVideoInfo_ShouldNotTakeARelayRaceForSeasonAndEpisode(string title)
+    [InlineData("4x100-Frauenstaffel holt am Schlusstag der U23-EM Silber")]
+    [InlineData("4x7,5-km-Staffel der Herren komplett")]
+    [InlineData("3x3 Basketball: Hannover hat erstes deutsches Profi-Damen-Team")]
+    [InlineData("Das kleine 1x1 der Artenkunde")]
+    [InlineData("Mein Video 1920x1080")] // file name
+    [InlineData("Mein Video DD5.1 x264")]
+    public void ParseVideoInfo_ShouldNotTakeAProductForSeasonAndEpisode(string title)
     {
         // Act
         var result = _videoParser.ParseVideoInfo("Leichtathletik", title);
@@ -120,9 +126,7 @@ public class VideoParserTests
     [InlineData("Von der Metzgerei zum Märchenschloss – (Staffel 9, Folge 3)", "Von der Metzgerei zum Märchenschloss", 9, 3, null)]
     [InlineData("Märchenprinz (S13/E04)", "Märchenprinz", 13, 4, null)]
     [InlineData("Nutella: Das grüne Märchen von Ferrero - Greenwashed? (S2025/E02)", "Nutella: Das grüne Märchen von Ferrero - Greenwashed?", 2025, 2, null)]
-    // Additional supported formats (X-Notation, Verbose, etc.)
-    [InlineData("My Episode 1x05", "My Episode", 1, 5, null)]
-    [InlineData("My Episode 1X05", "My Episode", 1, 5, null)]
+    // Additional supported formats (Verbose, etc.)
     [InlineData("My Episode S01 E05", "My Episode", 1, 5, null)]
     [InlineData("My Episode s01 e05", "My Episode", 1, 5, null)]
     [InlineData("My Episode Staffel 1, Folge 5", "My Episode", 1, 5, null)]

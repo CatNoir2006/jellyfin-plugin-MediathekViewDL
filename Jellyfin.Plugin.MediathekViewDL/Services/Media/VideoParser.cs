@@ -59,11 +59,10 @@ public partial class VideoParser : IVideoParser
         // Compile regex for Date (DD.MM.YYYY or D.M.YY)
         _dateRegex = BuildPattern(@"\b\d{1,2}\.\d{1,2}\.\d{2,4}\b");
 
-        // Compile regex patterns for Normal Numbering (SXXEXX, SXX/EXX, Staffel X Episode Y, XxY, (SXX/EXX), (Staffel X, Folge Y))
+        // Compile regex patterns for Normal Numbering (SXXEXX, SXX/EXX, Staffel X Episode Y, (SXX/EXX), (Staffel X, Folge Y))
+        // Not "1x05": no broadcaster writes it, their titles have "3x3 Basketball" and "4x100 m" instead.
         _seasonEpisodePatterns = BuildPatterns([
             @"(Staffel|Season|S)[\s/,_]?(?<season>\d+)[\s/,_]{0,3}(Episode|Folge|E)[\s/,_]?(?<episode>\d+)",
-            // X-Notation: 1x01, 1X01, but not the relay race "4x100 m". Without the "\d" it would be read as "4x10".
-            @"(?<season>\d+)\s*[xX]\s*(?<episode>\d+)(?!\d|[\s-]*m(?:eter)?\b)",
         ]);
 
         // Compile regex patterns for the part of an episode, only used next to season and episode
