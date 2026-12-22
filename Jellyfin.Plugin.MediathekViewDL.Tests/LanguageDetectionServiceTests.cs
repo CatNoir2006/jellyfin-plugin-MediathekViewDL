@@ -69,6 +69,15 @@ public class LanguageDetectionServiceTests
     [InlineData("Folge 5: Die Lawine (S02/E05) (Originalversion)", "und", "Folge 5: Die Lawine (S02/E05)")]
     [InlineData("Film Title (OV)", "und", "Film Title")]
     [InlineData("Another Movie (OmU)", "und", "Another Movie")]
+    // The language next to the episode counter
+    [InlineData("Kriminelle Machenschaften (OmU, 3/5) -  Nach dem Roman", "und", "Kriminelle Machenschaften (3/5) - Nach dem Roman")]
+    [InlineData("Kriminelle Machenschaften (Englisch, 3/5)", "eng", "Kriminelle Machenschaften (3/5)")]
+    [InlineData("Ab 18! - Freier Mensch (Originalfassung mit Untertiteln)", "und", "Ab 18! - Freier Mensch")]
+    [InlineData("Planet ohne Affen (Original mit Untertiteln)", "und", "Planet ohne Affen")]
+    // No language: the parentheses belong to the title
+    [InlineData("Gershwin: An American in Paris (Originalfassung) ∙ Giedrė Šlekytė", "deu", "Gershwin: An American in Paris (Originalfassung) ∙ Giedrė Šlekytė")]
+    [InlineData("Wahl in Europa (Polen, 3/5)", "deu", "Wahl in Europa (Polen, 3/5)")]
+    [InlineData("Sprachkurs (Englisch, Französisch)", "deu", "Sprachkurs (Englisch, Französisch)")]
 
     public void DetectLanguage_ShouldDetectAndClean(string inputTitle, string expectedLanguage, string expectedCleanedTitle)
     {

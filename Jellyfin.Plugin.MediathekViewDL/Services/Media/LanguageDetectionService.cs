@@ -17,10 +17,15 @@ public class LanguageDetectionService : ILanguageDetectionService
     private readonly List<LanguageData> _languageDataList;
     private readonly HashSet<string> _ovIdentifiers = new(StringComparer.OrdinalIgnoreCase)
     {
-        "OV", "OmU", "OmeU", "Originalversion", "Originalversion mit Untertitel"
+        // Not "Originalfassung" alone: "An American in Paris (Originalfassung)" is about the piece of music.
+        "OV", "OmU", "OmeU", "Originalversion", "Originalversion mit Untertitel",
+        "Originalfassung mit Untertiteln", "Original mit Untertitel", "Original mit Untertiteln"
     };
 
     private readonly Regex _parenthesesRegex;
+
+    // "OmU, 3/5": the language shares its parentheses with the episode counter
+    private readonly Regex _languageWithCounterRegex = new(@"^(?<language>[^,]+),\s*(?<counter>\d{1,3}\s*/\s*\d{1,3})$", RegexOptions.Compiled);
 
     /// <summary>
     /// Initializes a new instance of the <see cref="LanguageDetectionService"/> class.
@@ -92,9 +97,17 @@ public class LanguageDetectionService : ILanguageDetectionService
                 continue;
             }
 
+            var withCounter = _languageWithCounterRegex.Match(content);
+            var remaining = string.Empty;
+            if (withCounter.Success)
+            {
+                content = withCounter.Groups["language"].Value.Trim();
+                remaining = $"({withCounter.Groups["counter"].Value})";
+            }
+
             if (_ovIdentifiers.Contains(content))
             {
-                string cleanedTitle = GetCleandRegexMatch(title, match);
+                string cleanedTitle = GetCleandRegexMatch(title, match, remaining);
 
                 // "Instantly return" with "und" code if an OV tag was found.
                 return new LanguageDetectionResult { LanguageCode = "und", MatchedIdentifier = content, CleanedTitle = cleanedTitle };
@@ -102,7 +115,7 @@ public class LanguageDetectionService : ILanguageDetectionService
             else if (_languageDataList.Any(ld => ld.LanguageNames.Contains(content)))
             {
                 var langData = _languageDataList.First(ld => ld.LanguageNames.Contains(content));
-                string cleanedTitle = GetCleandRegexMatch(title, match);
+                string cleanedTitle = GetCleandRegexMatch(title, match, remaining);
 
                 return new LanguageDetectionResult
                 {
@@ -205,11 +218,11 @@ public class LanguageDetectionService : ILanguageDetectionService
         return cleanedTitle.ToString();
     }
 
-    private string GetCleandRegexMatch(string title, Match match)
+    private string GetCleandRegexMatch(string title, Match match, string replacement)
     {
         var start = title.Substring(0, match.Index);
         var end = title.Substring(match.Index + match.Length);
-        string cleanedTitle = start + end;
+        string cleanedTitle = start + replacement + end;
         cleanedTitle = Regex.Replace(cleanedTitle, @"\s{2,}", " ").Trim(); // Collapse spaces.
         return cleanedTitle;
     }
