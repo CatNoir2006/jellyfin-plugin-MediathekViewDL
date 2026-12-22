@@ -6,6 +6,7 @@ using Jellyfin.Plugin.MediathekViewDL.Configuration;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Models;
 using MediaBrowser.Controller.Library;
 using MediaBrowser.Model.Entities;
+using MediathekView.Api.Models;
 using Microsoft.Extensions.Logging;
 
 namespace Jellyfin.Plugin.MediathekViewDL.Services.Media;
@@ -181,7 +182,7 @@ public class FileNameBuilderService : IFileNameBuilderService
         switch (targetType)
         {
             case FileType.Subtitle:
-                fileNamePart += ".ttml";
+                fileNamePart += videoInfo.SubtitleType == SubtitleType.WEBVTT ? ".vtt" : ".ttml";
                 break;
             case FileType.Strm:
                 fileNamePart += ".strm";

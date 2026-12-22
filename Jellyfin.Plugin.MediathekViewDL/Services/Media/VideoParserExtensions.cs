@@ -21,7 +21,15 @@ public static class VideoParserExtensions
         ArgumentNullException.ThrowIfNull(item);
 
         var videoInfo = videoParser.ParseVideoInfo(item.Topic, item.Title);
-        if (videoInfo is null || !ArteEpisodeUrl.TryApply(videoInfo, item.WebsiteUrl))
+        if (videoInfo is null)
+        {
+            return null;
+        }
+
+        // A manual download takes one subtitle only, the same one the file name has to match.
+        videoInfo.SubtitleType = item.GetSubtitle()?.Type;
+
+        if (!ArteEpisodeUrl.TryApply(videoInfo, item.WebsiteUrl))
         {
             return videoInfo;
         }
