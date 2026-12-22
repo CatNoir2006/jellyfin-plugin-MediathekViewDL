@@ -519,7 +519,8 @@ public class SubscriptionProcessor : ISubscriptionProcessor
     {
         if (videoInfo is { Language: "und" } && !string.IsNullOrWhiteSpace(subscription.Metadata.OriginalLanguage))
         {
-            videoInfo.Language = subscription.Metadata.OriginalLanguage;
+            // "en" is accepted, too, but the plugin writes and compares "eng".
+            videoInfo.Language = AudioLanguageList.Normalize(subscription.Metadata.OriginalLanguage);
         }
     }
 

@@ -1,3 +1,4 @@
+using System.Globalization;
 using Jellyfin.Plugin.MediathekViewDL.Configuration;
 using Jellyfin.Plugin.MediathekViewDL.Configuration.SubscriptionSettings;
 using Jellyfin.Plugin.MediathekViewDL.Data;
@@ -77,6 +78,9 @@ public sealed class DuplicateDetectionVersionTests : IDisposable
     [InlineData("Opfer - S02E14.de.mkv", Regular)]
     [InlineData("Opfer - S02E14.EN.mkv", English)]
     [InlineData("Opfer - S02E14 (OV).web.mkv", Original)]
+    [InlineData("S02E14 - Opfer.sd.mkv", Regular)] // resolution, not Sindhi
+    [InlineData("S02E14 - Opfer.hr.mkv", Regular)] // Hessischer Rundfunk, not Croatian
+    [InlineData("S02E14.Wer.ist.da.mkv", Regular)] // not Danish
     public async Task GetJobsForSubscriptionAsync_ShouldOnlySkipTheVersionThatExists(string existingFile, string expectedSkipped)
     {
         // Arrange
@@ -89,6 +93,80 @@ public sealed class DuplicateDetectionVersionTests : IDisposable
         Assert.Equal(AllTitles.Except([expectedSkipped]), titles);
     }
 
+    [Theory]
+    [InlineData("S02E14 - Opfer.sv.mka")] // from before the code was normalized
+    [InlineData("S02E14 - Opfer.swe.mka")]
+    public async Task GetJobsForSubscriptionAsync_ShouldFindTheOriginalVersion_HoweverItsLanguageIsWritten(string existingFile)
+    {
+        // Arrange
+        await File.WriteAllTextAsync(Path.Combine(_library.FullName, existingFile), string.Empty);
+
+        foreach (var language in new[] { "sv", "swe" })
+        {
+            // Act
+            var titles = (await GetFilesAsync(new Subscription { Metadata = new MetadataSettings { OriginalLanguage = language } })).Keys;
+
+            // Assert
+            Assert.Equal(AllTitles.Except([Original]), titles);
+        }
+    }
+
+    /// <summary>
+    /// Every two-letter code a user can enter, and the bibliographic three-letter ones. A file the plugin
+    /// does not recognize as foreign counts as the German episode, which is then never downloaded.
+    /// </summary>
+    [Fact]
+    public async Task ScanDirectory_ShouldNotTakeItsOwnForeignFileForTheGermanEpisode_InAnyLanguage()
+    {
+        // Arrange
+        var codes = CultureInfo.GetCultures(CultureTypes.NeutralCultures)
+            .Select(culture => culture.Name)
+            .Where(name => name.Length == 2 && name != "de")
+            .Concat(["ice", "per", "rum", "slo", "wel", "gre", "cze", "dut", "fre", "chi"])
+            .ToList();
+        var problems = new List<string>();
+
+        foreach (var code in codes)
+        {
+            foreach (var download in new DownloadSettings[] { new(), new() { DownloadFullVideoForSecondaryAudio = true }, new() { UseStreamingUrlFiles = true } })
+            {
+                var settings = new Subscription { Metadata = new MetadataSettings { OriginalLanguage = code }, Download = download };
+                var path = (await GetFilesAsync(settings))[Original];
+                Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+                await File.WriteAllTextAsync(path, string.Empty);
+
+                // Act
+                var missing = (await GetFilesAsync(settings)).Keys;
+
+                if (!missing.Contains(Regular) || missing.Contains(Original))
+                {
+                    problems.Add($"{code}: {Path.GetFileName(path)}");
+                }
+
+                File.Delete(path);
+            }
+        }
+
+        // Assert
+        Assert.True(codes.Count > 100, "Expected the languages of the ICU library.");
+        Assert.Empty(problems);
+    }
+
+    [Theory]
+    [InlineData("S02E14 - Opfer.is.mka")]
+    [InlineData("S02E14 - Opfer.is.strm")]
+    public async Task GetJobsForSubscriptionAsync_ShouldStillLoadTheGermanEpisode_WithForeignFilesOfOlderVersions(string existingFile)
+    {
+        // Arrange
+        await File.WriteAllTextAsync(Path.Combine(_library.FullName, existingFile), string.Empty);
+
+        // Act
+        var titles = (await GetFilesAsync(new Subscription { Metadata = new MetadataSettings { OriginalLanguage = "is" } })).Keys;
+
+        // Assert
+        Assert.Equal(AllTitles.Except([Original]), titles);
+    }
+
     public static TheoryData<string, Subscription> Settings() => new()
     {
         { "default", new Subscription() },
@@ -96,6 +174,8 @@ public sealed class DuplicateDetectionVersionTests : IDisposable
         { "full video for all versions", new Subscription { Download = new DownloadSettings { DownloadFullVideoForSecondaryAudio = true } } },
         { "original title", new Subscription { Metadata = new MetadataSettings { KeepOriginalTitle = true } } },
         { "original language", new Subscription { Metadata = new MetadataSettings { OriginalLanguage = "swe" } } },
+        { "original language with two letters", new Subscription { Metadata = new MetadataSettings { OriginalLanguage = "sv" } } },
+        { "original language in capitals", new Subscription { Metadata = new MetadataSettings { OriginalLanguage = " SWE " } } },
         { "original title and language", new Subscription { Metadata = new MetadataSettings { KeepOriginalTitle = true, OriginalLanguage = "swe" } } },
     };
 

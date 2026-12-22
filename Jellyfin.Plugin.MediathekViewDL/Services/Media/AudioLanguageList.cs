@@ -1,12 +1,13 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 
 namespace Jellyfin.Plugin.MediathekViewDL.Services.Media;
 
 /// <summary>
 /// A subscription's list of wanted languages, e.g. ["deu", "eng"]. The plugin names languages with
-/// three-letter ISO 639-2 codes ("deu", "eng"); common two-letter and bibliographic spellings
+/// three-letter ISO 639-2 codes ("deu", "eng"); two-letter and bibliographic spellings
 /// ("de", "en", "ger", "fre") are accepted and mapped to them.
 /// </summary>
 public static class AudioLanguageList
@@ -38,6 +39,20 @@ public static class AudioLanguageList
         ["ja"] = "jpn",
         ["zh"] = "zho",
         ["chi"] = "zho",
+        ["alb"] = "sqi",
+        ["arm"] = "hye",
+        ["baq"] = "eus",
+        ["bur"] = "mya",
+        ["geo"] = "kat",
+        ["ice"] = "isl",
+        ["mac"] = "mkd",
+        ["mao"] = "mri",
+        ["may"] = "msa",
+        ["per"] = "fas",
+        ["rum"] = "ron",
+        ["slo"] = "slk",
+        ["tib"] = "bod",
+        ["wel"] = "cym",
     };
 
     /// <summary>
@@ -48,7 +63,26 @@ public static class AudioLanguageList
     public static string Normalize(string code)
     {
         var trimmed = code.Trim();
-        return _aliases.TryGetValue(trimmed, out var normalized) ? normalized : trimmed.ToLowerInvariant();
+        if (_aliases.TryGetValue(trimmed, out var normalized))
+        {
+            return normalized;
+        }
+
+        var lower = trimmed.ToLowerInvariant();
+        return lower.Length == 2 ? GetThreeLetterCode(lower) ?? lower : lower;
+    }
+
+    private static string? GetThreeLetterCode(string twoLetterCode)
+    {
+        try
+        {
+            var threeLetterCode = CultureInfo.GetCultureInfo(twoLetterCode, predefinedOnly: true).ThreeLetterISOLanguageName;
+            return threeLetterCode.Length == 3 ? threeLetterCode : null;
+        }
+        catch (CultureNotFoundException)
+        {
+            return null;
+        }
     }
 
     /// <summary>

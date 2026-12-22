@@ -28,4 +28,25 @@ public class AudioLanguageListTests
         // Assert
         Assert.Equal(expected, result);
     }
+
+    [Theory]
+    [InlineData("en", "eng")]
+    [InlineData(" SV ", "swe")]
+    [InlineData("is", "isl")]
+    [InlineData("he", "heb")]
+    [InlineData("ko", "kor")]
+    [InlineData("hu", "hun")]
+    [InlineData("no", "nor")]
+    [InlineData("ice", "isl")]
+    [InlineData("isl", "isl")]
+    [InlineData("und", "und")]
+    [InlineData("xx", "xx")] // no language
+    public void Normalize_ShouldReturnTheThreeLetterCode(string code, string expected)
+    {
+        // Act
+        var result = AudioLanguageList.Normalize(code);
+
+        // Assert
+        Assert.Equal(expected, result);
+    }
 }

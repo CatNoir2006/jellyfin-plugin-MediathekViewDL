@@ -101,9 +101,18 @@ public partial class LocalMediaScanner : ILocalMediaScanner
         }
 
         // Written for an original version of unknown language, but no language the parser could know.
-        if (suffix.Groups["code"].Value.Equals("und", StringComparison.OrdinalIgnoreCase))
+        var code = suffix.Groups["code"].Value.ToLowerInvariant();
+        if (code == "und")
         {
             return "und";
+        }
+
+        // In names from elsewhere, two letters are often something else: "sd" is a resolution, "hr" a
+        // broadcaster and "da" a word. Sound and stream files are the plugin's own, there it is a language.
+        var isOwnFile = fileName.EndsWith(".mka", StringComparison.OrdinalIgnoreCase) || fileName.EndsWith(".strm", StringComparison.OrdinalIgnoreCase);
+        if (code.Length == 2 && code is not ("de" or "en" or "fr") && !isOwnFile)
+        {
+            return null;
         }
 
         // The parser recognizes the code only in front of a file extension, and takes anything unknown for German.
