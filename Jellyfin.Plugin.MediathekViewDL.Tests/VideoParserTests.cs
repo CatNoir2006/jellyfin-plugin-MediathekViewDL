@@ -215,4 +215,39 @@ public class VideoParserTests
         Assert.Equal(isInterview, result.IsInterview);
         Assert.Equal(expectedTitle, result.Title, ignoreCase: true);
     }
+
+    [Theory]
+    [InlineData("Trailer zur Folge 1159: Kleine Risse (S29/E29)", 29, "Trailer zur Folge 1159: Kleine Risse")]
+    [InlineData("Trailer zur Folge 1121: Weil Weihnachten ist", null, "Trailer zur Folge 1121: Weil Weihnachten ist")]
+    [InlineData("Trailer: Der See des Vergessens (1)", null, "Trailer: Der See des Vergessens (1)")]
+    [InlineData("Trailer: Babylon Berlin Staffel 5", 5, "Trailer: Babylon Berlin Staffel 5")]
+    [InlineData("Trailer: Parlament | Ab 06.08.2026", null, "Trailer: Parlament | Ab 06.08.2026")]
+    [InlineData("Darum geht's in Staffel 4", 4, "Darum geht's in Staffel 4")]
+    public void ParseVideoInfo_ShouldNotTakeATrailerForAnEpisode(string title, int? expectedSeason, string expectedTitle)
+    {
+        // Act
+        var result = _videoParser.ParseVideoInfo("Serie", title);
+
+        // Assert
+        Assert.NotNull(result);
+        Assert.True(result.IsTrailer);
+        Assert.False(result.IsShow);
+        Assert.Equal(expectedSeason, result.SeasonNumber);
+        Assert.Null(result.EpisodeNumber);
+        Assert.Null(result.AbsoluteEpisodeNumber);
+        Assert.Equal(expectedTitle, result.Title);
+    }
+
+    [Fact]
+    public void ParseVideoInfo_ShouldReadEpisodes_OfTheSeriesTrailerAt()
+    {
+        // Act
+        var result = _videoParser.ParseVideoInfo("Trailer.AT", "Trailer.AT: Folge 17");
+
+        // Assert
+        Assert.NotNull(result);
+        Assert.False(result.IsTrailer);
+        Assert.True(result.IsShow);
+        Assert.Equal(17, result.AbsoluteEpisodeNumber);
+    }
 }
