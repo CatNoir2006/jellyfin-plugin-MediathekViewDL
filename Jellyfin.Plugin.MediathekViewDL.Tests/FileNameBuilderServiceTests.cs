@@ -107,6 +107,28 @@ namespace Jellyfin.Plugin.MediathekViewDL.Tests
             Assert.Equal("S2026E005 - Folge.nfo", Path.GetFileName(paths.NfoFilePath));
         }
 
+        [Theory]
+        [InlineData("Der Weg zurück", false, "", "S2026E08 - Der Weg zurück - part2")]
+        [InlineData("Der Weg zurück", false, " - Der Bergdoktor", "S2026E08 - Der Weg zurück - Der Bergdoktor - part2")]
+        [InlineData("Der Weg zurück (2) (S2026/E08)", true, "", "Der Weg zurück (2) (S2026_E08)")] // already tells the parts apart
+        public void GenerateDownloadPaths_ShouldEndWithThePart_OfASplitEpisode(string title, bool keepOriginalTitle, string suffix, string expectedName)
+        {
+            // Arrange
+            var service = CreateServiceWithDownloadPath();
+            var subscription = new Subscription { Name = "Der Bergdoktor", Metadata = new MetadataSettings { KeepOriginalTitle = keepOriginalTitle, FileNameSuffix = suffix } };
+            var episode = CreateEpisode(title, 8) with { PartNumber = 2 };
+
+            // Act
+            var paths = service.GenerateDownloadPaths(episode, subscription, DownloadContext.Subscription);
+            var audioDescription = service.GenerateDownloadPaths(episode with { HasAudiodescription = true }, subscription, DownloadContext.Subscription);
+
+            // Assert: Jellyfin finds audio and subtitles by the name of the video.
+            Assert.Equal(expectedName + ".mkv", Path.GetFileName(paths.MainFilePath));
+            Assert.Equal(expectedName + ".nfo", Path.GetFileName(paths.NfoFilePath));
+            Assert.StartsWith(expectedName + ".deu.", Path.GetFileName(paths.SubtitleFilePath), StringComparison.Ordinal);
+            Assert.Equal(expectedName + " [AD].deu.mka", Path.GetFileName(audioDescription.MainFilePath));
+        }
+
         [Fact]
         public void GenerateDownloadPaths_ShouldAppendFileNameSuffix_ToFilesOnly()
         {

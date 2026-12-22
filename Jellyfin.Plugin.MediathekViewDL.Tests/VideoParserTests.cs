@@ -95,6 +95,43 @@ public class VideoParserTests
     }
 
     [Theory]
+    [InlineData("Der Weg zurück (2) (S16/E08)", 2, "Der Weg zurück")]
+    [InlineData("Der Weg zurück (1) (S16/E08) (Audiodeskription)", 1, "Der Weg zurück")]
+    [InlineData("Verhängnisvolle Liebe (2) - Nach dem Roman von Nina Darnton (S01/E02)", 2, "Verhängnisvolle Liebe - Nach dem Roman von Nina Darnton")]
+    [InlineData("Sturm 2 (1) (S02/E01)", 1, "Sturm 2")]
+    // The names of the plugin's own files
+    [InlineData("S16E08 - Der Weg zurück - part2", 2, "Der Weg zurück")]
+    [InlineData("S16E08 - Der Weg zurück - part2 [AD]", 2, "Der Weg zurück")]
+    public void ParseVideoInfo_ShouldReadPartOfSplitEpisode(string title, int expectedPart, string expectedEpisodeTitle)
+    {
+        // Act
+        var result = _videoParser.ParseVideoInfo("Serie", title);
+
+        // Assert
+        Assert.NotNull(result);
+        Assert.Equal(expectedPart, result.PartNumber);
+        Assert.Null(result.AbsoluteEpisodeNumber);
+        Assert.Equal(expectedEpisodeTitle, result.Title);
+    }
+
+    [Theory]
+    [InlineData("Bleiben oder Gehen (106) (S09/E02)", 106)] // counts through all seasons
+    [InlineData("Finja (5), entführt (S16/E05)", 5)] // her age
+    [InlineData("Alles im Einklang (7)", 7)] // no season and episode next to it
+    [InlineData("Meine unbekannte Familie (6/6) (S04/E06)", null)]
+    [InlineData("Am Limit (S02/E03)", null)]
+    public void ParseVideoInfo_ShouldNotTakeOtherNumbersForAPart(string title, int? expectedAbsolute)
+    {
+        // Act
+        var result = _videoParser.ParseVideoInfo("Serie", title);
+
+        // Assert
+        Assert.NotNull(result);
+        Assert.Null(result.PartNumber);
+        Assert.Equal(expectedAbsolute, result.AbsoluteEpisodeNumber);
+    }
+
+    [Theory]
     [InlineData("Alles im Einklang (157) - Audiodeskription", null, true, false, "Alles im Einklang")]
     [InlineData("Der Erlkönig (152) - Audiodeskription", null, true, false, "Der Erlkönig")]
     [InlineData("Gnadenbrot (253) (Audiodeskription)", null, true, false, "Gnadenbrot")]

@@ -1,4 +1,5 @@
 using Jellyfin.Plugin.MediathekViewDL.Services.Library;
+using Jellyfin.Plugin.MediathekViewDL.Services.Media;
 using Xunit;
 
 namespace Jellyfin.Plugin.MediathekViewDL.Tests;
@@ -55,5 +56,45 @@ public class LocalEpisodeCacheTests
         // No match
         Assert.False(cache.Contains(1, 2, null, "deu"));
         Assert.False(cache.Contains(null, null, 6, "eng"));
+    }
+
+    [Fact]
+    public void Contains_ShouldTellThePartsOfAnEpisodeApart()
+    {
+        // Arrange
+        var cache = new LocalEpisodeCache();
+        cache.Add(16, 8, null, "part1.mkv", part: 1);
+
+        // Act & Assert
+        Assert.True(cache.Contains(16, 8, null, part: 1));
+        Assert.False(cache.Contains(16, 8, null, part: 2));
+        Assert.True(cache.Contains(16, 8, null)); // the whole episode in one video
+    }
+
+    [Fact]
+    public void Contains_ShouldCountAFileWithoutPart_ForEveryPart()
+    {
+        // Arrange: a complete recording, or a file from before the part was in the name
+        var cache = new LocalEpisodeCache();
+        cache.Add(16, 8, null, "whole.mkv");
+
+        // Act & Assert
+        Assert.True(cache.Contains(16, 8, null, part: 1));
+        Assert.True(cache.Contains(16, 8, null, part: 2));
+    }
+
+    [Fact]
+    public void GetExistingFilePath_ShouldReturnTheWantedPart()
+    {
+        // Arrange
+        var cache = new LocalEpisodeCache();
+        cache.Add(16, 8, null, "part1.mkv", part: 1);
+        cache.Add(16, 8, null, "part2.mkv", part: 2);
+
+        // Act
+        var path = cache.GetExistingFilePath(new VideoInfo { SeasonNumber = 16, EpisodeNumber = 8, PartNumber = 1 });
+
+        // Assert
+        Assert.Equal("part1.mkv", path);
     }
 }

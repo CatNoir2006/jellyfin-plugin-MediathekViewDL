@@ -21,6 +21,12 @@ public record VideoInfo
     public int? AbsoluteEpisodeNumber { get; set; }
 
     /// <summary>
+    /// Gets or sets the part, if the broadcaster shows one episode as several videos:
+    /// "Der Weg zurück (1)" and "Der Weg zurück (2)" are both S16/E08.
+    /// </summary>
+    public int? PartNumber { get; set; }
+
+    /// <summary>
     /// Gets or sets the title of the video, cleaned from parsing tags and language identifiers.
     /// </summary>
     public string Title { get; set; } = string.Empty;

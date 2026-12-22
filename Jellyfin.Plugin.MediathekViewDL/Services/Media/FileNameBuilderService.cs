@@ -146,6 +146,14 @@ public class FileNameBuilderService : IFileNameBuilderService
         var title = AppendFileNameSuffix(videoInfo.Title, subscription.Metadata.FileNameSuffix);
         fileNamePart = string.IsNullOrWhiteSpace(fileNamePart) ? title : $"{fileNamePart} - {title}";
 
+        // Without the part, both halves of a split episode got the same name and only one ever arrived.
+        // "part2" at the end is what Jellyfin looks for to play them as one episode. A title that
+        // still has the number (original title kept) needs nothing added.
+        if (videoInfo.PartNumber is { } part && !title.Contains($"({part})", StringComparison.Ordinal))
+        {
+            fileNamePart += $" - part{part}";
+        }
+
         if (targetType != FileType.Subtitle)
         {
             if (videoInfo.HasAudiodescription)
