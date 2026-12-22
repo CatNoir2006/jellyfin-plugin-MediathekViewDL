@@ -13,6 +13,7 @@
     from url_subtitle
   SubtitleDownload: /abo/serien/In aller Freundschaft/Staffel 25/S25E37 - Ringtausch.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:c843a4840501d05b.vtt
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:c843a4840501d05b.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber='25', episodeNumber='37', absoluteEpisodeNumber='1000', description=<description>, channel=<channel>, timestamp='2026-11-11T10:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [MDR] Folge 1000: Ringtausch (S25/E37) (Audiodeskription)
   skipped
@@ -28,6 +29,7 @@
     from url_subtitle
   SubtitleDownload: /abo/serien/In aller Freundschaft/Staffel 29/S29E29 - Kleine Risse.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:b46c8a2793eabb40.vtt
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:b46c8a2793eabb40.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber='29', episodeNumber='29', absoluteEpisodeNumber='1159', description=<description>, channel=<channel>, timestamp='2027-01-05T20:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [MDR] Folge 1159: Kleine Risse (S29/E29) (Gebärdensprache)
   skipped
@@ -43,6 +45,7 @@
     from url_subtitle
   SubtitleDownload: /abo/filme/Trailer zur Folge 1159_ Kleine Risse/Trailer zur Folge 1159_ Kleine Risse.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:4e56cd77cc6626b7.vtt
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:4e56cd77cc6626b7.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber='29', episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2027-01-05T20:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [MDR] Trailer zur Folge 1121: Weil Weihnachten ist
   title:    Trailer zur Folge 1121: Weil Weihnachten ist
@@ -55,6 +58,7 @@
     from url_subtitle
   SubtitleDownload: /abo/filme/Trailer zur Folge 1121_ Weil Weihnachten ist/Trailer zur Folge 1121_ Weil Weihnachten ist.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:5adb8cbcc4b09724.vtt
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:5adb8cbcc4b09724.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-23T10:45:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [MDR] Outtakes aus Staffel 28
   title:    Outtakes aus
@@ -67,6 +71,7 @@
     from url_subtitle
   SubtitleDownload: /abo/serien/In aller Freundschaft/Outtakes aus.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:0710c82f872db507.vtt
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:0710c82f872db507.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber='28', episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-01T06:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [MDR] 25 Jahre Udo von Wackerstein
   title:    25 Jahre Udo von Wackerstein
@@ -79,6 +84,7 @@
     from url_subtitle
   SubtitleDownload: /abo/filme/25 Jahre Udo von Wackerstein/25 Jahre Udo von Wackerstein.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:0bfc9d1ec3c72f19.vtt
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:0bfc9d1ec3c72f19.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-11T08:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 == Subscription 'In aller Freundschaft': Extras, all versions, NFO
 
@@ -94,7 +100,8 @@
   SubtitleDownload: /abo/serien/In aller Freundschaft/Staffel 25/S25E37 - Ringtausch.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:c843a4840501d05b.vtt
   nfo:      /abo/serien/In aller Freundschaft/Staffel 25/S25E37 - Ringtausch.nfo
-    title 'Ringtausch', show 'In aller Freundschaft', season 25, episode 37, aired 2026-11-11 10:00 UTC
+    Title='Ringtausch', Description=<description>, Show=<topic>, Season='25', Episode='37', IsEpisode='true', Studio=<channel>, Id=<id>, IdSource='MediathekView', AirDate='2026-11-11T10:00:00', RunTime=<duration>, Set=''
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:c843a4840501d05b.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber='25', episodeNumber='37', absoluteEpisodeNumber='1000', description=<description>, channel=<channel>, timestamp='2026-11-11T10:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [MDR] Folge 1000: Ringtausch (S25/E37) (Audiodeskription)
   title:    Ringtausch
@@ -108,7 +115,8 @@
   SubtitleDownload: /abo/serien/In aller Freundschaft/Staffel 25/S25E37 - Ringtausch.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:c843a4840501d05b.vtt
   nfo:      /abo/serien/In aller Freundschaft/Staffel 25/S25E37 - Ringtausch [AD].deu.nfo
-    title 'Ringtausch', show 'In aller Freundschaft', season 25, episode 37, aired 2026-11-11 10:00 UTC
+    Title='Ringtausch', Description=<description>, Show=<topic>, Season='25', Episode='37', IsEpisode='true', Studio=<channel>, Id=<id>, IdSource='MediathekView', AirDate='2026-11-11T10:00:00', RunTime=<duration>, Set=''
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:c843a4840501d05b.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber='25', episodeNumber='37', absoluteEpisodeNumber='1000', description=<description>, channel=<channel>, timestamp='2026-11-11T10:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [MDR] Folge 1159: Kleine Risse (S29/E29)
   title:    Kleine Risse
@@ -122,7 +130,8 @@
   SubtitleDownload: /abo/serien/In aller Freundschaft/Staffel 29/S29E29 - Kleine Risse.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:b46c8a2793eabb40.vtt
   nfo:      /abo/serien/In aller Freundschaft/Staffel 29/S29E29 - Kleine Risse.nfo
-    title 'Kleine Risse', show 'In aller Freundschaft', season 29, episode 29, aired 2027-01-05 20:00 UTC
+    Title='Kleine Risse', Description=<description>, Show=<topic>, Season='29', Episode='29', IsEpisode='true', Studio=<channel>, Id=<id>, IdSource='MediathekView', AirDate='2027-01-05T20:00:00', RunTime=<duration>, Set=''
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:b46c8a2793eabb40.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber='29', episodeNumber='29', absoluteEpisodeNumber='1159', description=<description>, channel=<channel>, timestamp='2027-01-05T20:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [MDR] Folge 1159: Kleine Risse (S29/E29) (Gebärdensprache)
   title:    Kleine Risse
@@ -136,7 +145,8 @@
   SubtitleDownload: /abo/serien/In aller Freundschaft/Staffel 29/S29E29 - Kleine Risse.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:b46c8a2793eabb40.vtt
   nfo:      /abo/serien/In aller Freundschaft/Staffel 29/S29E29 - Kleine Risse [DGS].nfo
-    title 'Kleine Risse', show 'In aller Freundschaft', season 29, episode 29, aired 2027-01-05 20:00 UTC
+    Title='Kleine Risse', Description=<description>, Show=<topic>, Season='29', Episode='29', IsEpisode='true', Studio=<channel>, Id=<id>, IdSource='MediathekView', AirDate='2027-01-05T20:00:00', RunTime=<duration>, Set=''
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:b46c8a2793eabb40.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber='29', episodeNumber='29', absoluteEpisodeNumber='1159', description=<description>, channel=<channel>, timestamp='2027-01-05T20:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [MDR] Trailer zur Folge 1159: Kleine Risse (S29/E29)
   title:    Trailer zur Folge 1159: Kleine Risse
@@ -150,7 +160,8 @@
   SubtitleDownload: /abo/serien/In aller Freundschaft/Staffel 29/trailers/Trailer zur Folge 1159_ Kleine Risse.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:4e56cd77cc6626b7.vtt
   nfo:      /abo/serien/In aller Freundschaft/Staffel 29/trailers/Trailer zur Folge 1159_ Kleine Risse.nfo
-    title 'Trailer zur Folge 1159: Kleine Risse', show 'In aller Freundschaft', season 29, episode -, aired 2027-01-05 20:00 UTC
+    Title='Trailer zur Folge 1159: Kleine Risse', Description=<description>, Show=<topic>, Season='29', Episode=-, IsEpisode='true', Studio=<channel>, Id=<id>, IdSource='MediathekView', AirDate='2027-01-05T20:00:00', RunTime=<duration>, Set=''
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:4e56cd77cc6626b7.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber='29', episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2027-01-05T20:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [MDR] Trailer zur Folge 1121: Weil Weihnachten ist
   title:    Trailer zur Folge 1121: Weil Weihnachten ist
@@ -164,7 +175,8 @@
   SubtitleDownload: /abo/serien/In aller Freundschaft/trailers/Trailer zur Folge 1121_ Weil Weihnachten ist.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:5adb8cbcc4b09724.vtt
   nfo:      /abo/serien/In aller Freundschaft/trailers/Trailer zur Folge 1121_ Weil Weihnachten ist.nfo
-    title 'Trailer zur Folge 1121: Weil Weihnachten ist', show '', season -, episode -, aired 2026-12-23 10:45 UTC
+    Title=<title>, Description=<description>, Show='', Season=-, Episode=-, IsEpisode='false', Studio=<channel>, Id=<id>, IdSource='MediathekView', AirDate='2026-12-23T10:45:00', RunTime=<duration>, Set=''
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:5adb8cbcc4b09724.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-23T10:45:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [MDR] Outtakes aus Staffel 28
   title:    Outtakes aus
@@ -178,7 +190,8 @@
   SubtitleDownload: /abo/serien/In aller Freundschaft/Staffel 28/Outtakes aus.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:0710c82f872db507.vtt
   nfo:      /abo/serien/In aller Freundschaft/Staffel 28/Outtakes aus.nfo
-    title 'Outtakes aus', show 'In aller Freundschaft', season 28, episode -, aired 2026-12-01 06:00 UTC
+    Title='Outtakes aus', Description=<description>, Show=<topic>, Season='28', Episode=-, IsEpisode='true', Studio=<channel>, Id=<id>, IdSource='MediathekView', AirDate='2026-12-01T06:00:00', RunTime=<duration>, Set=''
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:0710c82f872db507.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber='28', episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-01T06:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [MDR] 25 Jahre Udo von Wackerstein
   title:    25 Jahre Udo von Wackerstein
@@ -192,7 +205,8 @@
   SubtitleDownload: /abo/serien/In aller Freundschaft/extras/25 Jahre Udo von Wackerstein.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:0bfc9d1ec3c72f19.vtt
   nfo:      /abo/serien/In aller Freundschaft/extras/25 Jahre Udo von Wackerstein.nfo
-    title '25 Jahre Udo von Wackerstein', show '', season -, episode -, aired 2026-12-11 08:00 UTC
+    Title=<title>, Description=<description>, Show='', Season=-, Episode=-, IsEpisode='false', Studio=<channel>, Id=<id>, IdSource='MediathekView', AirDate='2026-12-11T08:00:00', RunTime=<duration>, Set=''
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:0bfc9d1ec3c72f19.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-11T08:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 == Manual download
 
@@ -206,6 +220,7 @@
     from url_video_hd
   SubtitleDownload: /manuell/serien/In aller Freundschaft/Staffel 25/S25E37 - Ringtausch.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:c843a4840501d05b.vtt
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:c843a4840501d05b.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber='25', episodeNumber='37', absoluteEpisodeNumber='1000', description=<description>, channel=<channel>, timestamp='2026-11-11T10:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [MDR] Folge 1000: Ringtausch (S25/E37) (Audiodeskription)
   title:    Ringtausch
@@ -217,6 +232,7 @@
     from url_video_hd
   SubtitleDownload: /manuell/serien/In aller Freundschaft/Staffel 25/S25E37 - Ringtausch.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:c843a4840501d05b.vtt
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:c843a4840501d05b.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber='25', episodeNumber='37', absoluteEpisodeNumber='1000', description=<description>, channel=<channel>, timestamp='2026-11-11T10:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [MDR] Folge 1159: Kleine Risse (S29/E29)
   title:    Kleine Risse
@@ -228,6 +244,7 @@
     from url_video_hd
   SubtitleDownload: /manuell/serien/In aller Freundschaft/Staffel 29/S29E29 - Kleine Risse.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:b46c8a2793eabb40.vtt
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:b46c8a2793eabb40.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber='29', episodeNumber='29', absoluteEpisodeNumber='1159', description=<description>, channel=<channel>, timestamp='2027-01-05T20:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [MDR] Folge 1159: Kleine Risse (S29/E29) (Gebärdensprache)
   title:    Kleine Risse
@@ -239,6 +256,7 @@
     from url_video_hd
   SubtitleDownload: /manuell/serien/In aller Freundschaft/Staffel 29/S29E29 - Kleine Risse.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:b46c8a2793eabb40.vtt
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:b46c8a2793eabb40.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber='29', episodeNumber='29', absoluteEpisodeNumber='1159', description=<description>, channel=<channel>, timestamp='2027-01-05T20:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [MDR] Trailer zur Folge 1159: Kleine Risse (S29/E29)
   title:    Trailer zur Folge 1159: Kleine Risse
@@ -250,6 +268,7 @@
     from url_video_hd
   SubtitleDownload: /manuell/filme/Trailer zur Folge 1159_ Kleine Risse/Trailer zur Folge 1159_ Kleine Risse.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:4e56cd77cc6626b7.vtt
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:4e56cd77cc6626b7.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber='29', episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2027-01-05T20:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [MDR] Trailer zur Folge 1121: Weil Weihnachten ist
   title:    Trailer zur Folge 1121: Weil Weihnachten ist
@@ -260,6 +279,7 @@
     from url_video_hd
   SubtitleDownload: /manuell/filme/Trailer zur Folge 1121_ Weil Weihnachten ist/Trailer zur Folge 1121_ Weil Weihnachten ist.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:5adb8cbcc4b09724.vtt
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:5adb8cbcc4b09724.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-23T10:45:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [MDR] Outtakes aus Staffel 28
   title:    Outtakes aus
@@ -271,6 +291,7 @@
     from url_video_hd
   SubtitleDownload: /manuell/serien/In aller Freundschaft/Outtakes aus.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:0710c82f872db507.vtt
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:0710c82f872db507.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber='28', episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-01T06:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [MDR] 25 Jahre Udo von Wackerstein
   title:    25 Jahre Udo von Wackerstein
@@ -281,6 +302,7 @@
     from url_video_hd
   SubtitleDownload: /manuell/filme/25 Jahre Udo von Wackerstein/25 Jahre Udo von Wackerstein.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:0bfc9d1ec3c72f19.vtt
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:0bfc9d1ec3c72f19.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-11T08:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 == Advanced download
 
@@ -289,45 +311,53 @@
     from url_video_hd
   SubtitleDownload: /manuell/serien/Eigener Ordner/S25E37 - Ringtausch.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:c843a4840501d05b.vtt
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:c843a4840501d05b.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber='25', episodeNumber='37', absoluteEpisodeNumber='1000', description=<description>, channel=<channel>, timestamp='2026-11-11T10:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [MDR] Folge 1000: Ringtausch (S25/E37) (Audiodeskription)
   FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
     from url_video_hd
   SubtitleDownload: /manuell/serien/Eigener Ordner/S25E37 - Ringtausch.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:c843a4840501d05b.vtt
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:c843a4840501d05b.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber='25', episodeNumber='37', absoluteEpisodeNumber='1000', description=<description>, channel=<channel>, timestamp='2026-11-11T10:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [MDR] Folge 1159: Kleine Risse (S29/E29)
   FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
     from url_video_hd
   SubtitleDownload: /manuell/serien/Eigener Ordner/S29E29 - Kleine Risse.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:b46c8a2793eabb40.vtt
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:b46c8a2793eabb40.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber='29', episodeNumber='29', absoluteEpisodeNumber='1159', description=<description>, channel=<channel>, timestamp='2027-01-05T20:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [MDR] Folge 1159: Kleine Risse (S29/E29) (Gebärdensprache)
   FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
     from url_video_hd
   SubtitleDownload: /manuell/serien/Eigener Ordner/S29E29 - Kleine Risse.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:b46c8a2793eabb40.vtt
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:b46c8a2793eabb40.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber='29', episodeNumber='29', absoluteEpisodeNumber='1159', description=<description>, channel=<channel>, timestamp='2027-01-05T20:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [MDR] Trailer zur Folge 1159: Kleine Risse (S29/E29)
   FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
     from url_video_hd
   SubtitleDownload: /manuell/serien/Eigener Ordner/Trailer zur Folge 1159_ Kleine Risse.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:4e56cd77cc6626b7.vtt
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:4e56cd77cc6626b7.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber='29', episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2027-01-05T20:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [MDR] Trailer zur Folge 1121: Weil Weihnachten ist
   FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
     from url_video_hd
   SubtitleDownload: /manuell/serien/Eigener Ordner/Trailer zur Folge 1121_ Weil Weihnachten ist.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:5adb8cbcc4b09724.vtt
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:5adb8cbcc4b09724.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-23T10:45:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [MDR] Outtakes aus Staffel 28
   FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
     from url_video_hd
   SubtitleDownload: /manuell/serien/Eigener Ordner/Outtakes aus.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:0710c82f872db507.vtt
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:0710c82f872db507.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber='28', episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-01T06:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [MDR] 25 Jahre Udo von Wackerstein
   FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
     from url_video_hd
   SubtitleDownload: /manuell/serien/Eigener Ordner/25 Jahre Udo von Wackerstein.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:0bfc9d1ec3c72f19.vtt
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:0bfc9d1ec3c72f19.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-11T08:00:00+00:00', duration=<duration>, websiteUrl=<url_website>

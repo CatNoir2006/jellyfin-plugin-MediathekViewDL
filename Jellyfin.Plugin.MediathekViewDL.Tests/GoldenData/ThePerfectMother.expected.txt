@@ -14,7 +14,8 @@
   SubtitleDownload: /abo/serien/The Perfect Mother/Staffel 1/S01E01 - Der Anruf kommt in der Nacht - Nach dem gleichnamigen Roman von Nina Darnton - part1.deu.vtt
     from https://utstreaming.zdf.de/mtt/zdf/25/04/250409_0215_sendung_tbm/5/F1033138_hoh_deu_The_Perfect_Mother_101_Anruf_in_der_Nacht_SDH_KF1.vtt
   nfo:      /abo/serien/The Perfect Mother/Staffel 1/S01E01 - Der Anruf kommt in der Nacht - Nach dem gleichnamigen Roman von Nina Darnton - part1.nfo
-    title 'Der Anruf kommt in der Nacht - Nach dem gleichnamigen Roman von Nina Darnton', show 'The Perfect Mother', season 1, episode 1, aired 2025-03-30 06:00 UTC
+    Title='Der Anruf kommt in der Nacht - Nach dem gleichnamigen Roman von Nina Darnton', Description=<description>, Show=<topic>, Season='1', Episode='1', IsEpisode='true', Studio=<channel>, Id=<id>, IdSource='MediathekView', AirDate='2025-03-30T06:00:00', RunTime=<duration>, Set=''
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://utstreaming.zdf.de/mtt/zdf/25/04/250409_0215_sendung_tbm/5/F1033138_hoh_deu_The_Perfect_Mother_101_Anruf_in_der_Nacht_SDH_KF1.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber='1', episodeNumber='1', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2025-03-30T06:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ZDF] Der Anruf kommt in der Nacht (1) - Nach dem gleichnamigen Roman von Nina Darnton (S01/E01) (Französisch)
   title:    Der Anruf kommt in der Nacht - Nach dem gleichnamigen Roman von Nina Darnton
@@ -24,7 +25,8 @@
   AudioExtraction: /abo/serien/The Perfect Mother/Staffel 1/S01E01 - Der Anruf kommt in der Nacht - Nach dem gleichnamigen Roman von Nina Darnton - part1.fra.mka
     from url_video_hd
   nfo:      /abo/serien/The Perfect Mother/Staffel 1/S01E01 - Der Anruf kommt in der Nacht - Nach dem gleichnamigen Roman von Nina Darnton - part1.fra.nfo
-    title 'Der Anruf kommt in der Nacht - Nach dem gleichnamigen Roman von Nina Darnton', show 'The Perfect Mother', season 1, episode 1, aired 2025-03-30 06:00 UTC
+    Title='Der Anruf kommt in der Nacht - Nach dem gleichnamigen Roman von Nina Darnton', Description=<description>, Show=<topic>, Season='1', Episode='1', IsEpisode='true', Studio=<channel>, Id=<id>, IdSource='MediathekView', AirDate='2025-03-30T06:00:00', RunTime=<duration>, Set=''
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, seasonNumber='1', episodeNumber='1', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2025-03-30T06:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ZDF] Der Anruf kommt in der Nacht (2) - Nach dem gleichnamigen Roman von Nina Darnton (S01/E01)
   title:    Der Anruf kommt in der Nacht - Nach dem gleichnamigen Roman von Nina Darnton
@@ -38,7 +40,8 @@
   SubtitleDownload: /abo/serien/The Perfect Mother/Staffel 1/S01E01 - Der Anruf kommt in der Nacht - Nach dem gleichnamigen Roman von Nina Darnton - part2.deu.vtt
     from https://utstreaming.zdf.de/mtt/zdf/25/04/250409_0305_sendung_tbm/5/F1033139_hoh_deu_The_Perfect_Mother_101_Anruf_in_der_Nacht_2_SDH_KF2.vtt
   nfo:      /abo/serien/The Perfect Mother/Staffel 1/S01E01 - Der Anruf kommt in der Nacht - Nach dem gleichnamigen Roman von Nina Darnton - part2.nfo
-    title 'Der Anruf kommt in der Nacht - Nach dem gleichnamigen Roman von Nina Darnton', show 'The Perfect Mother', season 1, episode 1, aired 2025-03-30 06:00 UTC
+    Title='Der Anruf kommt in der Nacht - Nach dem gleichnamigen Roman von Nina Darnton', Description=<description>, Show=<topic>, Season='1', Episode='1', IsEpisode='true', Studio=<channel>, Id=<id>, IdSource='MediathekView', AirDate='2025-03-30T06:00:00', RunTime=<duration>, Set=''
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://utstreaming.zdf.de/mtt/zdf/25/04/250409_0305_sendung_tbm/5/F1033139_hoh_deu_The_Perfect_Mother_101_Anruf_in_der_Nacht_2_SDH_KF2.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber='1', episodeNumber='1', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2025-03-30T06:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ZDF] Der Anruf kommt in der Nacht (2) - Nach dem gleichnamigen Roman von Nina Darnton (S01/E01) (Audiodeskription)
   skipped
@@ -55,6 +58,7 @@
     from url_video_hd
   SubtitleDownload: /manuell/serien/The Perfect Mother/Staffel 1/S01E01 - Der Anruf kommt in der Nacht - Nach dem gleichnamigen Roman von Nina Darnton - part1.deu.vtt
     from https://utstreaming.zdf.de/mtt/zdf/25/04/250409_0215_sendung_tbm/5/F1033138_hoh_deu_The_Perfect_Mother_101_Anruf_in_der_Nacht_SDH_KF1.vtt
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://utstreaming.zdf.de/mtt/zdf/25/04/250409_0215_sendung_tbm/5/F1033138_hoh_deu_The_Perfect_Mother_101_Anruf_in_der_Nacht_SDH_KF1.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber='1', episodeNumber='1', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2025-03-30T06:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ZDF] Der Anruf kommt in der Nacht (1) - Nach dem gleichnamigen Roman von Nina Darnton (S01/E01) (Französisch)
   title:    Der Anruf kommt in der Nacht - Nach dem gleichnamigen Roman von Nina Darnton
@@ -64,6 +68,7 @@
   job:      Der Anruf kommt in der Nacht (1) - Nach dem gleichnamigen Roman von Nina Darnton (S01/E01) (Französisch)
   FFmpegDownload: /manuell/serien/The Perfect Mother/Staffel 1/S01E01 - Der Anruf kommt in der Nacht - Nach dem gleichnamigen Roman von Nina Darnton - part1.fra.mkv
     from url_video_hd
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, seasonNumber='1', episodeNumber='1', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2025-03-30T06:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ZDF] Der Anruf kommt in der Nacht (2) - Nach dem gleichnamigen Roman von Nina Darnton (S01/E01)
   title:    Der Anruf kommt in der Nacht - Nach dem gleichnamigen Roman von Nina Darnton
@@ -75,6 +80,7 @@
     from url_video_hd
   SubtitleDownload: /manuell/serien/The Perfect Mother/Staffel 1/S01E01 - Der Anruf kommt in der Nacht - Nach dem gleichnamigen Roman von Nina Darnton - part2.deu.vtt
     from https://utstreaming.zdf.de/mtt/zdf/25/04/250409_0305_sendung_tbm/5/F1033139_hoh_deu_The_Perfect_Mother_101_Anruf_in_der_Nacht_2_SDH_KF2.vtt
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://utstreaming.zdf.de/mtt/zdf/25/04/250409_0305_sendung_tbm/5/F1033139_hoh_deu_The_Perfect_Mother_101_Anruf_in_der_Nacht_2_SDH_KF2.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber='1', episodeNumber='1', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2025-03-30T06:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ZDF] Der Anruf kommt in der Nacht (2) - Nach dem gleichnamigen Roman von Nina Darnton (S01/E01) (Audiodeskription)
   title:    Der Anruf kommt in der Nacht - Nach dem gleichnamigen Roman von Nina Darnton
@@ -84,6 +90,7 @@
   job:      Der Anruf kommt in der Nacht (2) - Nach dem gleichnamigen Roman von Nina Darnton (S01/E01) (Audiodeskription)
   FFmpegDownload: /manuell/serien/The Perfect Mother/Staffel 1/S01E01 - Der Anruf kommt in der Nacht - Nach dem gleichnamigen Roman von Nina Darnton - part2 [AD].mkv
     from url_video_hd
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, seasonNumber='1', episodeNumber='1', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2025-03-30T06:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 == Advanced download
 
@@ -92,17 +99,21 @@
     from url_video_hd
   SubtitleDownload: /manuell/serien/Eigener Ordner/S01E01 - Der Anruf kommt in der Nacht - Nach dem gleichnamigen Roman von Nina Darnton - part1.deu.vtt
     from https://utstreaming.zdf.de/mtt/zdf/25/04/250409_0215_sendung_tbm/5/F1033138_hoh_deu_The_Perfect_Mother_101_Anruf_in_der_Nacht_SDH_KF1.vtt
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://utstreaming.zdf.de/mtt/zdf/25/04/250409_0215_sendung_tbm/5/F1033138_hoh_deu_The_Perfect_Mother_101_Anruf_in_der_Nacht_SDH_KF1.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber='1', episodeNumber='1', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2025-03-30T06:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ZDF] Der Anruf kommt in der Nacht (1) - Nach dem gleichnamigen Roman von Nina Darnton (S01/E01) (Französisch)
   FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
     from url_video_hd
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, seasonNumber='1', episodeNumber='1', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2025-03-30T06:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ZDF] Der Anruf kommt in der Nacht (2) - Nach dem gleichnamigen Roman von Nina Darnton (S01/E01)
   FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
     from url_video_hd
   SubtitleDownload: /manuell/serien/Eigener Ordner/S01E01 - Der Anruf kommt in der Nacht - Nach dem gleichnamigen Roman von Nina Darnton - part2.deu.vtt
     from https://utstreaming.zdf.de/mtt/zdf/25/04/250409_0305_sendung_tbm/5/F1033139_hoh_deu_The_Perfect_Mother_101_Anruf_in_der_Nacht_2_SDH_KF2.vtt
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://utstreaming.zdf.de/mtt/zdf/25/04/250409_0305_sendung_tbm/5/F1033139_hoh_deu_The_Perfect_Mother_101_Anruf_in_der_Nacht_2_SDH_KF2.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber='1', episodeNumber='1', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2025-03-30T06:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ZDF] Der Anruf kommt in der Nacht (2) - Nach dem gleichnamigen Roman von Nina Darnton (S01/E01) (Audiodeskription)
   FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
     from url_video_hd
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, seasonNumber='1', episodeNumber='1', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2025-03-30T06:00:00+00:00', duration=<duration>, websiteUrl=<url_website>

@@ -205,8 +205,10 @@ public class GoldenTests
         if (job.NfoMetadata is { } nfo)
         {
             AppendLine(output, $"  nfo:      {NormalizePath(nfo.FilePath)}");
-            AppendLine(output, $"    title '{nfo.Title}', show '{nfo.Show}', season {Text(nfo.Season)}, episode {Text(nfo.Episode)}, aired {nfo.AirDate?.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture)} UTC");
+            AppendLine(output, $"    {DescribeFields(entry, nfo, nameof(nfo.FilePath))}");
         }
+
+        AppendLine(output, $"  metadata: {(job.MediaMetadata is { } metadata ? DescribeFields(entry, metadata) : "-")}");
     }
 
     private static void AppendInfo(StringBuilder output, DownloadJob job)
@@ -231,6 +233,47 @@ public class GoldenTests
         }
     }
 
+    // Lists every field of an object, also those added later. A value taken over from the entry is shown
+    // as the name of its field, e.g. "originalTitle=<title>".
+    private static string DescribeFields(JsonObject entry, object value, params string[] except)
+    {
+        var fields = JsonSerializer.SerializeToNode(value, _jsonOptions)!.AsObject();
+        return string.Join(", ", fields.Where(f => !except.Contains(f.Key)).Select(f => $"{f.Key}={DescribeValue(entry, f.Key, f.Value)}"));
+    }
+
+    private static string DescribeValue(JsonObject entry, string name, JsonNode? value)
+    {
+        if (value is JsonArray array)
+        {
+            return $"[{string.Join(", ", array.Select(v => DescribeValue(entry, name, v)))}]";
+        }
+
+        if (value is null)
+        {
+            return "-";
+        }
+
+        var text = value.ToString();
+        if (text.StartsWith("http", StringComparison.Ordinal))
+        {
+            var source = DescribeSource(entry, text);
+            return source == text ? text : $"<{source}>";
+        }
+
+        // A run time is a TimeSpan, the entry has seconds.
+        var comparable = TimeSpan.TryParseExact(text, "c", CultureInfo.InvariantCulture, out var time) && text.Contains(':', StringComparison.Ordinal)
+            ? time.TotalSeconds.ToString(CultureInfo.InvariantCulture)
+            : text;
+
+        // Title and topic can be the same, so prefer the field that goes by the same name.
+        var field = entry
+            .Where(p => comparable.Length > 0 && p.Value?.ToString() == comparable)
+            .Select(p => p.Key)
+            .OrderByDescending(key => name.Contains(key, StringComparison.OrdinalIgnoreCase))
+            .FirstOrDefault();
+        return field is null ? $"'{text}'" : $"<{field}>";
+    }
+
     // Names the field of the entry a URL was taken from; derived URLs are shown in full.
     private static string DescribeSource(JsonObject entry, string url)
     {
@@ -238,7 +281,7 @@ public class GoldenTests
 
         return entry
             .Where(p => p.Key.StartsWith("url_", StringComparison.Ordinal) && WithoutScheme((string?)p.Value) == WithoutScheme(url))
-            .Select(p => p.Key)
+            .Select(p => (string?)p.Value == url ? p.Key : p.Key + " (https)")
             .FirstOrDefault(url);
     }
 

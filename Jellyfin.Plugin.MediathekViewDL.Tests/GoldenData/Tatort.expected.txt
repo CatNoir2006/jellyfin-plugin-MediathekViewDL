@@ -13,6 +13,7 @@
     from url_subtitle
   SubtitleDownload: /abo/filme/Stille Nacht/Stille Nacht.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:5fabfb5794141fc5.vtt
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:5fabfb5794141fc5.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-20T20:45:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ARD] Stille Nacht (Audiodeskription)
   skipped
@@ -34,6 +35,7 @@
     from url_subtitle
   SubtitleDownload: /abo/filme/Die ewige Welle/Die ewige Welle.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:744081ab29954905.vtt
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:744081ab29954905.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2023-06-28T20:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ARD] Tatort: Die ewige Welle - Audiodeskription
   skipped
@@ -48,6 +50,7 @@
   flags:    trailer
   FFmpegDownload: /abo/filme/Trailer_ Tatort – Heilung/Trailer_ Tatort – Heilung.mkv
     from url_video_hd
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-11T04:00:07+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ARD] Szene aus "Tatort: Im Schmerz geboren"
   title:    Szene aus "Tatort: Im Schmerz geboren"
@@ -56,6 +59,7 @@
   flags:    -
   FFmpegDownload: /abo/filme/Szene aus _Tatort_ Im Schmerz geboren_/Szene aus _Tatort_ Im Schmerz geboren_.mkv
     from url_video_hd
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-18T09:27:07+00:00', duration=<duration>, websiteUrl=<url_website>
 
 == Subscription 'Tatort': All versions, own subfolder, NFO
 
@@ -71,7 +75,8 @@
   SubtitleDownload: /abo/filme/Tatort/Stille Nacht/Stille Nacht.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:5fabfb5794141fc5.vtt
   nfo:      /abo/filme/Tatort/Stille Nacht/Stille Nacht.nfo
-    title 'Stille Nacht', show '', season -, episode -, aired 2026-12-20 20:45 UTC
+    Title=<title>, Description=<description>, Show='', Season=-, Episode=-, IsEpisode='false', Studio=<channel>, Id=<id>, IdSource='MediathekView', AirDate='2026-12-20T20:45:00', RunTime=<duration>, Set=''
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:5fabfb5794141fc5.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-20T20:45:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ARD] Stille Nacht (Audiodeskription)
   title:    Stille Nacht
@@ -85,7 +90,8 @@
   SubtitleDownload: /abo/filme/Tatort/Stille Nacht/Stille Nacht.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:5fabfb5794141fc5.vtt
   nfo:      /abo/filme/Tatort/Stille Nacht/Stille Nacht [AD].deu.nfo
-    title 'Stille Nacht', show '', season -, episode -, aired 2026-12-20 20:45 UTC
+    Title='Stille Nacht', Description=<description>, Show='', Season=-, Episode=-, IsEpisode='false', Studio=<channel>, Id=<id>, IdSource='MediathekView', AirDate='2026-12-20T20:45:00', RunTime=<duration>, Set=''
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:5fabfb5794141fc5.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-20T20:45:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ARD] Stille Nacht (Gebärdensprache)
   title:    Stille Nacht
@@ -99,7 +105,8 @@
   SubtitleDownload: /abo/filme/Tatort/Stille Nacht/Stille Nacht.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:5fabfb5794141fc5.vtt
   nfo:      /abo/filme/Tatort/Stille Nacht/Stille Nacht [DGS].nfo
-    title 'Stille Nacht', show '', season -, episode -, aired 2026-12-20 20:45 UTC
+    Title='Stille Nacht', Description=<description>, Show='', Season=-, Episode=-, IsEpisode='false', Studio=<channel>, Id=<id>, IdSource='MediathekView', AirDate='2026-12-20T20:45:00', RunTime=<duration>, Set=''
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:5fabfb5794141fc5.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-20T20:45:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ARD] Siebte Etage (2024) (klare Sprache)
   title:    Siebte Etage
@@ -113,7 +120,8 @@
   SubtitleDownload: /abo/serien/Tatort/2024 - Siebte Etage.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:c2869878a366392c.vtt
   nfo:      /abo/serien/Tatort/2024 - Siebte Etage [KS].deu.nfo
-    title 'Siebte Etage', show '', season -, episode -, aired 2026-06-26 19:45 UTC
+    Title='Siebte Etage', Description=<description>, Show='', Season=-, Episode=-, IsEpisode='false', Studio=<channel>, Id=<id>, IdSource='MediathekView', AirDate='2026-06-26T19:45:00', RunTime=<duration>, Set=''
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:c2869878a366392c.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber='2024', description=<description>, channel=<channel>, timestamp='2026-06-26T19:45:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ARD] Tatort: Die ewige Welle
   title:    Die ewige Welle
@@ -127,7 +135,8 @@
   SubtitleDownload: /abo/filme/Tatort/Die ewige Welle/Die ewige Welle.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:744081ab29954905.vtt
   nfo:      /abo/filme/Tatort/Die ewige Welle/Die ewige Welle.nfo
-    title 'Die ewige Welle', show '', season -, episode -, aired 2023-06-28 20:00 UTC
+    Title='Die ewige Welle', Description=<description>, Show='', Season=-, Episode=-, IsEpisode='false', Studio=<channel>, Id=<id>, IdSource='MediathekView', AirDate='2023-06-28T20:00:00', RunTime=<duration>, Set=''
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:744081ab29954905.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2023-06-28T20:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ARD] Tatort: Die ewige Welle - Audiodeskription
   title:    Die ewige Welle
@@ -141,7 +150,8 @@
   SubtitleDownload: /abo/filme/Tatort/Die ewige Welle/Die ewige Welle.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:c8cbeefc602eb327.vtt
   nfo:      /abo/filme/Tatort/Die ewige Welle/Die ewige Welle [AD].deu.nfo
-    title 'Die ewige Welle', show '', season -, episode -, aired 2023-06-28 20:00 UTC
+    Title='Die ewige Welle', Description=<description>, Show='', Season=-, Episode=-, IsEpisode='false', Studio=<channel>, Id=<id>, IdSource='MediathekView', AirDate='2023-06-28T20:00:00', RunTime=<duration>, Set=''
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:c8cbeefc602eb327.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2023-06-28T20:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [BR] Tatort: Die ewige Welle (Hörfassung)
   title:    Die ewige Welle
@@ -151,7 +161,8 @@
   AudioExtraction: /abo/filme/Tatort/Die ewige Welle/Die ewige Welle [AD].deu.mka
     from url_video_hd
   nfo:      /abo/filme/Tatort/Die ewige Welle/Die ewige Welle [AD].deu.nfo
-    title 'Die ewige Welle', show '', season -, episode -, aired 2026-07-21 18:15 UTC
+    Title='Die ewige Welle', Description=<description>, Show='', Season=-, Episode=-, IsEpisode='false', Studio=<channel>, Id=<id>, IdSource='MediathekView', AirDate='2026-07-21T18:15:00', RunTime=<duration>, Set=''
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-07-21T18:15:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ARD] Trailer: Tatort – Heilung
   title:    Trailer: Tatort – Heilung
@@ -161,7 +172,8 @@
   FFmpegDownload: /abo/filme/Tatort/Trailer_ Tatort – Heilung/Trailer_ Tatort – Heilung.mkv
     from url_video_hd
   nfo:      /abo/filme/Tatort/Trailer_ Tatort – Heilung/Trailer_ Tatort – Heilung.nfo
-    title 'Trailer: Tatort – Heilung', show '', season -, episode -, aired 2026-12-11 04:00 UTC
+    Title=<title>, Description=<description>, Show='', Season=-, Episode=-, IsEpisode='false', Studio=<channel>, Id=<id>, IdSource='MediathekView', AirDate='2026-12-11T04:00:07', RunTime=<duration>, Set=''
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-11T04:00:07+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ARD] Szene aus "Tatort: Im Schmerz geboren"
   title:    Szene aus "Tatort: Im Schmerz geboren"
@@ -171,7 +183,8 @@
   FFmpegDownload: /abo/filme/Tatort/Szene aus _Tatort_ Im Schmerz geboren_/Szene aus _Tatort_ Im Schmerz geboren_.mkv
     from url_video_hd
   nfo:      /abo/filme/Tatort/Szene aus _Tatort_ Im Schmerz geboren_/Szene aus _Tatort_ Im Schmerz geboren_.nfo
-    title 'Szene aus "Tatort: Im Schmerz geboren"', show '', season -, episode -, aired 2026-12-18 09:27 UTC
+    Title=<title>, Description=<description>, Show='', Season=-, Episode=-, IsEpisode='false', Studio=<channel>, Id=<id>, IdSource='MediathekView', AirDate='2026-12-18T09:27:07', RunTime=<duration>, Set=''
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-18T09:27:07+00:00', duration=<duration>, websiteUrl=<url_website>
 
 == Subscription 'Tatort': Extras without trailers
 
@@ -186,6 +199,7 @@
     from url_subtitle
   SubtitleDownload: /abo/serien/Tatort/extras/Stille Nacht.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:5fabfb5794141fc5.vtt
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:5fabfb5794141fc5.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-20T20:45:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ARD] Stille Nacht (Audiodeskription)
   skipped
@@ -207,6 +221,7 @@
     from url_subtitle
   SubtitleDownload: /abo/serien/Tatort/extras/Die ewige Welle.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:744081ab29954905.vtt
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:744081ab29954905.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2023-06-28T20:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ARD] Tatort: Die ewige Welle - Audiodeskription
   skipped
@@ -224,6 +239,7 @@
   flags:    -
   FFmpegDownload: /abo/serien/Tatort/extras/Szene aus _Tatort_ Im Schmerz geboren_.mkv
     from url_video_hd
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-18T09:27:07+00:00', duration=<duration>, websiteUrl=<url_website>
 
 == Subscription 'Tatort': Own download path
 
@@ -238,6 +254,7 @@
     from url_subtitle
   SubtitleDownload: /medien/krimis/Stille Nacht/Stille Nacht.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:5fabfb5794141fc5.vtt
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:5fabfb5794141fc5.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-20T20:45:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ARD] Stille Nacht (Audiodeskription)
   skipped
@@ -259,6 +276,7 @@
     from url_subtitle
   SubtitleDownload: /medien/krimis/Die ewige Welle/Die ewige Welle.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:744081ab29954905.vtt
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:744081ab29954905.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2023-06-28T20:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ARD] Tatort: Die ewige Welle - Audiodeskription
   skipped
@@ -273,6 +291,7 @@
   flags:    trailer
   FFmpegDownload: /medien/krimis/Trailer_ Tatort – Heilung/Trailer_ Tatort – Heilung.mkv
     from url_video_hd
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-11T04:00:07+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ARD] Szene aus "Tatort: Im Schmerz geboren"
   title:    Szene aus "Tatort: Im Schmerz geboren"
@@ -281,6 +300,7 @@
   flags:    -
   FFmpegDownload: /medien/krimis/Szene aus _Tatort_ Im Schmerz geboren_/Szene aus _Tatort_ Im Schmerz geboren_.mkv
     from url_video_hd
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-18T09:27:07+00:00', duration=<duration>, websiteUrl=<url_website>
 
 == Manual download
 
@@ -293,6 +313,7 @@
     from url_video_hd
   SubtitleDownload: /manuell/filme/Stille Nacht/Stille Nacht.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:5fabfb5794141fc5.vtt
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:5fabfb5794141fc5.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-20T20:45:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ARD] Stille Nacht (Audiodeskription)
   title:    Stille Nacht
@@ -304,6 +325,7 @@
     from url_video_hd
   SubtitleDownload: /manuell/filme/Stille Nacht/Stille Nacht.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:5fabfb5794141fc5.vtt
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:5fabfb5794141fc5.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-20T20:45:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ARD] Stille Nacht (Gebärdensprache)
   title:    Stille Nacht
@@ -315,6 +337,7 @@
     from url_video_hd
   SubtitleDownload: /manuell/filme/Stille Nacht/Stille Nacht.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:5fabfb5794141fc5.vtt
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:5fabfb5794141fc5.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-20T20:45:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ARD] Siebte Etage (2024) (klare Sprache)
   title:    Siebte Etage
@@ -326,6 +349,7 @@
     from url_video_hd
   SubtitleDownload: /manuell/serien/Tatort/2024 - Siebte Etage.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:c2869878a366392c.vtt
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:c2869878a366392c.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber='2024', description=<description>, channel=<channel>, timestamp='2026-06-26T19:45:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ARD] Tatort: Die ewige Welle
   title:    Die ewige Welle
@@ -337,6 +361,7 @@
     from url_video_hd
   SubtitleDownload: /manuell/filme/Die ewige Welle/Die ewige Welle.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:744081ab29954905.vtt
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:744081ab29954905.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2023-06-28T20:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ARD] Tatort: Die ewige Welle - Audiodeskription
   title:    Die ewige Welle
@@ -348,6 +373,7 @@
     from url_video_hd
   SubtitleDownload: /manuell/filme/Die ewige Welle/Die ewige Welle.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:c8cbeefc602eb327.vtt
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:c8cbeefc602eb327.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2023-06-28T20:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [BR] Tatort: Die ewige Welle (Hörfassung)
   title:    Die ewige Welle
@@ -357,6 +383,7 @@
   job:      Tatort: Die ewige Welle (Hörfassung)
   FFmpegDownload: /manuell/filme/Die ewige Welle/Die ewige Welle [AD].mkv
     from url_video_hd
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-07-21T18:15:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ARD] Trailer: Tatort – Heilung
   title:    Trailer: Tatort – Heilung
@@ -365,6 +392,7 @@
   flags:    trailer
   FFmpegDownload: /manuell/filme/Trailer_ Tatort – Heilung/Trailer_ Tatort – Heilung.mkv
     from url_video_hd
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-11T04:00:07+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ARD] Szene aus "Tatort: Im Schmerz geboren"
   title:    Szene aus "Tatort: Im Schmerz geboren"
@@ -373,6 +401,7 @@
   flags:    -
   FFmpegDownload: /manuell/filme/Szene aus _Tatort_ Im Schmerz geboren_/Szene aus _Tatort_ Im Schmerz geboren_.mkv
     from url_video_hd
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-18T09:27:07+00:00', duration=<duration>, websiteUrl=<url_website>
 
 == Advanced download
 
@@ -381,45 +410,54 @@
     from url_video_hd
   SubtitleDownload: /manuell/serien/Eigener Ordner/Stille Nacht.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:5fabfb5794141fc5.vtt
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:5fabfb5794141fc5.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-20T20:45:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ARD] Stille Nacht (Audiodeskription)
   FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
     from url_video_hd
   SubtitleDownload: /manuell/serien/Eigener Ordner/Stille Nacht.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:5fabfb5794141fc5.vtt
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:5fabfb5794141fc5.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-20T20:45:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ARD] Stille Nacht (Gebärdensprache)
   FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
     from url_video_hd
   SubtitleDownload: /manuell/serien/Eigener Ordner/Stille Nacht.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:5fabfb5794141fc5.vtt
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:5fabfb5794141fc5.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-20T20:45:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ARD] Siebte Etage (2024) (klare Sprache)
   FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
     from url_video_hd
   SubtitleDownload: /manuell/serien/Eigener Ordner/2024 - Siebte Etage.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:c2869878a366392c.vtt
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:c2869878a366392c.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber='2024', description=<description>, channel=<channel>, timestamp='2026-06-26T19:45:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ARD] Tatort: Die ewige Welle
   FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
     from url_video_hd
   SubtitleDownload: /manuell/serien/Eigener Ordner/Die ewige Welle.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:744081ab29954905.vtt
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:744081ab29954905.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2023-06-28T20:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ARD] Tatort: Die ewige Welle - Audiodeskription
   FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
     from url_video_hd
   SubtitleDownload: /manuell/serien/Eigener Ordner/Die ewige Welle.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:c8cbeefc602eb327.vtt
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:c8cbeefc602eb327.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2023-06-28T20:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [BR] Tatort: Die ewige Welle (Hörfassung)
   FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
     from url_video_hd
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-07-21T18:15:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ARD] Trailer: Tatort – Heilung
   FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
     from url_video_hd
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-11T04:00:07+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ARD] Szene aus "Tatort: Im Schmerz geboren"
   FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
     from url_video_hd
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-18T09:27:07+00:00', duration=<duration>, websiteUrl=<url_website>

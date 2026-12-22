@@ -13,6 +13,7 @@
     from url_subtitle
   SubtitleDownload: /abo/serien/Concordia - Tödliche Utopie/Staffel 1/S01E01 - Der Mord.deu.vtt
     from https://utstreaming.zdf.de/mtt/zdf/24/10/241020_2215_sendung_cia/14/53000713_omu_deu_Concordia_-_Toedliche_Utopie_Der_Mord_0_0_P0016210_F02_M01.vtt
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://utstreaming.zdf.de/mtt/zdf/24/10/241020_2215_sendung_cia/14/53000713_omu_deu_Concordia_-_Toedliche_Utopie_Der_Mord_0_0_P0016210_F02_M01.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber='1', episodeNumber='1', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2024-09-14T06:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ZDF] Der Mord (S01/E01) (Audiodeskription)
   skipped
@@ -28,6 +29,7 @@
     from url_subtitle
   SubtitleDownload: /abo/serien/Concordia - Tödliche Utopie/Staffel 1/S01E01 - Der Mord.eng.vtt
     from https://utstreaming.zdf.de/mtt/zdf/24/10/241020_2215_sendung_cia/14/Concordia_S01_EP01_omu_eng.vtt
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://utstreaming.zdf.de/mtt/zdf/24/10/241020_2215_sendung_cia/14/Concordia_S01_EP01_omu_eng.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber='1', episodeNumber='1', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2024-09-14T06:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ZDF] Der Verdacht (S01/E02)
   title:    Der Verdacht
@@ -40,6 +42,7 @@
     from url_subtitle
   SubtitleDownload: /abo/serien/Concordia - Tödliche Utopie/Staffel 1/S01E02 - Der Verdacht.deu.vtt
     from https://utstreaming.zdf.de/mtt/zdf/24/10/241020_2300_sendung_cia/15/53000714_omu_deu_Concordia_-_Toedliche_Utopie_Der_Verdacht_0_0_P0016211_F02_M01.vtt
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://utstreaming.zdf.de/mtt/zdf/24/10/241020_2300_sendung_cia/15/53000714_omu_deu_Concordia_-_Toedliche_Utopie_Der_Verdacht_0_0_P0016211_F02_M01.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber='1', episodeNumber='2', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2024-09-14T06:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ZDF] Der Verdacht (S01/E02) (Englisch)
   title:    Der Verdacht
@@ -52,6 +55,7 @@
     from url_subtitle
   SubtitleDownload: /abo/serien/Concordia - Tödliche Utopie/Staffel 1/S01E02 - Der Verdacht.eng.vtt
     from https://utstreaming.zdf.de/mtt/zdf/24/10/241020_2300_sendung_cia/15/Concordia_S01_EP02_omu_eng_neu.vtt
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://utstreaming.zdf.de/mtt/zdf/24/10/241020_2300_sendung_cia/15/Concordia_S01_EP02_omu_eng_neu.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber='1', episodeNumber='2', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2024-09-14T06:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 == Subscription 'Concordia - Tödliche Utopie': German only
 
@@ -66,6 +70,7 @@
     from url_subtitle
   SubtitleDownload: /abo/serien/Concordia - Tödliche Utopie/Staffel 1/S01E01 - Der Mord.deu.vtt
     from https://utstreaming.zdf.de/mtt/zdf/24/10/241020_2215_sendung_cia/14/53000713_omu_deu_Concordia_-_Toedliche_Utopie_Der_Mord_0_0_P0016210_F02_M01.vtt
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://utstreaming.zdf.de/mtt/zdf/24/10/241020_2215_sendung_cia/14/53000713_omu_deu_Concordia_-_Toedliche_Utopie_Der_Mord_0_0_P0016210_F02_M01.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber='1', episodeNumber='1', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2024-09-14T06:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ZDF] Der Mord (S01/E01) (Audiodeskription)
   skipped
@@ -84,6 +89,7 @@
     from url_subtitle
   SubtitleDownload: /abo/serien/Concordia - Tödliche Utopie/Staffel 1/S01E02 - Der Verdacht.deu.vtt
     from https://utstreaming.zdf.de/mtt/zdf/24/10/241020_2300_sendung_cia/15/53000714_omu_deu_Concordia_-_Toedliche_Utopie_Der_Verdacht_0_0_P0016211_F02_M01.vtt
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://utstreaming.zdf.de/mtt/zdf/24/10/241020_2300_sendung_cia/15/53000714_omu_deu_Concordia_-_Toedliche_Utopie_Der_Verdacht_0_0_P0016211_F02_M01.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber='1', episodeNumber='2', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2024-09-14T06:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ZDF] Der Verdacht (S01/E02) (Englisch)
   skipped
@@ -101,6 +107,7 @@
     from url_subtitle
   SubtitleDownload: /abo/serien/Concordia - Tödliche Utopie/Staffel 1/S01E01 - Der Mord.deu.vtt
     from https://utstreaming.zdf.de/mtt/zdf/24/10/241020_2215_sendung_cia/14/53000713_omu_deu_Concordia_-_Toedliche_Utopie_Der_Mord_0_0_P0016210_F02_M01.vtt
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://utstreaming.zdf.de/mtt/zdf/24/10/241020_2215_sendung_cia/14/53000713_omu_deu_Concordia_-_Toedliche_Utopie_Der_Mord_0_0_P0016210_F02_M01.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber='1', episodeNumber='1', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2024-09-14T06:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ZDF] Der Mord (S01/E01) (Audiodeskription)
   title:    Der Mord
@@ -109,6 +116,7 @@
   flags:    show, audio description
   FFmpegDownload: /abo/serien/Concordia - Tödliche Utopie/Staffel 1/S01E01 - Der Mord [AD].mkv
     from url_video_hd
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, seasonNumber='1', episodeNumber='1', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2024-09-14T06:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ZDF] Der Mord (S01/E01) (Englisch)
   title:    Der Mord
@@ -121,6 +129,7 @@
     from url_subtitle
   SubtitleDownload: /abo/serien/Concordia - Tödliche Utopie/Staffel 1/S01E01 - Der Mord.eng.vtt
     from https://utstreaming.zdf.de/mtt/zdf/24/10/241020_2215_sendung_cia/14/Concordia_S01_EP01_omu_eng.vtt
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://utstreaming.zdf.de/mtt/zdf/24/10/241020_2215_sendung_cia/14/Concordia_S01_EP01_omu_eng.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber='1', episodeNumber='1', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2024-09-14T06:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ZDF] Der Verdacht (S01/E02)
   title:    Der Verdacht
@@ -133,6 +142,7 @@
     from url_subtitle
   SubtitleDownload: /abo/serien/Concordia - Tödliche Utopie/Staffel 1/S01E02 - Der Verdacht.deu.vtt
     from https://utstreaming.zdf.de/mtt/zdf/24/10/241020_2300_sendung_cia/15/53000714_omu_deu_Concordia_-_Toedliche_Utopie_Der_Verdacht_0_0_P0016211_F02_M01.vtt
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://utstreaming.zdf.de/mtt/zdf/24/10/241020_2300_sendung_cia/15/53000714_omu_deu_Concordia_-_Toedliche_Utopie_Der_Verdacht_0_0_P0016211_F02_M01.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber='1', episodeNumber='2', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2024-09-14T06:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ZDF] Der Verdacht (S01/E02) (Englisch)
   title:    Der Verdacht
@@ -145,6 +155,7 @@
     from url_subtitle
   SubtitleDownload: /abo/serien/Concordia - Tödliche Utopie/Staffel 1/S01E02 - Der Verdacht.eng.vtt
     from https://utstreaming.zdf.de/mtt/zdf/24/10/241020_2300_sendung_cia/15/Concordia_S01_EP02_omu_eng_neu.vtt
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://utstreaming.zdf.de/mtt/zdf/24/10/241020_2300_sendung_cia/15/Concordia_S01_EP02_omu_eng_neu.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber='1', episodeNumber='2', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2024-09-14T06:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 == Manual download
 
@@ -158,6 +169,7 @@
     from url_video_hd
   SubtitleDownload: /manuell/serien/Concordia - Tödliche Utopie/Staffel 1/S01E01 - Der Mord.deu.vtt
     from https://utstreaming.zdf.de/mtt/zdf/24/10/241020_2215_sendung_cia/14/53000713_omu_deu_Concordia_-_Toedliche_Utopie_Der_Mord_0_0_P0016210_F02_M01.vtt
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://utstreaming.zdf.de/mtt/zdf/24/10/241020_2215_sendung_cia/14/53000713_omu_deu_Concordia_-_Toedliche_Utopie_Der_Mord_0_0_P0016210_F02_M01.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber='1', episodeNumber='1', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2024-09-14T06:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ZDF] Der Mord (S01/E01) (Audiodeskription)
   title:    Der Mord
@@ -167,6 +179,7 @@
   job:      Der Mord (S01/E01) (Audiodeskription)
   FFmpegDownload: /manuell/serien/Concordia - Tödliche Utopie/Staffel 1/S01E01 - Der Mord [AD].mkv
     from url_video_hd
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, seasonNumber='1', episodeNumber='1', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2024-09-14T06:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ZDF] Der Mord (S01/E01) (Englisch)
   title:    Der Mord
@@ -178,6 +191,7 @@
     from url_video_hd
   SubtitleDownload: /manuell/serien/Concordia - Tödliche Utopie/Staffel 1/S01E01 - Der Mord.eng.vtt
     from https://utstreaming.zdf.de/mtt/zdf/24/10/241020_2215_sendung_cia/14/Concordia_S01_EP01_omu_eng.vtt
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://utstreaming.zdf.de/mtt/zdf/24/10/241020_2215_sendung_cia/14/Concordia_S01_EP01_omu_eng.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber='1', episodeNumber='1', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2024-09-14T06:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ZDF] Der Verdacht (S01/E02)
   title:    Der Verdacht
@@ -189,6 +203,7 @@
     from url_video_hd
   SubtitleDownload: /manuell/serien/Concordia - Tödliche Utopie/Staffel 1/S01E02 - Der Verdacht.deu.vtt
     from https://utstreaming.zdf.de/mtt/zdf/24/10/241020_2300_sendung_cia/15/53000714_omu_deu_Concordia_-_Toedliche_Utopie_Der_Verdacht_0_0_P0016211_F02_M01.vtt
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://utstreaming.zdf.de/mtt/zdf/24/10/241020_2300_sendung_cia/15/53000714_omu_deu_Concordia_-_Toedliche_Utopie_Der_Verdacht_0_0_P0016211_F02_M01.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber='1', episodeNumber='2', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2024-09-14T06:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ZDF] Der Verdacht (S01/E02) (Englisch)
   title:    Der Verdacht
@@ -200,6 +215,7 @@
     from url_video_hd
   SubtitleDownload: /manuell/serien/Concordia - Tödliche Utopie/Staffel 1/S01E02 - Der Verdacht.eng.vtt
     from https://utstreaming.zdf.de/mtt/zdf/24/10/241020_2300_sendung_cia/15/Concordia_S01_EP02_omu_eng_neu.vtt
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://utstreaming.zdf.de/mtt/zdf/24/10/241020_2300_sendung_cia/15/Concordia_S01_EP02_omu_eng_neu.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber='1', episodeNumber='2', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2024-09-14T06:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 == Advanced download
 
@@ -208,25 +224,30 @@
     from url_video_hd
   SubtitleDownload: /manuell/serien/Eigener Ordner/S01E01 - Der Mord.deu.vtt
     from https://utstreaming.zdf.de/mtt/zdf/24/10/241020_2215_sendung_cia/14/53000713_omu_deu_Concordia_-_Toedliche_Utopie_Der_Mord_0_0_P0016210_F02_M01.vtt
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://utstreaming.zdf.de/mtt/zdf/24/10/241020_2215_sendung_cia/14/53000713_omu_deu_Concordia_-_Toedliche_Utopie_Der_Mord_0_0_P0016210_F02_M01.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber='1', episodeNumber='1', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2024-09-14T06:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ZDF] Der Mord (S01/E01) (Audiodeskription)
   FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
     from url_video_hd
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, seasonNumber='1', episodeNumber='1', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2024-09-14T06:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ZDF] Der Mord (S01/E01) (Englisch)
   FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
     from url_video_hd
   SubtitleDownload: /manuell/serien/Eigener Ordner/S01E01 - Der Mord.eng.vtt
     from https://utstreaming.zdf.de/mtt/zdf/24/10/241020_2215_sendung_cia/14/Concordia_S01_EP01_omu_eng.vtt
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://utstreaming.zdf.de/mtt/zdf/24/10/241020_2215_sendung_cia/14/Concordia_S01_EP01_omu_eng.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber='1', episodeNumber='1', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2024-09-14T06:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ZDF] Der Verdacht (S01/E02)
   FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
     from url_video_hd
   SubtitleDownload: /manuell/serien/Eigener Ordner/S01E02 - Der Verdacht.deu.vtt
     from https://utstreaming.zdf.de/mtt/zdf/24/10/241020_2300_sendung_cia/15/53000714_omu_deu_Concordia_-_Toedliche_Utopie_Der_Verdacht_0_0_P0016211_F02_M01.vtt
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://utstreaming.zdf.de/mtt/zdf/24/10/241020_2300_sendung_cia/15/53000714_omu_deu_Concordia_-_Toedliche_Utopie_Der_Verdacht_0_0_P0016211_F02_M01.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber='1', episodeNumber='2', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2024-09-14T06:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ZDF] Der Verdacht (S01/E02) (Englisch)
   FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
     from url_video_hd
   SubtitleDownload: /manuell/serien/Eigener Ordner/S01E02 - Der Verdacht.eng.vtt
     from https://utstreaming.zdf.de/mtt/zdf/24/10/241020_2300_sendung_cia/15/Concordia_S01_EP02_omu_eng_neu.vtt
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://utstreaming.zdf.de/mtt/zdf/24/10/241020_2300_sendung_cia/15/Concordia_S01_EP02_omu_eng_neu.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber='1', episodeNumber='2', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2024-09-14T06:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
