@@ -129,6 +129,46 @@ public class VersionGroupTests
         Assert.Equal([("1", 2, 5, "deu"), ("2", 2, 5, "eng")], jobs.Select(job => (job.ItemId, job.ItemInfo.SeasonNumber ?? 0, job.ItemInfo.EpisodeNumber ?? 0, job.ItemInfo.Language)));
     }
 
+    [Theory]
+    [InlineData("Trailer: Zerrissen (S02/E05)", false)]
+    [InlineData("Trailer: Zerrissen (S02/E05)", true)]
+    [InlineData("Interview zu Zerrissen", false)]
+    [InlineData("Interview zu Zerrissen", true)]
+    [InlineData("Zerrissen (2) (S02/E05)", false)]
+    [InlineData("Zerrissen (2) (S02/E05)", true)]
+    public async Task GetJobsForSubscriptionAsync_ShouldKeepOtherVideosOfTheGroupApart(string otherTitle, bool isListedFirst)
+    {
+        // Arrange: once as two results, once as two versions of one result
+        var episode = CreateVersion("episode", "Zerrissen (1) (S02/E05)", 100);
+        var other = CreateVersion("other", otherTitle, 100);
+        ResultItemDto[] entries = isListedFirst ? [other, episode] : [episode, other];
+        ResultGroupDto[][] answers =
+        [
+            entries.Select(entry => new ResultGroupDto { GroupId = "group", Versions = [entry] }).ToArray(),
+            [new ResultGroupDto { GroupId = "group", Versions = entries }],
+        ];
+        var expected = await Task.WhenAll(new[] { episode, other }.Select(entry => DescribeAsync([ResultGroupDto.FromSingleVersion(entry)])));
+
+        foreach (var answer in answers)
+        {
+            // Act
+            var described = await DescribeAsync(answer);
+
+            // Assert: the same as if MediathekView had not grouped them
+            Assert.Equal(expected.SelectMany(infos => infos).OrderBy(info => info), described.OrderBy(info => info));
+        }
+    }
+
+    private async Task<List<string>> DescribeAsync(ResultGroupDto[] answer)
+    {
+        _apiClientMock
+            .Setup(x => x.SearchAsync(It.IsAny<ApiQueryDto>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new QueryResultDto { QueryInfo = new QueryInfoDto { TotalResults = answer.Length }, Groups = answer });
+        var subscription = new Subscription { Name = "Tatort", Download = new DownloadSettings { DownloadPath = "/abo" } };
+        var jobs = await CreateProcessor().GetJobsForSubscriptionAsync(subscription, false, CancellationToken.None);
+        return jobs.Select(job => $"{job.ItemId}: {job.ItemInfo}, {job.DownloadItems.First().DestinationPath}").ToList();
+    }
+
     [Fact]
     public async Task Search_ShouldListEveryVersion()
     {

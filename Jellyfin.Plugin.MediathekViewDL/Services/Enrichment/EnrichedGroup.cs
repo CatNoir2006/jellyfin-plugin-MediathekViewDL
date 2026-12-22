@@ -34,11 +34,11 @@ public sealed record EnrichedGroup
     /// until the plugin recognizes episodes itself (#241).
     /// </summary>
     public GroupKey Key => string.IsNullOrWhiteSpace(GroupId)
-        ? new GroupKey(Versions[0].Entry.Id, GroupKeyOrigin.Derived)
-        : new GroupKey(GroupId, GroupKeyOrigin.MediathekView);
+        ? new GroupKey(Versions[0].Entry.Id, GroupKeyOrigin.Derived, Episode.Role)
+        : new GroupKey(GroupId, GroupKeyOrigin.MediathekView, Episode.Role);
 
     /// <summary>
-    /// Adds a group that is the same episode or film. The facts are merged like those of several sources,
+    /// Adds a group that is the same video of the same episode or film. The facts are merged like those of several sources,
     /// the versions are lined up.
     /// </summary>
     /// <param name="other">The other group.</param>

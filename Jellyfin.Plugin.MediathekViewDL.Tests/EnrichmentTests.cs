@@ -58,7 +58,7 @@ public class EnrichmentTests
         var group = CreateGroup(CreateEntry("Folge 5: Zerrissen (S02/E05) (Audiodeskription)"));
 
         // Act
-        var result = await _service.EnrichAsync(group, null, CancellationToken.None);
+        var result = await EnrichAsync(group, null, CancellationToken.None);
 
         // Assert
         Assert.Equal("Tatort", result.Episode.SeriesName?.Value);
@@ -82,7 +82,7 @@ public class EnrichmentTests
         var group = CreateGroup(CreateEntry("Hungry - Staffel 4 (3/6)", "Fernsehfilme und Serien - Serien", ArteUrl));
 
         // Act
-        var result = await _service.EnrichAsync(group, null, CancellationToken.None);
+        var result = await EnrichAsync(group, null, CancellationToken.None);
 
         // Assert
         Assert.Equal("Hungry", result.Episode.SeriesName?.Value);
@@ -99,7 +99,7 @@ public class EnrichmentTests
         var group = CreateGroup(CreateEntry("Crush (S04/E05)", "Hungry", ArteUrl));
 
         // Act
-        var result = await _service.EnrichAsync(group, null, CancellationToken.None);
+        var result = await EnrichAsync(group, null, CancellationToken.None);
 
         // Assert
         Assert.Equal((4, FactSource.Title), (result.Episode.SeasonNumber?.Value, result.Episode.SeasonNumber?.Source));
@@ -117,7 +117,7 @@ public class EnrichmentTests
         var entry = CreateEntry(title, "Serien", ArteUrl);
 
         // Act
-        var result = await _service.EnrichAsync(CreateGroup(entry), seriesName, CancellationToken.None);
+        var result = await EnrichAsync(CreateGroup(entry), seriesName, CancellationToken.None);
 
         // Assert
         var info = result.ToVideoInfo(entry);
@@ -135,7 +135,7 @@ public class EnrichmentTests
         var group = CreateGroup(entry) with { GroupId = "group", SeasonNumber = 2, EpisodeNumber = 5, Type = ResultGroupType.Interview };
 
         // Act
-        var result = await _service.EnrichAsync(group, null, CancellationToken.None);
+        var result = await EnrichAsync(group, null, CancellationToken.None);
 
         // Assert
         Assert.Equal("group", result.GroupId);
@@ -159,7 +159,7 @@ public class EnrichmentTests
         var group = CreateGroup(entry) with { EpisodeNumber = 5, Type = type };
 
         // Act
-        var info = (await _service.EnrichAsync(group, null, CancellationToken.None)).ToVideoInfo(entry);
+        var info = (await EnrichAsync(group, null, CancellationToken.None)).ToVideoInfo(entry);
 
         // Assert
         Assert.NotNull(info);
@@ -174,7 +174,7 @@ public class EnrichmentTests
         var english = CreateEntry("Zerrissen (S02/E05) (Englisch)");
 
         // Act
-        var result = await _service.EnrichAsync(CreateGroup(german, english), null, CancellationToken.None);
+        var result = await EnrichAsync(CreateGroup(german, english), null, CancellationToken.None);
 
         // Assert
         Assert.Equal([german, english], result.Versions.Select(v => v.Entry));
@@ -182,6 +182,58 @@ public class EnrichmentTests
         var englishInfo = result.ToVideoInfo(english);
         Assert.Equal((2, 5, "deu"), (germanInfo?.SeasonNumber, germanInfo?.EpisodeNumber, germanInfo?.Language));
         Assert.Equal(germanInfo! with { Language = "eng" }, englishInfo);
+    }
+
+    [Theory]
+    [InlineData("Trailer: Zerrissen (S02/E05)", VideoKind.Trailer, null)]
+    [InlineData("Interview zu Zerrissen", VideoKind.Interview, null)]
+    [InlineData("Zerrissen (2) (S02/E05)", VideoKind.Programme, 2)]
+    public async Task EnrichAsync_ShouldKeepOtherVideosApart_WhenMediathekViewGroupedThem(string otherTitle, VideoKind kind, int? part)
+    {
+        // Arrange: the other video between two versions of the episode
+        var german = CreateEntry("Zerrissen (S02/E05)");
+        var other = CreateEntry(otherTitle);
+        var english = CreateEntry("Zerrissen (S02/E05) (Englisch)");
+
+        // Act
+        var groups = await _service.EnrichAsync(CreateGroup(german, other, english) with { GroupId = "group" }, null, CancellationToken.None);
+
+        // Assert
+        Assert.Equal([[german, english], [other]], groups.Select(group => group.Versions.Select(version => version.Entry).ToArray()));
+        Assert.Equal([new VideoRole(VideoKind.Programme, null), new VideoRole(kind, part)], groups.Select(group => group.Episode.Role));
+        Assert.Equal(2, groups.Select(group => group.Key).Distinct().Count());
+    }
+
+    [Fact]
+    public async Task EnrichAsync_ShouldBelieveMediathekView_WhenTheTitleSoundsLikeATrailer()
+    {
+        // Arrange
+        var group = CreateGroup(CreateEntry("Trailer Park"), CreateEntry("Hinter den Kulissen")) with { Type = ResultGroupType.Episode };
+
+        // Act
+        var result = await EnrichAsync(group, null, CancellationToken.None);
+
+        // Assert
+        Assert.Equal(2, result.Versions.Count);
+        Assert.Equal(VideoKind.Programme, result.Episode.Role.Kind);
+    }
+
+    [Theory]
+    [InlineData("Zerrissen - Staffel 3", "Zerrissen (S02/E05)", 2, 5)]
+    [InlineData("Zerrissen (S02/E05)", "Zerrissen - Staffel 3", 2, 5)]
+    [InlineData("Zerrissen (S02/E05)", "Zerrissen (S03/E06)", 2, 5)] // both complete: the first one
+    [InlineData("Zerrissen - Staffel 3", "Zerrissen - Staffel 2", 3, null)]
+    [InlineData("Zerrissen", "Zerrissen - Staffel 3", 3, null)]
+    public async Task EnrichAsync_ShouldTakeSeasonAndEpisodeFromTheSameTitle(string first, string second, int expectedSeason, int? expectedEpisode)
+    {
+        // Arrange
+        var group = CreateGroup(CreateEntry(first), CreateEntry(second));
+
+        // Act
+        var result = await EnrichAsync(group, null, CancellationToken.None);
+
+        // Assert
+        Assert.Equal((expectedSeason, expectedEpisode), (result.Episode.SeasonNumber?.Value, result.Episode.EpisodeNumber?.Value));
     }
 
     [Fact]
@@ -215,7 +267,7 @@ public class EnrichmentTests
         var service = new EnrichmentService([new TitleEnricher(_videoParser), api.Object], Mock.Of<ILogger<EnrichmentService>>());
 
         // Act
-        var result = await service.EnrichAsync(CreateGroup(CreateEntry("Zerrissen (S02/E05)")), null, CancellationToken.None);
+        var result = Assert.Single(await service.EnrichAsync(CreateGroup(CreateEntry("Zerrissen (S02/E05)")), null, CancellationToken.None));
 
         // Assert
         Assert.Equal("Zerrissen", result.Episode.Title?.Value);
@@ -276,6 +328,9 @@ public class EnrichmentTests
         Assert.Equal(sources.OrderBy(type => type.Name), provider.GetServices<IEnricher>().Select(source => source.GetType()).OrderBy(type => type.Name));
         Assert.IsType<EnrichmentService>(provider.GetRequiredService<IEnrichmentService>());
     }
+
+    private async Task<EnrichedGroup> EnrichAsync(ResultGroupDto group, string? seriesName, CancellationToken cancellationToken) =>
+        Assert.Single(await _service.EnrichAsync(group, seriesName, cancellationToken));
 
     private static ResultGroupDto CreateGroup(params ResultItemDto[] versions) => new() { Versions = versions };
 

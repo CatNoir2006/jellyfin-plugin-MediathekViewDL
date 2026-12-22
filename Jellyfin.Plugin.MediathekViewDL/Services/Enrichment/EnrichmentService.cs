@@ -27,12 +27,11 @@ public class EnrichmentService : IEnrichmentService
     }
 
     /// <inheritdoc />
-    public async Task<EnrichedGroup> EnrichAsync(ResultGroupDto group, string? seriesName, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<EnrichedGroup>> EnrichAsync(ResultGroupDto group, string? seriesName, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(group);
 
-        var episode = EpisodeFacts.Empty;
-        var versions = new List<EnrichedVersion>();
+        var described = new List<EnrichedGroup>();
         foreach (var entry in group.Versions)
         {
             var known = EntryFacts.Empty;
@@ -42,11 +41,13 @@ public class EnrichmentService : IEnrichmentService
                 known = found is null ? known : known.MergeWith(found);
             }
 
-            episode = episode.MergeWith(known.Episode);
-            versions.Add(new EnrichedVersion(entry, known.Version));
+            described.Add(new EnrichedGroup { GroupId = group.GroupId, Episode = known.Episode, Versions = [new EnrichedVersion(entry, known.Version)] });
         }
 
-        return new EnrichedGroup { GroupId = group.GroupId, Episode = episode, Versions = versions };
+        return described
+            .GroupBy(version => version.Episode.Role)
+            .Select(versions => versions.Aggregate((first, second) => first.MergeWith(second)))
+            .ToList();
     }
 
     private async Task<EntryFacts?> AskAsync(IEnricher enricher, EnrichmentContext context, CancellationToken cancellationToken)
