@@ -1228,6 +1228,40 @@ namespace Jellyfin.Plugin.MediathekViewDL.Tests
             Assert.Equal(TimeSpan.FromSeconds(1800), result.Results[1].Duration);
         }
 
+        [Theory]
+        [InlineData("http://tvdlzdf-a.akamaihd.net/de/tivi/video%201.mp4?a=b", false, "https://tvdlzdf-a.akamaihd.net/de/tivi/video%201.mp4?a=b")]
+        [InlineData("http://example.org:80/video.mp4", false, "https://example.org/video.mp4")]
+        [InlineData("http://example.org:8080/video.mp4", false, "https://example.org:8080/video.mp4")]
+        [InlineData("https://example.org/video.mp4", false, "https://example.org/video.mp4")]
+        [InlineData("http://tvdlzdf-a.akamaihd.net/de/tivi/video.mp4", true, "http://tvdlzdf-a.akamaihd.net/de/tivi/video.mp4")]
+        public async Task SearchAsync_ShouldReturnAWorkingHttpsAddress(string url, bool allowHttp, string expected)
+        {
+            // Arrange
+            var response = new ApiResult
+            {
+                Result = new ResultChannels
+                {
+                    Results = [new ResultItem { Id = "1", Channel = "KiKA", Topic = "H2O", Title = "H2O", UrlVideo = url, UrlVideoLow = url, UrlVideoHd = url }],
+                    QueryInfo = new QueryInfo(),
+                },
+            };
+            var handler = new Mock<HttpMessageHandler>();
+            handler
+                .Protected()
+                .Setup<Task<HttpResponseMessage>>("SendAsync", ItExpr.IsAny<HttpRequestMessage>(), ItExpr.IsAny<CancellationToken>())
+                .ReturnsAsync(() => new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(JsonSerializer.Serialize(response)) });
+            var client = new MediathekViewApiClient(
+                new HttpClient(handler.Object),
+                Mock.Of<ILogger<MediathekViewApiClient>>(),
+                new TestOptionsMonitor(new MediathekViewApiClientOptions { AllowHttp = allowHttp }));
+
+            // Act
+            var result = await client.SearchAsync(new ApiQueryDto(), CancellationToken.None);
+
+            // Assert
+            Assert.Equal([expected, expected, expected], Assert.Single(result.Results).VideoUrls.Select(v => v.Url));
+        }
+
         private sealed class TestOptionsMonitor : IOptionsMonitor<MediathekViewApiClientOptions>
         {
             private readonly MediathekViewApiClientOptions _options;
