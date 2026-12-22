@@ -30,6 +30,37 @@ public class VideoParserTests
     }
 
     [Theory]
+    [InlineData("Teamgeist - Unser Weg", "Teamgeist - Unser Weg (6/8)", "Teamgeist - Unser Weg (6/8)")]
+    [InlineData("Beforeigners - Mörderische Zeiten", "Beforeigners - Mörderische Zeiten - (1/6)", "Beforeigners - Mörderische Zeiten - (1/6)")]
+    [InlineData("Meine unbekannte Familie", "Meine unbekannte Familie (6/6) (S04/E06)", "Meine unbekannte Familie (6/6)")]
+    [InlineData("Zur Sache Rheinland-Pfalz", "Zur Sache Rheinland-Pfalz!", "Zur Sache Rheinland-Pfalz!")]
+    [InlineData("Teamgeist - Unser Weg", "Teamgeist - Unser Weg (6_8)", "Teamgeist - Unser Weg (6 8)")] // file name
+    public void ParseVideoInfo_ShouldKeepTheSeriesName_WhenThereIsNoOtherTitle(string topic, string title, string expectedTitle)
+    {
+        // Act
+        var result = _videoParser.ParseVideoInfo(topic, title);
+
+        // Assert
+        Assert.Equal(expectedTitle, result!.Title);
+    }
+
+    [Theory]
+    [InlineData("Hungry", "Hungry - (3/6) - Crush", "(3/6) - Crush")]
+    [InlineData("aktueller bericht", "aktueller bericht (21.12.2026)", "(21.12.2026)")]
+    [InlineData("Rund um den Michel", "Rund um den Michel | 22.02.2026", "22.02.2026")]
+    [InlineData("Alles, was ich dir geben will", "Folge 5: 1994 (S01/E05)", "1994")]
+    [InlineData("Game Two", "Game Two #382 (S2025/E23)", "#382")]
+    [InlineData("Unter anderen Umständen", "Unter anderen Umständen (S01/E01)", "Unter anderen Umständen (S01/E01)")]
+    public void ParseVideoInfo_ShouldStillRemoveTheSeriesName_WhenATitleRemains(string topic, string title, string expectedTitle)
+    {
+        // Act
+        var result = _videoParser.ParseVideoInfo(topic, title);
+
+        // Assert
+        Assert.Equal(expectedTitle, result!.Title);
+    }
+
+    [Theory]
     [InlineData("Am Limit (S02/E03)", "Am Limit", 2, 3, null)]
     [InlineData("Am Limit (S02/E03) (Englisch)", "Am Limit", 2, 3, null)]
     [InlineData("Folge 168: Lehrer sind auch nur Menschen (S11/E04)", "Lehrer sind auch nur Menschen", 11, 4, null)]

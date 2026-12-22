@@ -12,7 +12,7 @@ namespace Jellyfin.Plugin.MediathekViewDL.Services.Media;
 /// <summary>
 /// Helper class for parsing video information from media titles.
 /// </summary>
-public class VideoParser : IVideoParser
+public partial class VideoParser : IVideoParser
 {
     private readonly ILogger<VideoParser> _logger;
     private readonly ILanguageDetectionService _languageDetectionService;
@@ -166,6 +166,11 @@ public class VideoParser : IVideoParser
             .Trim();
     }
 
+    // An episode counter or punctuation, but no word and no other number: "(6/8)", "!".
+    // File names have "(6_8)" instead, which the cleanup turns into "(6 8)".
+    [GeneratedRegex(@"^(?:\(\s*\d{1,3}\s*[/_ ]\s*\d{1,3}\s*\)|[^\p{L}\p{N}])+$")]
+    private static partial Regex NothingButCounter();
+
     private List<Regex> BuildPatterns([StringSyntax(StringSyntaxAttribute.Regex)] IEnumerable<string> patternStrings)
     {
         return patternStrings.Select(BuildPattern).ToList();
@@ -234,33 +239,41 @@ public class VideoParser : IVideoParser
 
             // Final title cleanup (topic removal, general cleanup)
             // Try to remove common series names/prefixes that might still be in the title
-            if (!string.IsNullOrWhiteSpace(Topic))
+            if (!string.IsNullOrWhiteSpace(Topic) && cleaned.StartsWith(Topic, StringComparison.OrdinalIgnoreCase))
             {
-                if (cleaned.StartsWith(Topic, StringComparison.OrdinalIgnoreCase))
-                {
-                    var remaining = cleaned.Substring(Topic.Length);
-                    // Manually trim start chars that match [\s:_-]
-                    cleaned = remaining.TrimStart(' ', '\t', ':', '_', '-');
-                }
+                var remaining = cleaned.Substring(Topic.Length);
+                // Manually trim start chars that match [\s:_-]
+                remaining = CleanUp(remaining.TrimStart(' ', '\t', ':', '_', '-'));
+
+                // "Teamgeist - Unser Weg (6/8)": without the series name only "(6/8)" is left, the
+                // same file name as for every other series. The name is the only title there is.
+                cleaned = NothingButCounter().IsMatch(remaining) ? CleanUp(cleaned) : remaining;
+            }
+            else
+            {
+                cleaned = CleanUp(cleaned);
             }
 
+            Result.Title = string.IsNullOrWhiteSpace(cleaned) ? Result.Title : cleaned;
+        }
+
+        private string CleanUp(string title)
+        {
             // General cleanup for episode title
             // Remove date patterns like "· 13.06.13 |" only if we have other numbering
             if (Result.HasSeasonEpisodeNumbering || Result.HasAbsoluteNumbering)
             {
-                cleaned = Regex.Replace(cleaned, @"\s*[\·\|\-]\s*\d{2}\.\d{2}\.\d{2,4}\s*[\·\|\-]?\s*", " ", RegexOptions.IgnoreCase);
+                title = Regex.Replace(title, @"\s*[\·\|\-]\s*\d{2}\.\d{2}\.\d{2,4}\s*[\·\|\-]?\s*", " ", RegexOptions.IgnoreCase);
             }
 
             // Remove "Folge NNN: " prefix for normal numbering and similar prefixes
-            cleaned = Regex.Replace(cleaned, @"^(?:Folge\s*\d+:\s*)", string.Empty, RegexOptions.IgnoreCase);
+            title = Regex.Replace(title, @"^(?:Folge\s*\d+:\s*)", string.Empty, RegexOptions.IgnoreCase);
             // Less aggressive period/underscore replacement
-            cleaned = Regex.Replace(cleaned, @"(_+|\.{2,})", " ");
+            title = Regex.Replace(title, @"(_+|\.{2,})", " ");
             // Remove trailing dashes and colons, and leading/trailing spaces
-            cleaned = Regex.Replace(cleaned, @"^[\s\-:–\|·]+|[\s\-:–\|·]+$", string.Empty);
+            title = Regex.Replace(title, @"^[\s\-:–\|·]+|[\s\-:–\|·]+$", string.Empty);
             // Collapse multiple spaces
-            cleaned = Regex.Replace(cleaned, @"\s{2,}", " ").Trim();
-
-            Result.Title = string.IsNullOrWhiteSpace(cleaned) ? Result.Title : cleaned;
+            return Regex.Replace(title, @"\s{2,}", " ").Trim();
         }
     }
 }

@@ -81,6 +81,7 @@ public class ManualDownloadTests
     [Theory]
     [InlineData("Serie", "Serie: Die Reise (S02/E03)", "https://www.arte.tv/de/videos/1-A/serie-staffel-4-5-6/", "/shows/Serie/Staffel 2/S02E03 - Die Reise.mkv")]
     [InlineData("Kino - Filme", "Flow", "https://www.arte.tv/de/videos/127960-000-A/flow/", "/movies/Flow/Flow.mkv")]
+    [InlineData("Teamgeist - Unser Weg", "Teamgeist - Unser Weg (6/8)", "https://on.orf.at/video/14352671/teamgeist-unser-weg-6-8", "/movies/Teamgeist - Unser Weg (6_8)/Teamgeist - Unser Weg (6_8).mkv")]
     [InlineData("Dokus - Reihen", "Die Insel (1/3)", "https://www.ardmediathek.de/video/die-insel-staffel-1-1-3/Y3JpZDovL2FyZC5kZQ", "/movies/Die Insel (1_3)/Die Insel (1_3).mkv")]
     public async Task Download_ShouldKeepTopicAndTitle_WithoutAnArteSeason(string topic, string title, string websiteUrl, string expectedPath)
     {
