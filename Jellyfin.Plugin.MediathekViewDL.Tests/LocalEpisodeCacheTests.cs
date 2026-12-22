@@ -143,4 +143,22 @@ public class LocalEpisodeCacheTests
         Assert.Equal(1, cache.SeasonEpisodeCount);
         Assert.Equal(1, cache.AbsoluteEpisodeCount);
     }
+
+    [Theory]
+    [InlineData("Dezember: Lola geht Eislaufen", true)]
+    [InlineData("Dezember: Wer malt den schönsten Tannenbaum?", false)]
+    [InlineData("?!", false)]
+    public void Contains_ShouldCompareTheTitle_WhenTheAbsoluteNumberIsNotEnough(string title, bool expected)
+    {
+        // Arrange
+        var cache = new LocalEpisodeCache();
+        var episode = new VideoInfo { AbsoluteEpisodeNumber = 13 };
+        cache.Add(episode, "013 - Dezember_ Lola geht Eislaufen - KiKA.mkv", "Dezember_ Lola geht Eislaufen - KiKA");
+
+        // Act
+        var found = cache.Contains(episode with { Title = title });
+
+        // Assert
+        Assert.Equal(expected, found);
+    }
 }
