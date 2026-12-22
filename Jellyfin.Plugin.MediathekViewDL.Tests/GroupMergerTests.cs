@@ -10,6 +10,8 @@ namespace Jellyfin.Plugin.MediathekViewDL.Tests;
 
 public class GroupMergerTests
 {
+    private static readonly VideoRole _programme = new(VideoKind.Programme, null);
+
     [Fact]
     public void Merge_ShouldLeaveGroupsAlone_WhenMediathekViewDidNotGroupThem()
     {
@@ -34,13 +36,35 @@ public class GroupMergerTests
 
         // Assert
         Assert.Equal(["1,4", "2", "3"], merged.Select(GetIds));
-        Assert.Equal(new GroupKey("a", GroupKeyOrigin.MediathekView), merged[0].Key);
-        Assert.Equal(new GroupKey("2", GroupKeyOrigin.Derived), merged[1].Key);
+        Assert.Equal(new GroupKey("a", GroupKeyOrigin.MediathekView, _programme), merged[0].Key);
+        Assert.Equal(new GroupKey("2", GroupKeyOrigin.Derived, _programme), merged[1].Key);
 
-        // The second part adds what the first one lacks, and its other season is kept for the diagnosis.
+        // S03E05 beats the mere season 2, which is kept for the diagnosis. S02E05 is what nobody said.
         var episode = merged[0].Episode;
-        Assert.Equal((2, 5), (episode.SeasonNumber?.Value, episode.EpisodeNumber?.Value));
-        Assert.Equal(3, Assert.Single(episode.SeasonNumber!.Deviations).Value);
+        Assert.Equal((3, 5), (episode.SeasonNumber?.Value, episode.EpisodeNumber?.Value));
+        Assert.Equal(2, Assert.Single(episode.SeasonNumber!.Deviations).Value);
+    }
+
+    [Fact]
+    public void Merge_ShouldOnlyMergeVersionsOfTheSameVideo()
+    {
+        // Arrange: an episode, its trailer, an interview and the second half, two entries each
+        var yes = new Fact<bool>(true, FactSource.Title);
+        var facts = new[]
+        {
+            new EpisodeFacts(),
+            new EpisodeFacts { IsTrailer = yes },
+            new EpisodeFacts { IsInterview = yes },
+            new EpisodeFacts { PartNumber = new Fact<int?>(2, FactSource.Title) },
+        };
+        var groups = Enumerable.Range(0, 8).Select(i => CreateGroup($"{i}", "a") with { Episode = facts[i % 4] });
+
+        // Act
+        var merged = EnrichmentTestHelper.CreateMerger().Merge(groups.ToList());
+
+        // Assert
+        Assert.Equal(["0,4", "1,5", "2,6", "3,7"], merged.Select(GetIds));
+        Assert.Equal(4, merged.Select(group => group.Key).Distinct().Count());
     }
 
     [Fact]
@@ -83,7 +107,7 @@ public class GroupMergerTests
         var merged = merger.Merge([CreateGroup("1"), CreateGroup("2", "a")]);
 
         // Assert
-        Assert.Equal(new GroupKey("a", GroupKeyOrigin.MediathekView), Assert.Single(merged).Key);
+        Assert.Equal(new GroupKey("a", GroupKeyOrigin.MediathekView, _programme), Assert.Single(merged).Key);
     }
 
     [Fact]

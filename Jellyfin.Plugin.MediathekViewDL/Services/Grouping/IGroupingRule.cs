@@ -8,7 +8,8 @@ namespace Jellyfin.Plugin.MediathekViewDL.Services.Grouping;
 public interface IGroupingRule
 {
     /// <summary>
-    /// Gets what identifies the episode according to this rule. Groups with the same key are merged.
+    /// Gets what identifies the episode according to this rule. Groups with the same key are merged, unless
+    /// they are different videos of the episode, see <see cref="VideoRole"/>.
     /// </summary>
     /// <param name="group">The group.</param>
     /// <returns>The key, or null if the rule does not apply to the group.</returns>

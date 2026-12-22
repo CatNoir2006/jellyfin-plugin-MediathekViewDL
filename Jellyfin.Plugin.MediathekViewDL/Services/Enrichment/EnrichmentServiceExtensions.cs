@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Jellyfin.Plugin.MediathekViewDL.Services.Media;
@@ -24,8 +25,8 @@ public static class EnrichmentServiceExtensions
         ArgumentNullException.ThrowIfNull(enrichmentService);
         ArgumentNullException.ThrowIfNull(item);
 
-        var group = await enrichmentService.EnrichAsync(ResultGroupDto.FromSingleVersion(item), null, cancellationToken).ConfigureAwait(false);
-        var videoInfo = group.ToVideoInfo(item);
+        var groups = await enrichmentService.EnrichAsync(ResultGroupDto.FromSingleVersion(item), null, cancellationToken).ConfigureAwait(false);
+        var videoInfo = groups.Single().ToVideoInfo(item);
         if (videoInfo is not null)
         {
             // A manual download takes one subtitle only, the same one the file name has to match.

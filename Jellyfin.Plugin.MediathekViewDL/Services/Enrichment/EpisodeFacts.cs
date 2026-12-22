@@ -58,6 +58,15 @@ public sealed record EpisodeFacts
     public Fact<bool>? IsInterview { get; init; }
 
     /// <summary>
+    /// Gets which video of the episode this is. Facts of different roles must not be merged.
+    /// </summary>
+    public VideoRole Role => new(
+        IsTrailer?.Value == true ? VideoKind.Trailer : IsInterview?.Value == true ? VideoKind.Interview : VideoKind.Programme,
+        PartNumber?.Value);
+
+    private bool HasSeasonAndEpisode => SeasonNumber?.Value is not null && EpisodeNumber?.Value is not null;
+
+    /// <summary>
     /// Adds the facts of another source or version, see <see cref="FactMerger.Merge{T}"/>.
     /// </summary>
     /// <param name="other">The other facts.</param>
@@ -66,12 +75,16 @@ public sealed record EpisodeFacts
     {
         ArgumentNullException.ThrowIfNull(other);
 
+        // Among equal sources the first one wins, but "S02/E05" beats a mere "Staffel 3": taken one by one,
+        // the numbers would become S03E05, which nobody said.
+        var (first, second) = other.HasSeasonAndEpisode && !HasSeasonAndEpisode ? (other, this) : (this, other);
+
         return new EpisodeFacts
         {
             SeriesName = FactMerger.Merge(SeriesName, other.SeriesName),
             Title = FactMerger.Merge(Title, other.Title),
-            SeasonNumber = FactMerger.Merge(SeasonNumber, other.SeasonNumber),
-            EpisodeNumber = FactMerger.Merge(EpisodeNumber, other.EpisodeNumber),
+            SeasonNumber = FactMerger.Merge(first.SeasonNumber, second.SeasonNumber),
+            EpisodeNumber = FactMerger.Merge(first.EpisodeNumber, second.EpisodeNumber),
             AbsoluteEpisodeNumber = FactMerger.Merge(AbsoluteEpisodeNumber, other.AbsoluteEpisodeNumber),
             PartNumber = FactMerger.Merge(PartNumber, other.PartNumber),
             IsEpisode = FactMerger.Merge(IsEpisode, other.IsEpisode),

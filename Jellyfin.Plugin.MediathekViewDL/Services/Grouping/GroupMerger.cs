@@ -33,12 +33,13 @@ public class GroupMerger : IGroupMerger
         var links = Enumerable.Range(0, groups.Count).ToArray();
         foreach (var rule in _rules)
         {
-            var known = new Dictionary<string, int>(StringComparer.Ordinal);
+            var known = new Dictionary<(string Key, VideoRole Role), int>();
             for (var i = 0; i < groups.Count; i++)
             {
-                if (rule.GetKey(groups[i]) is { } key && !known.TryAdd(key, i))
+                // A trailer has the same key as its episode, but is no version of it.
+                if (rule.GetKey(groups[i]) is { } key && !known.TryAdd((key, groups[i].Episode.Role), i))
                 {
-                    links[FollowLinks(links, i)] = FollowLinks(links, known[key]);
+                    links[FollowLinks(links, i)] = FollowLinks(links, known[(key, groups[i].Episode.Role)]);
                 }
             }
         }
