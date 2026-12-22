@@ -108,8 +108,9 @@ public partial class LocalMediaScanner : ILocalMediaScanner
         }
 
         // In names from elsewhere, two letters are often something else: "sd" is a resolution, "hr" a
-        // broadcaster and "da" a word. Only the plugin writes sound files, there it is always a language.
-        if (code.Length == 2 && code is not ("de" or "en" or "fr") && !fileName.EndsWith(".mka", StringComparison.OrdinalIgnoreCase))
+        // broadcaster and "da" a word. Sound and stream files are the plugin's own, there it is a language.
+        var isOwnFile = fileName.EndsWith(".mka", StringComparison.OrdinalIgnoreCase) || fileName.EndsWith(".strm", StringComparison.OrdinalIgnoreCase);
+        if (code.Length == 2 && code is not ("de" or "en" or "fr") && !isOwnFile)
         {
             return null;
         }

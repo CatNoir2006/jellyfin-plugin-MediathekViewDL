@@ -1,3 +1,4 @@
+using System.Globalization;
 using Jellyfin.Plugin.MediathekViewDL.Configuration;
 using Jellyfin.Plugin.MediathekViewDL.Configuration.SubscriptionSettings;
 using Jellyfin.Plugin.MediathekViewDL.Data;
@@ -108,6 +109,62 @@ public sealed class DuplicateDetectionVersionTests : IDisposable
             // Assert
             Assert.Equal(AllTitles.Except([Original]), titles);
         }
+    }
+
+    /// <summary>
+    /// Every two-letter code a user can enter, and the bibliographic three-letter ones. A file the plugin
+    /// does not recognize as foreign counts as the German episode, which is then never downloaded.
+    /// </summary>
+    [Fact]
+    public async Task ScanDirectory_ShouldNotTakeItsOwnForeignFileForTheGermanEpisode_InAnyLanguage()
+    {
+        // Arrange
+        var codes = CultureInfo.GetCultures(CultureTypes.NeutralCultures)
+            .Select(culture => culture.Name)
+            .Where(name => name.Length == 2 && name != "de")
+            .Concat(["ice", "per", "rum", "slo", "wel", "gre", "cze", "dut", "fre", "chi"])
+            .ToList();
+        var problems = new List<string>();
+
+        foreach (var code in codes)
+        {
+            foreach (var download in new DownloadSettings[] { new(), new() { DownloadFullVideoForSecondaryAudio = true }, new() { UseStreamingUrlFiles = true } })
+            {
+                var settings = new Subscription { Metadata = new MetadataSettings { OriginalLanguage = code }, Download = download };
+                var path = (await GetFilesAsync(settings))[Original];
+                Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+                await File.WriteAllTextAsync(path, string.Empty);
+
+                // Act
+                var missing = (await GetFilesAsync(settings)).Keys;
+
+                if (!missing.Contains(Regular) || missing.Contains(Original))
+                {
+                    problems.Add($"{code}: {Path.GetFileName(path)}");
+                }
+
+                File.Delete(path);
+            }
+        }
+
+        // Assert
+        Assert.True(codes.Count > 100, "Expected the languages of the ICU library.");
+        Assert.Empty(problems);
+    }
+
+    [Theory]
+    [InlineData("S02E14 - Opfer.is.mka")]
+    [InlineData("S02E14 - Opfer.is.strm")]
+    public async Task GetJobsForSubscriptionAsync_ShouldStillLoadTheGermanEpisode_WithForeignFilesOfOlderVersions(string existingFile)
+    {
+        // Arrange
+        await File.WriteAllTextAsync(Path.Combine(_library.FullName, existingFile), string.Empty);
+
+        // Act
+        var titles = (await GetFilesAsync(new Subscription { Metadata = new MetadataSettings { OriginalLanguage = "is" } })).Keys;
+
+        // Assert
+        Assert.Equal(AllTitles.Except([Original]), titles);
     }
 
     public static TheoryData<string, Subscription> Settings() => new()
