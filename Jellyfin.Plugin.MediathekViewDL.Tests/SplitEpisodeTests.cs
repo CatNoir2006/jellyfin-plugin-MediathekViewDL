@@ -48,7 +48,7 @@ public sealed class SplitEpisodeTests : IDisposable
             .ReturnsAsync(new QueryResultDto
             {
                 QueryInfo = new QueryInfoDto { TotalResults = 2 },
-                Results = [CreateItem("1", "Der Weg zurück (1) (S16/E08)"), CreateItem("2", "Der Weg zurück (2) (S16/E08)")],
+                Groups = [ResultGroupDto.FromSingleVersion(CreateItem("1", "Der Weg zurück (1) (S16/E08)")), ResultGroupDto.FromSingleVersion(CreateItem("2", "Der Weg zurück (2) (S16/E08)"))],
             });
 
         var videoParser = new VideoParser(Mock.Of<ILogger<VideoParser>>(), new LanguageDetectionService());

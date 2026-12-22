@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Jellyfin.Plugin.MediathekViewDL.Api.Models;
@@ -93,7 +94,9 @@ public class SearchController : ControllerBase
             };
 
             var results = await _apiClient.SearchAsync(apiQuery, cancellationToken).ConfigureAwait(false);
-            return Ok(results.Results);
+
+            // The page lists every version on its own.
+            return Ok(results.Groups.SelectMany(g => g.Versions).ToList());
         }
         catch (MediathekConnectionException ex)
         {

@@ -1112,14 +1112,15 @@ namespace Jellyfin.Plugin.MediathekViewDL.Tests
             Assert.Equal("https://mvw.example.com/api/entries", capturedRequest.RequestUri!.ToString());
             Assert.Equal("[\"abc/123=\"]", capturedBody);
             Assert.NotNull(result);
-            Assert.Equal("abc/123=", result!.Id);
-            Assert.Equal("Tatort", result.Topic);
-            Assert.Equal("Zerrissen", result.Title);
-            Assert.Equal("ARD", result.Channel);
-            Assert.Equal("https://www.ardmediathek.de/video/abc", result.WebsiteUrl);
-            Assert.Equal(TimeSpan.FromSeconds(5400), result.Duration);
-            Assert.Equal(DateTimeOffset.FromUnixTimeSeconds(1705864500), result.Timestamp);
-            Assert.Equal("https://example.com/video.mp4", Assert.Single(result.VideoUrls).Url);
+            var version = Assert.Single(result.Versions);
+            Assert.Equal("abc/123=", version.Id);
+            Assert.Equal("Tatort", version.Topic);
+            Assert.Equal("Zerrissen", version.Title);
+            Assert.Equal("ARD", version.Channel);
+            Assert.Equal("https://www.ardmediathek.de/video/abc", version.WebsiteUrl);
+            Assert.Equal(TimeSpan.FromSeconds(5400), version.Duration);
+            Assert.Equal(DateTimeOffset.FromUnixTimeSeconds(1705864500), version.Timestamp);
+            Assert.Equal("https://example.com/video.mp4", Assert.Single(version.VideoUrls).Url);
         }
 
         [Fact]
@@ -1223,9 +1224,10 @@ namespace Jellyfin.Plugin.MediathekViewDL.Tests
             var result = await client.SearchAsync(new ApiQueryDto(), CancellationToken.None);
 
             // Assert
-            Assert.Equal(["live", "film"], result.Results.Select(r => r.Id));
-            Assert.Equal(TimeSpan.FromSeconds(expectedSeconds), result.Results[0].Duration);
-            Assert.Equal(TimeSpan.FromSeconds(1800), result.Results[1].Duration);
+            var versions = result.Groups.SelectMany(g => g.Versions).ToList();
+            Assert.Equal(["live", "film"], versions.Select(v => v.Id));
+            Assert.Equal(TimeSpan.FromSeconds(expectedSeconds), versions[0].Duration);
+            Assert.Equal(TimeSpan.FromSeconds(1800), versions[1].Duration);
         }
 
         [Theory]
@@ -1259,7 +1261,136 @@ namespace Jellyfin.Plugin.MediathekViewDL.Tests
             var result = await client.SearchAsync(new ApiQueryDto(), CancellationToken.None);
 
             // Assert
-            Assert.Equal([expected, expected, expected], Assert.Single(result.Results).VideoUrls.Select(v => v.Url));
+            Assert.Equal([expected, expected, expected], Assert.Single(Assert.Single(result.Groups).Versions).VideoUrls.Select(v => v.Url));
+        }
+
+        [Fact]
+        public async Task SearchAsync_ShouldReturnAGroupWithOneVersionPerEntry_WithoutInventingData()
+        {
+            // Arrange: MediathekView lists the versions of an episode as separate entries
+            var client = CreateClient(CreateEntry("1", "Zerrissen (S02/E05)"), CreateEntry("2", "Zerrissen (S02/E05) (Audiodeskription)"));
+
+            // Act
+            var result = await client.SearchAsync(new ApiQueryDto(), CancellationToken.None);
+
+            // Assert
+            Assert.Equal(["1", "2"], result.Groups.Select(g => Assert.Single(g.Versions).Id));
+            Assert.All(result.Groups, group =>
+            {
+                Assert.Null(group.GroupId);
+                Assert.Null(group.SeasonNumber);
+                Assert.Null(group.EpisodeNumber);
+                Assert.Null(group.Type);
+                Assert.Empty(group.Tags);
+                var version = Assert.Single(group.Versions);
+                Assert.Null(version.Language);
+                Assert.Null(version.HasAudiodescription);
+                Assert.Null(version.HasSignLanguage);
+                Assert.Null(version.HasClearLanguage);
+            });
+        }
+
+        [Theory]
+        [InlineData(QueryFieldType.Title, "audiodeskription", "1,3,4")]
+        [InlineData(QueryFieldType.Topic, "Tatort", "3")]
+        [InlineData(QueryFieldType.Description, "Wiederholung", "1,2,3")]
+        [InlineData(QueryFieldType.Channel, "NDR", "1,2,4")]
+        [InlineData(QueryFieldType.Title, " ", "1,2,3,4")]
+        public async Task SearchAsync_ShouldLeaveOutExcludedEntries(QueryFieldType field, string excluded, string expectedIds)
+        {
+            // Arrange
+            var client = CreateClient(
+                CreateEntry("1", "Zerrissen"),
+                CreateEntry("2", "Zerrissen (Audiodeskription)"),
+                CreateEntry("3", "Watt", topic: "Doku", channel: "NDR"),
+                CreateEntry("4", "Schutzlos", description: "Eine Wiederholung."));
+            var query = new ApiQueryDto { Queries = [new QueryFieldsDto { Query = excluded, Fields = [field], IsExclude = true }] };
+
+            // Act
+            var result = await client.SearchAsync(query, CancellationToken.None);
+
+            // Assert
+            Assert.Equal(expectedIds, string.Join(',', result.Groups.SelectMany(g => g.Versions).Select(v => v.Id)));
+        }
+
+        [Theory]
+        [InlineData(null, null, "1,2,3")]
+        [InlineData(200, null, "2,3")]
+        [InlineData(null, 200, "1,2")]
+        [InlineData(101, 299, "2")]
+        [InlineData(301, null, "")]
+        public async Task SearchAsync_ShouldLeaveOutEntriesOutsideTheDateRange(int? min, int? max, string expectedIds)
+        {
+            // Arrange: both limits are inclusive
+            var client = CreateClient(CreateEntry("1", "A", timestamp: 100), CreateEntry("2", "B", timestamp: 200), CreateEntry("3", "C", timestamp: 300));
+            var query = new ApiQueryDto
+            {
+                MinBroadcastDate = min is { } from ? DateTimeOffset.FromUnixTimeSeconds(from) : null,
+                MaxBroadcastDate = max is { } to ? DateTimeOffset.FromUnixTimeSeconds(to) : null,
+            };
+
+            // Act
+            var result = await client.SearchAsync(query, CancellationToken.None);
+
+            // Assert
+            Assert.Equal(expectedIds, string.Join(',', result.Groups.SelectMany(g => g.Versions).Select(v => v.Id)));
+        }
+
+        [Fact]
+        public async Task SearchAsync_ShouldAddTheStreamSizes_WhenConfigured()
+        {
+            // Arrange: the size of one stream cannot be determined
+            var response = new ApiResult { Result = new ResultChannels { Results = [CreateEntry("1", "A"), CreateEntry("2", "B")], QueryInfo = new QueryInfo() } };
+            var handler = new Mock<HttpMessageHandler>();
+            handler
+                .Protected()
+                .Setup<Task<HttpResponseMessage>>("SendAsync", ItExpr.IsAny<HttpRequestMessage>(), ItExpr.IsAny<CancellationToken>())
+                .ReturnsAsync((HttpRequestMessage request, CancellationToken _) =>
+                {
+                    if (request.Method == HttpMethod.Post)
+                    {
+                        return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(JsonSerializer.Serialize(response)) };
+                    }
+
+                    var isKnown = request.RequestUri!.ToString().Contains("1.mp4", StringComparison.Ordinal);
+                    return new HttpResponseMessage(isKnown ? HttpStatusCode.OK : HttpStatusCode.NotFound) { Content = new StringContent("4711") };
+                });
+            var client = new MediathekViewApiClient(
+                new HttpClient(handler.Object),
+                Mock.Of<ILogger<MediathekViewApiClient>>(),
+                new TestOptionsMonitor(new MediathekViewApiClientOptions { FetchStreamSizes = true }));
+
+            // Act
+            var result = await client.SearchAsync(new ApiQueryDto(), CancellationToken.None);
+
+            // Assert
+            var sizes = result.Groups.SelectMany(g => g.Versions).Select(v => (v.Id, Assert.Single(v.VideoUrls).Size));
+            Assert.Equal([("1", 4711L), ("2", (long?)null)], sizes);
+        }
+
+        private static ResultItem CreateEntry(string id, string title, string topic = "Tatort", string channel = "ARD", string description = "", long timestamp = 100) => new()
+        {
+            Id = id,
+            Channel = channel,
+            Topic = topic,
+            Title = title,
+            Description = description,
+            Timestamp = timestamp,
+            UrlVideo = $"https://example.org/{id}.mp4",
+        };
+
+        private static MediathekViewApiClient CreateClient(params ResultItem[] entries)
+        {
+            var response = new ApiResult { Result = new ResultChannels { Results = [.. entries], QueryInfo = new QueryInfo() } };
+            var handler = new Mock<HttpMessageHandler>();
+            handler
+                .Protected()
+                .Setup<Task<HttpResponseMessage>>("SendAsync", ItExpr.IsAny<HttpRequestMessage>(), ItExpr.IsAny<CancellationToken>())
+                .ReturnsAsync(() => new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(JsonSerializer.Serialize(response)) });
+            return new MediathekViewApiClient(
+                new HttpClient(handler.Object),
+                Mock.Of<ILogger<MediathekViewApiClient>>(),
+                new TestOptionsMonitor(new MediathekViewApiClientOptions()));
         }
 
         private sealed class TestOptionsMonitor : IOptionsMonitor<MediathekViewApiClientOptions>

@@ -47,7 +47,7 @@ public sealed class DuplicateDetectionVersionTests : IDisposable
             .ReturnsAsync(() => new QueryResultDto
             {
                 QueryInfo = new QueryInfoDto { TotalResults = _titles.Length },
-                Results = _titles.Select(CreateItem).ToList(),
+                Groups = _titles.Select(CreateItem).Select(ResultGroupDto.FromSingleVersion).ToList(),
             });
 
         var videoParser = new VideoParser(Mock.Of<ILogger<VideoParser>>(), new LanguageDetectionService());

@@ -177,10 +177,11 @@ public class SubscriptionProcessor : ISubscriptionProcessor
         }
 
         // Collected up front: whether an item is a burned-in duplicate depends on the other results.
+        // Every version of a group is still processed on its own (#241).
         var results = new List<ResultItemDto>();
-        await foreach (var result in QueryApiAsync(subscription, cancellationToken: cancellationToken).ConfigureAwait(false))
+        await foreach (var group in QueryApiAsync(subscription, cancellationToken: cancellationToken).ConfigureAwait(false))
         {
-            results.Add(result);
+            results.AddRange(group.Versions);
         }
 
         var burnedInDuplicates = BurnedInSubtitleVariants.FindDuplicates(results);
@@ -551,8 +552,8 @@ public class SubscriptionProcessor : ISubscriptionProcessor
     /// </summary>
     /// <param name="subscription">The subscription to query for.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The collection of result items retrieved from the API.</returns>
-    private async IAsyncEnumerable<ResultItemDto> QueryApiAsync(Subscription subscription, [EnumeratorCancellation] CancellationToken cancellationToken = default)
+    /// <returns>The groups retrieved from the API.</returns>
+    private async IAsyncEnumerable<ResultGroupDto> QueryApiAsync(Subscription subscription, [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
         var currentPage = 0;
         var hasMoreResults = true;
@@ -594,9 +595,9 @@ public class SubscriptionProcessor : ISubscriptionProcessor
                 hasMoreResults = false;
             }
 
-            foreach (var item in result.Results)
+            foreach (var group in result.Groups)
             {
-                yield return item;
+                yield return group;
             }
         }
     }

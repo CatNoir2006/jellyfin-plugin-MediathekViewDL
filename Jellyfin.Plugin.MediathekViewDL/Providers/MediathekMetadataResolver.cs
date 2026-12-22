@@ -454,7 +454,8 @@ public sealed partial class MediathekMetadataResolver : IMediathekMetadataResolv
 
         try
         {
-            var entry = await _apiClient.GetEntryByIdAsync(id, cancellationToken).ConfigureAwait(false);
+            var group = await _apiClient.GetEntryByIdAsync(id, cancellationToken).ConfigureAwait(false);
+            var entry = group?.GetVersion(id);
             _cache.Set(cacheKey, entry, new MemoryCacheEntryOptions { AbsoluteExpirationRelativeToNow = _cacheDuration, Size = 1 });
             return entry;
         }
@@ -483,7 +484,7 @@ public sealed partial class MediathekMetadataResolver : IMediathekMetadataResolv
                 SortOrder = SortOrder.Desc,
             };
             var result = await _apiClient.SearchAsync(query, cancellationToken).ConfigureAwait(false);
-            var items = result.Results.ToList();
+            var items = result.Groups.SelectMany(g => g.Versions).ToList();
             _cache.Set(cacheKey, (IReadOnlyList<ResultItemDto>)items, new MemoryCacheEntryOptions { AbsoluteExpirationRelativeToNow = _cacheDuration, Size = 1 });
             return items;
         }

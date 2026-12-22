@@ -101,7 +101,7 @@ namespace Jellyfin.Plugin.MediathekViewDL.Tests
             };
             _apiClientMock
                 .Setup(x => x.SearchAsync(It.IsAny<ApiQueryDto>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync(resultChannels.ToDto(new ApiQueryDto(), false));
+                .ReturnsAsync(resultChannels.ToDto(false));
             _videoParserMock
                 .Setup(x => x.ParseVideoInfo(It.IsAny<string>(), It.IsAny<string>()))
                 .Returns(new VideoInfo { Title = "Folge", Language = language, HasClearLanguage = clearLanguage });
@@ -138,7 +138,7 @@ namespace Jellyfin.Plugin.MediathekViewDL.Tests
             };
             _apiClientMock
                 .Setup(x => x.SearchAsync(It.IsAny<ApiQueryDto>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync(resultChannels.ToDto(new ApiQueryDto(), false));
+                .ReturnsAsync(resultChannels.ToDto(false));
             _videoParserMock
                 .Setup(x => x.ParseVideoInfo(It.IsAny<string>(), It.IsAny<string>()))
                 .Returns(new VideoInfo { Title = item.Title, Language = "deu", SeasonNumber = 2026, EpisodeNumber = 223, IsShow = true });
@@ -177,7 +177,7 @@ namespace Jellyfin.Plugin.MediathekViewDL.Tests
 
             _apiClientMock
                 .Setup(x => x.SearchAsync(It.IsAny<ApiQueryDto>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync(resultChannels.ToDto(new ApiQueryDto(), false));
+                .ReturnsAsync(resultChannels.ToDto(false));
 
             var videoInfo = new VideoInfo { Title = "TestTitle", Language = "deu" };
             _videoParserMock
@@ -218,7 +218,7 @@ namespace Jellyfin.Plugin.MediathekViewDL.Tests
             };
 
             _apiClientMock.Setup(x => x.SearchAsync(It.IsAny<ApiQueryDto>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync(resultChannels.ToDto(new ApiQueryDto(), false));
+                .ReturnsAsync(resultChannels.ToDto(false));
 
             var videoInfo = new VideoInfo { Title = "ExistingTitle", Language = "deu" };
             _videoParserMock.Setup(x => x.ParseVideoInfo(It.IsAny<string>(), It.IsAny<string>()))
@@ -261,7 +261,7 @@ namespace Jellyfin.Plugin.MediathekViewDL.Tests
                 QueryInfo = new QueryInfo { TotalResults = 1 }
             };
             _apiClientMock.Setup(x => x.SearchAsync(It.IsAny<ApiQueryDto>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync(resultChannels.ToDto(new ApiQueryDto(), false));
+                .ReturnsAsync(resultChannels.ToDto(false));
 
             var videoInfo = new VideoInfo { Title = "AD Content", HasAudiodescription = true };
             _videoParserMock.Setup(x => x.ParseVideoInfo(It.IsAny<string>(), It.IsAny<string>()))
@@ -292,7 +292,7 @@ namespace Jellyfin.Plugin.MediathekViewDL.Tests
                 QueryInfo = new QueryInfo { TotalResults = 1 }
             };
             _apiClientMock.Setup(x => x.SearchAsync(It.IsAny<ApiQueryDto>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync(resultChannels.ToDto(new ApiQueryDto(), false));
+                .ReturnsAsync(resultChannels.ToDto(false));
 
             var videoInfo = new VideoInfo { Title = "Test", Language = "deu" };
             _videoParserMock.Setup(x => x.ParseVideoInfo(It.IsAny<string>(), It.IsAny<string>()))
@@ -330,7 +330,7 @@ namespace Jellyfin.Plugin.MediathekViewDL.Tests
                 QueryInfo = new QueryInfo { TotalResults = 1 }
             };
             _apiClientMock.Setup(x => x.SearchAsync(It.IsAny<ApiQueryDto>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync(resultChannels.ToDto(new ApiQueryDto(), false));
+                .ReturnsAsync(resultChannels.ToDto(false));
 
             var videoInfo = new VideoInfo { Title = "Test", Language = "deu" };
             _videoParserMock.Setup(x => x.ParseVideoInfo(It.IsAny<string>(), It.IsAny<string>()))
@@ -373,7 +373,7 @@ namespace Jellyfin.Plugin.MediathekViewDL.Tests
             };
 
             _apiClientMock.Setup(x => x.SearchAsync(It.IsAny<ApiQueryDto>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync(resultChannels.ToDto(new ApiQueryDto(), false));
+                .ReturnsAsync(resultChannels.ToDto(false));
 
             var videoInfo = new VideoInfo { Title = "Test", Language = "deu" };
             _videoParserMock.Setup(x => x.ParseVideoInfo(It.IsAny<string>(), It.IsAny<string>()))
@@ -423,7 +423,7 @@ namespace Jellyfin.Plugin.MediathekViewDL.Tests
             };
 
             _apiClientMock.Setup(x => x.SearchAsync(It.IsAny<ApiQueryDto>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync(resultChannels.ToDto(new ApiQueryDto(), false));
+                .ReturnsAsync(resultChannels.ToDto(false));
 
             var videoInfo = new VideoInfo { Title = "Test", Language = "deu" };
             _videoParserMock.Setup(x => x.ParseVideoInfo(It.IsAny<string>(), It.IsAny<string>()))
@@ -471,7 +471,7 @@ namespace Jellyfin.Plugin.MediathekViewDL.Tests
             };
 
             _apiClientMock.Setup(x => x.SearchAsync(It.IsAny<ApiQueryDto>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync(resultChannels.ToDto(new ApiQueryDto(), false));
+                .ReturnsAsync(resultChannels.ToDto(false));
 
             var videoInfo = new VideoInfo { Title = "Test", Language = "deu" };
             _videoParserMock.Setup(x => x.ParseVideoInfo(It.IsAny<string>(), It.IsAny<string>()))
@@ -526,7 +526,7 @@ namespace Jellyfin.Plugin.MediathekViewDL.Tests
             };
 
             _apiClientMock.Setup(x => x.SearchAsync(It.IsAny<ApiQueryDto>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync(resultChannels.ToDto(new ApiQueryDto(), false));
+                .ReturnsAsync(resultChannels.ToDto(false));
 
             var videoInfo = new VideoInfo { Title = "Test", Language = "deu" };
             _videoParserMock.Setup(x => x.ParseVideoInfo(It.IsAny<string>(), It.IsAny<string>()))
@@ -570,7 +570,7 @@ namespace Jellyfin.Plugin.MediathekViewDL.Tests
             };
 
             _apiClientMock.Setup(x => x.SearchAsync(It.IsAny<ApiQueryDto>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync(resultChannels.ToDto(new ApiQueryDto(), false));
+                .ReturnsAsync(resultChannels.ToDto(false));
 
             var videoInfo = new VideoInfo { Title = "Test", Language = "deu" };
             _videoParserMock.Setup(x => x.ParseVideoInfo(It.IsAny<string>(), It.IsAny<string>()))
@@ -614,7 +614,7 @@ namespace Jellyfin.Plugin.MediathekViewDL.Tests
 
             _apiClientMock
                 .Setup(x => x.SearchAsync(It.IsAny<ApiQueryDto>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync(resultChannels.ToDto(new ApiQueryDto(), false));
+                .ReturnsAsync(resultChannels.ToDto(false));
 
             var videoInfo = new VideoInfo { Title = "TestTitle", Language = "deu" };
             _videoParserMock
@@ -664,7 +664,7 @@ namespace Jellyfin.Plugin.MediathekViewDL.Tests
 
             _apiClientMock
                 .Setup(x => x.SearchAsync(It.IsAny<ApiQueryDto>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync(resultChannels.ToDto(new ApiQueryDto(), false));
+                .ReturnsAsync(resultChannels.ToDto(false));
 
             var videoInfo = new VideoInfo { Title = "TestTitle", Language = "deu" };
             _videoParserMock
@@ -711,7 +711,7 @@ namespace Jellyfin.Plugin.MediathekViewDL.Tests
                 QueryInfo = new QueryInfo { TotalResults = 1 }
             };
             _apiClientMock.Setup(x => x.SearchAsync(It.IsAny<ApiQueryDto>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync(resultChannels.ToDto(new ApiQueryDto(), false));
+                .ReturnsAsync(resultChannels.ToDto(false));
             _videoParserMock.Setup(x => x.ParseVideoInfo(It.IsAny<string>(), It.IsAny<string>()))
                 .Returns(new VideoInfo { Title = "Nachrichten", Language = "deu" });
 

@@ -36,7 +36,7 @@ public sealed class MediathekMetadataResolverTests : IDisposable
         _historyMock.Setup(h => h.GetByDirectoryAsync(It.IsAny<string>(), It.IsAny<int>())).ReturnsAsync(Array.Empty<DownloadHistoryEntry>());
         _apiClientMock
             .Setup(a => a.SearchAsync(It.IsAny<ApiQueryDto>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new QueryResultDto { Results = new List<ResultItemDto>(), QueryInfo = new QueryInfoDto() });
+            .ReturnsAsync(new QueryResultDto { Groups = [], QueryInfo = new QueryInfoDto() });
 
         _resolver = new MediathekMetadataResolver(
             _apiClientMock.Object,
@@ -73,7 +73,24 @@ public sealed class MediathekMetadataResolverTests : IDisposable
     {
         _apiClientMock
             .Setup(a => a.SearchAsync(It.IsAny<ApiQueryDto>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new QueryResultDto { Results = items.ToList(), QueryInfo = new QueryInfoDto() });
+            .ReturnsAsync(new QueryResultDto { Groups = items.Select(ResultGroupDto.FromSingleVersion).ToList(), QueryInfo = new QueryInfoDto() });
+    }
+
+    [Fact]
+    public async Task ResolveItemAsync_ShouldUseTheDownloadedVersion_WhenTheGroupHasSeveral()
+    {
+        // Arrange
+        const string path = "/media/Tatort/Staffel 2/S02E05 - Zerrissen [AD].mkv";
+        _historyMock.Setup(h => h.GetByDownloadPathAsync(path)).ReturnsAsync(new DownloadHistoryEntry { ItemId = "ad-id", DownloadPath = path });
+        _apiClientMock
+            .Setup(a => a.GetEntryByIdAsync("ad-id", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new ResultGroupDto { Versions = [Item("Zerrissen (S02/E05)", id: "main-id"), Item("Zerrissen (S02/E05) (Audiodeskription)", id: "ad-id")] });
+
+        // Act
+        var result = await _resolver.ResolveItemAsync(new MediathekItemLookup { Path = path, IsEpisode = true }, CancellationToken.None);
+
+        // Assert
+        Assert.Equal("ad-id", result?.Id);
     }
 
     [Fact]
@@ -82,7 +99,7 @@ public sealed class MediathekMetadataResolverTests : IDisposable
         // Arrange
         const string path = "/media/Tatort/Staffel 2/S02E05 - Zerrissen.mkv";
         _historyMock.Setup(h => h.GetByDownloadPathAsync(path)).ReturnsAsync(new DownloadHistoryEntry { ItemId = "hist-id", DownloadPath = path });
-        _apiClientMock.Setup(a => a.GetEntryByIdAsync("hist-id", It.IsAny<CancellationToken>())).ReturnsAsync(Item("Folge 5: Zerrissen (S02/E05)", id: "hist-id"));
+        _apiClientMock.Setup(a => a.GetEntryByIdAsync("hist-id", It.IsAny<CancellationToken>())).ReturnsAsync(ResultGroupDto.FromSingleVersion(Item("Folge 5: Zerrissen (S02/E05)", id: "hist-id")));
 
         // Act
         var result = await _resolver.ResolveItemAsync(new MediathekItemLookup { Path = path, IsEpisode = true }, CancellationToken.None);
@@ -108,7 +125,7 @@ public sealed class MediathekMetadataResolverTests : IDisposable
             Path = "/media/film.mkv",
             ProviderIds = new Dictionary<string, string> { [MediathekProviderConstants.IdKey] = "nfo-id" },
         };
-        _apiClientMock.Setup(a => a.GetEntryByIdAsync("nfo-id", It.IsAny<CancellationToken>())).ReturnsAsync(Item("Der Film", topic: "Filme im Ersten", id: "nfo-id"));
+        _apiClientMock.Setup(a => a.GetEntryByIdAsync("nfo-id", It.IsAny<CancellationToken>())).ReturnsAsync(ResultGroupDto.FromSingleVersion(Item("Der Film", topic: "Filme im Ersten", id: "nfo-id")));
 
         // Act
         var result = await _resolver.ResolveItemAsync(lookup, CancellationToken.None);
@@ -132,7 +149,7 @@ public sealed class MediathekMetadataResolverTests : IDisposable
         _historyMock.Setup(h => h.GetByDownloadPathAsync(path)).ReturnsAsync(new DownloadHistoryEntry { ItemId = "hist-id", DownloadPath = path });
         _apiClientMock
             .Setup(a => a.GetEntryByIdAsync("hist-id", It.IsAny<CancellationToken>()))
-            .ReturnsAsync(Item("Folge 5: Zerrissen (S02/E05)", id: "hist-id") with { SubtitleUrls = subtitles });
+            .ReturnsAsync(ResultGroupDto.FromSingleVersion(Item("Folge 5: Zerrissen (S02/E05)", id: "hist-id") with { SubtitleUrls = subtitles }));
 
         // Act
         var result = await _resolver.ResolveItemAsync(new MediathekItemLookup { Path = path, IsEpisode = true }, CancellationToken.None);
@@ -148,7 +165,7 @@ public sealed class MediathekMetadataResolverTests : IDisposable
         // Arrange
         const string path = "/media/Tatort/S02E05 - Zerrissen.strm";
         _historyMock.Setup(h => h.GetByDownloadPathAsync(path)).ReturnsAsync(new DownloadHistoryEntry { ItemId = "expired" });
-        _apiClientMock.Setup(a => a.GetEntryByIdAsync(It.IsAny<string>(), It.IsAny<CancellationToken>())).ReturnsAsync((ResultItemDto?)null);
+        _apiClientMock.Setup(a => a.GetEntryByIdAsync(It.IsAny<string>(), It.IsAny<CancellationToken>())).ReturnsAsync((ResultGroupDto?)null);
         _embeddedReaderMock.Setup(r => r.ReadAsync(path, It.IsAny<CancellationToken>())).ReturnsAsync(new MediaMetadata
         {
             Id = "expired",
@@ -187,7 +204,7 @@ public sealed class MediathekMetadataResolverTests : IDisposable
             OriginalTitle = "Zerrissen",
             OriginalTopic = "Tatort",
         });
-        _apiClientMock.Setup(a => a.GetEntryByIdAsync("old-id", It.IsAny<CancellationToken>())).ReturnsAsync(Item("Zerrissen", id: "old-id"));
+        _apiClientMock.Setup(a => a.GetEntryByIdAsync("old-id", It.IsAny<CancellationToken>())).ReturnsAsync(ResultGroupDto.FromSingleVersion(Item("Zerrissen", id: "old-id")));
 
         // Act
         var result = await _resolver.ResolveItemAsync(new MediathekItemLookup { Path = path, IsEpisode = true }, CancellationToken.None);
@@ -269,7 +286,7 @@ public sealed class MediathekMetadataResolverTests : IDisposable
         _apiClientMock
             .Setup(a => a.SearchAsync(It.IsAny<ApiQueryDto>(), It.IsAny<CancellationToken>()))
             .Callback((ApiQueryDto q, CancellationToken _) => calls.Add(q))
-            .ReturnsAsync(new QueryResultDto { Results = new List<ResultItemDto>(), QueryInfo = new QueryInfoDto() });
+            .ReturnsAsync(new QueryResultDto { Groups = [], QueryInfo = new QueryInfoDto() });
         var lookup = new MediathekItemLookup { Name = "S02E05 - Zerrissen", IsEpisode = true, SeriesTopic = "Tatort" };
 
         // Act
@@ -293,7 +310,7 @@ public sealed class MediathekMetadataResolverTests : IDisposable
             .Callback((ApiQueryDto q, CancellationToken _) => calls.Add(q))
             .ReturnsAsync((ApiQueryDto q, CancellationToken _) => new QueryResultDto
             {
-                Results = q.Queries.Count == 1 ? new List<ResultItemDto> { Item("Ganz anderer Titel (S02/E05)", id: "e5") } : new List<ResultItemDto>(),
+                Groups = q.Queries.Count == 1 ? [ResultGroupDto.FromSingleVersion(Item("Ganz anderer Titel (S02/E05)", id: "e5"))] : [],
                 QueryInfo = new QueryInfoDto(),
             });
         var lookup = new MediathekItemLookup { Name = "S02E05 - Zerissen", SeasonNumber = 2, EpisodeNumber = 5, IsEpisode = true, SeriesTopic = "Tatort" };
@@ -358,7 +375,7 @@ public sealed class MediathekMetadataResolverTests : IDisposable
         // Arrange
         _historyMock.Setup(h => h.GetByDirectoryAsync("/media/Mein Tatort", It.IsAny<int>()))
             .ReturnsAsync(new[] { new DownloadHistoryEntry { ItemId = "hist-id" } });
-        _apiClientMock.Setup(a => a.GetEntryByIdAsync("hist-id", It.IsAny<CancellationToken>())).ReturnsAsync(Item("Zerrissen", topic: "Tatort", channel: "ARD"));
+        _apiClientMock.Setup(a => a.GetEntryByIdAsync("hist-id", It.IsAny<CancellationToken>())).ReturnsAsync(ResultGroupDto.FromSingleVersion(Item("Zerrissen", topic: "Tatort", channel: "ARD", id: "hist-id")));
 
         // Act
         var result = await _resolver.ResolveSeriesAsync("Mein Tatort", "/media/Mein Tatort", new Dictionary<string, string>(), true, CancellationToken.None);
