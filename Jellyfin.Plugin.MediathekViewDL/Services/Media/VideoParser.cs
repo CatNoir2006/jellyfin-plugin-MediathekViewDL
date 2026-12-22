@@ -50,8 +50,8 @@ public partial class VideoParser : IVideoParser
         // Compile regex for ClearLanguage / Klare Sprache
         _clearLangRegex = BuildPattern(@"\b(Video in )?klarer? Sprache\b");
 
-        // Compile regex for Trailer ("Trailer.AT" is a series, not a trailer)
-        _trailerRegex = BuildPattern(@"(?:\bTrailer\b(?!\.\w))|^(?:Darum geht's)|(?:Darum geht's)$");
+        // Compile regex for Trailer ("Trailer.AT" is a series, but "Trailer.deu" the end of a file name)
+        _trailerRegex = BuildPattern(@"(?:\bTrailer\b(?!\.AT\b))|^(?:Darum geht's)|(?:Darum geht's)$");
 
         // Compile regex for Interview
         _interviewRegex = BuildPattern(@"\b(Interview)\b");

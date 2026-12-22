@@ -76,8 +76,32 @@ public sealed class TrailerTests : IDisposable
     }
 
     [Theory]
+    [MemberData(nameof(Settings))]
+    public async Task GetJobsForSubscriptionAsync_ShouldTreatATrailerAsTrailer_WithDateAndTimeInTheTitle(SeriesSettings settings, string[] expectedFiles)
+    {
+        // Arrange
+        MetadataSettings[] metadata =
+        [
+            new() { AppendDateToTitle = true },
+            new() { AppendTimeToTitle = true },
+            new() { AppendDateToTitle = true, AppendTimeToTitle = true },
+        ];
+        string[] suffixes = [" - 2026-12-17", " - 21-00", " - 2026-12-17 21-00"];
+
+        foreach (var (setting, suffix) in metadata.Zip(suffixes))
+        {
+            // Act
+            var files = await GetFilesAsync(settings, enhancedDuplicateDetection: false, setting);
+
+            // Assert
+            Assert.Equal(expectedFiles.Select(file => file.Replace("Kleine Risse", "Kleine Risse" + suffix, StringComparison.Ordinal)), files);
+        }
+    }
+
+    [Theory]
     [InlineData("Staffel 29/S29E29 - Trailer zur _ Kleine Risse.mkv")] // its name in older versions
     [InlineData("Staffel 29/trailers/Trailer zur Folge 1159_ Kleine Risse.mkv")]
+    [InlineData("Folge 1159 - Trailer.deu.strm")]
     public async Task GetJobsForSubscriptionAsync_ShouldDownloadTheEpisode_WhenOnlyItsTrailerExists(string trailer)
     {
         // Arrange
@@ -92,13 +116,14 @@ public sealed class TrailerTests : IDisposable
         Assert.Equal([Episode], files);
     }
 
-    private async Task<List<string>> GetFilesAsync(SeriesSettings settings, bool enhancedDuplicateDetection)
+    private async Task<List<string>> GetFilesAsync(SeriesSettings settings, bool enhancedDuplicateDetection, MetadataSettings? metadata = null)
     {
         var subscription = new Subscription
         {
             Name = "In aller Freundschaft",
             Download = new DownloadSettings { DownloadPath = _library.FullName, EnhancedDuplicateDetection = enhancedDuplicateDetection },
             Series = settings,
+            Metadata = metadata ?? new MetadataSettings(),
         };
         var jobs = await _processor.GetJobsForSubscriptionAsync(subscription, false, CancellationToken.None);
         return jobs
@@ -114,6 +139,7 @@ public sealed class TrailerTests : IDisposable
         Title = title,
         Description = string.Empty,
         WebsiteUrl = string.Empty,
+        Timestamp = new DateTimeOffset(2026, 12, 17, 20, 0, 0, TimeSpan.Zero),
         VideoUrls = [new VideoUrlDto { Url = $"https://mdr.de/{id}.mp4", Quality = 3 }],
         SubtitleUrls = [],
         ExternalIds = [],
