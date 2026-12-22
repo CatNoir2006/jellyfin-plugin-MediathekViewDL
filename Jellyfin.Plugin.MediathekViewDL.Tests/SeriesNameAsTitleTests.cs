@@ -37,7 +37,7 @@ public class SeriesNameAsTitleTests
         _processor = new SubscriptionProcessor(
             Mock.Of<ILogger<SubscriptionProcessor>>(),
             _apiClientMock.Object,
-            new VideoParser(Mock.Of<ILogger<VideoParser>>(), new LanguageDetectionService()),
+            EnrichmentTestHelper.CreateService(new VideoParser(Mock.Of<ILogger<VideoParser>>(), new LanguageDetectionService())),
             Mock.Of<ILocalMediaScanner>(),
             new FileNameBuilderService(Mock.Of<ILogger<FileNameBuilderService>>(), configurationMock.Object, Mock.Of<ILibraryManager>()),
             Mock.Of<IFFmpegService>(),

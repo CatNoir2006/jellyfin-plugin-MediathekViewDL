@@ -56,11 +56,11 @@ public class ManualDownloadTests
             queueMock.Object,
             Mock.Of<IDownloadHistoryRepository>(),
             configurationMock.Object,
-            videoParser,
+            EnrichmentTestHelper.CreateService(videoParser),
             fileNameBuilder,
             new VideoQualitySelector(Mock.Of<ILogger<VideoQualitySelector>>(), Mock.Of<IFFmpegService>()),
             Mock.Of<ILogger<DownloadsController>>());
-        _itemsController = new ItemsController(videoParser, fileNameBuilder, Mock.Of<ILogger<ItemsController>>());
+        _itemsController = new ItemsController(EnrichmentTestHelper.CreateService(videoParser), fileNameBuilder, Mock.Of<ILogger<ItemsController>>());
     }
 
     [Theory]
@@ -112,7 +112,7 @@ public class ManualDownloadTests
         var directPath = Assert.Single(_queuedJobs).DownloadItems.First().DestinationPath;
 
         // Act: the dialog sends the parsed item back to get the suggested names.
-        var videoInfo = GetValue(_itemsController.ParseSearchItem(item));
+        var videoInfo = GetValue(await _itemsController.ParseSearchItem(item, CancellationToken.None));
         var suggested = GetValue(_itemsController.GetRecommendedPath(videoInfo));
 
         // Assert
@@ -139,7 +139,7 @@ public class ManualDownloadTests
     {
         // Arrange
         var item = CreateItem("Tatort", "Murot und das 1000-jährige Reich", string.Empty) with { SubtitleUrls = subtitles };
-        var suggested = GetValue(_itemsController.GetRecommendedPath(SendThroughBrowser(GetValue(_itemsController.ParseSearchItem(item)))));
+        var suggested = GetValue(_itemsController.GetRecommendedPath(SendThroughBrowser(GetValue(await _itemsController.ParseSearchItem(item, CancellationToken.None)))));
         Assert.Equal(expectedName, suggested.SubtitleName);
 
         foreach (var subtitleName in new[] { suggested.SubtitleName, string.Empty })

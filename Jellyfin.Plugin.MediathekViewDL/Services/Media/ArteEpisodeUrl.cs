@@ -45,27 +45,6 @@ public static partial class ArteEpisodeUrl
     }
 
     /// <summary>
-    /// Fills in season and episode from the arte page URL, unless the title already named both.
-    /// </summary>
-    /// <param name="videoInfo">The parsed title.</param>
-    /// <param name="url">The item's website URL.</param>
-    /// <returns>True if season and episode were taken from the URL.</returns>
-    public static bool TryApply(VideoInfo videoInfo, string? url)
-    {
-        ArgumentNullException.ThrowIfNull(videoInfo);
-        if (videoInfo.HasSeasonEpisodeNumbering || !TryParse(url, out var season, out var episode))
-        {
-            return false;
-        }
-
-        videoInfo.SeasonNumber = season;
-        videoInfo.EpisodeNumber = episode;
-        videoInfo.AbsoluteEpisodeNumber = null;
-        videoInfo.IsShow = true;
-        return true;
-    }
-
-    /// <summary>
     /// Reads the series name from a title: the part before the "(1/8)" episode counter.
     /// </summary>
     /// <param name="title">The title without the season, e.g. "Hungry - (3/6) - Crush".</param>

@@ -12,6 +12,7 @@ using Jellyfin.Plugin.MediathekViewDL.Data;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Clients;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Models;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Queue;
+using Jellyfin.Plugin.MediathekViewDL.Services.Enrichment;
 using Jellyfin.Plugin.MediathekViewDL.Services.Media;
 using Jellyfin.Plugin.MediathekViewDL.Services.Metadata;
 using Jellyfin.Plugin.MediathekViewDL.Services.Subscriptions;
@@ -34,7 +35,7 @@ public class DownloadsController : ControllerBase
     private readonly IDownloadQueueManager _downloadQueueManager;
     private readonly IDownloadHistoryRepository _downloadHistoryRepository;
     private readonly IConfigurationProvider _configurationProvider;
-    private readonly IVideoParser _videoParser;
+    private readonly IEnrichmentService _enrichmentService;
     private readonly IFileNameBuilderService _fileNameBuilder;
     private readonly IVideoQualitySelector _qualitySelector;
     private readonly ILogger<DownloadsController> _logger;
@@ -45,7 +46,7 @@ public class DownloadsController : ControllerBase
     /// <param name="downloadQueueManager">The download queue manager.</param>
     /// <param name="downloadHistoryRepository">The download history repository.</param>
     /// <param name="configurationProvider">The configuration provider.</param>
-    /// <param name="videoParser">The video parser.</param>
+    /// <param name="enrichmentService">The enrichment service.</param>
     /// <param name="fileNameBuilder">The file name builder service.</param>
     /// <param name="qualitySelector">The video quality selector.</param>
     /// <param name="logger">The logger.</param>
@@ -53,7 +54,7 @@ public class DownloadsController : ControllerBase
         IDownloadQueueManager downloadQueueManager,
         IDownloadHistoryRepository downloadHistoryRepository,
         IConfigurationProvider configurationProvider,
-        IVideoParser videoParser,
+        IEnrichmentService enrichmentService,
         IFileNameBuilderService fileNameBuilder,
         IVideoQualitySelector qualitySelector,
         ILogger<DownloadsController> logger)
@@ -61,7 +62,7 @@ public class DownloadsController : ControllerBase
         _downloadQueueManager = downloadQueueManager;
         _downloadHistoryRepository = downloadHistoryRepository;
         _configurationProvider = configurationProvider;
-        _videoParser = videoParser;
+        _enrichmentService = enrichmentService;
         _fileNameBuilder = fileNameBuilder;
         _qualitySelector = qualitySelector;
         _logger = logger;
@@ -264,7 +265,7 @@ public class DownloadsController : ControllerBase
             return BadRequest(new ApiErrorDto(ApiErrorId.InvalidItem, "Ungültiges Element für den Download bereitgestellt (keine Video-URL)."));
         }
 
-        var videoInfo = _videoParser.ParseSingleItem(item);
+        var videoInfo = await _enrichmentService.DescribeSingleItemAsync(item, cancellationToken).ConfigureAwait(false);
         if (videoInfo == null)
         {
             _logger.LogError("Could not parse video info for item: {Title}", item.Title);
@@ -360,7 +361,7 @@ public class DownloadsController : ControllerBase
             return BadRequest(new ApiErrorDto(ApiErrorId.InvalidFilename, "Der Dateiname enthält ungültige Zeichen."));
         }
 
-        var videoInfo = _videoParser.ParseSingleItem(item);
+        var videoInfo = await _enrichmentService.DescribeSingleItemAsync(item, cancellationToken).ConfigureAwait(false);
         if (videoInfo == null)
         {
             _logger.LogError("Could not parse video info for item: {Title}", item.Title);

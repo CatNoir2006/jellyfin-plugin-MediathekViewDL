@@ -61,7 +61,7 @@ namespace Jellyfin.Plugin.MediathekViewDL.Tests
             _processor = new SubscriptionProcessor(
                 _loggerMock.Object,
                 _apiClientMock.Object,
-                _videoParserMock.Object,
+                EnrichmentTestHelper.CreateService(_videoParserMock.Object),
                 _localMediaScannerMock.Object,
                 _fileNameBuilderServiceMock.Object,
                 _ffmpegServiceMock.Object,

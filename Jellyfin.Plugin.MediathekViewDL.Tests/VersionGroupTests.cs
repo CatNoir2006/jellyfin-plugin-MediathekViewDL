@@ -94,6 +94,20 @@ public class VersionGroupTests
     }
 
     [Fact]
+    public async Task GetJobsForSubscriptionAsync_ShouldNameTheSeriesAfterTheSubscription()
+    {
+        // Arrange: the topic is "Tatort"
+        var processor = CreateProcessor();
+        var subscription = new Subscription { Name = "Tatort Kiel", Download = new DownloadSettings { DownloadPath = "/abo" } };
+
+        // Act
+        var jobs = await processor.GetJobsForSubscriptionAsync(subscription, false, CancellationToken.None);
+
+        // Assert
+        Assert.Equal("Tatort Kiel", Assert.Single(jobs).ItemInfo.Topic);
+    }
+
+    [Fact]
     public async Task Search_ShouldListEveryVersion()
     {
         // Arrange
@@ -113,7 +127,7 @@ public class VersionGroupTests
         return new SubscriptionProcessor(
             Mock.Of<ILogger<SubscriptionProcessor>>(),
             _apiClientMock.Object,
-            videoParser,
+            EnrichmentTestHelper.CreateService(videoParser),
             new LocalMediaScanner(Mock.Of<ILogger<LocalMediaScanner>>(), videoParser),
             new FileNameBuilderService(Mock.Of<ILogger<FileNameBuilderService>>(), _configurationMock.Object, Mock.Of<ILibraryManager>()),
             Mock.Of<IFFmpegService>(),

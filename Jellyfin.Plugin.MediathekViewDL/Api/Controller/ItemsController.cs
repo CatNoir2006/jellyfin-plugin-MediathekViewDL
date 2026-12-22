@@ -1,9 +1,12 @@
 using System;
 using System.IO;
+using System.Threading;
+using System.Threading.Tasks;
 using Jellyfin.Plugin.MediathekViewDL.Api.Models;
 using Jellyfin.Plugin.MediathekViewDL.Api.Models.Enums;
 using Jellyfin.Plugin.MediathekViewDL.Configuration;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Models;
+using Jellyfin.Plugin.MediathekViewDL.Services.Enrichment;
 using Jellyfin.Plugin.MediathekViewDL.Services.Media;
 using Jellyfin.Plugin.MediathekViewDL.Services.Subscriptions;
 using MediaBrowser.Common.Api;
@@ -22,19 +25,19 @@ namespace Jellyfin.Plugin.MediathekViewDL.Api.Controller;
 [Authorize(Policy = Policies.RequiresElevation)]
 public class ItemsController : ControllerBase
 {
-    private readonly IVideoParser _videoParser;
+    private readonly IEnrichmentService _enrichmentService;
     private readonly IFileNameBuilderService _fileNameBuilder;
     private readonly ILogger<ItemsController> _logger;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="ItemsController"/> class.
     /// </summary>
-    /// <param name="videoParser">The video parser.</param>
+    /// <param name="enrichmentService">The enrichment service.</param>
     /// <param name="fileNameBuilder">The file name builder service.</param>
     /// <param name="logger">The logger.</param>
-    public ItemsController(IVideoParser videoParser, IFileNameBuilderService fileNameBuilder, ILogger<ItemsController> logger)
+    public ItemsController(IEnrichmentService enrichmentService, IFileNameBuilderService fileNameBuilder, ILogger<ItemsController> logger)
     {
-        _videoParser = videoParser;
+        _enrichmentService = enrichmentService;
         _fileNameBuilder = fileNameBuilder;
         _logger = logger;
     }
@@ -43,13 +46,14 @@ public class ItemsController : ControllerBase
     /// Parses a search item into video information.
     /// </summary>
     /// <param name="item">The search result item to parse.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The parsed video info.</returns>
     [HttpPost("Parse")]
-    public ActionResult<VideoInfo> ParseSearchItem([FromBody] ResultItemDto item)
+    public async Task<ActionResult<VideoInfo>> ParseSearchItem([FromBody] ResultItemDto item, CancellationToken cancellationToken)
     {
         try
         {
-            var parsed = _videoParser.ParseSingleItem(item);
+            var parsed = await _enrichmentService.DescribeSingleItemAsync(item, cancellationToken).ConfigureAwait(false);
             if (parsed == null)
             {
                 _logger.LogError("Could not parse the Item: {Item}", item);
