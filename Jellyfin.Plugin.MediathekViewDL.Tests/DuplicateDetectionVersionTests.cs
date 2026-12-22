@@ -54,7 +54,7 @@ public sealed class DuplicateDetectionVersionTests : IDisposable
         _processor = new SubscriptionProcessor(
             Mock.Of<ILogger<SubscriptionProcessor>>(),
             apiClientMock.Object,
-            videoParser,
+            EnrichmentTestHelper.CreateService(videoParser),
             new LocalMediaScanner(Mock.Of<ILogger<LocalMediaScanner>>(), videoParser),
             new FileNameBuilderService(Mock.Of<ILogger<FileNameBuilderService>>(), configurationMock.Object, Mock.Of<ILibraryManager>()),
             Mock.Of<IFFmpegService>(),

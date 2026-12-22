@@ -10,6 +10,7 @@ using Jellyfin.Plugin.MediathekViewDL.Services.Downloading;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Clients;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Handlers;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Queue;
+using Jellyfin.Plugin.MediathekViewDL.Services.Enrichment;
 using Jellyfin.Plugin.MediathekViewDL.Services.Library;
 using Jellyfin.Plugin.MediathekViewDL.Services.Media;
 using Jellyfin.Plugin.MediathekViewDL.Services.Metadata;
@@ -63,6 +64,13 @@ namespace Jellyfin.Plugin.MediathekViewDL
             serviceCollection.AddSingleton<IQueryParser, QueryParser>();
             serviceCollection.AddSingleton<ILanguageDetectionService, LanguageDetectionService>();
             serviceCollection.AddSingleton<IVideoParser, VideoParser>();
+
+            // Sources of facts about an entry; which one wins is decided by their FactSource, not by the order here
+            serviceCollection.AddSingleton<IEnricher, TitleEnricher>();
+            serviceCollection.AddSingleton<IEnricher, ArteUrlEnricher>();
+            serviceCollection.AddSingleton<IEnricher, MediathekViewEnricher>();
+            serviceCollection.AddSingleton<IEnrichmentService, EnrichmentService>();
+
             serviceCollection.AddSingleton<IFileNameBuilderService, FileNameBuilderService>();
             serviceCollection.AddSingleton<ILocalMediaScanner, LocalMediaScanner>();
             // IMediathekViewApiClient is already registered via AddHttpClient above

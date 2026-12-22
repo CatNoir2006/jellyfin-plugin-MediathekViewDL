@@ -81,7 +81,7 @@ public class GoldenTests
         _processor = new SubscriptionProcessor(
             Mock.Of<ILogger<SubscriptionProcessor>>(),
             _apiClient,
-            videoParser,
+            EnrichmentTestHelper.CreateService(videoParser),
             Mock.Of<ILocalMediaScanner>(),
             fileNameBuilder,
             ffmpeg,
@@ -93,7 +93,7 @@ public class GoldenTests
             _queueMock.Object,
             history,
             configurationMock.Object,
-            videoParser,
+            EnrichmentTestHelper.CreateService(videoParser),
             fileNameBuilder,
             qualitySelector,
             Mock.Of<ILogger<DownloadsController>>());

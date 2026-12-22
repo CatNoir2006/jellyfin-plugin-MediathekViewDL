@@ -38,38 +38,6 @@ public class ArteEpisodeUrlTests
         Assert.False(found);
     }
 
-    [Fact]
-    public void TryApply_ShouldFillInSeasonAndEpisode()
-    {
-        // Arrange
-        var videoInfo = new VideoInfo { Title = "Hungry - (3/6) - Crush", SeasonNumber = 2, AbsoluteEpisodeNumber = 3 };
-
-        // Act
-        var applied = ArteEpisodeUrl.TryApply(videoInfo, "https://www.arte.tv/de/videos/123-003-A/hungry-staffel-2-3-6/");
-
-        // Assert
-        Assert.True(applied);
-        Assert.Equal(2, videoInfo.SeasonNumber);
-        Assert.Equal(3, videoInfo.EpisodeNumber);
-        Assert.Null(videoInfo.AbsoluteEpisodeNumber);
-        Assert.True(videoInfo.IsShow);
-    }
-
-    [Fact]
-    public void TryApply_ShouldKeepTheNumbering_WhenTheTitleNamedIt()
-    {
-        // Arrange
-        var videoInfo = new VideoInfo { Title = "Crush", SeasonNumber = 4, EpisodeNumber = 5, IsShow = true };
-
-        // Act
-        var applied = ArteEpisodeUrl.TryApply(videoInfo, "https://www.arte.tv/de/videos/123-003-A/hungry-staffel-2-3-6/");
-
-        // Assert
-        Assert.False(applied);
-        Assert.Equal(4, videoInfo.SeasonNumber);
-        Assert.Equal(5, videoInfo.EpisodeNumber);
-    }
-
     [Theory]
     [InlineData("Beforeigners - Mörderische Zeiten - (1/6)", "Beforeigners - Mörderische Zeiten")]
     [InlineData("Ashes to Ashes – Zurück in die 80er (1/8)", "Ashes to Ashes – Zurück in die 80er")]

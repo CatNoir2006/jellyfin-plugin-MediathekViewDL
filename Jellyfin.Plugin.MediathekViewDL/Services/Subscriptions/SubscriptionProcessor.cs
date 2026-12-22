@@ -12,6 +12,7 @@ using Jellyfin.Plugin.MediathekViewDL.Data;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Clients;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Models;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Queue;
+using Jellyfin.Plugin.MediathekViewDL.Services.Enrichment;
 using Jellyfin.Plugin.MediathekViewDL.Services.Library;
 using Jellyfin.Plugin.MediathekViewDL.Services.Media;
 using Jellyfin.Plugin.MediathekViewDL.Services.Metadata;
@@ -29,7 +30,7 @@ public class SubscriptionProcessor : ISubscriptionProcessor
 {
     private readonly ILogger<SubscriptionProcessor> _logger;
     private readonly IMediathekViewApiClient _apiClient;
-    private readonly IVideoParser _videoParser;
+    private readonly IEnrichmentService _enrichmentService;
     private readonly ILocalMediaScanner _localMediaScanner;
     private readonly IFileNameBuilderService _fileNameBuilderService;
     private readonly IFFmpegService _ffmpegService;
@@ -43,7 +44,7 @@ public class SubscriptionProcessor : ISubscriptionProcessor
     /// </summary>
     /// <param name="logger">The logger.</param>
     /// <param name="apiClient">The API client.</param>
-    /// <param name="videoParser">The video parser.</param>
+    /// <param name="enrichmentService">The enrichment service.</param>
     /// <param name="localMediaScanner">The local media scanner.</param>
     /// <param name="fileNameBuilderService">The file name builder service.</param>
     /// <param name="ffmpegService">The ffmpeg Service.</param>
@@ -54,7 +55,7 @@ public class SubscriptionProcessor : ISubscriptionProcessor
     public SubscriptionProcessor(
         ILogger<SubscriptionProcessor> logger,
         IMediathekViewApiClient apiClient,
-        IVideoParser videoParser,
+        IEnrichmentService enrichmentService,
         ILocalMediaScanner localMediaScanner,
         IFileNameBuilderService fileNameBuilderService,
         IFFmpegService ffmpegService,
@@ -65,7 +66,7 @@ public class SubscriptionProcessor : ISubscriptionProcessor
     {
         _logger = logger;
         _apiClient = apiClient;
-        _videoParser = videoParser;
+        _enrichmentService = enrichmentService;
         _localMediaScanner = localMediaScanner;
         _fileNameBuilderService = fileNameBuilderService;
         _ffmpegService = ffmpegService;
@@ -177,90 +178,108 @@ public class SubscriptionProcessor : ISubscriptionProcessor
         }
 
         // Collected up front: whether an item is a burned-in duplicate depends on the other results.
-        // Every version of a group is still processed on its own (#241).
-        var results = new List<ResultItemDto>();
+        var groups = new List<ResultGroupDto>();
         await foreach (var group in QueryApiAsync(subscription, cancellationToken: cancellationToken).ConfigureAwait(false))
         {
-            results.AddRange(group.Versions);
+            groups.Add(group);
         }
 
-        var burnedInDuplicates = BurnedInSubtitleVariants.FindDuplicates(results);
+        var burnedInDuplicates = BurnedInSubtitleVariants.FindDuplicates(groups.SelectMany(group => group.Versions).ToList());
 
-        foreach (var item in results)
+        foreach (var group in groups)
         {
-            if (burnedInDuplicates.Contains(item))
+            // Not looked up before a version turns out to be new, most of them were processed long ago.
+            EnrichedGroup? enrichedGroup = null;
+
+            // Every version is still processed on its own (#241).
+            foreach (var item in group.Versions)
             {
-                _logger.LogDebug("Skipping '{Title}' (ID: {Id}): the same version without burned-in subtitles is listed too.", item.Title, item.Id);
-                continue;
-            }
-
-            if (honorHistory && !subscription.IgnoreHistory && await IsInDownloadCache(item, subscription.Id).ConfigureAwait(false))
-            {
-                _logger.LogDebug("Skipping item '{Title}' (ID: {Id}) as it was already processed for subscription '{SubscriptionName}'.", item.Title, item.Id, subscription.Name);
-                continue;
-            }
-
-            var tempVideoInfo = _videoParser.ParseVideoInfo(subscription.Name, item.Title);
-            if (tempVideoInfo != null && subscription.Metadata.KeepOriginalTitle)
-            {
-                tempVideoInfo.Title = item.Title;
-            }
-
-            // MediathekView drops the season from arte's series titles ("... - (1/8)" for every
-            // season); arte's page URL still has it ("...-staffel-3-1-8/"). Without it all seasons of
-            // an episode were written to the same file.
-            if (tempVideoInfo is not null
-                && ArteEpisodeUrl.TryApply(tempVideoInfo, item.WebsiteUrl)
-                && !subscription.Metadata.KeepOriginalTitle)
-            {
-                tempVideoInfo.Title = ArteEpisodeUrl.RemoveEpisodeCounter(tempVideoInfo.Title);
-            }
-
-            SetOvLanguageIfSet(subscription, tempVideoInfo);
-
-            if (tempVideoInfo != null && (subscription.Metadata.AppendDateToTitle || subscription.Metadata.AppendTimeToTitle))
-            {
-                var suffixParts = new List<string>();
-
-                // MediathekView's timestamps are UTC: the viewer knows the programme by its German
-                // time (20:15, not 18-15 in summer), and just after midnight by its German date.
-                var airTime = BroadcastTime.ToGermanTime(item.Timestamp);
-
-                if (subscription.Metadata.AppendDateToTitle)
+                if (burnedInDuplicates.Contains(item))
                 {
-                    var dateStr = airTime.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-                    if (!tempVideoInfo.Title.Contains(dateStr, StringComparison.OrdinalIgnoreCase))
-                    {
-                        suffixParts.Add(dateStr);
-                    }
+                    _logger.LogDebug("Skipping '{Title}' (ID: {Id}): the same version without burned-in subtitles is listed too.", item.Title, item.Id);
+                    continue;
                 }
 
-                if (subscription.Metadata.AppendTimeToTitle)
+                if (honorHistory && !subscription.IgnoreHistory && await IsInDownloadCache(item, subscription.Id).ConfigureAwait(false))
                 {
-                    // using HH-mm because : is invalid in filenames
-                    var timeStr = airTime.ToString("HH-mm", CultureInfo.InvariantCulture);
-                    if (!tempVideoInfo.Title.Contains(timeStr, StringComparison.OrdinalIgnoreCase))
-                    {
-                        suffixParts.Add(timeStr);
-                    }
+                    _logger.LogDebug("Skipping item '{Title}' (ID: {Id}) as it was already processed for subscription '{SubscriptionName}'.", item.Title, item.Id, subscription.Name);
+                    continue;
                 }
 
-                if (suffixParts.Count > 0)
+                enrichedGroup ??= await _enrichmentService.EnrichAsync(group, subscription.Name, cancellationToken).ConfigureAwait(false);
+                var tempVideoInfo = CreateVideoInfo(enrichedGroup, item, subscription);
+
+                if (!await MatchesSubCriteriaAsync(tempVideoInfo, subscription, item, localEpisodeCache).ConfigureAwait(false))
                 {
-                    tempVideoInfo.Title = $"{tempVideoInfo.Title} - {string.Join(" ", suffixParts)}";
+                    continue;
                 }
 
-                // A date makes "Tagesschau" an episode, but not a trailer.
-                tempVideoInfo.IsShow = !tempVideoInfo.IsTrailer;
+                yield return (item, tempVideoInfo!);
             }
-
-            if (!await MatchesSubCriteriaAsync(tempVideoInfo, subscription, item, localEpisodeCache).ConfigureAwait(false))
-            {
-                continue;
-            }
-
-            yield return (item, tempVideoInfo!);
         }
+    }
+
+    /// <summary>
+    /// Describes a version the way the subscription wants it: its name for the series, its rules for the title
+    /// and the language.
+    /// </summary>
+    /// <param name="group">The group with everything that is known about it.</param>
+    /// <param name="item">The version.</param>
+    /// <param name="subscription">The subscription.</param>
+    /// <returns>The video info, or null if not even a title is known.</returns>
+    private static VideoInfo? CreateVideoInfo(EnrichedGroup group, ResultItemDto item, Subscription subscription)
+    {
+        var videoInfo = group.ToVideoInfo(item);
+        if (videoInfo is null)
+        {
+            return null;
+        }
+
+        videoInfo.Topic = subscription.Name;
+        if (subscription.Metadata.KeepOriginalTitle)
+        {
+            videoInfo.Title = item.Title;
+        }
+
+        SetOvLanguageIfSet(subscription, videoInfo);
+
+        if (subscription.Metadata.AppendDateToTitle || subscription.Metadata.AppendTimeToTitle)
+        {
+            var suffixParts = new List<string>();
+
+            // MediathekView's timestamps are UTC: the viewer knows the programme by its German
+            // time (20:15, not 18-15 in summer), and just after midnight by its German date.
+            var airTime = BroadcastTime.ToGermanTime(item.Timestamp);
+
+            if (subscription.Metadata.AppendDateToTitle)
+            {
+                var dateStr = airTime.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+                if (!videoInfo.Title.Contains(dateStr, StringComparison.OrdinalIgnoreCase))
+                {
+                    suffixParts.Add(dateStr);
+                }
+            }
+
+            if (subscription.Metadata.AppendTimeToTitle)
+            {
+                // using HH-mm because : is invalid in filenames
+                var timeStr = airTime.ToString("HH-mm", CultureInfo.InvariantCulture);
+                if (!videoInfo.Title.Contains(timeStr, StringComparison.OrdinalIgnoreCase))
+                {
+                    suffixParts.Add(timeStr);
+                }
+            }
+
+            if (suffixParts.Count > 0)
+            {
+                videoInfo.Title = $"{videoInfo.Title} - {string.Join(" ", suffixParts)}";
+            }
+
+            // A date makes "Tagesschau" an episode, but not a trailer.
+            videoInfo.IsShow = !videoInfo.IsTrailer;
+        }
+
+        return videoInfo;
     }
 
     /// <inheritdoc/>
@@ -516,9 +535,9 @@ public class SubscriptionProcessor : ISubscriptionProcessor
         return await _downloadHistoryRepository.ExistsByAnyUrlAndSubscriptionIdAsync(urls, subscriptionId).ConfigureAwait(false);
     }
 
-    private void SetOvLanguageIfSet(Subscription subscription, VideoInfo? videoInfo)
+    private static void SetOvLanguageIfSet(Subscription subscription, VideoInfo videoInfo)
     {
-        if (videoInfo is { Language: "und" } && !string.IsNullOrWhiteSpace(subscription.Metadata.OriginalLanguage))
+        if (videoInfo.Language == "und" && !string.IsNullOrWhiteSpace(subscription.Metadata.OriginalLanguage))
         {
             // "en" is accepted, too, but the plugin writes and compares "eng".
             videoInfo.Language = AudioLanguageList.Normalize(subscription.Metadata.OriginalLanguage);
