@@ -74,6 +74,15 @@ public class LanguageDetectionServiceTests
     [InlineData("Kriminelle Machenschaften (Englisch, 3/5)", "eng", "Kriminelle Machenschaften (3/5)")]
     [InlineData("Ab 18! - Freier Mensch (Originalfassung mit Untertiteln)", "und", "Ab 18! - Freier Mensch")]
     [InlineData("Planet ohne Affen (Original mit Untertiteln)", "und", "Planet ohne Affen")]
+    // The language as an adjective
+    [InlineData("Ab 18! - Joe Boots (englische Originalfassung mit deutschen Untertiteln)", "eng", "Ab 18! - Joe Boots")]
+    [InlineData("Ab 18! - Joe Boots (englische Originalfassung mit deutschen Untertiteln) - Dokumentarfilm", "eng", "Ab 18! - Joe Boots - Dokumentarfilm")]
+    [InlineData("Only a child (englisches Original mit Untertitel)", "eng", "Only a child")]
+    [InlineData("Der Film (Französische Originalversion)", "fra", "Der Film")]
+    [InlineData("Der Film (deutsche Originalfassung)", "deu", "Der Film")]
+    [InlineData("Ab 18! - Joe Boots (Originalfassung mit deutschen Untertiteln)", "und", "Ab 18! - Joe Boots")]
+    [InlineData("Der Film (restaurierte Originalfassung)", "deu", "Der Film (restaurierte Originalfassung)")]
+    [InlineData("Wo seid ihr? Die Blachs (englische Untertitel)", "deu", "Wo seid ihr? Die Blachs (englische Untertitel)")]
     // No language: the parentheses belong to the title
     [InlineData("Gershwin: An American in Paris (Originalfassung) ∙ Giedrė Šlekytė", "deu", "Gershwin: An American in Paris (Originalfassung) ∙ Giedrė Šlekytė")]
     [InlineData("Wahl in Europa (Polen, 3/5)", "deu", "Wahl in Europa (Polen, 3/5)")]
