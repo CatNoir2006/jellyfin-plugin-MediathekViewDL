@@ -2,11 +2,13 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Jellyfin.Plugin.MediathekViewDL.Api.Controller;
 using Jellyfin.Plugin.MediathekViewDL.Api.Models;
+using Jellyfin.Plugin.MediathekViewDL.Api.Models.Enums;
 using Jellyfin.Plugin.MediathekViewDL.Configuration;
 using Jellyfin.Plugin.MediathekViewDL.Data;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Clients;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Models;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Queue;
+using Jellyfin.Plugin.MediathekViewDL.Services.Jobs;
 using Jellyfin.Plugin.MediathekViewDL.Services.Media;
 using Jellyfin.Plugin.MediathekViewDL.Services.Subscriptions;
 using MediaBrowser.Controller.Library;
@@ -31,19 +33,20 @@ public class ManualDownloadTests
     private static readonly SubtitleUrlDto Ttml = new() { Url = "https://api.ardmediathek.de/player-service/subtitle/ebutt/urn:ard:subtitle:1", Type = SubtitleType.TTML };
 
     private readonly List<DownloadJob> _queuedJobs = [];
+    private readonly PluginConfiguration _configuration;
     private readonly DownloadsController _downloadsController;
     private readonly ItemsController _itemsController;
 
     public ManualDownloadTests()
     {
-        var configuration = new PluginConfiguration
+        _configuration = new PluginConfiguration
         {
             Paths = { DefaultManualShowPath = "/shows", DefaultManualMoviePath = "/movies" },
             Download = { MinFreeDiskSpaceBytes = 0, DownloadSubtitles = true },
         };
         var configurationMock = new Mock<IConfigurationProvider>();
-        configurationMock.Setup(x => x.Configuration).Returns(configuration);
-        configurationMock.Setup(x => x.ConfigurationOrNull).Returns(configuration);
+        configurationMock.Setup(x => x.Configuration).Returns(_configuration);
+        configurationMock.Setup(x => x.ConfigurationOrNull).Returns(_configuration);
 
         var queueMock = new Mock<IDownloadQueueManager>();
         queueMock
@@ -58,7 +61,7 @@ public class ManualDownloadTests
             configurationMock.Object,
             EnrichmentTestHelper.CreateService(videoParser),
             fileNameBuilder,
-            new VideoQualitySelector(Mock.Of<ILogger<VideoQualitySelector>>(), Mock.Of<IFFmpegService>()),
+            new DownloadJobFactory(fileNameBuilder, SubscriptionProcessorFactory.CreateQualitySelector()),
             Mock.Of<ILogger<DownloadsController>>());
         _itemsController = new ItemsController(EnrichmentTestHelper.CreateService(videoParser), fileNameBuilder, Mock.Of<ILogger<ItemsController>>());
     }
@@ -162,6 +165,23 @@ public class ManualDownloadTests
         }
     }
 
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    public async Task Subtitles_ShouldFollowTheSetting_ButTheDialogHasItsOwnSwitch(bool setting, bool dialog)
+    {
+        // Arrange
+        _configuration.Download.DownloadSubtitles = setting;
+        var item = CreateItem("Tatort", "Murot", string.Empty) with { SubtitleUrls = [Vtt] };
+
+        // Act
+        await _downloadsController.Download(item, CancellationToken.None);
+        await _downloadsController.AdvancedDownload(new AdvancedDownloadOptions { Item = item, DownloadPath = "/movies", FileName = "Murot.mkv", DownloadSubtitles = dialog }, CancellationToken.None);
+
+        // Assert
+        Assert.Equal([setting, dialog], _queuedJobs.Select(job => job.DownloadItems.Any(i => i.JobType == DownloadType.SubtitleDownload)));
+    }
+
     [Fact]
     public async Task AdvancedDownload_ShouldKeepTheSubtitleNameTheUserTyped()
     {
@@ -176,6 +196,45 @@ public class ManualDownloadTests
         AssertSubtitle(Vtt.Url, "Eigener Name.de.srt");
     }
 
+    [Theory]
+    [InlineData("nothing", ApiErrorId.InvalidItem)]
+    [InlineData("no address", ApiErrorId.InvalidItem)]
+    [InlineData("no folder", ApiErrorId.InvalidPath)]
+    [InlineData("disk full", ApiErrorId.InsufficientDiskSpace)]
+    public async Task Download_ShouldSayWhatIsWrong(string problem, ApiErrorId expectedError)
+    {
+        // Arrange
+        var item = problem == "nothing" ? null : CreateItem("Tatort", "Murot", string.Empty);
+        ApplyProblem(problem, ref item);
+
+        // Act
+        var result = await _downloadsController.Download(item, CancellationToken.None);
+
+        // Assert
+        AssertError(expectedError, result);
+    }
+
+    [Theory]
+    [InlineData("no address", "/movies", "Murot.mkv", ApiErrorId.InvalidItem)]
+    [InlineData("", "", "Murot.mkv", ApiErrorId.InvalidOptions)]
+    [InlineData("", "/movies", " ", ApiErrorId.InvalidOptions)]
+    [InlineData("", "/etc", "Murot.mkv", ApiErrorId.UnsafePath)]
+    [InlineData("", "/movies", "../Murot.mkv", ApiErrorId.InvalidFilename)]
+    [InlineData("disk full", "/movies", "Murot.mkv", ApiErrorId.InsufficientDiskSpace)]
+    public async Task AdvancedDownload_ShouldSayWhatIsWrong(string problem, string path, string fileName, ApiErrorId expectedError)
+    {
+        // Arrange
+        var item = CreateItem("Tatort", "Murot", string.Empty);
+        ApplyProblem(problem, ref item);
+        var options = new AdvancedDownloadOptions { Item = item!, DownloadPath = path, FileName = fileName };
+
+        // Act
+        var result = await _downloadsController.AdvancedDownload(options, CancellationToken.None);
+
+        // Assert
+        AssertError(expectedError, result);
+    }
+
     public static TheoryData<SubtitleUrlDto[], string, string> Subtitles() => new()
     {
         { [Vtt], Vtt.Url, "Murot und das 1000-jährige Reich.deu.vtt" },
@@ -188,6 +247,31 @@ public class ManualDownloadTests
     {
         var options = new JsonSerializerOptions { Converters = { new JsonStringEnumConverter() } };
         return JsonSerializer.Deserialize<VideoInfo>(JsonSerializer.Serialize(videoInfo, options), options)!;
+    }
+
+    private void ApplyProblem(string problem, ref ResultItemDto? item)
+    {
+        switch (problem)
+        {
+            case "no address":
+                item = item! with { VideoUrls = [] };
+                break;
+            case "no folder":
+                _configuration.Paths.DefaultManualMoviePath = string.Empty;
+                break;
+            case "disk full":
+                _configuration.Paths.DefaultManualMoviePath = Path.GetTempPath(); // has to exist
+                _configuration.Paths.DefaultSubscriptionMoviePath = "/movies"; // still allowed
+                _configuration.Download.MinFreeDiskSpaceBytes = long.MaxValue;
+                break;
+        }
+    }
+
+    private void AssertError(ApiErrorId expectedError, IActionResult result)
+    {
+        var error = Assert.IsType<ApiErrorDto>(Assert.IsType<BadRequestObjectResult>(result).Value);
+        Assert.Equal(expectedError, error.Id);
+        Assert.Empty(_queuedJobs);
     }
 
     private void AssertSubtitle(string expectedUrl, string expectedName)

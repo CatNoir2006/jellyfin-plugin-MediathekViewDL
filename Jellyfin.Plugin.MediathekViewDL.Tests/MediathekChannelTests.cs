@@ -77,7 +77,7 @@ public sealed class MediathekChannelTests : IDisposable
 
     private void SetPlan(ResultItemDto item, VideoInfo videoInfo) => _processorMock
         .Setup(x => x.GetChannelItemsAsync(_subscription, It.IsAny<CancellationToken>()))
-        .Returns(new[] { new PlannedVersion(item, DownloadPlanner.CreatePlan(videoInfo, _subscription)) }.ToAsyncEnumerable());
+        .Returns(new[] { new PlannedVersion(item, DownloadPlanner.CreatePlan(videoInfo, PlanSettings.Of(_subscription))) }.ToAsyncEnumerable());
 
     private static ResultItemDto CreateItem(TimeSpan duration) => new()
     {
