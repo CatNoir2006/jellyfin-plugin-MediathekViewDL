@@ -10,6 +10,10 @@ public record NetworkOptions
     /// <summary>
     /// The User-Agent header used when none is configured.
     /// </summary>
+    /// <remarks>
+    /// The missing "h" is on purpose: ORF answers "MediathekViewDL/1" with 403 Forbidden (last tried in December 2026).
+    /// Try a download from ORF before changing this.
+    /// </remarks>
     public const string DefaultUserAgent = "MediatekViewDL/1";
 
     /// <summary>
