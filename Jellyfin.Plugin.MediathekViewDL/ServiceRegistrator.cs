@@ -87,6 +87,7 @@ namespace Jellyfin.Plugin.MediathekViewDL
 
             // Rules for which groups are the same episode
             serviceCollection.AddSingleton<IGroupingRule, MediathekViewGroupingRule>();
+            serviceCollection.AddSingleton<IGroupingRule, ArteGroupingRule>();
             serviceCollection.AddSingleton<IGroupMerger, GroupMerger>();
 
             serviceCollection.AddSingleton<IFileNameBuilderService, FileNameBuilderService>();

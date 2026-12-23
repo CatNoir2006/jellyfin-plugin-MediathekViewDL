@@ -139,6 +139,22 @@ public sealed class MediathekSubtitleProviderTests : IDisposable
     }
 
     [Fact]
+    public async Task Search_ShouldNotOfferForeignSubtitlesAsGerman()
+    {
+        // Arrange: the French version of an arte programme
+        const string FrenchUrl = "https://arte-cmafhls.akamaized.net/medias/129848-012-A_st_VF-FRA_44083265_8016580.vtt";
+        SetupHistoryId("hist-id");
+        SetupEmbedded("hist-id", FrenchUrl);
+        _apiClientMock.Setup(a => a.GetEntryByIdAsync("hist-id", It.IsAny<CancellationToken>())).ReturnsAsync(ResultGroupDto.FromSingleVersion(Entry("hist-id", Vtt(FrenchUrl))));
+
+        // Act
+        var results = await _provider.Search(Request(isPerfectMatch: true), CancellationToken.None);
+
+        // Assert
+        Assert.Empty(results);
+    }
+
+    [Fact]
     public async Task Search_ShouldUseEmbeddedSubtitleUrl_WhenHistoryHasNoMatch()
     {
         // Arrange

@@ -12,7 +12,7 @@ namespace Jellyfin.Plugin.MediathekViewDL.Tests;
 
 public class EnrichmentTests
 {
-    private const string ArteUrl = "https://www.arte.tv/de/videos/123-003-A/hungry-staffel-2-3-6/";
+    private const string ArteUrl = "https://www.arte.tv/de/videos/127262-003-A/hungry-staffel-2-3-6/";
 
     private static readonly VideoParser _videoParser = new(Mock.Of<ILogger<VideoParser>>(), new LanguageDetectionService());
 

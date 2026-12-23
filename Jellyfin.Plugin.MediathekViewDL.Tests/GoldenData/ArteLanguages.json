@@ -1,0 +1,275 @@
+{
+  "Description": "arte lists every language of a programme on its own, with its own title and topic. The number in the address of the page is the same, and the address of the video names the languages.",
+  "Subscriptions": [
+    {
+      "Label": "Defaults",
+      "Subscription": {
+        "Name": "Beforeigners"
+      }
+    },
+    {
+      "Label": "German, French and the original in Norwegian",
+      "Subscription": {
+        "Name": "Beforeigners",
+        "Download": {
+          "SelectedAudioLanguages": [
+            "deu",
+            "fra",
+            "nor"
+          ]
+        },
+        "Metadata": {
+          "OriginalLanguage": "nor",
+          "CreateNfo": true
+        }
+      }
+    },
+    {
+      "Label": "French only",
+      "Subscription": {
+        "Name": "Beforeigners",
+        "Download": {
+          "SelectedAudioLanguages": [
+            "fra"
+          ]
+        }
+      }
+    },
+    {
+      "Label": "Videos in every language",
+      "Subscription": {
+        "Name": "Beforeigners",
+        "Download": {
+          "DownloadFullVideoForSecondaryAudio": true
+        }
+      }
+    }
+  ],
+  "Entries": [
+    {
+      "channel": "ARTE.FR",
+      "topic": "Séries et fictions - Séries",
+      "title": "Beforeigners - Saison 2 (6/6) (Originalversion mit Untertitel)",
+      "description": "À Oslo, dans un futur proche, affluent des réfugiés qui ont franchi les front...",
+      "timestamp": 1789984147,
+      "duration": 3044,
+      "size": null,
+      "url_website": "https://www.arte.tv/fr/videos/129848-012-A/beforeigners-saison-2-6-6/",
+      "url_subtitle": "https://arte-cmafhls.akamaized.net/am/cmaf/129000/129800/129848-012-A/2026111805DC66CB726DED918A574E74E2CA87574C/medias/129848-012-A_st_VO-FRA_44083265_8016582_20261118054812.vtt",
+      "url_video": "https://manifest-arte.akamaized.net/api/manifest/v1/Generate/b4e381c5-ca97-413b-b214-450f6faefca4/VO-STF/XQ+KS+CHEV1/129848-012-A.m3u8",
+      "url_video_low": "",
+      "url_video_hd": "",
+      "id": "06ktlsLYbZ0D11Nka7JfLYKNlkNYFQptsn8xvjqr81M="
+    },
+    {
+      "channel": "ARTE.FR",
+      "topic": "Séries et fictions - Séries",
+      "title": "Beforeigners - Saison 2 (6/6)",
+      "description": "À Oslo, dans un futur proche, affluent des réfugiés qui ont franchi les front...",
+      "timestamp": 1789984147,
+      "duration": 3044,
+      "size": null,
+      "url_website": "https://www.arte.tv/fr/videos/129848-012-A/beforeigners-saison-2-6-6/",
+      "url_subtitle": "https://arte-cmafhls.akamaized.net/am/cmaf/129000/129800/129848-012-A/2026111805DC66CB726DED918A574E74E2CA87574C/medias/129848-012-A_st_VF-FRA_44083265_8016580_20261118054812.vtt",
+      "url_video": "https://manifest-arte.akamaized.net/api/manifest/v1/Generate/b4e381c5-ca97-413b-b214-450f6faefca4/VF-STF/XQ+KS+CHEV1/129848-012-A.m3u8",
+      "url_video_low": "",
+      "url_video_hd": "",
+      "id": "YqxqVuW9TIWE/d4SFyw3P8Oq6jdIrwdri+o5OWY7/GM="
+    },
+    {
+      "channel": "ARTE.PL",
+      "topic": "Seriale i filmy fabularne - Seriale",
+      "title": "Przybysze (6/6) - Sezon 2 (Originalversion mit Untertitel)",
+      "description": "Finał sezonu: po starciu z Johnem Robertsem Alfhildr budzi się w alternatywne...",
+      "timestamp": 1793633684,
+      "duration": 3044,
+      "size": null,
+      "url_website": "https://www.arte.tv/pl/videos/129848-012-A/przybysze-6-6/",
+      "url_subtitle": "https://arte-cmafhls.akamaized.net/am/cmaf/129000/129800/129848-012-A/2026111805DC66CB726DED918A574E74E2CA87574C/medias/129848-012-A_st_VO-POL_44083265_7956541_20261118054813.vtt",
+      "url_video": "https://manifest-arte.akamaized.net/api/manifest/v1/Generate/b4e381c5-ca97-413b-b214-450f6faefca4/VO-STE%5BPOL%5D/XQ+KS+CHEV1/129848-012-A.m3u8",
+      "url_video_low": "",
+      "url_video_hd": "",
+      "id": "9Zy/LZXOcK89EMYwN+2wj2NKzdwrcm5L74mZILTnQGI="
+    },
+    {
+      "channel": "ARTE.ES",
+      "topic": "Series y ficciones - Series",
+      "title": "Beforeigners - Temporada 2 (6/6) (Originalversion mit Untertitel)",
+      "description": "En un futuro próximo, aparecen en Oslo refugiados que han cruzado las fronter...",
+      "timestamp": 1794916724,
+      "duration": 3044,
+      "size": null,
+      "url_website": "https://www.arte.tv/es/videos/129848-012-A/beforeigners-temporada-2-6-6/",
+      "url_subtitle": "https://arte-cmafhls.akamaized.net/am/cmaf/129000/129800/129848-012-A/2026111805DC66CB726DED918A574E74E2CA87574C/medias/129848-012-A_st_VO-ESP_44083265_7983547_20261118054812.vtt",
+      "url_video": "https://manifest-arte.akamaized.net/api/manifest/v1/Generate/b4e381c5-ca97-413b-b214-450f6faefca4/VO-STE%5BESP%5D/XQ+KS+CHEV1/129848-012-A.m3u8",
+      "url_video_low": "",
+      "url_video_hd": "",
+      "id": "JK986d7QRp4cbBxAj263GNrh1kv7SUtUwYQKFH8L6yc="
+    },
+    {
+      "channel": "ARTE.DE",
+      "topic": "Fernsehfilme und Serien - Serien",
+      "title": "Beforeigners - Mörderische Zeiten - Staffel 2 (6/6)",
+      "description": "In einer nahen Zukunft tauchen in Oslo Migranten aus anderen Zeiten auf. Nach...",
+      "timestamp": 1789984147,
+      "duration": 3044,
+      "size": null,
+      "url_website": "https://www.arte.tv/de/videos/129848-012-A/beforeigners-moerderische-zeiten-staffel-2-6-6/",
+      "url_subtitle": "https://arte-cmafhls.akamaized.net/am/cmaf/129000/129800/129848-012-A/2026111805DC66CB726DED918A574E74E2CA87574C/medias/129848-012-A_st_VA-ALL_44083265_7889547_20261118054812.vtt",
+      "url_video": "https://manifest-arte.akamaized.net/api/manifest/v1/Generate/b4e381c5-ca97-413b-b214-450f6faefca4/VA-STA/XQ+KS+CHEV1/129848-012-A.m3u8",
+      "url_video_low": "",
+      "url_video_hd": "",
+      "id": "NGbXUy0GmIGRD4PFoKWtATcEyCJuvKVZStEIyw+A7nY="
+    },
+    {
+      "channel": "ARTE.IT",
+      "topic": "Serie e fiction - Serie",
+      "title": "Beforeigners - Stagione 2 (6/6) (Originalversion mit Untertitel)",
+      "description": "A Oslo, in un futuro prossimo, arrivano persone provenienti da epoche passate...",
+      "timestamp": 1795029314,
+      "duration": 3044,
+      "size": null,
+      "url_website": "https://www.arte.tv/it/videos/129848-012-A/beforeigners-stagione-2-6-6/",
+      "url_subtitle": "https://arte-cmafhls.akamaized.net/am/cmaf/129000/129800/129848-012-A/2026111805DC66CB726DED918A574E74E2CA87574C/medias/129848-012-A_st_VO-ITA_44083265_7983144_20261118054812.vtt",
+      "url_video": "https://manifest-arte.akamaized.net/api/manifest/v1/Generate/b4e381c5-ca97-413b-b214-450f6faefca4/VO-STE%5BITA%5D/XQ+KS+CHEV1/129848-012-A.m3u8",
+      "url_video_low": "",
+      "url_video_hd": "",
+      "id": "q5ckgIIU0Vq28c0je5ILBCd9hurUWqLMx+fx3fv+hKY="
+    },
+    {
+      "channel": "ARTE.FR",
+      "topic": "Culture et pop - Culture pop",
+      "title": "Karambolage España - les croquettes",
+      "description": "Júlia Duque Guasch est espagnole. Elle adore les croquetas. Quand elle s’est ...",
+      "timestamp": 1770719789,
+      "duration": 218,
+      "size": 39845888,
+      "url_website": "https://www.arte.tv/fr/videos/127770-019-A/karambolage-espana-les-croquettes/",
+      "url_subtitle": "",
+      "url_video": "https://arteptweb-a.akamaihd.net/am/ptweb/127000/127700/127770-019-A_EQ_0_VOF_10873742_MP4-1500_AMM-PTWEB-80962078456482_2nPctExW2G.mp4",
+      "url_video_low": "https://arteptweb-a.akamaihd.net/am/ptweb/127000/127700/127770-019-A_HQ_0_VOF_10873743_MP4-800_AMM-PTWEB-80962078456482_2nPcuExW2J.mp4",
+      "url_video_hd": "https://arteptweb-a.akamaihd.net/am/ptweb/127000/127700/127770-019-A_SQ_0_VOF_10873745_MP4-2200_AMM-PTWEB-80962078456482_2nPdVExW8h.mp4",
+      "id": "J6KwXbbnyCwK3EMYWG319tvdrp2ccJIwJRKt38id27E="
+    },
+    {
+      "channel": "ARTE.ES",
+      "topic": "Cultura y pop - Cultura pop",
+      "title": "Karambolage España: las croquetas",
+      "description": "La croqueta es el plato preferido de Júlia Duque Guasch. Cuando llegó a Alema...",
+      "timestamp": 1770719789,
+      "duration": 218,
+      "size": 39845888,
+      "url_website": "https://www.arte.tv/es/videos/127770-019-A/karambolage-espana-las-croquetas/",
+      "url_subtitle": "",
+      "url_video": "https://arteptweb-a.akamaihd.net/am/ptweb/127000/127700/127770-019-A_EQ_0_VE%5BESP%5D_10873746_MP4-1500_AMM-PTWEB-80962078456468_2nPcwExW2J.mp4",
+      "url_video_low": "https://arteptweb-a.akamaihd.net/am/ptweb/127000/127700/127770-019-A_HQ_0_VE%5BESP%5D_10873747_MP4-800_AMM-PTWEB-80962078456468_2nPdGExW5e.mp4",
+      "url_video_hd": "https://arteptweb-a.akamaihd.net/am/ptweb/127000/127700/127770-019-A_SQ_0_VE%5BESP%5D_10873749_MP4-2200_AMM-PTWEB-80962078456468_2nPdfExWBv.mp4",
+      "id": "MnAbBpNV6JrHPfdhf6qo9PYMe6MY7ihDVYVfpa5ODJg="
+    },
+    {
+      "channel": "ARTE.DE",
+      "topic": "Kultur und Pop - Popkultur",
+      "title": "Karambolage España - die Kroketten",
+      "description": "Júlia Duque Guasch ist Spanierin. Sie liebt Kroketten. Als sie nach Deutschla...",
+      "timestamp": 1770719789,
+      "duration": 218,
+      "size": 39845888,
+      "url_website": "https://www.arte.tv/de/videos/127770-019-A/karambolage-espana-die-kroketten/",
+      "url_subtitle": "",
+      "url_video": "https://arteptweb-a.akamaihd.net/am/ptweb/127000/127700/127770-019-A_EQ_0_VA_10873737_MP4-1500_AMM-PTWEB-80962078456465_2nPcqExW2G.mp4",
+      "url_video_low": "https://arteptweb-a.akamaihd.net/am/ptweb/127000/127700/127770-019-A_HQ_0_VA_10873738_MP4-800_AMM-PTWEB-80962078456465_2nPcrExW2G.mp4",
+      "url_video_hd": "https://arteptweb-a.akamaihd.net/am/ptweb/127000/127700/127770-019-A_SQ_0_VA_10873740_MP4-2200_AMM-PTWEB-80962078456465_2nPdUExW8h.mp4",
+      "id": "uCgL4/e892HbN4L4rnqr4x0LMLXM6H7Bs46sI3Ul0IA="
+    },
+    {
+      "channel": "ARTE.FR",
+      "topic": "Séries et fictions - Séries",
+      "title": "Please Like Me - Saison 2 (1/10) (Originalversion mit Untertitel)",
+      "description": "À Melbourne, Josh, la vingtaine, cherche sa place entre galères de cœur, cris...",
+      "timestamp": 1779369084,
+      "duration": 1501,
+      "size": 309329920,
+      "url_website": "https://www.arte.tv/fr/videos/127443-007-A/please-like-me-saison-2-1-10/",
+      "url_subtitle": "",
+      "url_video": "https://arteptweb-a.akamaihd.net/am/ptweb/127000/127400/127443-007-A_EQ_0_VO-STF_11366897_MP4-1500_AMM-PTWEB-60761828360118_nL541.mp4",
+      "url_video_low": "https://arteptweb-a.akamaihd.net/am/ptweb/127000/127400/127443-007-A_HQ_0_VO-STF_11366894_MP4-800_AMM-PTWEB-60761828360118_WId4QnL6S0.mp4",
+      "url_video_hd": "https://arteptweb-a.akamaihd.net/am/ptweb/127000/127400/127443-007-A_SQ_0_VO-STF_11366895_MP4-2200_AMM-PTWEB-60761828360118_nL54B.mp4",
+      "id": "T7Rcc5gxh31X8VpjFtu428jfHI0wwHKF0huSuRhbMLM="
+    },
+    {
+      "channel": "ARTE.PL",
+      "topic": "Seriale i filmy fabularne - Seriale",
+      "title": "Please Like Me (1/10) - Sezon 2 (Originalversion mit Untertitel)",
+      "description": "Do Josha i Toma dołącza nowy współlokator, Patrick. Rodzina Josha powiększa s...",
+      "timestamp": 1783418235,
+      "duration": 1501,
+      "size": 309329920,
+      "url_website": "https://www.arte.tv/pl/videos/127443-007-A/please-like-me-1-10/",
+      "url_subtitle": "",
+      "url_video": "https://arteptweb-a.akamaihd.net/am/ptweb/127000/127400/127443-007-A_EQ_0_VO-STE%5BPOL%5D_11366905_MP4-1500_AMM-PTWEB-60762245370316_nL6VB.mp4",
+      "url_video_low": "https://arteptweb-a.akamaihd.net/am/ptweb/127000/127400/127443-007-A_HQ_0_VO-STE%5BPOL%5D_11366902_MP4-800_AMM-PTWEB-60762245370316_HZTL5nL6VI.mp4",
+      "url_video_hd": "https://arteptweb-a.akamaihd.net/am/ptweb/127000/127400/127443-007-A_SQ_0_VO-STE%5BPOL%5D_11366903_MP4-2200_AMM-PTWEB-60762245370316_c6KmQnL5Aa.mp4",
+      "id": "9nPgRiR6n0W8tcPYeDmm7qcZmprPhNRMAV2/7S1OFZo="
+    },
+    {
+      "channel": "ARTE.ES",
+      "topic": "Series y ficciones - Series",
+      "title": "Please Like Me (1/10) - Temporada 2 (Originalversion mit Untertitel)",
+      "description": "En su segunda temporada, esta comedia escrita y protagonizada por el cómico a...",
+      "timestamp": 1783792859,
+      "duration": 1501,
+      "size": 309329920,
+      "url_website": "https://www.arte.tv/es/videos/127443-007-A/please-like-me-1-10/",
+      "url_subtitle": "",
+      "url_video": "https://arteptweb-a.akamaihd.net/am/ptweb/127000/127400/127443-007-A_EQ_0_VO-STE%5BESP%5D_11366892_MP4-1500_AMM-PTWEB-60762238407606_1FTGZynL6Q4.mp4",
+      "url_video_low": "https://arteptweb-a.akamaihd.net/am/ptweb/127000/127400/127443-007-A_HQ_0_VO-STE%5BESP%5D_11366889_MP4-800_AMM-PTWEB-60762238407606_nL50w.mp4",
+      "url_video_hd": "https://arteptweb-a.akamaihd.net/am/ptweb/127000/127400/127443-007-A_SQ_0_VO-STE%5BESP%5D_11366890_MP4-2200_AMM-PTWEB-60762238407606_nL57P.mp4",
+      "id": "Fag2B3i6u3h/FY1LKPgw6KM6hEYJBKQpINOjOMjsTkQ="
+    },
+    {
+      "channel": "ARTE.DE",
+      "topic": "Fernsehfilme und Serien - Serien",
+      "title": "Please Like Me - Staffel 2 (1/10) (Originalversion mit Untertitel)",
+      "description": "In Melbourne sucht der 21-jährige Josh zwischen Liebeskummer, Familienkrisen ...",
+      "timestamp": 1779369084,
+      "duration": 1501,
+      "size": 308281344,
+      "url_website": "https://www.arte.tv/de/videos/127443-007-A/please-like-me-staffel-2-1-10/",
+      "url_subtitle": "",
+      "url_video": "https://arteptweb-a.akamaihd.net/am/ptweb/127000/127400/127443-007-A_EQ_0_VO-STA_11366901_MP4-1500_AMM-PTWEB-60761736381510_nL549.mp4",
+      "url_video_low": "https://arteptweb-a.akamaihd.net/am/ptweb/127000/127400/127443-007-A_HQ_0_VO-STA_11366898_MP4-800_AMM-PTWEB-60761736381510_nL57Y.mp4",
+      "url_video_hd": "https://arteptweb-a.akamaihd.net/am/ptweb/127000/127400/127443-007-A_SQ_0_VO-STA_11366899_MP4-2200_AMM-PTWEB-60761736381510_nL57a.mp4",
+      "id": "rrDv5mvxgpgQMHbCQcFFW2SSN1+e8EsquGghAMfp4jg="
+    },
+    {
+      "channel": "ARTE.FR",
+      "topic": "Cinéma - Films",
+      "title": "Clair de femme",
+      "description": "Michel (Yves Montand) erre seul dans la nuit, désespéré puisque sa femme, don...",
+      "timestamp": 1787899784,
+      "duration": 5916,
+      "size": 1246756864,
+      "url_website": "https://www.arte.tv/fr/videos/126173-000-A/clair-de-femme/",
+      "url_subtitle": "",
+      "url_video": "https://arteptweb-a.akamaihd.net/am/ptweb/126000/126100/126173-000-A_EQ_0_VOF_11563608_MP4-1500_AMM-PTWEB-40521222207000_18NOiQ10sGJI.mp4",
+      "url_video_low": "https://arteptweb-a.akamaihd.net/am/ptweb/126000/126100/126173-000-A_HQ_0_VOF_11563605_MP4-800_AMM-PTWEB-40521222207000_LbJZS10sFpl.mp4",
+      "url_video_hd": "https://arteptweb-a.akamaihd.net/am/ptweb/126000/126100/126173-000-A_SQ_0_VOF_11563606_MP4-2200_AMM-PTWEB-40521222207000_1yAfpX10sFaI.mp4",
+      "id": "sR/LBwEuCil6VV651yVL38ZH332TleUF4UieliUwAfw="
+    },
+    {
+      "channel": "ARTE.DE",
+      "topic": "Kino - Filme",
+      "title": "Die Liebe einer Frau (Originalversion mit Untertitel)",
+      "description": "Michel irrt allein durch die Nacht, verzweifelt, da seine Frau Janique, von d...",
+      "timestamp": 1787899784,
+      "duration": 5916,
+      "size": 1245708288,
+      "url_website": "https://www.arte.tv/de/videos/126173-000-A/die-liebe-einer-frau/",
+      "url_subtitle": "",
+      "url_video": "https://arteptweb-a.akamaihd.net/am/ptweb/126000/126100/126173-000-A_EQ_0_VOF-STA_11563603_MP4-1500_AMM-PTWEB-60782140341050_10sFgo.mp4",
+      "url_video_low": "https://arteptweb-a.akamaihd.net/am/ptweb/126000/126100/126173-000-A_HQ_0_VOF-STA_11563600_MP4-800_AMM-PTWEB-60782140341050_10sFfs.mp4",
+      "url_video_hd": "https://arteptweb-a.akamaihd.net/am/ptweb/126000/126100/126173-000-A_SQ_0_VOF-STA_11563601_MP4-2200_AMM-PTWEB-60782140341050_1BAwBs10sFfw.mp4",
+      "id": "vfFw4oZH9Ii414+TqPRaklsT9KjtwcGFS6mhW8EtCTM="
+    }
+  ]
+}

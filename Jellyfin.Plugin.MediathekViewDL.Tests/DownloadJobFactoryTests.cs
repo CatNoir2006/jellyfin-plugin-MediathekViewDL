@@ -3,6 +3,7 @@ using Jellyfin.Plugin.MediathekViewDL.Configuration.SubscriptionSettings;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Models;
 using Jellyfin.Plugin.MediathekViewDL.Services.Jobs;
 using Jellyfin.Plugin.MediathekViewDL.Services.Media;
+using Jellyfin.Plugin.MediathekViewDL.Services.Metadata;
 using Jellyfin.Plugin.MediathekViewDL.Services.Planning;
 using Jellyfin.Plugin.MediathekViewDL.Services.Subscriptions;
 using MediaBrowser.Controller.Library;
@@ -19,6 +20,7 @@ public class DownloadJobFactoryTests
 
     private readonly PluginConfiguration _configuration = new() { Paths = { DefaultSubscriptionShowPath = "/abo", DefaultManualShowPath = "/manuell" } };
     private readonly Mock<IVideoQualitySelector> _qualitySelectorMock = new();
+    private readonly Mock<IEmbeddedMetadataReader> _metadataReaderMock = new();
     private readonly DownloadJobFactory _factory;
 
     private readonly ResultItemDto _entry = new()
@@ -49,7 +51,8 @@ public class DownloadJobFactoryTests
             .ReturnsAsync((IReadOnlyList<VideoUrlDto> urls, BaseDownloadSettings _, CancellationToken _) => urls);
         _factory = new DownloadJobFactory(
             new FileNameBuilderService(Mock.Of<ILogger<FileNameBuilderService>>(), configurationMock.Object, Mock.Of<ILibraryManager>()),
-            _qualitySelectorMock.Object);
+            _qualitySelectorMock.Object,
+            _metadataReaderMock.Object);
     }
 
     [Theory]

@@ -95,6 +95,18 @@ public sealed class DownloadQueueManager : IDownloadQueueManager, IDisposable
                 return;
             }
 
+            // Two subscriptions can want the same film in different languages, and the main video has no language in its name.
+            // The second one would count as downloaded once the first one is there. The next run sees the file and names it differently.
+            var sameName = _activeDownloads.Values.FirstOrDefault(d =>
+                d.Status is DownloadStatus.Queued or DownloadStatus.Downloading or DownloadStatus.Processing
+                && !string.Equals(d.Job.ItemInfo.Language, job.ItemInfo.Language, StringComparison.Ordinal)
+                && MainPaths(d.Job).Intersect(MainPaths(job), StringComparer.Ordinal).Any());
+            if (sameName is not null)
+            {
+                _logger.LogInformation("'{Title}' waits for the next run: the queue has a version in another language with the same file name (ID: {Id}).", job.Title, sameName.Id);
+                return;
+            }
+
             var activeDownload = new ActiveDownload { Job = job, Status = DownloadStatus.Queued, SubscriptionId = subscriptionId };
 
             if (_activeDownloads.TryAdd(activeDownload.Id, activeDownload))
@@ -125,6 +137,9 @@ public sealed class DownloadQueueManager : IDownloadQueueManager, IDisposable
             .OfType<string>()
             .Where(p => p.Length > 0)
             .ToHashSet(StringComparer.Ordinal);
+
+    private static IEnumerable<string> MainPaths(DownloadJob job) =>
+        job.DownloadItems.Where(item => item.JobType != DownloadType.SubtitleDownload).Select(item => item.DestinationPath);
 
     private void CleanupOldDownloads()
     {

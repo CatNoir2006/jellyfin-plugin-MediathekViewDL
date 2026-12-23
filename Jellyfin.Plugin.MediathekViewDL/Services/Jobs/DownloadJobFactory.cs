@@ -19,16 +19,19 @@ public class DownloadJobFactory : IDownloadJobFactory
 {
     private readonly IFileNameBuilderService _fileNameBuilder;
     private readonly IVideoQualitySelector _qualitySelector;
+    private readonly IEmbeddedMetadataReader _metadataReader;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="DownloadJobFactory"/> class.
     /// </summary>
     /// <param name="fileNameBuilder">The file name builder service.</param>
     /// <param name="qualitySelector">The video quality selector.</param>
-    public DownloadJobFactory(IFileNameBuilderService fileNameBuilder, IVideoQualitySelector qualitySelector)
+    /// <param name="metadataReader">Reads the language of a video that is already there.</param>
+    public DownloadJobFactory(IFileNameBuilderService fileNameBuilder, IVideoQualitySelector qualitySelector, IEmbeddedMetadataReader metadataReader)
     {
         _fileNameBuilder = fileNameBuilder;
         _qualitySelector = qualitySelector;
+        _metadataReader = metadataReader;
     }
 
     /// <inheritdoc />
@@ -43,6 +46,15 @@ public class DownloadJobFactory : IDownloadJobFactory
         if (paths is null)
         {
             return new JobResult(null, JobFailure.NoPath, "no folder is configured for it");
+        }
+
+        if (settings.Paths is null
+            && plan is { FileType: FileType.Video, IsMainVideo: true }
+            && await _metadataReader.HasOtherLanguageAsync(paths.MainFilePath, version, cancellationToken).ConfigureAwait(false))
+        {
+            // Another language has the name. This one gets its language into the name instead of counting as downloaded.
+            plan = plan with { IsMainVideo = false };
+            paths = GetPaths(plan, settings)!;
         }
 
         var videoUrl = await _qualitySelector.SelectBestUrlAsync(entry, settings.Quality, cancellationToken).ConfigureAwait(false);

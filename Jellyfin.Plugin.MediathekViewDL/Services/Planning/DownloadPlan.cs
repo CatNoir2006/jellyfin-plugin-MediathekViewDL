@@ -75,6 +75,22 @@ public sealed record DownloadPlan
     public required string Language { get; init; }
 
     /// <summary>
+    /// Gets a value indicating whether it is the original version, not a dubbed one. Null if that is unknown.
+    /// </summary>
+    public bool? IsOriginal { get; init; }
+
+    /// <summary>
+    /// Gets a value indicating whether a video of this version is the one all others go by. It has no language in its name:
+    /// Jellyfin only finds soundtracks and subtitles whose name begins with that of the video.
+    /// </summary>
+    public bool IsMainVideo { get; init; }
+
+    /// <summary>
+    /// Gets the 3-letter ISO code of the language of the subtitles, or null if it is unknown.
+    /// </summary>
+    public string? SubtitleLanguage { get; init; }
+
+    /// <summary>
     /// Gets a value indicating whether the version has an audio description.
     /// </summary>
     public bool HasAudiodescription { get; init; }
@@ -135,6 +151,8 @@ public sealed record DownloadPlan
         IsTrailer = IsTrailer,
         IsInterview = IsInterview,
         Language = Language,
+        IsOriginal = IsOriginal,
+        SubtitleLanguage = SubtitleLanguage,
         HasAudiodescription = HasAudiodescription,
         HasSignLanguage = HasSignLanguage,
         HasClearLanguage = HasClearLanguage,

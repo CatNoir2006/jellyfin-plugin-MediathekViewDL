@@ -44,6 +44,16 @@ public record VideoInfo
     public string Language { get; set; } = "deu";
 
     /// <summary>
+    /// Gets or sets a value indicating whether the video is the original version, not a dubbed one. Null if that is unknown.
+    /// </summary>
+    public bool? IsOriginal { get; set; }
+
+    /// <summary>
+    /// Gets or sets the 3-letter ISO code of the language of the subtitles, if known.
+    /// </summary>
+    public string? SubtitleLanguage { get; set; }
+
+    /// <summary>
     /// Gets or sets the format of the subtitle that is downloaded along with the video, if known.
     /// Decides the extension of the subtitle file.
     /// </summary>

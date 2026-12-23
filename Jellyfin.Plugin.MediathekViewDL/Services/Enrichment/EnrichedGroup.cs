@@ -30,6 +30,11 @@ public sealed record EnrichedGroup
     public required IReadOnlyList<EnrichedVersion> Versions { get; init; }
 
     /// <summary>
+    /// Gets arte's number of the programme, which all languages share, or null if the group is not from arte.
+    /// </summary>
+    public string? ArteProgramme => Versions.Select(version => ArteEpisodeUrl.GetProgramme(version.Entry.WebsiteUrl)).FirstOrDefault(programme => programme is not null);
+
+    /// <summary>
     /// Gets the key of the group. Without a group ID of MediathekView it is the ID of the first version,
     /// until the plugin recognizes episodes itself (#241).
     /// </summary>
@@ -38,8 +43,16 @@ public sealed record EnrichedGroup
         : new GroupKey(GroupId, GroupKeyOrigin.MediathekView, Episode.Role);
 
     /// <summary>
+    /// Gets the entry whose title and time a version is saved under. Those of arte have to go by the same name in all
+    /// languages, or Jellyfin does not know that they belong together. The first one names the group.
+    /// </summary>
+    /// <param name="entry">The entry of the version.</param>
+    /// <returns>The entry.</returns>
+    public ResultItemDto GetNamingEntry(ResultItemDto entry) => ArteProgramme is null ? entry : Versions[0].Entry;
+
+    /// <summary>
     /// Adds a group that is the same video of the same episode or film. The facts are merged like those of several sources,
-    /// the versions are lined up.
+    /// the versions are lined up. Versions of arte are named in different languages, there this group names the episode.
     /// </summary>
     /// <param name="other">The other group.</param>
     /// <returns>The merged group.</returns>
@@ -50,7 +63,7 @@ public sealed record EnrichedGroup
         return new EnrichedGroup
         {
             GroupId = GroupId ?? other.GroupId,
-            Episode = Episode.MergeWith(other.Episode),
+            Episode = ArteProgramme is null ? Episode.MergeWith(other.Episode) : Episode.CompleteWith(other.Episode),
             Versions = [.. Versions, .. other.Versions],
         };
     }
@@ -80,6 +93,8 @@ public sealed record EnrichedGroup
             IsTrailer = Episode.IsTrailer?.Value ?? false,
             IsInterview = Episode.IsInterview?.Value ?? false,
             Language = version.Language?.Value ?? DefaultLanguage,
+            SubtitleLanguage = version.SubtitleLanguage?.Value,
+            IsOriginal = version.IsOriginal?.Value,
             HasAudiodescription = version.HasAudiodescription?.Value ?? false,
             HasSignLanguage = version.HasSignLanguage?.Value ?? false,
             HasClearLanguage = version.HasClearLanguage?.Value ?? false,

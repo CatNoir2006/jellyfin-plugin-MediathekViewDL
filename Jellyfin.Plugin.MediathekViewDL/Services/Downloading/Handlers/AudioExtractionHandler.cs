@@ -59,7 +59,7 @@ public class AudioExtractionHandler : IDownloadHandler
                 item.SourceUrl,
                 tempPath,
                 itemInfo.Language,
-                itemInfo.Language != "deu",
+                itemInfo.IsOriginal ?? itemInfo.Language != "deu",
                 itemInfo.HasAudiodescription,
                 AudioTrackTitle.For(itemInfo),
                 progress,

@@ -92,4 +92,25 @@ public sealed record EpisodeFacts
             IsInterview = FactMerger.Merge(IsInterview, other.IsInterview),
         };
     }
+
+    /// <summary>
+    /// Takes over season and episode of the same episode in another language, if these facts have none. Everything else
+    /// stays: the title is another one there, and a number in it can mean something else.
+    /// </summary>
+    /// <param name="other">The facts in the other language.</param>
+    /// <returns>The completed facts.</returns>
+    public EpisodeFacts CompleteWith(EpisodeFacts other)
+    {
+        ArgumentNullException.ThrowIfNull(other);
+
+        return HasSeasonAndEpisode || !other.HasSeasonAndEpisode
+            ? this
+            : this with
+            {
+                SeasonNumber = other.SeasonNumber,
+                EpisodeNumber = other.EpisodeNumber,
+                AbsoluteEpisodeNumber = other.AbsoluteEpisodeNumber,
+                IsEpisode = other.IsEpisode,
+            };
+    }
 }

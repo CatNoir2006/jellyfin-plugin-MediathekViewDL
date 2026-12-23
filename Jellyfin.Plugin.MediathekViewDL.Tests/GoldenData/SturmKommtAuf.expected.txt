@@ -3,30 +3,24 @@
 == Subscription 'Sturm kommt auf': Defaults
 
 [ARTE.DE] Sturm kommt auf (1/2)
+  skipped
+
+[ARTE.DE] Sturm kommt auf (1/2) (Audiodeskription)
+  skipped
+
+[ARTE.DE] Sturm kommt auf (1/2) (Originalversion mit Untertitel)
+  skipped
+
+[ARTE.DE] Sturm kommt auf (1/2) (mit Untertitel)
   title:    Sturm kommt auf (1/2)
   number:   season -, episode -, absolute -
   language: deu
   flags:    -
   FFmpegDownload: /abo/filme/Sturm kommt auf (1_2)/Sturm kommt auf (1_2).mkv
     from url_video
-  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title=<title>, seriesName='Sturm kommt auf', kind='Movie', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-18T19:15:00+00:00', duration=<duration>, websiteUrl=<url_website>
-
-[ARTE.DE] Sturm kommt auf (1/2) (Audiodeskription)
-  skipped
-
-[ARTE.DE] Sturm kommt auf (1/2) (Originalversion mit Untertitel)
-  title:    Sturm kommt auf (1/2)
-  number:   season -, episode -, absolute -
-  language: und
-  flags:    -
-  AudioExtraction: /abo/filme/Sturm kommt auf (1_2)/Sturm kommt auf (1_2).und.mka
-    from url_video
-  SubtitleDownload: /abo/filme/Sturm kommt auf (1_2)/Sturm kommt auf (1_2).und.vtt
+  SubtitleDownload: /abo/filme/Sturm kommt auf (1_2)/Sturm kommt auf (1_2).deu.vtt
     from url_subtitle
-  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=<url_subtitle>, originalTitle=<title>, originalTopic=<topic>, title='Sturm kommt auf (1/2)', seriesName='Sturm kommt auf', kind='Movie', partNumber=-, language='und', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-18T19:15:00+00:00', duration=<duration>, websiteUrl=<url_website>
-
-[ARTE.DE] Sturm kommt auf (1/2) (mit Untertitel)
-  skipped
+  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=<url_subtitle>, originalTitle=<title>, originalTopic=<topic>, title='Sturm kommt auf (1/2)', seriesName='Sturm kommt auf', kind='Movie', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-18T19:15:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ARTE.DE] Sturm kommt auf (2/2)
   title:    Sturm kommt auf (2/2)
@@ -52,13 +46,7 @@
 == Subscription 'Sturm kommt auf': All versions, German only
 
 [ARTE.DE] Sturm kommt auf (1/2)
-  title:    Sturm kommt auf (1/2)
-  number:   season -, episode -, absolute -
-  language: deu
-  flags:    -
-  FFmpegDownload: /abo/filme/Sturm kommt auf (1_2)/Sturm kommt auf (1_2).mkv
-    from url_video
-  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title=<title>, seriesName='Sturm kommt auf', kind='Movie', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-18T19:15:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  skipped
 
 [ARTE.DE] Sturm kommt auf (1/2) (Audiodeskription)
   title:    Sturm kommt auf (1/2)
@@ -73,7 +61,15 @@
   skipped
 
 [ARTE.DE] Sturm kommt auf (1/2) (mit Untertitel)
-  skipped
+  title:    Sturm kommt auf (1/2)
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    -
+  FFmpegDownload: /abo/filme/Sturm kommt auf (1_2)/Sturm kommt auf (1_2).mkv
+    from url_video
+  SubtitleDownload: /abo/filme/Sturm kommt auf (1_2)/Sturm kommt auf (1_2).deu.vtt
+    from url_subtitle
+  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=<url_subtitle>, originalTitle=<title>, originalTopic=<topic>, title='Sturm kommt auf (1/2)', seriesName='Sturm kommt auf', kind='Movie', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-18T19:15:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ARTE.DE] Sturm kommt auf (2/2)
   title:    Sturm kommt auf (2/2)
@@ -126,14 +122,14 @@
 [ARTE.DE] Sturm kommt auf (1/2) (Originalversion mit Untertitel)
   title:    Sturm kommt auf (1/2)
   number:   season -, episode -, absolute -
-  language: und
+  language: deu
   flags:    -
   job:      Sturm kommt auf (1/2) (Originalversion mit Untertitel)
-  FFmpegDownload: /manuell/filme/Sturm kommt auf (1_2)/Sturm kommt auf (1_2).und.mkv
+  FFmpegDownload: /manuell/filme/Sturm kommt auf (1_2)/Sturm kommt auf (1_2).mkv
     from url_video
-  SubtitleDownload: /manuell/filme/Sturm kommt auf (1_2)/Sturm kommt auf (1_2).und.vtt
+  SubtitleDownload: /manuell/filme/Sturm kommt auf (1_2)/Sturm kommt auf (1_2).fra.vtt
     from url_subtitle
-  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=<url_subtitle>, originalTitle=<title>, originalTopic=<topic>, title='Sturm kommt auf (1/2)', seriesName=<topic>, kind='Movie', partNumber=-, language='und', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-18T19:15:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=<url_subtitle>, originalTitle=<title>, originalTopic=<topic>, title='Sturm kommt auf (1/2)', seriesName=<topic>, kind='Movie', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-18T19:15:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ARTE.DE] Sturm kommt auf (1/2) (mit Untertitel)
   title:    Sturm kommt auf (1/2) (mit Untertitel)
@@ -190,9 +186,9 @@
 [ARTE.DE] Sturm kommt auf (1/2) (Originalversion mit Untertitel)
   FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
     from url_video
-  SubtitleDownload: /manuell/serien/Eigener Ordner/Sturm kommt auf (1_2).und.vtt
+  SubtitleDownload: /manuell/serien/Eigener Ordner/Sturm kommt auf (1_2).fra.vtt
     from url_subtitle
-  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=<url_subtitle>, originalTitle=<title>, originalTopic=<topic>, title='Sturm kommt auf (1/2)', seriesName=<topic>, kind='Movie', partNumber=-, language='und', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-18T19:15:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=<url_subtitle>, originalTitle=<title>, originalTopic=<topic>, title='Sturm kommt auf (1/2)', seriesName=<topic>, kind='Movie', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-18T19:15:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ARTE.DE] Sturm kommt auf (1/2) (mit Untertitel)
   FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv

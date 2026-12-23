@@ -63,20 +63,41 @@ public sealed class MediathekChannelTests : IDisposable
         Assert.Equal(expectedTicks, mediaSource.RunTimeTicks);
     }
 
+    [Fact]
+    public async Task GetChannelItemMediaInfo_ShouldPlayAnotherEntry_WhenTheFirstOneHasNoFittingVideo()
+    {
+        // Arrange
+        var item = CreateItem(TimeSpan.FromMinutes(1));
+        var plan = DownloadPlanner.CreatePlan(new VideoInfo { Title = item.Title }, PlanSettings.Of(_subscription));
+        var others = new[] { item with { Id = "2" }, item with { Id = "3" }, item with { Id = "4" } };
+        var version = new PlannedVersion(item, plan) { Alternatives = others.Select(other => new PlannedVersion(other, plan)).ToList() };
+        _processorMock.Setup(x => x.GetChannelItemsAsync(_subscription, It.IsAny<CancellationToken>())).Returns(new[] { version }.ToAsyncEnumerable());
+        _processorMock.Setup(x => x.GetStreamUrlAsync(_subscription, others[1], It.IsAny<CancellationToken>())).ReturnsAsync("https://example.org/3.m3u8");
+        _processorMock.Setup(x => x.GetStreamUrlAsync(_subscription, others[2], It.IsAny<CancellationToken>())).ReturnsAsync("https://example.org/4.m3u8");
+
+        // Act
+        var query = new InternalChannelItemQuery { FolderId = "vsub:" + _subscription.Id.ToString("N") };
+        var listed = Assert.Single((await _channel.GetChannelItems(query, CancellationToken.None)).Items);
+        var mediaSource = Assert.Single(await _channel.GetChannelItemMediaInfo(listed.Id, CancellationToken.None));
+
+        // Assert
+        Assert.Equal("https://example.org/3.m3u8", mediaSource.Path);
+    }
+
     [Theory]
     [InlineData(true, ChannelMediaContentType.Episode)]
     [InlineData(false, ChannelMediaContentType.Clip)]
     public async Task GetChannelItems_ShouldListThePlan(bool isShow, ChannelMediaContentType expectedType)
     {
         // Arrange
-        SetPlan(CreateItem(TimeSpan.Zero), new VideoInfo { Title = "Gummersbach gegen Berlin", SeasonNumber = 2, EpisodeNumber = 5, IsShow = isShow });
+        SetPlan(CreateItem(TimeSpan.Zero), new VideoInfo { Title = "Gummersbach gegen Berlin", SeasonNumber = 2, EpisodeNumber = 5, IsShow = isShow, Language = "fra" });
 
         // Act
         var query = new InternalChannelItemQuery { FolderId = "vsub:" + _subscription.Id.ToString("N") };
         var listed = Assert.Single((await _channel.GetChannelItems(query, CancellationToken.None)).Items);
 
         // Assert
-        Assert.Equal(("Gummersbach gegen Berlin", 2, 5, expectedType), (listed.Name, listed.ParentIndexNumber, listed.IndexNumber, listed.ContentType));
+        Assert.Equal(("Gummersbach gegen Berlin (Französisch)", 2, 5, expectedType), (listed.Name, listed.ParentIndexNumber, listed.IndexNumber, listed.ContentType));
     }
 
     [Theory]

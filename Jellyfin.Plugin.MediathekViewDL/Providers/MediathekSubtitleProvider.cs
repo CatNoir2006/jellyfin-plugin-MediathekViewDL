@@ -9,6 +9,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Jellyfin.Plugin.MediathekViewDL.Data;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Clients;
+using Jellyfin.Plugin.MediathekViewDL.Services.Media;
 using Jellyfin.Plugin.MediathekViewDL.Services.Metadata;
 using MediaBrowser.Common.Extensions;
 using MediaBrowser.Controller.Entities.TV;
@@ -202,12 +203,14 @@ public sealed class MediathekSubtitleProvider : ISubtitleProvider, IDisposable
 
     private static string? GetWebVttUrl(IEnumerable<SubtitleUrlDto>? subtitleUrls)
     {
-        return subtitleUrls?.FirstOrDefault(s => s.Type == SubtitleType.WEBVTT)?.Url;
+        return subtitleUrls?.FirstOrDefault(s => s.Type == SubtitleType.WEBVTT && !ArteVersion.IsForeignSubtitle(s.Url))?.Url;
     }
 
     private static bool IsWebVttUrl(string? url)
     {
+        // MediathekView has French subtitles for a French version of arte, too.
         return !string.IsNullOrWhiteSpace(url)
+               && !ArteVersion.IsForeignSubtitle(url)
                && (url.EndsWith(".vtt", StringComparison.OrdinalIgnoreCase) || url.Contains("webvtt", StringComparison.OrdinalIgnoreCase));
     }
 

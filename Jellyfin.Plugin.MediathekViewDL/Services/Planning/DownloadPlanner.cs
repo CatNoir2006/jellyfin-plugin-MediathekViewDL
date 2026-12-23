@@ -16,6 +16,11 @@ namespace Jellyfin.Plugin.MediathekViewDL.Services.Planning;
 /// </summary>
 public static class DownloadPlanner
 {
+    private const string German = "deu";
+
+    // Nine out of ten arte programmes have the same length to the second in all languages.
+    private static readonly TimeSpan _sameCut = TimeSpan.FromSeconds(1);
+
     /// <summary>
     /// Plans all versions of an episode or film.
     /// </summary>
@@ -36,7 +41,7 @@ public static class DownloadPlanner
             {
                 skipped.Add(new SkippedVersion(entry, SkipReason.NoTitle, "the title could not be read"));
             }
-            else if (FindSkipReason(videoInfo, entry, subscription) is { } skip)
+            else if (FindSkipReason(videoInfo, group.GetNamingEntry(entry), subscription) is { } skip)
             {
                 skipped.Add(new SkippedVersion(entry, skip.Reason, skip.Text));
             }
@@ -46,6 +51,7 @@ public static class DownloadPlanner
             }
         }
 
+        AddPictures(group, planned, subscription);
         return new GroupPlan(group.Key, planned, skipped);
     }
 
@@ -87,6 +93,9 @@ public static class DownloadPlanner
             PartNumber = videoInfo.PartNumber,
             SeasonFolder = GetSeasonFolder(videoInfo, settings),
             Language = videoInfo.Language,
+            IsMainVideo = videoInfo.Language == German,
+            IsOriginal = videoInfo.IsOriginal,
+            SubtitleLanguage = videoInfo.SubtitleLanguage,
             HasAudiodescription = videoInfo.HasAudiodescription,
             HasSignLanguage = videoInfo.HasSignLanguage,
             HasClearLanguage = videoInfo.HasClearLanguage,
@@ -145,7 +154,7 @@ public static class DownloadPlanner
         videoInfo.Topic = subscription.Name;
         if (metadata.KeepOriginalTitle)
         {
-            videoInfo.Title = entry.Title;
+            videoInfo.Title = group.GetNamingEntry(entry).Title;
         }
 
         if (videoInfo.Language == "und" && !string.IsNullOrWhiteSpace(metadata.OriginalLanguage))
@@ -156,7 +165,7 @@ public static class DownloadPlanner
 
         if (metadata.AppendDateToTitle || metadata.AppendTimeToTitle)
         {
-            videoInfo.Title = AppendAirTime(videoInfo.Title, entry.Timestamp, metadata);
+            videoInfo.Title = AppendAirTime(videoInfo.Title, group.GetNamingEntry(entry).Timestamp, metadata);
 
             // A date makes "Tagesschau" an episode, but not a trailer or an interview. An interview with
             // an episode number already is one.
@@ -165,6 +174,48 @@ public static class DownloadPlanner
 
         return videoInfo;
     }
+
+    /// <summary>
+    /// Decides which versions of an arte programme are saved with their picture, although they are not German.
+    /// </summary>
+    /// <remarks>
+    /// Many programmes are only shown in the original, in French or in another language, and never get a German version. And
+    /// some languages have a cut of their own: next to the picture of another one their sound would be out of sync.
+    /// </remarks>
+    private static void AddPictures(EnrichedGroup group, List<PlannedVersion> planned, Subscription subscription)
+    {
+        if (group.ArteProgramme is null)
+        {
+            return;
+        }
+
+        // With all pictures or none, there is nothing to decide.
+        if (planned.Exists(version => version.Plan.FileType == FileType.Strm) || subscription.Download.DownloadFullVideoForSecondaryAudio)
+        {
+            return;
+        }
+
+        // The German version, unless it is only there because it is the original ("fra, und"). With sign language, the picture
+        // is another one.
+        var candidates = planned.Where(version => version.Plan is { HasAudiodescription: false, HasClearLanguage: false, HasSignLanguage: false }).ToList();
+        var wantsGerman = AudioLanguageList.Allows(subscription.Download.SelectedAudioLanguages, German);
+        var main = candidates.Find(version => wantsGerman && version.Plan.Language == German) ?? candidates.MinBy(version => VersionPreference.Rate(version, subscription.Download));
+        for (var i = 0; main is not null && i < planned.Count; i++)
+        {
+            var version = planned[i];
+            if (version.Plan.HasSignLanguage)
+            {
+                continue;
+            }
+
+            var isMain = version.Plan.Language == main.Plan.Language && candidates.Contains(version);
+            var hasPicture = isMain || HasAnotherCut(version.Entry, main.Entry);
+            planned[i] = version with { Plan = version.Plan with { FileType = hasPicture ? FileType.Video : FileType.Audio, IsMainVideo = isMain } };
+        }
+    }
+
+    private static bool HasAnotherCut(ResultItemDto entry, ResultItemDto other) =>
+        entry.Duration > TimeSpan.Zero && other.Duration > TimeSpan.Zero && (entry.Duration - other.Duration).Duration() > _sameCut;
 
     private static string AppendAirTime(string title, DateTimeOffset timestamp, MetadataSettings metadata)
     {
@@ -210,7 +261,9 @@ public static class DownloadPlanner
             return (SkipReason.ClearLanguage, "it has plain language (klare Sprache)");
         }
 
-        if (!AudioLanguageList.Allows(subscription.Download.SelectedAudioLanguages, videoInfo.Language))
+        // "und" in the list means the original, whatever its language is. For arte it is often known.
+        var languages = subscription.Download.SelectedAudioLanguages;
+        if (!AudioLanguageList.Allows(languages, videoInfo.Language) && !(videoInfo.IsOriginal == true && AudioLanguageList.Allows(languages, "und")))
         {
             return (SkipReason.Language, $"its language '{videoInfo.Language}' is not one the subscription keeps");
         }
@@ -294,7 +347,7 @@ public static class DownloadPlanner
 
         // The video comes from the main version, all others only add their sound track. Sign language is part of the picture.
         // Plain language, like audio description, is a second soundtrack for the same picture.
-        var isMainVersion = videoInfo is { Language: "deu", HasAudiodescription: false, HasClearLanguage: false };
+        var isMainVersion = videoInfo is { Language: German, HasAudiodescription: false, HasClearLanguage: false };
         return isMainVersion || videoInfo.HasSignLanguage || download.DownloadFullVideoForSecondaryAudio ? FileType.Video : FileType.Audio;
     }
 }

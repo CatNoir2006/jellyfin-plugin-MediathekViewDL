@@ -18,5 +18,5 @@ internal static class EnrichmentTestHelper
     /// <summary>
     /// Creates the group merger with the rules the plugin registers.
     /// </summary>
-    public static GroupMerger CreateMerger() => new([new MediathekViewGroupingRule()], Mock.Of<ILogger<GroupMerger>>());
+    public static GroupMerger CreateMerger() => new([new MediathekViewGroupingRule(), new ArteGroupingRule()], Mock.Of<ILogger<GroupMerger>>());
 }
