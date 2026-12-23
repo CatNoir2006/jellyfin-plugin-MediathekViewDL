@@ -1,5 +1,6 @@
 using Jellyfin.Plugin.MediathekViewDL.Channels;
 using Jellyfin.Plugin.MediathekViewDL.Configuration;
+using Jellyfin.Plugin.MediathekViewDL.Configuration.Groups;
 using Jellyfin.Plugin.MediathekViewDL.Services.Library;
 using Jellyfin.Plugin.MediathekViewDL.Services.Media;
 using Jellyfin.Plugin.MediathekViewDL.Services.Planning;
@@ -7,6 +8,7 @@ using Jellyfin.Plugin.MediathekViewDL.Services.Subscriptions;
 using MediaBrowser.Controller.Channels;
 using MediaBrowser.Controller.MediaEncoding;
 using MediaBrowser.Model.Channels;
+using MediaBrowser.Model.MediaInfo;
 using MediathekView.Api.Models;
 using Microsoft.Extensions.Logging;
 using Moq;
@@ -16,22 +18,24 @@ namespace Jellyfin.Plugin.MediathekViewDL.Tests;
 public sealed class MediathekChannelTests : IDisposable
 {
     private readonly Subscription _subscription = new() { Id = Guid.NewGuid(), Name = "Sport im Westen", IsEnabled = true, IsVirtual = true };
+    private readonly PluginConfiguration _configuration = new();
     private readonly Mock<ISubscriptionProcessor> _processorMock = new();
+    private readonly Mock<IMediaEncoder> _encoderMock = new();
+    private readonly Mock<IUrlValidationService> _validationMock = new();
     private readonly MediathekChannel _channel;
 
     public MediathekChannelTests()
     {
-        var configuration = new PluginConfiguration();
-        configuration.Subscriptions.Add(_subscription);
+        _configuration.Subscriptions.Add(_subscription);
         var configurationMock = new Mock<IConfigurationProvider>();
-        configurationMock.Setup(x => x.ConfigurationOrNull).Returns(configuration);
+        configurationMock.Setup(x => x.ConfigurationOrNull).Returns(_configuration);
 
         _channel = new MediathekChannel(
             Mock.Of<ILogger<MediathekChannel>>(),
             configurationMock.Object,
             _processorMock.Object,
-            Mock.Of<IMediaEncoder>(),
-            Mock.Of<IUrlValidationService>());
+            _encoderMock.Object,
+            _validationMock.Object);
     }
 
     public void Dispose() => _channel.Dispose();
@@ -73,6 +77,34 @@ public sealed class MediathekChannelTests : IDisposable
 
         // Assert
         Assert.Equal(("Gummersbach gegen Berlin", 2, 5, expectedType), (listed.Name, listed.ParentIndexNumber, listed.IndexNumber, listed.ContentType));
+    }
+
+    [Theory]
+    [InlineData("Plugin/1 (Test)", "Plugin/1 (Test)")]
+    [InlineData("", NetworkOptions.DefaultUserAgent)]
+    public async Task GetChannelItemMediaInfo_ShouldRequireTheUserAgent(string configured, string expected)
+    {
+        // Arrange
+        const string Url = "https://example.org/video.m3u8";
+        _configuration.Network.UserAgent = configured;
+        var item = CreateItem(TimeSpan.FromMinutes(1));
+        SetPlan(item, new VideoInfo { Title = item.Title });
+        _processorMock.Setup(x => x.GetStreamUrlAsync(_subscription, item, It.IsAny<CancellationToken>())).ReturnsAsync(Url);
+        _validationMock.Setup(x => x.ValidateUrlAsync(Url, It.IsAny<CancellationToken>())).ReturnsAsync(true);
+        string? probedWith = null;
+        _encoderMock
+            .Setup(x => x.GetMediaInfo(It.IsAny<MediaInfoRequest>(), It.IsAny<CancellationToken>()))
+            .Callback((MediaInfoRequest request, CancellationToken _) => probedWith = request.MediaSource.RequiredHttpHeaders.GetValueOrDefault("User-Agent"))
+            .ReturnsAsync(new MediaInfo());
+
+        // Act
+        var query = new InternalChannelItemQuery { FolderId = "vsub:" + _subscription.Id.ToString("N") };
+        var listed = Assert.Single((await _channel.GetChannelItems(query, CancellationToken.None)).Items);
+        var mediaSource = Assert.Single(await _channel.GetChannelItemMediaInfo(listed.Id, CancellationToken.None));
+
+        // Assert: for probing and for playing
+        Assert.Equal(expected, probedWith);
+        Assert.Equal(expected, mediaSource.RequiredHttpHeaders["User-Agent"]);
     }
 
     private void SetPlan(ResultItemDto item, VideoInfo videoInfo) => _processorMock
