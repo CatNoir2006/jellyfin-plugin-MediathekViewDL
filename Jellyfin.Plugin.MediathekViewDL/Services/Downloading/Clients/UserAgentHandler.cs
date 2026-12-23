@@ -56,9 +56,9 @@ public class UserAgentHandler : DelegatingHandler
     private static string GetConfiguredUserAgent(IConfigurationProvider configurationProvider) =>
         configurationProvider.ConfigurationOrNull?.Network.UserAgent?.Trim() ?? string.Empty;
 
-    // A header may only contain printable ASCII characters, every request with others fails. A quote would end the
-    // value too early where Jellyfin writes it on a command line.
-    private static bool CanBeSent(string userAgent) => userAgent.Length > 0 && userAgent.All(c => c is >= ' ' and <= '~' and not '"');
+    // A header may only contain printable ASCII characters, every request with others fails. Jellyfin writes the value
+    // in quotes on a command line: a quote would end it too early, a backslash at the end would hide the closing quote.
+    private static bool CanBeSent(string userAgent) => userAgent.Length > 0 && userAgent.All(c => c is >= ' ' and <= '~' and not ('"' or '\\'));
 
     // Every download starts with a check of its address, so this is also seen for what ffmpeg sends. Once is enough
     // for the few minutes a handler lives.

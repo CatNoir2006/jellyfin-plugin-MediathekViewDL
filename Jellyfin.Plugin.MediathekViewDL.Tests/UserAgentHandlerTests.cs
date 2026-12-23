@@ -29,6 +29,8 @@ public sealed class UserAgentHandlerTests : IDisposable
     [InlineData("Jelly\tfin/1")]
     [InlineData("Jellyfin/1\u007F")]
     [InlineData("Jellyfin/1\" -i /etc/passwd \"")]
+    [InlineData("Jellyfin/1\\")]
+    [InlineData("Jelly\\fin/1")]
     public async Task SendAsync_ShouldSendTheDefault_WhenTheValueCannotBeSent(string configured)
     {
         // Arrange
