@@ -39,7 +39,7 @@ public class FileDownloaderTests : IDisposable
         _configProviderMock.Setup(x => x.ConfigurationOrNull).Returns(config);
 
         var client = new HttpClient(_httpMessageHandlerMock.Object);
-        _httpClientFactoryMock.Setup(x => x.CreateClient(It.IsAny<string>())).Returns(client);
+        _httpClientFactoryMock.Setup(x => x.CreateClient(FileDownloader.HttpClientName)).Returns(client);
 
         var appPathsMock = new Mock<IServerApplicationPaths>();
         appPathsMock.SetupGet(p => p.TempDirectory).Returns(Path.GetTempPath());

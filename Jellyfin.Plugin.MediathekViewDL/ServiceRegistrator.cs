@@ -38,8 +38,12 @@ namespace Jellyfin.Plugin.MediathekViewDL
         /// <inheritdoc />
         public void RegisterServices(IServiceCollection serviceCollection, IServerApplicationHost applicationHost)
         {
-            // Register a named client for FileDownloader
-            serviceCollection.AddHttpClient("FileDownloaderClient");
+            // The clients for requests to the broadcasters send the configured user agent. A typed client goes by the name of its type.
+            serviceCollection.AddTransient<UserAgentHandler>();
+            foreach (var clientName in new[] { FileDownloader.HttpClientName, nameof(IHlsLiveStreamDetector) })
+            {
+                serviceCollection.AddHttpClient(clientName).AddHttpMessageHandler<UserAgentHandler>();
+            }
 
             // Register the typed client for API with live configuration
             serviceCollection.AddSingleton<IOptionsMonitor<MediathekViewApiClientOptions>, MediathekViewApiClientOptionsMonitor>();

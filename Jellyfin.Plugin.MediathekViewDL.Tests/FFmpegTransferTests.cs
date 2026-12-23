@@ -118,43 +118,45 @@ public class FFmpegTransferTests
     }
 
     [Fact]
-    public void WithReadTimeout_AddsTheTimeoutBeforeEveryWebInput_AndLeavesLocalInputsAlone()
+    public void WithWebInputOptions_AddsThemBeforeEveryWebInput_AndLeavesLocalInputsAlone()
     {
         // Arrange - a German video on disk and a language version from the broadcaster.
         string[] args = ["-i", "/media/Film.mkv", "-reconnect", "1", "-i", "https://example.org/en.mp4", "-map", "1:a", "-metadata:s:a:0", "source=https://example.org/en.mp4", "out.mkv"];
 
         // Act
-        var result = FFmpegTransfer.WithReadTimeout(args, probe: false);
+        var result = FFmpegTransfer.WithWebInputOptions(args, probe: false, "Plugin/1 (Test)");
 
         // Assert
         Assert.Equal(
-            ["-i", "/media/Film.mkv", "-reconnect", "1", "-rw_timeout", FFmpegTransfer.ReadTimeoutMicroseconds, "-i", "https://example.org/en.mp4", "-map", "1:a", "-metadata:s:a:0", "source=https://example.org/en.mp4", "out.mkv"],
+            ["-i", "/media/Film.mkv", "-reconnect", "1", "-rw_timeout", FFmpegTransfer.ReadTimeoutMicroseconds, "-user_agent", "Plugin/1 (Test)", "-i", "https://example.org/en.mp4", "-map", "1:a", "-metadata:s:a:0", "source=https://example.org/en.mp4", "out.mkv"],
             result);
     }
 
     [Fact]
-    public void WithReadTimeout_AddsTheTimeoutBeforeAProbedUrl()
+    public void WithWebInputOptions_AddsThemBeforeAProbedUrl()
     {
         // Arrange - ffprobe takes its input without "-i".
         string[] args = ["-v", "error", "-show_entries", "format=duration", "-of", "json", "https://example.org/video.mp4"];
 
         // Act
-        var result = FFmpegTransfer.WithReadTimeout(args, probe: true);
+        var result = FFmpegTransfer.WithWebInputOptions(args, probe: true, "Plugin/1 (Test)");
 
         // Assert
-        Assert.Equal(["-v", "error", "-show_entries", "format=duration", "-of", "json", "-rw_timeout", FFmpegTransfer.ReadTimeoutMicroseconds, "https://example.org/video.mp4"], result);
+        Assert.Equal(["-v", "error", "-show_entries", "format=duration", "-of", "json", "-rw_timeout", FFmpegTransfer.ReadTimeoutMicroseconds, "-user_agent", "Plugin/1 (Test)", "https://example.org/video.mp4"], result);
     }
 
-    [Fact]
-    public void WithReadTimeout_LeavesArgumentsAlone_WhenATimeoutIsSetAlready()
+    [Theory]
+    [InlineData("-rw_timeout", "5000000", "-user_agent", "Plugin/1 (Test)")]
+    [InlineData("-user_agent", "Other/1", "-rw_timeout", FFmpegTransfer.ReadTimeoutMicroseconds)]
+    public void WithWebInputOptions_KeepsAnOptionThatIsSetAlready(string name, string value, string addedName, string addedValue)
     {
         // Arrange
-        string[] args = ["-rw_timeout", "5000000", "-i", "https://example.org/video.mp4", "out.mkv"];
+        string[] args = [name, value, "-i", "https://example.org/video.mp4", "out.mkv"];
 
         // Act
-        var result = FFmpegTransfer.WithReadTimeout(args, probe: false);
+        var result = FFmpegTransfer.WithWebInputOptions(args, probe: false, "Plugin/1 (Test)");
 
         // Assert
-        Assert.Equal(args, result);
+        Assert.Equal([name, value, addedName, addedValue, "-i", "https://example.org/video.mp4", "out.mkv"], result);
     }
 }
