@@ -95,7 +95,7 @@ public class DownloadQueueManagerTests : IDisposable
                     {
                         Interlocked.Decrement(ref jobs.CurrentCount);
                         ct.ThrowIfCancellationRequested();
-                        return new DownloadJobResult { Success = isJobA ? !jobs.FailA : !jobs.FailB };
+                        return CreateResult(isJobA ? !jobs.FailA : !jobs.FailB);
                     },
                     CancellationToken.None,
                     TaskContinuationOptions.ExecuteSynchronously,
@@ -116,6 +116,8 @@ public class DownloadQueueManagerTests : IDisposable
         public int CurrentCount;
         public int MaxCount;
     }
+
+    private static DownloadJobResult CreateResult(bool success) => new() { Success = success, ItemResults = [new DownloadItemResult { Success = success }] };
 
     private static DownloadJob CreateJob(string title)
     {
@@ -299,6 +301,80 @@ public class DownloadQueueManagerTests : IDisposable
 
         // Assert
         _libraryManagerMock.Verify(l => l.QueueLibraryScan(), Times.Once);
+    }
+
+    public static TheoryData<string, DownloadItemResult[], int> PartialResults => new()
+    {
+        { "video saved, subtitle failed", [new() { Success = true }, new() { Success = false }], 1 },
+        { "video there since the last run, subtitle failed", [new() { Success = true, Skipped = true }, new() { Success = false }], 0 },
+        { "all failed", [new() { Success = false }, new() { Success = false }], 0 },
+        { "nothing reported", [], 0 },
+        { "all there already", [new() { Success = true, Skipped = true }], 0 },
+        { "subtitle added to the video", [new() { Success = true, Skipped = true }, new() { Success = true }], 1 },
+    };
+
+    [Theory]
+    [MemberData(nameof(PartialResults))]
+    public async Task ExecuteDownloadAsync_ShouldScan_IfAnyFileIsNew(string label, DownloadItemResult[] results, int expectedScans)
+    {
+        // Arrange: one failed file makes the whole job fail
+        var isSuccess = results.All(result => result.Success);
+        var manager = CreateManager(maxParallelDownloads: 1);
+        _downloadManagerMock
+            .Setup(m => m.ExecuteJobAsync(It.IsAny<DownloadJob>(), It.IsAny<IProgress<double>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new DownloadJobResult { Success = isSuccess && results.Length > 0, ItemResults = results });
+
+        // Act
+        manager.QueueJob(CreateJob("A"));
+        var download = Assert.Single(manager.GetActiveDownloads());
+        await WaitForConditionAsync(() => download.Status is DownloadStatus.Finished or DownloadStatus.Failed, TimeSpan.FromSeconds(10), "download ended");
+        await Task.Delay(200);
+
+        // Assert
+        Assert.True(expectedScans == _libraryManagerMock.Invocations.Count, label);
+    }
+
+    [Theory]
+    [InlineData("finished", DownloadStatus.Finished)]
+    [InlineData("failed", DownloadStatus.Failed)]
+    [InlineData("cancelled", DownloadStatus.Cancelled)]
+    [InlineData("cancelled and failed", DownloadStatus.Cancelled)] // ffmpeg stops and reports a failure
+    public async Task ExecuteDownloadAsync_ShouldKeepTheFinalStatus_WhenAProgressReportComesLate(string end, DownloadStatus expectedStatus)
+    {
+        // Arrange
+        var manager = CreateManager(maxParallelDownloads: 1);
+        IProgress<double>? progress = null;
+        var finish = new TaskCompletionSource<DownloadJobResult>(TaskCreationOptions.RunContinuationsAsynchronously);
+        _downloadManagerMock
+            .Setup(m => m.ExecuteJobAsync(It.IsAny<DownloadJob>(), It.IsAny<IProgress<double>>(), It.IsAny<CancellationToken>()))
+            .Callback((DownloadJob _, IProgress<double> p, CancellationToken _) => progress = p)
+            .Returns(finish.Task);
+        manager.QueueJob(CreateJob("A"));
+        var download = Assert.Single(manager.GetActiveDownloads());
+        await WaitForConditionAsync(() => progress is not null, TimeSpan.FromSeconds(10), "download started");
+
+        // Act
+        if (end.StartsWith("cancelled", StringComparison.Ordinal))
+        {
+            manager.CancelJob(download.Id);
+        }
+
+        if (end == "cancelled")
+        {
+            finish.SetCanceled();
+        }
+        else
+        {
+            finish.SetResult(CreateResult(end == "finished"));
+        }
+
+        await WaitForConditionAsync(() => download.Status == expectedStatus, TimeSpan.FromSeconds(10), "download ended");
+        await Task.Delay(100);
+        progress!.Report(95);
+        await Task.Delay(100);
+
+        // Assert
+        Assert.Equal(expectedStatus, download.Status);
     }
 
     [Fact]
