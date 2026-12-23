@@ -171,6 +171,12 @@ public class DownloadManager : IDownloadManager
                     Success = itemSuccess,
                     ErrorMessage = itemSuccess ? null : shortage ?? $"Download fehlgeschlagen ({item.JobType})"
                 });
+
+                // A subtitle is of no use without its video. The next subscription run tries both again.
+                if (shortage is not null)
+                {
+                    break;
+                }
             }
             else
             {
