@@ -8,9 +8,9 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Jellyfin.Plugin.MediathekViewDL.Data;
+using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Clients;
 using Jellyfin.Plugin.MediathekViewDL.Services.Metadata;
 using MediaBrowser.Common.Extensions;
-using MediaBrowser.Common.Net;
 using MediaBrowser.Controller.Entities.TV;
 using MediaBrowser.Controller.Library;
 using MediaBrowser.Controller.Providers;
@@ -183,7 +183,7 @@ public sealed class MediathekSubtitleProvider : ISubtitleProvider, IDisposable
             throw new ResourceNotFoundException($"Unknown or expired subtitle id '{id}'. Please search for subtitles again.");
         }
 
-        var client = _httpClientFactory.CreateClient(NamedClient.Default);
+        var client = _httpClientFactory.CreateClient(FileDownloader.HttpClientName);
         var content = await client.GetByteArrayAsync(new Uri(subtitle.Url), cancellationToken).ConfigureAwait(false);
 
         return new SubtitleResponse

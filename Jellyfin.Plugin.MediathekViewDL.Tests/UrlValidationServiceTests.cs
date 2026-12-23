@@ -4,6 +4,7 @@ using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 using Jellyfin.Plugin.MediathekViewDL.Configuration;
+using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Clients;
 using Jellyfin.Plugin.MediathekViewDL.Services.Library;
 using Microsoft.Extensions.Logging;
 using Moq;
@@ -32,7 +33,7 @@ public class UrlValidationServiceTests
         _configProviderMock.Setup(x => x.ConfigurationOrNull).Returns(_testConfig);
 
         var client = new HttpClient(_httpMessageHandlerMock.Object);
-        _httpClientFactoryMock.Setup(x => x.CreateClient(It.IsAny<string>())).Returns(client);
+        _httpClientFactoryMock.Setup(x => x.CreateClient(FileDownloader.HttpClientName)).Returns(client);
 
         _service = new UrlValidationService(_loggerMock.Object, _httpClientFactoryMock.Object, _configProviderMock.Object);
     }

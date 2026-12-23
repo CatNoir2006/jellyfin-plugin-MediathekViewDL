@@ -29,32 +29,36 @@ internal static class FFmpegTransfer
     internal const string ReadTimeoutMicroseconds = "30000000";
 
     /// <summary>
-    /// Adds a read timeout in front of every HTTP(S) input. Without one, ffmpeg and ffprobe wait for
+    /// Adds the user agent and a read timeout in front of every HTTP(S) input.
+    /// </summary>
+    /// <remarks>
+    /// Some servers refuse the name ffmpeg gives itself. Without a timeout, ffmpeg and ffprobe wait for
     /// a connection that stalls (stays open, sends nothing) for ever - not even a SIGTERM ends them -
     /// and the download, the subscription run or the queue slot hangs until Jellyfin restarts. With
     /// it, a stalled read fails after 30 s; downloads with <see cref="ReconnectArguments"/> then
     /// resume where they stopped, everything else fails and is tried again later.
-    /// </summary>
+    /// </remarks>
     /// <param name="args">The ffmpeg or ffprobe arguments.</param>
     /// <param name="probe">Whether these are ffprobe arguments (input given without "-i").</param>
-    /// <returns>The arguments with the timeout added; unchanged when one is set already.</returns>
-    internal static IReadOnlyList<string> WithReadTimeout(IEnumerable<string> args, bool probe)
+    /// <param name="userAgent">The user agent.</param>
+    /// <returns>The arguments with the options added, except those that are set already.</returns>
+    internal static IReadOnlyList<string> WithWebInputOptions(IEnumerable<string> args, bool probe, string userAgent)
     {
         var list = args.ToList();
-        if (list.Contains("-rw_timeout"))
-        {
-            return list;
-        }
+        string[] options =
+        [
+            .. list.Contains("-rw_timeout") ? Array.Empty<string>() : ["-rw_timeout", ReadTimeoutMicroseconds],
+            .. list.Contains("-user_agent") ? Array.Empty<string>() : ["-user_agent", userAgent]
+        ];
 
-        var result = new List<string>(list.Count + 4);
+        var result = new List<string>(list.Count + (2 * options.Length));
         for (var i = 0; i < list.Count; i++)
         {
             var isInputFlag = list[i] == "-i" && i + 1 < list.Count && IsHttp(list[i + 1]);
             var isBareProbeInput = probe && IsHttp(list[i]) && (i == 0 || list[i - 1] != "-i");
             if (isInputFlag || isBareProbeInput)
             {
-                result.Add("-rw_timeout");
-                result.Add(ReadTimeoutMicroseconds);
+                result.AddRange(options);
             }
 
             result.Add(list[i]);
@@ -79,7 +83,7 @@ internal static class FFmpegTransfer
         // Only for sources with a known size (the broadcasters' MP4 files and HLS segments):
         // -reconnect_streamed is left off on purpose, it would restart a chunked stream from
         // the beginning and duplicate what was already written.
-        // -reconnect_on_network_error: a read that timed out (see WithReadTimeout) is resumed too.
+        // -reconnect_on_network_error: a read that timed out (see WithWebInputOptions) is resumed too.
         return ["-reconnect", "1", "-reconnect_on_network_error", "1", "-reconnect_delay_max", "30"];
     }
 

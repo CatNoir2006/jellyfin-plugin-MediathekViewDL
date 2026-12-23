@@ -8,6 +8,11 @@ namespace Jellyfin.Plugin.MediathekViewDL.Configuration.Groups;
 public record NetworkOptions
 {
     /// <summary>
+    /// The User-Agent header used when none is configured.
+    /// </summary>
+    public const string DefaultUserAgent = "MediatekViewDL/1";
+
+    /// <summary>
     /// Gets or sets the base URL of the MediathekViewWeb server.
     /// The <c>/api</c> path is added automatically when building API endpoint URLs.
     /// Can be changed to point at a local test server instance, e.g. http://localhost:8000, to test new backend features.
@@ -38,7 +43,9 @@ public record NetworkOptions
     public bool AllowHttp { get; set; }
 
     /// <summary>
-    /// Gets or sets the User-Agent header to use for download requests.
+    /// Gets or sets the User-Agent header for all requests to the broadcasters: downloads through ffmpeg,
+    /// subtitles and the checks before them.
+    /// Leave empty to use the default.
     /// </summary>
-    public string UserAgent { get; set; } = "MediatekViewDL/1";
+    public string UserAgent { get; set; } = DefaultUserAgent;
 }

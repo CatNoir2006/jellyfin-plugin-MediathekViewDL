@@ -10,6 +10,7 @@ using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
+using Jellyfin.Plugin.MediathekViewDL.Configuration;
 using Jellyfin.Plugin.MediathekViewDL.Services.Library;
 using Jellyfin.Plugin.MediathekViewDL.Services.Metadata;
 using MediaBrowser.Controller.MediaEncoding;
@@ -25,6 +26,7 @@ public class FFmpegService : IFFmpegService
     private readonly ILogger<FFmpegService> _logger;
     private readonly IMediaEncoder _mediaEncoder;
     private readonly IUrlValidationService _urlValidationService;
+    private readonly IConfigurationProvider _configurationProvider;
 
     private static readonly Regex DurationRegex = new Regex(@"Duration:\s+(\d{2}:\d{2}:\d{2}\.\d+)", RegexOptions.Compiled);
     private static readonly Regex TimeRegex = new Regex(@"time=(\d{2}:\d{2}:\d{2}\.\d+)", RegexOptions.Compiled);
@@ -37,11 +39,13 @@ public class FFmpegService : IFFmpegService
     /// <param name="logger">The logger.</param>
     /// <param name="mediaEncoder">The MediaEncoder.</param>
     /// <param name="urlValidationService">The UrlValidationService.</param>
-    public FFmpegService(ILogger<FFmpegService> logger, IMediaEncoder mediaEncoder, IUrlValidationService urlValidationService)
+    /// <param name="configurationProvider">The configuration provider.</param>
+    public FFmpegService(ILogger<FFmpegService> logger, IMediaEncoder mediaEncoder, IUrlValidationService urlValidationService, IConfigurationProvider configurationProvider)
     {
         _logger = logger;
         _mediaEncoder = mediaEncoder;
         _urlValidationService = urlValidationService;
+        _configurationProvider = configurationProvider;
     }
 
     /// <inheritdoc />
@@ -361,7 +365,7 @@ public class FFmpegService : IFFmpegService
             CreateNoWindow = true
         };
 
-        foreach (var arg in FFmpegTransfer.WithReadTimeout(args, useProbe))
+        foreach (var arg in FFmpegTransfer.WithWebInputOptions(args, useProbe, UserAgentHandler.GetUserAgent(_configurationProvider)))
         {
             startInfo.ArgumentList.Add(arg);
         }

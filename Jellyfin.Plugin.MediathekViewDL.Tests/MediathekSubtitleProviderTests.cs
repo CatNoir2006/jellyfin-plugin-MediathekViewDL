@@ -8,6 +8,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Jellyfin.Plugin.MediathekViewDL.Data;
 using Jellyfin.Plugin.MediathekViewDL.Providers;
+using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Clients;
 using Jellyfin.Plugin.MediathekViewDL.Services.Metadata;
 using MediaBrowser.Common.Extensions;
 using MediaBrowser.Controller.Library;
@@ -48,7 +49,7 @@ public sealed class MediathekSubtitleProviderTests : IDisposable
 
         _httpHandlerMock = new Mock<HttpMessageHandler>();
         var httpClientFactoryMock = new Mock<IHttpClientFactory>();
-        httpClientFactoryMock.Setup(f => f.CreateClient(It.IsAny<string>())).Returns(() => new HttpClient(_httpHandlerMock.Object));
+        httpClientFactoryMock.Setup(f => f.CreateClient(FileDownloader.HttpClientName)).Returns(() => new HttpClient(_httpHandlerMock.Object));
 
         _provider = new MediathekSubtitleProvider(
             _historyMock.Object,

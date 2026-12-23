@@ -18,6 +18,11 @@ namespace Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Clients;
 /// </summary>
 public class FileDownloader : IFileDownloader
 {
+    /// <summary>
+    /// The name of the HTTP client for requests to the broadcasters.
+    /// </summary>
+    internal const string HttpClientName = "FileDownloaderClient";
+
     private readonly ILogger<FileDownloader> _logger;
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly IConfigurationProvider _configurationProvider;
@@ -124,7 +129,7 @@ public class FileDownloader : IFileDownloader
                 }
             }
 
-            var httpClient = _httpClientFactory.CreateClient("FileDownloaderClient");
+            var httpClient = _httpClientFactory.CreateClient(HttpClientName);
             using var response = await _resiliencePolicy.ExecuteAsync(
                 async ct => await httpClient.GetAsync(fileUrl, HttpCompletionOption.ResponseHeadersRead, ct).ConfigureAwait(false),
                 cancellationToken).ConfigureAwait(false);
