@@ -10,7 +10,9 @@ using Jellyfin.Plugin.MediathekViewDL.Data;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Models;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Queue;
+using Jellyfin.Plugin.MediathekViewDL.Services.Finishing;
 using Jellyfin.Plugin.MediathekViewDL.Services.Media;
+using Jellyfin.Plugin.MediathekViewDL.Services.Metadata;
 using MediaBrowser.Controller.Library;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -45,8 +47,13 @@ public class DownloadQueueManagerTests : IDisposable
 
         var serviceProviderMock = new Mock<IServiceProvider>();
         serviceProviderMock.Setup(s => s.GetService(typeof(IDownloadManager))).Returns(_downloadManagerMock.Object);
-        serviceProviderMock.Setup(s => s.GetService(typeof(IDownloadHistoryRepository))).Returns(_historyRepositoryMock.Object);
-        serviceProviderMock.Setup(s => s.GetService(typeof(ILibraryManager))).Returns(_libraryManagerMock.Object);
+        var finisher = new DownloadFinisher(
+            Mock.Of<INfoService>(),
+            _historyRepositoryMock.Object,
+            _libraryManagerMock.Object,
+            _configurationProviderMock.Object,
+            Mock.Of<ILogger<DownloadFinisher>>());
+        serviceProviderMock.Setup(s => s.GetService(typeof(IDownloadFinisher))).Returns(finisher);
 
         var serviceScopeMock = new Mock<IServiceScope>();
         serviceScopeMock.SetupGet(s => s.ServiceProvider).Returns(serviceProviderMock.Object);
@@ -246,9 +253,7 @@ public class DownloadQueueManagerTests : IDisposable
             TimeSpan.FromSeconds(10),
             "download B finished");
 
-        // The status flips to Finished before the history is written and the scan is queued, so
-        // wait for the scan itself instead of checking the instant the status changed - under load
-        // that check could run first and fail although the scan followed a moment later.
+        // The scan follows a moment after the status, so wait for the scan itself.
         await WaitForConditionAsync(
             () => _libraryManagerMock.Invocations.Any(i => i.Method.Name == nameof(ILibraryManager.QueueLibraryScan)),
             TimeSpan.FromSeconds(10),
@@ -259,10 +264,9 @@ public class DownloadQueueManagerTests : IDisposable
     }
 
     [Fact]
-    public async Task ExecuteDownloadAsync_ScanLibraryAfterDownload_ShouldQueueOneScan_WhenTwoDownloadsEndTogether()
+    public async Task ExecuteDownloadAsync_ScanLibraryAfterDownload_ShouldWaitForADownloadThatIsStillFinishing()
     {
-        // Arrange - download A is still writing its history when download B finishes, so both see
-        // the queue drained afterwards.
+        // Arrange - download A is still writing its history when download B ends.
         var manager = CreateManager(maxParallelDownloads: 2);
         var jobs = SetupBlockingJobs();
         var historyOfAWritten = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -281,25 +285,28 @@ public class DownloadQueueManagerTests : IDisposable
         manager.QueueJob(jobB);
         await Task.WhenAll(jobs.StartedA.Task, jobs.StartedB.Task).WaitAsync(TimeSpan.FromSeconds(10));
 
-        // Act - A finishes and waits on its history; B finishes and queues the scan; then A goes on.
+        // Act - A waits on its history, B ends meanwhile
         jobs.FinishA.SetResult();
         await WaitForConditionAsync(
             () => _historyRepositoryMock.Invocations.Any(i => i.Method.Name == nameof(IDownloadHistoryRepository.AddAsync)),
             TimeSpan.FromSeconds(10),
             "A writes its history");
         jobs.FinishB.SetResult();
-        await WaitForConditionAsync(
-            () => _libraryManagerMock.Invocations.Any(i => i.Method.Name == nameof(ILibraryManager.QueueLibraryScan)),
-            TimeSpan.FromSeconds(10),
-            "library scan queued by B");
-        historyOfAWritten.SetResult();
-        await WaitForConditionAsync(
-            () => _historyRepositoryMock.Invocations.Count(i => i.Method.Name == nameof(IDownloadHistoryRepository.AddAsync)) == 2,
-            TimeSpan.FromSeconds(10),
-            "both histories written");
+        var downloads = manager.GetActiveDownloads().ToDictionary(download => download.Job.Title);
+        await WaitForConditionAsync(() => downloads["B"].Status == DownloadStatus.Finished, TimeSpan.FromSeconds(10), "B finished");
         await Task.Delay(200);
 
         // Assert
+        Assert.NotEqual(DownloadStatus.Finished, downloads["A"].Status);
+        _libraryManagerMock.Verify(l => l.QueueLibraryScan(), Times.Never);
+
+        // Act - A goes on
+        historyOfAWritten.SetResult();
+        await WaitForConditionAsync(() => downloads["A"].Status == DownloadStatus.Finished, TimeSpan.FromSeconds(10), "A finished");
+        await Task.Delay(200);
+
+        // Assert
+        Assert.Equal(100, downloads["A"].Progress);
         _libraryManagerMock.Verify(l => l.QueueLibraryScan(), Times.Once);
     }
 
@@ -335,10 +342,34 @@ public class DownloadQueueManagerTests : IDisposable
     }
 
     [Theory]
+    [InlineData("database is locked", "database is locked")]
+    [InlineData(null, "Download fehlgeschlagen (Details siehe unten).")]
+    public async Task ExecuteDownloadAsync_ShouldShowWhatWentWrong(string? errorOfTheJob, string expectedMessage)
+    {
+        // Arrange
+        var manager = CreateManager(maxParallelDownloads: 1);
+        var result = new DownloadJobResult { ErrorMessage = errorOfTheJob, ItemResults = [new() { DestinationPath = "A.mkv", ErrorMessage = "gone" }] };
+        _downloadManagerMock
+            .Setup(m => m.ExecuteJobAsync(It.IsAny<DownloadJob>(), It.IsAny<IProgress<double>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(result);
+
+        // Act
+        manager.QueueJob(CreateJob("A"));
+        var download = Assert.Single(manager.GetActiveDownloads());
+        await WaitForConditionAsync(() => download.Status == DownloadStatus.Failed, TimeSpan.FromSeconds(10), "download failed");
+        await Task.Delay(50);
+
+        // Assert
+        Assert.Equal(expectedMessage, download.ErrorMessage);
+        Assert.Same(result.ItemResults, download.ItemResults);
+    }
+
+    [Theory]
     [InlineData("finished", DownloadStatus.Finished)]
     [InlineData("failed", DownloadStatus.Failed)]
     [InlineData("cancelled", DownloadStatus.Cancelled)]
     [InlineData("cancelled and failed", DownloadStatus.Cancelled)] // ffmpeg stops and reports a failure
+    [InlineData("cancelled, but finished", DownloadStatus.Finished)] // too late, everything is there
     public async Task ExecuteDownloadAsync_ShouldKeepTheFinalStatus_WhenAProgressReportComesLate(string end, DownloadStatus expectedStatus)
     {
         // Arrange
@@ -365,7 +396,7 @@ public class DownloadQueueManagerTests : IDisposable
         }
         else
         {
-            finish.SetResult(CreateResult(end == "finished"));
+            finish.SetResult(CreateResult(end.EndsWith("finished", StringComparison.Ordinal)));
         }
 
         await WaitForConditionAsync(() => download.Status == expectedStatus, TimeSpan.FromSeconds(10), "download ended");

@@ -19,7 +19,6 @@ namespace Jellyfin.Plugin.MediathekViewDL.Tests;
 public class DownloadManagerTests
 {
     private readonly Mock<ILogger<DownloadManager>> _loggerMock;
-    private readonly Mock<INfoService> _nfoServiceMock;
     private readonly Mock<IFileDownloader> _fileDownloaderMock;
     private readonly Mock<IUrlValidationService> _validationServiceMock;
     private readonly Mock<IHlsLiveStreamDetector> _liveStreamDetectorMock = new();
@@ -31,7 +30,6 @@ public class DownloadManagerTests
     public DownloadManagerTests()
     {
         _loggerMock = new Mock<ILogger<DownloadManager>>();
-        _nfoServiceMock = new Mock<INfoService>();
         _fileDownloaderMock = new Mock<IFileDownloader>();
         _validationServiceMock = new Mock<IUrlValidationService>();
 
@@ -46,7 +44,6 @@ public class DownloadManagerTests
 
         _downloadManager = new DownloadManager(
             _loggerMock.Object,
-            _nfoServiceMock.Object,
             new[] { handler.Object },
             _validationServiceMock.Object,
             _liveStreamDetectorMock.Object,
@@ -149,10 +146,74 @@ public class DownloadManagerTests
         });
 
         // Act
-        var act = () => _downloadManager.ExecuteJobAsync(CreateValidJob(DownloadType.FFmpegDownload), Mock.Of<IProgress<double>>(), cancellation.Token);
+        var result = await _downloadManager.ExecuteJobAsync(CreateValidJob(DownloadType.FFmpegDownload), Mock.Of<IProgress<double>>(), cancellation.Token);
 
         // Assert
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(act);
+        Assert.Equal((false, true, null), (result.Success, result.IsCancelled, result.ErrorMessage));
+        Assert.Empty(result.ItemResults);
+    }
+
+    [Fact]
+    public async Task ExecuteJobAsync_ShouldNotStartTheNextFile_WhenItIsCancelledInBetween()
+    {
+        // Arrange: too late to stop the video
+        using var cancellation = new CancellationTokenSource();
+        var job = CreateValidJob(DownloadType.StreamingUrl);
+        job.DownloadItems.Add(new DownloadItem { SourceUrl = "https://ard.de/video.vtt", DestinationPath = Path.Combine(Path.GetTempPath(), $"test_{Guid.NewGuid():N}.vtt"), JobType = DownloadType.SubtitleDownload });
+        SetupHandler(async _ =>
+        {
+            await cancellation.CancelAsync();
+            return true;
+        });
+
+        // Act
+        var result = await _downloadManager.ExecuteJobAsync(job, Mock.Of<IProgress<double>>(), cancellation.Token);
+
+        // Assert
+        Assert.Equal((false, true), (result.Success, result.IsCancelled));
+        Assert.True(Assert.Single(result.ItemResults).Success);
+        VerifyHandler(Times.Once());
+    }
+
+    [Theory]
+    [InlineData("cancelled", true, null)]
+    [InlineData("cancelled, but the handler says failed", true, null)]
+    [InlineData("time out of a request", false, "too slow")]
+    [InlineData("error", false, "broken")]
+    public async Task ExecuteJobAsync_ShouldReportWhatWasSaved_WhenItIsStopped(string end, bool isCancelled, string? expectedMessage)
+    {
+        // Arrange: the video is there when the subtitle goes wrong
+        using var cancellation = new CancellationTokenSource();
+        var job = CreateValidJob(DownloadType.StreamingUrl);
+        job.DownloadItems.Add(new DownloadItem { SourceUrl = "https://ard.de/video.vtt", DestinationPath = Path.Combine(Path.GetTempPath(), $"test_{Guid.NewGuid():N}.vtt"), JobType = DownloadType.SubtitleDownload });
+        var calls = 0;
+        SetupHandler(async token =>
+        {
+            if (++calls == 1)
+            {
+                return true;
+            }
+
+            if (isCancelled)
+            {
+                await cancellation.CancelAsync();
+            }
+
+            return end switch
+            {
+                "cancelled" => throw new OperationCanceledException(token),
+                "time out of a request" => throw new TaskCanceledException("too slow"),
+                "error" => throw new InvalidOperationException("broken"),
+                _ => false,
+            };
+        });
+
+        // Act
+        var result = await _downloadManager.ExecuteJobAsync(job, Mock.Of<IProgress<double>>(), cancellation.Token);
+
+        // Assert
+        Assert.Equal((false, isCancelled, expectedMessage), (result.Success, result.IsCancelled, result.ErrorMessage));
+        Assert.Equal(DownloadType.StreamingUrl, Assert.Single(result.ItemResults, item => item.Success).JobType);
     }
 
     [Theory]

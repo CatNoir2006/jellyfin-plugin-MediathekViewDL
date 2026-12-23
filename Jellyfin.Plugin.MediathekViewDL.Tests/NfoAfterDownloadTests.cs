@@ -6,6 +6,7 @@ using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Handlers;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Helpers;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Models;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Queue;
+using Jellyfin.Plugin.MediathekViewDL.Services.Finishing;
 using Jellyfin.Plugin.MediathekViewDL.Services.Library;
 using Jellyfin.Plugin.MediathekViewDL.Services.Media;
 using Jellyfin.Plugin.MediathekViewDL.Services.Metadata;
@@ -22,6 +23,7 @@ public sealed class NfoAfterDownloadTests : IDisposable
 {
     private readonly DirectoryInfo _folder = Directory.CreateTempSubdirectory("nfo");
     private readonly Mock<ILibraryManager> _libraryManagerMock = new();
+    private readonly Mock<IDownloadHistoryRepository> _historyMock = new();
     private readonly ServiceProvider _services;
     private readonly List<string> _failing = [];
     private Action _duringTheSubtitle = () => { };
@@ -54,9 +56,10 @@ public sealed class NfoAfterDownloadTests : IDisposable
             .AddSingleton(_libraryManagerMock.Object)
             .AddSingleton(Mock.Of<IDownloadSizeEstimator>())
             .AddSingleton(Mock.Of<IHlsLiveStreamDetector>())
-            .AddSingleton(Mock.Of<IDownloadHistoryRepository>())
+            .AddSingleton(_historyMock.Object)
             .AddSingleton<INfoService, NfoService>()
             .AddSingleton<IDownloadManager, DownloadManager>()
+            .AddSingleton<IDownloadFinisher, DownloadFinisher>()
             .AddSingleton<IDownloadQueueManager, DownloadQueueManager>()
             .BuildServiceProvider();
     }
@@ -162,6 +165,94 @@ public sealed class NfoAfterDownloadTests : IDisposable
         // Assert
         Assert.Equal(DownloadStatus.Cancelled, download.Status);
         Assert.Equal(["Film.mkv", "Film.nfo"], GetFiles());
+        VerifyScans(1);
+    }
+
+    [Fact]
+    public async Task Download_ShouldNotBeDone_WhenTheNfoCannotBeWritten()
+    {
+        // Act: everything else works
+        var download = await DownloadAsync(nfoPath: Path.Combine(_folder.FullName, "missing", "Film.nfo"));
+
+        // Assert: the next subscription run tries again
+        Assert.Equal((DownloadStatus.Failed, "Die NFO-Datei konnte nicht geschrieben werden."), (download.Status, download.ErrorMessage));
+        Assert.Equal(["Film.mkv", "Film.vtt"], GetFiles());
+        _historyMock.VerifyNoOtherCalls();
+        VerifyScans(1);
+    }
+
+    [Fact]
+    public async Task Download_ShouldMakeUpForTheNfo_InTheNextRun()
+    {
+        // Arrange: the first run cannot write it
+        var nfo = Path.Combine(_folder.FullName, "missing", "Film.nfo");
+        await DownloadAsync(nfoPath: nfo);
+        var video = File.GetLastWriteTimeUtc(Path.Combine(_folder.FullName, "Film.mkv"));
+        Directory.CreateDirectory(Path.GetDirectoryName(nfo)!);
+
+        // Act
+        var second = await DownloadAsync(nfoPath: nfo);
+
+        // Assert: without downloading the video again
+        Assert.Equal((DownloadStatus.Finished, 100.0), (second.Status, second.Progress));
+        Assert.True(File.Exists(nfo));
+        Assert.Equal(video, File.GetLastWriteTimeUtc(Path.Combine(_folder.FullName, "Film.mkv")));
+        Assert.Equal(2, _historyMock.Invocations.Count);
+        VerifyScans(2);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Download_ShouldBeInTheHistoryOfItsSubscription(bool hasSubscription)
+    {
+        // Arrange
+        Guid? subscriptionId = hasSubscription ? Guid.NewGuid() : null;
+
+        // Act
+        await DownloadAsync(subscriptionId: subscriptionId);
+
+        // Assert: otherwise the subscription downloads it again and again
+        _historyMock.Verify(x => x.AddAsync("https://ard.de/video.mp4", "film", subscriptionId ?? Guid.Empty, Path.Combine(_folder.FullName, "Film.mkv"), "Film", It.IsAny<string?>()), Times.Once);
+        _historyMock.Verify(x => x.AddAsync("https://ard.de/video.vtt", "film", subscriptionId ?? Guid.Empty, Path.Combine(_folder.FullName, "Film.vtt"), "Film", It.IsAny<string?>()), Times.Once);
+        _historyMock.VerifyNoOtherCalls();
+    }
+
+    [Fact]
+    public async Task Download_ShouldFail_WhenTheHistoryCannotBeWritten()
+    {
+        // Arrange
+        _historyMock
+            .Setup(x => x.AddAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<Guid>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string?>()))
+            .ThrowsAsync(new InvalidOperationException("database is locked"));
+
+        // Act
+        var download = await DownloadAsync();
+
+        // Assert: the next run tries again, but the files are there to be scanned
+        Assert.Equal((DownloadStatus.Failed, "database is locked"), (download.Status, download.ErrorMessage));
+        Assert.Equal(2, download.ItemResults?.Count);
+        VerifyScans(1);
+    }
+
+    [Fact]
+    public async Task Download_ShouldBeInTheHistory_BeforeItCountsAsFinished()
+    {
+        // Arrange
+        var queue = _services.GetRequiredService<IDownloadQueueManager>();
+        var statusWhenSaved = new List<DownloadStatus>();
+        _historyMock
+            .Setup(x => x.AddAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<Guid>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string?>()))
+            .Returns(Task.CompletedTask)
+            .Callback(() => statusWhenSaved.Add(Assert.Single(queue.GetActiveDownloads()).Status));
+
+        // Act
+        var download = await DownloadAsync();
+
+        // Assert: otherwise a subscription run in between would queue it once more
+        Assert.Equal(DownloadStatus.Finished, download.Status);
+        Assert.Equal(2, statusWhenSaved.Count);
+        Assert.DoesNotContain(DownloadStatus.Finished, statusWhenSaved);
     }
 
     private async Task<bool> SaveAsync(DownloadItem item, CancellationToken cancellationToken)
@@ -181,7 +272,7 @@ public sealed class NfoAfterDownloadTests : IDisposable
         return true;
     }
 
-    private async Task<ActiveDownload> DownloadAsync(DownloadType type = DownloadType.FFmpegDownload, string? nfoPath = null)
+    private async Task<ActiveDownload> DownloadAsync(DownloadType type = DownloadType.FFmpegDownload, string? nfoPath = null, Guid? subscriptionId = null)
     {
         var job = new DownloadJob
         {
@@ -194,7 +285,7 @@ public sealed class NfoAfterDownloadTests : IDisposable
         job.DownloadItems.Add(new DownloadItem { SourceUrl = "https://ard.de/video.vtt", DestinationPath = Path.Combine(_folder.FullName, "Film.vtt"), JobType = DownloadType.SubtitleDownload });
 
         var queue = _services.GetRequiredService<IDownloadQueueManager>();
-        queue.QueueJob(job);
+        queue.QueueJob(job, subscriptionId);
         var download = Assert.Single(queue.GetActiveDownloads(), x => ReferenceEquals(x.Job, job));
         for (var i = 0; i < 1000 && download.Status is not (DownloadStatus.Finished or DownloadStatus.Failed or DownloadStatus.Cancelled); i++)
         {
