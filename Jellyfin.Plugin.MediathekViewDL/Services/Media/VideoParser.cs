@@ -64,7 +64,8 @@ public partial class VideoParser : IVideoParser
         // Compile regex patterns for Normal Numbering (SXXEXX, SXX/EXX, Staffel X Episode Y, (SXX/EXX), (Staffel X, Folge Y))
         // Not "1x05": no broadcaster writes it, their titles have "3x3 Basketball" and "4x100 m" instead.
         _seasonEpisodePatterns = BuildPatterns([
-            @"(Staffel|Season|S)[\s/,_]?(?<season>\d+)[\s/,_]{0,3}(Episode|Folge|E)[\s/,_]?(?<episode>\d+)",
+            // "S" only on its own: "To The Games 2026 Folge 6" is not season 2026
+            @"(Staffel|Season|(?<!\p{L})S)[\s/,_]?(?<season>\d+)[\s/,_]{0,3}(Episode|Folge|E)[\s/,_]?(?<episode>\d+)",
         ]);
 
         // Compile regex patterns for the part of an episode, only used next to season and episode

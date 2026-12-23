@@ -64,7 +64,11 @@ public partial class LocalMediaScanner : ILocalMediaScanner
     private VideoInfo? ParseFileName(string seriesName, string fileName, out string? absoluteTitle)
     {
         absoluteTitle = null;
-        var videoInfo = _videoParser.ParseVideoInfo(seriesName, Path.GetFileNameWithoutExtension(fileName));
+
+        // "_" stands for a character that is not allowed in file names: "Trailer_ Der Anfang (S01_E02)". The parser
+        // reads titles, and to a regular expression "_" is a letter, so it did not find the word "Trailer".
+        var title = Path.GetFileNameWithoutExtension(fileName).Replace('_', ' ');
+        var videoInfo = _videoParser.ParseVideoInfo(seriesName, title);
         if (videoInfo == null)
         {
             return null;
