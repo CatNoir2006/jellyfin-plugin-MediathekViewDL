@@ -51,6 +51,56 @@ public class MediaMetadata
     public string OriginalTopic { get; set; } = string.Empty;
 
     /// <summary>
+    /// Gets or sets the title to show, or <c>null</c> in files of older plugin versions. If it is there, everything
+    /// the download made of the item is stored, and nothing has to be read from the original title again.
+    /// </summary>
+    [JsonPropertyName("title")]
+    public string? Title { get; set; }
+
+    /// <summary>
+    /// Gets or sets the name of the series the item was saved under.
+    /// </summary>
+    [JsonPropertyName("seriesName")]
+    public string? SeriesName { get; set; }
+
+    /// <summary>
+    /// Gets or sets what the item was saved as, the name of a <see cref="Planning.PlanKind"/>. A text, so that a kind
+    /// this version does not know yet does not make all the metadata unreadable.
+    /// </summary>
+    [JsonPropertyName("kind")]
+    public string? Kind { get; set; }
+
+    /// <summary>
+    /// Gets or sets the part, if the broadcaster shows the episode as several videos.
+    /// </summary>
+    [JsonPropertyName("partNumber")]
+    public int? PartNumber { get; set; }
+
+    /// <summary>
+    /// Gets or sets the 3-letter ISO code of the language.
+    /// </summary>
+    [JsonPropertyName("language")]
+    public string? Language { get; set; }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the item has an audio description.
+    /// </summary>
+    [JsonPropertyName("hasAudiodescription")]
+    public bool? HasAudiodescription { get; set; }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the item has sign language.
+    /// </summary>
+    [JsonPropertyName("hasSignLanguage")]
+    public bool? HasSignLanguage { get; set; }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the item has clear language.
+    /// </summary>
+    [JsonPropertyName("hasClearLanguage")]
+    public bool? HasClearLanguage { get; set; }
+
+    /// <summary>
     /// Gets or sets the season number extracted from the title, if the item is part of a series.
     /// </summary>
     [JsonPropertyName("seasonNumber")]

@@ -356,19 +356,7 @@ public class FFmpegService : IFFmpegService
             return (-1, string.Empty, $"{toolName} path is not configured.");
         }
 
-        var startInfo = new ProcessStartInfo
-        {
-            FileName = executablePath,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-            UseShellExecute = false,
-            CreateNoWindow = true
-        };
-
-        foreach (var arg in FFmpegTransfer.WithWebInputOptions(args, useProbe, UserAgentHandler.GetUserAgent(_configurationProvider)))
-        {
-            startInfo.ArgumentList.Add(arg);
-        }
+        var startInfo = CreateStartInfo(executablePath, FFmpegTransfer.WithWebInputOptions(args, useProbe, UserAgentHandler.GetUserAgent(_configurationProvider)));
 
         using var process = new Process();
         process.StartInfo = startInfo;
@@ -442,6 +430,27 @@ public class FFmpegService : IFFmpegService
             AppDomain.CurrentDomain.ProcessExit -= onExitHandler;
             KillProcess(process);
         }
+    }
+
+    /// <summary>
+    /// Creates the start information for ffmpeg or ffprobe.
+    /// </summary>
+    /// <param name="executablePath">The program.</param>
+    /// <param name="args">Its arguments.</param>
+    /// <returns>The start information.</returns>
+    internal static ProcessStartInfo CreateStartInfo(string executablePath, IEnumerable<string> args)
+    {
+        return new ProcessStartInfo(executablePath, args)
+        {
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+
+            // Both always write UTF-8. Without this, Windows reads it in the code page of the console: "T├Âdlich".
+            StandardOutputEncoding = Encoding.UTF8,
+            StandardErrorEncoding = Encoding.UTF8,
+            UseShellExecute = false,
+            CreateNoWindow = true
+        };
     }
 
     private void ParseProgress(ParseResult parseResult, IProgress<double> progress, ref TimeSpan totalDuration)

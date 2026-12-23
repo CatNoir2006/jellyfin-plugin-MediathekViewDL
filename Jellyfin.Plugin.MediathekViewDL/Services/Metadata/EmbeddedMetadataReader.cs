@@ -31,6 +31,11 @@ public class EmbeddedMetadataReader : IEmbeddedMetadataReader
         _logger = logger;
     }
 
+    /// <summary>
+    /// Gets or sets how long reading one file may take.
+    /// </summary>
+    internal TimeSpan Timeout { get; set; } = TimeSpan.FromSeconds(30);
+
     /// <inheritdoc />
     public async Task<MediaMetadata?> ReadAsync(string? path, CancellationToken cancellationToken)
     {
@@ -52,7 +57,7 @@ public class EmbeddedMetadataReader : IEmbeddedMetadataReader
                 return await ReadFromMatroskaAsync(path, cancellationToken).ConfigureAwait(false);
             }
         }
-        catch (OperationCanceledException)
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
             throw;
         }
@@ -80,7 +85,11 @@ public class EmbeddedMetadataReader : IEmbeddedMetadataReader
     private async Task<MediaMetadata?> ReadFromMatroskaAsync(string path, CancellationToken cancellationToken)
     {
         string[] args = ["-v", "error", "-show_entries", "format_tags", "-of", "json", path];
-        var result = await _ffmpegService.ExecuteFFmpegAsync(args, cancellationToken, true).ConfigureAwait(false);
+
+        // The metadata search reads every file first, so a stalled network drive must not hold it up for ever.
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        timeout.CancelAfter(Timeout);
+        var result = await _ffmpegService.ExecuteFFmpegAsync(args, timeout.Token, true).ConfigureAwait(false);
         if (result.ExitCode != 0)
         {
             _logger.LogDebug("ffprobe failed for {Path} with exit code {ExitCode}: {Error}", path, result.ExitCode, result.Error);

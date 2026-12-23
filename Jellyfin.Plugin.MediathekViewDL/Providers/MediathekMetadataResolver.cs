@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -74,12 +75,23 @@ public sealed partial class MediathekMetadataResolver : IMediathekMetadataResolv
     public async Task<MediathekItemMetadata?> ResolveItemAsync(MediathekItemLookup lookup, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(lookup);
-        var triedIds = new HashSet<string>(StringComparer.Ordinal);
 
-        // 1. ID from the download history (by file path) or from the item's provider IDs, looked up via the API.
-        foreach (var id in await GetKnownIdsAsync(lookup).ConfigureAwait(false))
+        // 1. What the download made of the item, stored in the file. Reading the original title again could come to
+        // another result, because it does not know the settings of the subscription.
+        var embedded = await _embeddedMetadataReader.ReadAsync(lookup.Path, cancellationToken).ConfigureAwait(false);
+        var historyId = await GetHistoryIdAsync(lookup).ConfigureAwait(false);
+        var providerId = GetProviderId(lookup);
+        if (HasStoredResult(embedded) && !await IsAssignedToAnotherAsync(embedded, historyId, providerId, cancellationToken).ConfigureAwait(false))
         {
-            if (!triedIds.Add(id))
+            _logger.LogDebug("Resolved {Path} from the result stored in the file", lookup.Path);
+            return FromEmbedded(embedded);
+        }
+
+        // 2. ID from the download history (by file path) or from the item's provider IDs, looked up via the API.
+        var triedIds = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var id in new[] { historyId, providerId })
+        {
+            if (id is null || !triedIds.Add(id))
             {
                 continue;
             }
@@ -92,12 +104,11 @@ public sealed partial class MediathekMetadataResolver : IMediathekMetadataResolv
             }
         }
 
-        // 2. Metadata embedded into the file.
-        var embedded = await _embeddedMetadataReader.ReadAsync(lookup.Path, cancellationToken).ConfigureAwait(false);
+        // 3. Metadata embedded by an older plugin version, or the stored result after all.
         if (embedded is not null)
         {
             // Files downloaded with older plugin versions lack channel/date: try to complete them via the API.
-            if (embedded.Timestamp is null && !string.IsNullOrWhiteSpace(embedded.Id) && triedIds.Add(embedded.Id))
+            if (!HasStoredResult(embedded) && embedded.Timestamp is null && !string.IsNullOrWhiteSpace(embedded.Id) && triedIds.Add(embedded.Id))
             {
                 var entry = await GetEntryAsync(embedded.Id, cancellationToken).ConfigureAwait(false);
                 if (entry is not null)
@@ -111,7 +122,7 @@ public sealed partial class MediathekMetadataResolver : IMediathekMetadataResolv
             return FromEmbedded(embedded);
         }
 
-        // 3. Search.
+        // 4. Search.
         if (!lookup.AllowSearch)
         {
             return null;
@@ -416,32 +427,41 @@ public sealed partial class MediathekMetadataResolver : IMediathekMetadataResolv
         }
     }
 
-    private async Task<IReadOnlyList<string>> GetKnownIdsAsync(MediathekItemLookup lookup)
+    private static bool HasStoredResult([NotNullWhen(true)] MediaMetadata? metadata) => !string.IsNullOrWhiteSpace(metadata?.Title);
+
+    private static string? GetProviderId(MediathekItemLookup lookup) =>
+        lookup.ProviderIds.TryGetValue(MediathekProviderConstants.IdKey, out var id) ? NullIfEmpty(id?.Trim()) : null;
+
+    /// <summary>
+    /// Tells whether the user assigned another item in Jellyfin. That only counts if the item in the history is no
+    /// longer available: when the file was replaced, Jellyfin still has the ID of the old one.
+    /// </summary>
+    private async Task<bool> IsAssignedToAnotherAsync(MediaMetadata embedded, string? historyId, string? providerId, CancellationToken cancellationToken)
     {
-        var ids = new List<string>();
-
-        if (!string.IsNullOrWhiteSpace(lookup.Path))
+        if (providerId is null || string.Equals(providerId, embedded.Id, StringComparison.Ordinal))
         {
-            try
-            {
-                var historyEntry = await _historyRepository.GetByDownloadPathAsync(lookup.Path).ConfigureAwait(false);
-                if (!string.IsNullOrWhiteSpace(historyEntry?.ItemId))
-                {
-                    ids.Add(historyEntry.ItemId);
-                }
-            }
-            catch (Exception ex)
-            {
-                _logger.LogWarning(ex, "Could not read the download history for {Path}", lookup.Path);
-            }
+            return false;
         }
 
-        if (lookup.ProviderIds.TryGetValue(MediathekProviderConstants.IdKey, out var providerId) && !string.IsNullOrWhiteSpace(providerId))
+        return historyId is null || await GetEntryAsync(historyId, cancellationToken).ConfigureAwait(false) is null;
+    }
+
+    private async Task<string?> GetHistoryIdAsync(MediathekItemLookup lookup)
+    {
+        if (string.IsNullOrWhiteSpace(lookup.Path))
         {
-            ids.Add(providerId.Trim());
+            return null;
         }
 
-        return ids;
+        try
+        {
+            return NullIfEmpty((await _historyRepository.GetByDownloadPathAsync(lookup.Path).ConfigureAwait(false))?.ItemId);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Could not read the download history for {Path}", lookup.Path);
+            return null;
+        }
     }
 
     private async Task<ResultItemDto?> GetEntryAsync(string id, CancellationToken cancellationToken)
@@ -558,7 +578,10 @@ public sealed partial class MediathekMetadataResolver : IMediathekMetadataResolv
 
     private MediathekItemMetadata FromEmbedded(MediaMetadata metadata)
     {
-        var parsed = ParseItem(metadata.OriginalTopic, metadata.OriginalTitle);
+        // Only files of older plugin versions have to be read again. Otherwise, without a stored number there is none.
+        var parsed = string.IsNullOrWhiteSpace(metadata.Title)
+            ? ParseItem(metadata.OriginalTopic, metadata.OriginalTitle)
+            : new VideoInfo { Title = metadata.Title };
         return new MediathekItemMetadata
         {
             Id = NullIfEmpty(metadata.Id),

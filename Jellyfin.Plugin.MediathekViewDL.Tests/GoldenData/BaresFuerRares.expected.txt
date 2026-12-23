@@ -13,7 +13,7 @@
     from url_subtitle
   SubtitleDownload: /abo/serien/Bares für Rares/Staffel 2026/S2026E235 - Da _brennt_ die Hütte - Die Trödel-Show mit Horst Lichter.deu.vtt
     from https://utstreaming.zdf.de/mtt/zdf/26/12/261221_1505_sendung_bfr/3/F1055768_hoh_deu_Bares_fuer_Rares_211226.vtt
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://utstreaming.zdf.de/mtt/zdf/26/12/261221_1505_sendung_bfr/3/F1055768_hoh_deu_Bares_fuer_Rares_211226.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber='2026', episodeNumber='235', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-21T14:05:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://utstreaming.zdf.de/mtt/zdf/26/12/261221_1505_sendung_bfr/3/F1055768_hoh_deu_Bares_fuer_Rares_211226.vtt, originalTitle=<title>, originalTopic=<topic>, title='Da "brennt" die Hütte - Die Trödel-Show mit Horst Lichter', seriesName=<topic>, kind='Episode', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='2026', episodeNumber='235', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-21T14:05:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ZDF] Aus Butterfass wird Gartenbar - Händlerstücke vom 20. Dezember 2026 (S2026/E12)
   title:    Aus Butterfass wird Gartenbar - Händlerstücke vom 20. Dezember 2026
@@ -26,7 +26,7 @@
     from url_subtitle
   SubtitleDownload: /abo/serien/Bares für Rares/Staffel 2026/S2026E12 - Aus Butterfass wird Gartenbar - Händlerstücke vom 20. Dezember 2026.deu.vtt
     from https://utstreaming.zdf.de/mtt/zdf/26/12/261220_1400_sendung_bfr/2/F1052579_hoh_deu_Bares_fuer_Rares_Haendlerstuecke_201226.vtt
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://utstreaming.zdf.de/mtt/zdf/26/12/261220_1400_sendung_bfr/2/F1052579_hoh_deu_Bares_fuer_Rares_Haendlerstuecke_201226.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber='2026', episodeNumber='12', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-20T13:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://utstreaming.zdf.de/mtt/zdf/26/12/261220_1400_sendung_bfr/2/F1052579_hoh_deu_Bares_fuer_Rares_Haendlerstuecke_201226.vtt, originalTitle=<title>, originalTopic=<topic>, title='Aus Butterfass wird Gartenbar - Händlerstücke vom 20. Dezember 2026', seriesName=<topic>, kind='Episode', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='2026', episodeNumber='12', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-20T13:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ZDF] Bares für Rares XXL - Es weihnachtet sehr - Sendung vom 16. Dezember 2026 (S2026/E04)
   title:    XXL - Es weihnachtet sehr - Sendung vom 16. Dezember 2026
@@ -39,7 +39,7 @@
     from url_subtitle
   SubtitleDownload: /abo/serien/Bares für Rares/Staffel 2026/S2026E04 - XXL - Es weihnachtet sehr - Sendung vom 16. Dezember 2026.deu.vtt
     from https://utstreaming.zdf.de/mtt/zdf/26/12/261216_2015_sendung_bfr/2/F1055557_hoh_deu_Bares_fuer_Rares_XXL_Es_weihnachtet_sehr_10_39_F02_M01_52915536_161226.vtt
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://utstreaming.zdf.de/mtt/zdf/26/12/261216_2015_sendung_bfr/2/F1055557_hoh_deu_Bares_fuer_Rares_XXL_Es_weihnachtet_sehr_10_39_F02_M01_52915536_161226.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber='2026', episodeNumber='4', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-16T19:15:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://utstreaming.zdf.de/mtt/zdf/26/12/261216_2015_sendung_bfr/2/F1055557_hoh_deu_Bares_fuer_Rares_XXL_Es_weihnachtet_sehr_10_39_F02_M01_52915536_161226.vtt, originalTitle=<title>, originalTopic=<topic>, title='XXL - Es weihnachtet sehr - Sendung vom 16. Dezember 2026', seriesName=<topic>, kind='Episode', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='2026', episodeNumber='4', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-16T19:15:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ZDF] Bares für Rares XXL - Es weihnachtet sehr - Sendung vom 16. Dezember 2026 (S2026/E04) (Gebärdensprache)
   skipped
@@ -51,7 +51,7 @@
   flags:    -
   FFmpegDownload: /abo/filme/Festlicher Genuss und ganz viel Spaß - Der _Bares für Rares_-Weihnachtsabend - mit Horst Lichter und Freunden/Festlicher Genuss und ganz viel Spaß - Der _Bares für Rares_-Weihnachtsabend - mit Horst Lichter und Freunden.mkv
     from url_video_hd
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-24T09:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title=<title>, seriesName=<topic>, kind='Movie', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-24T09:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 == Subscription 'Bares für Rares': Title clean-up, file name suffix, NFO
 
@@ -68,7 +68,7 @@
     from https://utstreaming.zdf.de/mtt/zdf/26/12/261221_1505_sendung_bfr/3/F1055768_hoh_deu_Bares_fuer_Rares_211226.vtt
   nfo:      /abo/serien/Bares für Rares/Staffel 2026/S2026E235 - Da _brennt_ die Hütte - Die Trödel-Show mit Horst Lichter.nfo
     Title='Da "brennt" die Hütte', Description=<description>, Show=<topic>, Season='2026', Episode='235', IsEpisode='true', Studio=<channel>, Id=<id>, IdSource='MediathekView', AirDate='2026-12-21T14:05:00', RunTime=<duration>, Set=''
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://utstreaming.zdf.de/mtt/zdf/26/12/261221_1505_sendung_bfr/3/F1055768_hoh_deu_Bares_fuer_Rares_211226.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber='2026', episodeNumber='235', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-21T14:05:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://utstreaming.zdf.de/mtt/zdf/26/12/261221_1505_sendung_bfr/3/F1055768_hoh_deu_Bares_fuer_Rares_211226.vtt, originalTitle=<title>, originalTopic=<topic>, title='Da "brennt" die Hütte', seriesName=<topic>, kind='Episode', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='2026', episodeNumber='235', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-21T14:05:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ZDF] Aus Butterfass wird Gartenbar - Händlerstücke vom 20. Dezember 2026 (S2026/E12)
   title:    Aus Butterfass wird Gartenbar - Händlerstücke vom 20. Dezember 2026
@@ -83,7 +83,7 @@
     from https://utstreaming.zdf.de/mtt/zdf/26/12/261220_1400_sendung_bfr/2/F1052579_hoh_deu_Bares_fuer_Rares_Haendlerstuecke_201226.vtt
   nfo:      /abo/serien/Bares für Rares/Staffel 2026/S2026E12 - Aus Butterfass wird Gartenbar - Händlerstücke vom 20. Dezember 2026 - Die Trödel-Show mit Horst Lichter.nfo
     Title='Aus Butterfass wird Gartenbar - Händlerstücke vom 20. Dezember 2026', Description=<description>, Show=<topic>, Season='2026', Episode='12', IsEpisode='true', Studio=<channel>, Id=<id>, IdSource='MediathekView', AirDate='2026-12-20T13:00:00', RunTime=<duration>, Set=''
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://utstreaming.zdf.de/mtt/zdf/26/12/261220_1400_sendung_bfr/2/F1052579_hoh_deu_Bares_fuer_Rares_Haendlerstuecke_201226.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber='2026', episodeNumber='12', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-20T13:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://utstreaming.zdf.de/mtt/zdf/26/12/261220_1400_sendung_bfr/2/F1052579_hoh_deu_Bares_fuer_Rares_Haendlerstuecke_201226.vtt, originalTitle=<title>, originalTopic=<topic>, title='Aus Butterfass wird Gartenbar - Händlerstücke vom 20. Dezember 2026', seriesName=<topic>, kind='Episode', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='2026', episodeNumber='12', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-20T13:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ZDF] Bares für Rares XXL - Es weihnachtet sehr - Sendung vom 16. Dezember 2026 (S2026/E04)
   title:    XXL - Es weihnachtet sehr - Sendung vom 16. Dezember 2026
@@ -98,7 +98,7 @@
     from https://utstreaming.zdf.de/mtt/zdf/26/12/261216_2015_sendung_bfr/2/F1055557_hoh_deu_Bares_fuer_Rares_XXL_Es_weihnachtet_sehr_10_39_F02_M01_52915536_161226.vtt
   nfo:      /abo/serien/Bares für Rares/Staffel 2026/S2026E04 - XXL - Es weihnachtet sehr - Sendung vom 16. Dezember 2026 - Die Trödel-Show mit Horst Lichter.nfo
     Title='XXL - Es weihnachtet sehr - Sendung vom 16. Dezember 2026', Description=<description>, Show=<topic>, Season='2026', Episode='4', IsEpisode='true', Studio=<channel>, Id=<id>, IdSource='MediathekView', AirDate='2026-12-16T19:15:00', RunTime=<duration>, Set=''
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://utstreaming.zdf.de/mtt/zdf/26/12/261216_2015_sendung_bfr/2/F1055557_hoh_deu_Bares_fuer_Rares_XXL_Es_weihnachtet_sehr_10_39_F02_M01_52915536_161226.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber='2026', episodeNumber='4', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-16T19:15:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://utstreaming.zdf.de/mtt/zdf/26/12/261216_2015_sendung_bfr/2/F1055557_hoh_deu_Bares_fuer_Rares_XXL_Es_weihnachtet_sehr_10_39_F02_M01_52915536_161226.vtt, originalTitle=<title>, originalTopic=<topic>, title='XXL - Es weihnachtet sehr - Sendung vom 16. Dezember 2026', seriesName=<topic>, kind='Episode', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='2026', episodeNumber='4', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-16T19:15:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ZDF] Bares für Rares XXL - Es weihnachtet sehr - Sendung vom 16. Dezember 2026 (S2026/E04) (Gebärdensprache)
   skipped
@@ -112,7 +112,7 @@
     from url_video_hd
   nfo:      /abo/filme/Festlicher Genuss und ganz viel Spaß - Der _Bares für Rares_-Weihnachtsabend - mit Horst Lichter und Freunden/Festlicher Genuss und ganz viel Spaß - Der _Bares für Rares_-Weihnachtsabend - mit Horst Lichter und Freunden - Die Trödel-Show mit Horst Lichter.nfo
     Title=<title>, Description=<description>, Show='', Season=-, Episode=-, IsEpisode='false', Studio=<channel>, Id=<id>, IdSource='MediathekView', AirDate='2026-12-24T09:00:00', RunTime=<duration>, Set=''
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-24T09:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title=<title>, seriesName=<topic>, kind='Movie', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-24T09:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 == Subscription 'Bares für Rares': Extras as streaming files
 
@@ -127,7 +127,7 @@
     from url_subtitle
   SubtitleDownload: /abo/serien/Bares für Rares/Staffel 2026/S2026E235 - Da _brennt_ die Hütte - Die Trödel-Show mit Horst Lichter.deu.vtt
     from https://utstreaming.zdf.de/mtt/zdf/26/12/261221_1505_sendung_bfr/3/F1055768_hoh_deu_Bares_fuer_Rares_211226.vtt
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://utstreaming.zdf.de/mtt/zdf/26/12/261221_1505_sendung_bfr/3/F1055768_hoh_deu_Bares_fuer_Rares_211226.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber='2026', episodeNumber='235', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-21T14:05:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://utstreaming.zdf.de/mtt/zdf/26/12/261221_1505_sendung_bfr/3/F1055768_hoh_deu_Bares_fuer_Rares_211226.vtt, originalTitle=<title>, originalTopic=<topic>, title='Da "brennt" die Hütte - Die Trödel-Show mit Horst Lichter', seriesName=<topic>, kind='Episode', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='2026', episodeNumber='235', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-21T14:05:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ZDF] Aus Butterfass wird Gartenbar - Händlerstücke vom 20. Dezember 2026 (S2026/E12)
   title:    Aus Butterfass wird Gartenbar - Händlerstücke vom 20. Dezember 2026
@@ -140,7 +140,7 @@
     from url_subtitle
   SubtitleDownload: /abo/serien/Bares für Rares/Staffel 2026/S2026E12 - Aus Butterfass wird Gartenbar - Händlerstücke vom 20. Dezember 2026.deu.vtt
     from https://utstreaming.zdf.de/mtt/zdf/26/12/261220_1400_sendung_bfr/2/F1052579_hoh_deu_Bares_fuer_Rares_Haendlerstuecke_201226.vtt
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://utstreaming.zdf.de/mtt/zdf/26/12/261220_1400_sendung_bfr/2/F1052579_hoh_deu_Bares_fuer_Rares_Haendlerstuecke_201226.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber='2026', episodeNumber='12', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-20T13:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://utstreaming.zdf.de/mtt/zdf/26/12/261220_1400_sendung_bfr/2/F1052579_hoh_deu_Bares_fuer_Rares_Haendlerstuecke_201226.vtt, originalTitle=<title>, originalTopic=<topic>, title='Aus Butterfass wird Gartenbar - Händlerstücke vom 20. Dezember 2026', seriesName=<topic>, kind='Episode', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='2026', episodeNumber='12', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-20T13:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ZDF] Bares für Rares XXL - Es weihnachtet sehr - Sendung vom 16. Dezember 2026 (S2026/E04)
   title:    XXL - Es weihnachtet sehr - Sendung vom 16. Dezember 2026
@@ -153,7 +153,7 @@
     from url_subtitle
   SubtitleDownload: /abo/serien/Bares für Rares/Staffel 2026/S2026E04 - XXL - Es weihnachtet sehr - Sendung vom 16. Dezember 2026.deu.vtt
     from https://utstreaming.zdf.de/mtt/zdf/26/12/261216_2015_sendung_bfr/2/F1055557_hoh_deu_Bares_fuer_Rares_XXL_Es_weihnachtet_sehr_10_39_F02_M01_52915536_161226.vtt
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://utstreaming.zdf.de/mtt/zdf/26/12/261216_2015_sendung_bfr/2/F1055557_hoh_deu_Bares_fuer_Rares_XXL_Es_weihnachtet_sehr_10_39_F02_M01_52915536_161226.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber='2026', episodeNumber='4', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-16T19:15:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://utstreaming.zdf.de/mtt/zdf/26/12/261216_2015_sendung_bfr/2/F1055557_hoh_deu_Bares_fuer_Rares_XXL_Es_weihnachtet_sehr_10_39_F02_M01_52915536_161226.vtt, originalTitle=<title>, originalTopic=<topic>, title='XXL - Es weihnachtet sehr - Sendung vom 16. Dezember 2026', seriesName=<topic>, kind='Episode', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='2026', episodeNumber='4', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-16T19:15:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ZDF] Bares für Rares XXL - Es weihnachtet sehr - Sendung vom 16. Dezember 2026 (S2026/E04) (Gebärdensprache)
   skipped
@@ -165,7 +165,7 @@
   flags:    -
   StreamingUrl: /abo/serien/Bares für Rares/extras/Festlicher Genuss und ganz viel Spaß - Der _Bares für Rares_-Weihnachtsabend - mit Horst Lichter und Freunden.deu.strm
     from url_video_hd
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-24T09:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title=<title>, seriesName=<topic>, kind='Extra', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-24T09:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 == Manual download
 
@@ -179,7 +179,7 @@
     from url_video_hd
   SubtitleDownload: /manuell/serien/Bares für Rares/Staffel 2026/S2026E235 - Da _brennt_ die Hütte - Die Trödel-Show mit Horst Lichter.deu.vtt
     from https://utstreaming.zdf.de/mtt/zdf/26/12/261221_1505_sendung_bfr/3/F1055768_hoh_deu_Bares_fuer_Rares_211226.vtt
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://utstreaming.zdf.de/mtt/zdf/26/12/261221_1505_sendung_bfr/3/F1055768_hoh_deu_Bares_fuer_Rares_211226.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber='2026', episodeNumber='235', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-21T14:05:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://utstreaming.zdf.de/mtt/zdf/26/12/261221_1505_sendung_bfr/3/F1055768_hoh_deu_Bares_fuer_Rares_211226.vtt, originalTitle=<title>, originalTopic=<topic>, title='Da "brennt" die Hütte - Die Trödel-Show mit Horst Lichter', seriesName=<topic>, kind='Episode', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='2026', episodeNumber='235', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-21T14:05:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ZDF] Aus Butterfass wird Gartenbar - Händlerstücke vom 20. Dezember 2026 (S2026/E12)
   title:    Aus Butterfass wird Gartenbar - Händlerstücke vom 20. Dezember 2026
@@ -191,7 +191,7 @@
     from url_video_hd
   SubtitleDownload: /manuell/serien/Bares für Rares/Staffel 2026/S2026E12 - Aus Butterfass wird Gartenbar - Händlerstücke vom 20. Dezember 2026.deu.vtt
     from https://utstreaming.zdf.de/mtt/zdf/26/12/261220_1400_sendung_bfr/2/F1052579_hoh_deu_Bares_fuer_Rares_Haendlerstuecke_201226.vtt
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://utstreaming.zdf.de/mtt/zdf/26/12/261220_1400_sendung_bfr/2/F1052579_hoh_deu_Bares_fuer_Rares_Haendlerstuecke_201226.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber='2026', episodeNumber='12', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-20T13:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://utstreaming.zdf.de/mtt/zdf/26/12/261220_1400_sendung_bfr/2/F1052579_hoh_deu_Bares_fuer_Rares_Haendlerstuecke_201226.vtt, originalTitle=<title>, originalTopic=<topic>, title='Aus Butterfass wird Gartenbar - Händlerstücke vom 20. Dezember 2026', seriesName=<topic>, kind='Episode', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='2026', episodeNumber='12', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-20T13:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ZDF] Bares für Rares XXL - Es weihnachtet sehr - Sendung vom 16. Dezember 2026 (S2026/E04)
   title:    XXL - Es weihnachtet sehr - Sendung vom 16. Dezember 2026
@@ -203,7 +203,7 @@
     from url_video_hd
   SubtitleDownload: /manuell/serien/Bares für Rares/Staffel 2026/S2026E04 - XXL - Es weihnachtet sehr - Sendung vom 16. Dezember 2026.deu.vtt
     from https://utstreaming.zdf.de/mtt/zdf/26/12/261216_2015_sendung_bfr/2/F1055557_hoh_deu_Bares_fuer_Rares_XXL_Es_weihnachtet_sehr_10_39_F02_M01_52915536_161226.vtt
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://utstreaming.zdf.de/mtt/zdf/26/12/261216_2015_sendung_bfr/2/F1055557_hoh_deu_Bares_fuer_Rares_XXL_Es_weihnachtet_sehr_10_39_F02_M01_52915536_161226.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber='2026', episodeNumber='4', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-16T19:15:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://utstreaming.zdf.de/mtt/zdf/26/12/261216_2015_sendung_bfr/2/F1055557_hoh_deu_Bares_fuer_Rares_XXL_Es_weihnachtet_sehr_10_39_F02_M01_52915536_161226.vtt, originalTitle=<title>, originalTopic=<topic>, title='XXL - Es weihnachtet sehr - Sendung vom 16. Dezember 2026', seriesName=<topic>, kind='Episode', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='2026', episodeNumber='4', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-16T19:15:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ZDF] Bares für Rares XXL - Es weihnachtet sehr - Sendung vom 16. Dezember 2026 (S2026/E04) (Gebärdensprache)
   title:    XXL - Es weihnachtet sehr - Sendung vom 16. Dezember 2026
@@ -213,7 +213,7 @@
   job:      Bares für Rares XXL - Es weihnachtet sehr - Sendung vom 16. Dezember 2026 (S2026/E04) (Gebärdensprache)
   FFmpegDownload: /manuell/serien/Bares für Rares/Staffel 2026/S2026E04 - XXL - Es weihnachtet sehr - Sendung vom 16. Dezember 2026 [DGS].mkv
     from url_video_hd
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, seasonNumber='2026', episodeNumber='4', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-16T19:15:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title='XXL - Es weihnachtet sehr - Sendung vom 16. Dezember 2026', seriesName=<topic>, kind='Episode', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='true', hasClearLanguage='false', seasonNumber='2026', episodeNumber='4', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-16T19:15:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ZDF] Festlicher Genuss und ganz viel Spaß - Der "Bares für Rares"-Weihnachtsabend - mit Horst Lichter und Freunden
   title:    Festlicher Genuss und ganz viel Spaß - Der "Bares für Rares"-Weihnachtsabend - mit Horst Lichter und Freunden
@@ -222,7 +222,7 @@
   flags:    -
   FFmpegDownload: /manuell/filme/Festlicher Genuss und ganz viel Spaß - Der _Bares für Rares_-Weihnachtsabend - mit Horst Lichter und Freunden/Festlicher Genuss und ganz viel Spaß - Der _Bares für Rares_-Weihnachtsabend - mit Horst Lichter und Freunden.mkv
     from url_video_hd
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-24T09:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title=<title>, seriesName=<topic>, kind='Movie', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-24T09:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 == Advanced download
 
@@ -231,28 +231,28 @@
     from url_video_hd
   SubtitleDownload: /manuell/serien/Eigener Ordner/S2026E235 - Da _brennt_ die Hütte - Die Trödel-Show mit Horst Lichter.deu.vtt
     from https://utstreaming.zdf.de/mtt/zdf/26/12/261221_1505_sendung_bfr/3/F1055768_hoh_deu_Bares_fuer_Rares_211226.vtt
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://utstreaming.zdf.de/mtt/zdf/26/12/261221_1505_sendung_bfr/3/F1055768_hoh_deu_Bares_fuer_Rares_211226.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber='2026', episodeNumber='235', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-21T14:05:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://utstreaming.zdf.de/mtt/zdf/26/12/261221_1505_sendung_bfr/3/F1055768_hoh_deu_Bares_fuer_Rares_211226.vtt, originalTitle=<title>, originalTopic=<topic>, title='Da "brennt" die Hütte - Die Trödel-Show mit Horst Lichter', seriesName=<topic>, kind='Episode', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='2026', episodeNumber='235', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-21T14:05:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ZDF] Aus Butterfass wird Gartenbar - Händlerstücke vom 20. Dezember 2026 (S2026/E12)
   FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
     from url_video_hd
   SubtitleDownload: /manuell/serien/Eigener Ordner/S2026E12 - Aus Butterfass wird Gartenbar - Händlerstücke vom 20. Dezember 2026.deu.vtt
     from https://utstreaming.zdf.de/mtt/zdf/26/12/261220_1400_sendung_bfr/2/F1052579_hoh_deu_Bares_fuer_Rares_Haendlerstuecke_201226.vtt
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://utstreaming.zdf.de/mtt/zdf/26/12/261220_1400_sendung_bfr/2/F1052579_hoh_deu_Bares_fuer_Rares_Haendlerstuecke_201226.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber='2026', episodeNumber='12', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-20T13:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://utstreaming.zdf.de/mtt/zdf/26/12/261220_1400_sendung_bfr/2/F1052579_hoh_deu_Bares_fuer_Rares_Haendlerstuecke_201226.vtt, originalTitle=<title>, originalTopic=<topic>, title='Aus Butterfass wird Gartenbar - Händlerstücke vom 20. Dezember 2026', seriesName=<topic>, kind='Episode', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='2026', episodeNumber='12', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-20T13:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ZDF] Bares für Rares XXL - Es weihnachtet sehr - Sendung vom 16. Dezember 2026 (S2026/E04)
   FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
     from url_video_hd
   SubtitleDownload: /manuell/serien/Eigener Ordner/S2026E04 - XXL - Es weihnachtet sehr - Sendung vom 16. Dezember 2026.deu.vtt
     from https://utstreaming.zdf.de/mtt/zdf/26/12/261216_2015_sendung_bfr/2/F1055557_hoh_deu_Bares_fuer_Rares_XXL_Es_weihnachtet_sehr_10_39_F02_M01_52915536_161226.vtt
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://utstreaming.zdf.de/mtt/zdf/26/12/261216_2015_sendung_bfr/2/F1055557_hoh_deu_Bares_fuer_Rares_XXL_Es_weihnachtet_sehr_10_39_F02_M01_52915536_161226.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber='2026', episodeNumber='4', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-16T19:15:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://utstreaming.zdf.de/mtt/zdf/26/12/261216_2015_sendung_bfr/2/F1055557_hoh_deu_Bares_fuer_Rares_XXL_Es_weihnachtet_sehr_10_39_F02_M01_52915536_161226.vtt, originalTitle=<title>, originalTopic=<topic>, title='XXL - Es weihnachtet sehr - Sendung vom 16. Dezember 2026', seriesName=<topic>, kind='Episode', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='2026', episodeNumber='4', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-16T19:15:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ZDF] Bares für Rares XXL - Es weihnachtet sehr - Sendung vom 16. Dezember 2026 (S2026/E04) (Gebärdensprache)
   FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
     from url_video_hd
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, seasonNumber='2026', episodeNumber='4', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-16T19:15:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title='XXL - Es weihnachtet sehr - Sendung vom 16. Dezember 2026', seriesName=<topic>, kind='Episode', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='true', hasClearLanguage='false', seasonNumber='2026', episodeNumber='4', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-16T19:15:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ZDF] Festlicher Genuss und ganz viel Spaß - Der "Bares für Rares"-Weihnachtsabend - mit Horst Lichter und Freunden
   FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
     from url_video_hd
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-24T09:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title=<title>, seriesName=<topic>, kind='Movie', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-24T09:00:00+00:00', duration=<duration>, websiteUrl=<url_website>

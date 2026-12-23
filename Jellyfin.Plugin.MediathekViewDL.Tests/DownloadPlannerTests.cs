@@ -150,7 +150,7 @@ public class DownloadPlannerTests
         var plan = GetPlan(group, new Subscription { Name = "Tatort", Metadata = metadata });
         var numbered = GetPlan(group, new Subscription { Name = "Tatort", Metadata = metadata with { ThreeDigitEpisodeNumbers = true, AppendDateToTitle = true } });
         var original = GetPlan(group, new Subscription { Name = "Tatort", Metadata = metadata with { KeepOriginalTitle = true } });
-        var withoutNfo = GetPlan(group, new Subscription { Name = "Tatort" });
+        var withoutNfo = GetPlan(group, new Subscription { Name = "Tatort", Metadata = metadata with { CreateNfo = false } });
 
         // Assert
         Assert.Equal(("Zerrissen - Der Krimi", "Zerrissen - Der Krimi - Kiel", "Zerrissen", "S02E05", 2), (plan.Title, plan.FileTitle, plan.NfoTitle, plan.FileNumber, plan.SeasonFolder));
@@ -160,7 +160,10 @@ public class DownloadPlannerTests
         const string title = "Tatort: Zerrissen - Der Krimi (S02/E05)";
         Assert.Equal((title, title + " - Kiel", title, null, null), (original.Title, original.FileTitle, original.NfoTitle, original.FileNumber, original.SeasonFolder));
         Assert.Equal((2, 5), (original.SeasonNumber, original.EpisodeNumber));
-        Assert.Null(withoutNfo.NfoTitle);
+
+        // Jellyfin finds the title in the video, too.
+        Assert.Equal((null, "Zerrissen", "Zerrissen - Der Krimi"), (withoutNfo.NfoTitle, withoutNfo.ShownTitle, withoutNfo.Title));
+        Assert.Equal((plan.NfoTitle, original.NfoTitle), (plan.ShownTitle, original.ShownTitle));
     }
 
     [Theory]

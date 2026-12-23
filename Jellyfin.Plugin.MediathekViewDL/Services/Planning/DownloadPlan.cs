@@ -25,6 +25,11 @@ public sealed record DownloadPlan
     public required string Title { get; init; }
 
     /// <summary>
+    /// Gets the title Jellyfin shows: without the text the user wants removed.
+    /// </summary>
+    public required string ShownTitle { get; init; }
+
+    /// <summary>
     /// Gets the title in the file name, which can end with a suffix.
     /// </summary>
     public required string FileTitle { get; init; }

@@ -155,4 +155,36 @@ public sealed class EmbeddedMetadataReaderTests : IDisposable
         // Assert
         Assert.Null(result);
     }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ReadAsync_ShouldNotWaitForEver(bool isCancelled)
+    {
+        // Arrange: ffprobe hangs, for example on a stalled network drive
+        var path = Path.Combine(_tempDir, "video.mkv");
+        await File.WriteAllTextAsync(path, "video");
+        _ffmpegServiceMock
+            .Setup(f => f.ExecuteFFmpegAsync(It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>(), true, It.IsAny<IProgress<double>?>()))
+            .Returns(async (IEnumerable<string> _, CancellationToken token, bool _, IProgress<double>? _) =>
+            {
+                await Task.Delay(TimeSpan.FromSeconds(20), token);
+                return (0, string.Empty, string.Empty);
+            });
+        _reader.Timeout = isCancelled ? TimeSpan.FromSeconds(20) : TimeSpan.FromMilliseconds(50);
+        using var cancellation = new CancellationTokenSource(isCancelled ? TimeSpan.FromMilliseconds(50) : TimeSpan.FromSeconds(20));
+
+        // Act
+        var act = () => _reader.ReadAsync(path, cancellation.Token).WaitAsync(TimeSpan.FromSeconds(10));
+
+        // Assert: goes on without the metadata, unless Jellyfin cancels the search
+        if (isCancelled)
+        {
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(act);
+        }
+        else
+        {
+            Assert.Null(await act());
+        }
+    }
 }

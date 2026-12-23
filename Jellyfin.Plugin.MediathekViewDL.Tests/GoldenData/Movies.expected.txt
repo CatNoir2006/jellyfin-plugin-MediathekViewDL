@@ -13,7 +13,7 @@
     from url_subtitle
   SubtitleDownload: /abo/filme/James Bond 007 - Casino Royale/James Bond 007 - Casino Royale.deu.vtt
     from https://utstreaming.zdf.de/mtt/zdf/26/12/261201_1000_007_casino_royale_spf/3/F1055271_hoh_deu_James_Bond_Casino_Royale_301217.vtt
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://utstreaming.zdf.de/mtt/zdf/26/12/261201_1000_007_casino_royale_spf/3/F1055271_hoh_deu_James_Bond_Casino_Royale_301217.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-01T09:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://utstreaming.zdf.de/mtt/zdf/26/12/261201_1000_007_casino_royale_spf/3/F1055271_hoh_deu_James_Bond_Casino_Royale_301217.vtt, originalTitle=<title>, originalTopic=<topic>, title=<title>, seriesName='Filme', kind='Movie', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-01T09:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [3Sat] James Bond 007 - Casino Royale (Audiodeskription)
   skipped
@@ -25,7 +25,7 @@
   flags:    -
   AudioExtraction: /abo/filme/James Bond 007 - Casino Royale/James Bond 007 - Casino Royale.eng.mka
     from url_video_hd
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-01T09:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title='James Bond 007 - Casino Royale', seriesName='Filme', kind='Movie', partNumber=-, language='eng', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-01T09:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [3Sat] God Bless Ozzy Osbourne (OmU)
   title:    God Bless Ozzy Osbourne
@@ -34,7 +34,7 @@
   flags:    -
   AudioExtraction: /abo/filme/God Bless Ozzy Osbourne/God Bless Ozzy Osbourne.und.mka
     from url_video_hd
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2020-08-02T00:06:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title='God Bless Ozzy Osbourne', seriesName='Filme', kind='Movie', partNumber=-, language='und', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2020-08-02T00:06:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ZDF] Kriminelle Machenschaften (OmU, 3/5) -  Nach dem Roman "Die dritte Stimme" von Cilla & Rolf Börjlind
   title:    Kriminelle Machenschaften (3/5) - Nach dem Roman "Die dritte Stimme" von Cilla & Rolf Börjlind
@@ -43,7 +43,7 @@
   flags:    -
   AudioExtraction: /abo/filme/Kriminelle Machenschaften (3_5) - Nach dem Roman _Die dritte Stimme_ von Cilla & Rolf Börjlind/Kriminelle Machenschaften (3_5) - Nach dem Roman _Die dritte Stimme_ von Cilla & Rolf Börjlind.und.mka
     from url_video_hd
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2022-11-08T00:35:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title='Kriminelle Machenschaften (3/5) - Nach dem Roman "Die dritte Stimme" von Cilla & Rolf Börjlind', seriesName='Filme', kind='Movie', partNumber=-, language='und', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2022-11-08T00:35:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ARTE.DE] Interview mit Boris Maximov - Regisseur von "Erbschaft"
   title:    Interview mit Boris Maximov - Regisseur von "Erbschaft"
@@ -54,7 +54,7 @@
     from url_video
   SubtitleDownload: /abo/filme/Interview mit Boris Maximov - Regisseur von _Erbschaft_/Interview mit Boris Maximov - Regisseur von _Erbschaft_.deu.vtt
     from url_subtitle
-  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=<url_subtitle>, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-07T17:18:44+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=<url_subtitle>, originalTitle=<title>, originalTopic=<topic>, title=<title>, seriesName='Filme', kind='Movie', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-07T17:18:44+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ZDF] Bibi & Tina: Einfach anders - Darum geht's
   title:    Bibi & Tina: Einfach anders - Darum geht's
@@ -63,7 +63,7 @@
   flags:    trailer
   FFmpegDownload: /abo/filme/Bibi & Tina_ Einfach anders - Darum geht's/Bibi & Tina_ Einfach anders - Darum geht's.mkv
     from url_video_hd
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2025-06-09T07:18:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title=<title>, seriesName=<topic>, kind='Movie', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2025-06-09T07:18:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ZDF] Darum geht's
   title:    Darum geht's
@@ -72,7 +72,7 @@
   flags:    trailer
   FFmpegDownload: /abo/filme/Darum geht's/Darum geht's.mkv
     from url_video_hd
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2025-11-28T04:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title=<title>, seriesName=<topic>, kind='Movie', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2025-11-28T04:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 == Subscription 'Filme': Original language, NFO
 
@@ -89,7 +89,7 @@
     from https://utstreaming.zdf.de/mtt/zdf/26/12/261201_1000_007_casino_royale_spf/3/F1055271_hoh_deu_James_Bond_Casino_Royale_301217.vtt
   nfo:      /abo/filme/James Bond 007 - Casino Royale/James Bond 007 - Casino Royale.nfo
     Title=<title>, Description=<description>, Show='', Season=-, Episode=-, IsEpisode='false', Studio=<channel>, Id=<id>, IdSource='MediathekView', AirDate='2026-12-01T09:00:00', RunTime=<duration>, Set=''
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://utstreaming.zdf.de/mtt/zdf/26/12/261201_1000_007_casino_royale_spf/3/F1055271_hoh_deu_James_Bond_Casino_Royale_301217.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-01T09:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://utstreaming.zdf.de/mtt/zdf/26/12/261201_1000_007_casino_royale_spf/3/F1055271_hoh_deu_James_Bond_Casino_Royale_301217.vtt, originalTitle=<title>, originalTopic=<topic>, title=<title>, seriesName='Filme', kind='Movie', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-01T09:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [3Sat] James Bond 007 - Casino Royale (Audiodeskription)
   skipped
@@ -103,7 +103,7 @@
     from url_video_hd
   nfo:      /abo/filme/James Bond 007 - Casino Royale/James Bond 007 - Casino Royale.eng.nfo
     Title='James Bond 007 - Casino Royale', Description=<description>, Show='', Season=-, Episode=-, IsEpisode='false', Studio=<channel>, Id=<id>, IdSource='MediathekView', AirDate='2026-12-01T09:00:00', RunTime=<duration>, Set=''
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-01T09:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title='James Bond 007 - Casino Royale', seriesName='Filme', kind='Movie', partNumber=-, language='eng', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-01T09:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [3Sat] God Bless Ozzy Osbourne (OmU)
   title:    God Bless Ozzy Osbourne
@@ -114,7 +114,7 @@
     from url_video_hd
   nfo:      /abo/filme/God Bless Ozzy Osbourne/God Bless Ozzy Osbourne.eng.nfo
     Title='God Bless Ozzy Osbourne', Description=<description>, Show='', Season=-, Episode=-, IsEpisode='false', Studio=<channel>, Id=<id>, IdSource='MediathekView', AirDate='2020-08-02T00:06:00', RunTime=<duration>, Set=''
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2020-08-02T00:06:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title='God Bless Ozzy Osbourne', seriesName='Filme', kind='Movie', partNumber=-, language='eng', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2020-08-02T00:06:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ZDF] Kriminelle Machenschaften (OmU, 3/5) -  Nach dem Roman "Die dritte Stimme" von Cilla & Rolf Börjlind
   title:    Kriminelle Machenschaften (3/5) - Nach dem Roman "Die dritte Stimme" von Cilla & Rolf Börjlind
@@ -125,7 +125,7 @@
     from url_video_hd
   nfo:      /abo/filme/Kriminelle Machenschaften (3_5) - Nach dem Roman _Die dritte Stimme_ von Cilla & Rolf Börjlind/Kriminelle Machenschaften (3_5) - Nach dem Roman _Die dritte Stimme_ von Cilla & Rolf Börjlind.eng.nfo
     Title='Kriminelle Machenschaften (3/5) - Nach dem Roman "Die dritte Stimme" von Cilla & Rolf Börjlind', Description=<description>, Show='', Season=-, Episode=-, IsEpisode='false', Studio=<channel>, Id=<id>, IdSource='MediathekView', AirDate='2022-11-08T00:35:00', RunTime=<duration>, Set=''
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2022-11-08T00:35:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title='Kriminelle Machenschaften (3/5) - Nach dem Roman "Die dritte Stimme" von Cilla & Rolf Börjlind', seriesName='Filme', kind='Movie', partNumber=-, language='eng', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2022-11-08T00:35:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ARTE.DE] Interview mit Boris Maximov - Regisseur von "Erbschaft"
   title:    Interview mit Boris Maximov - Regisseur von "Erbschaft"
@@ -138,7 +138,7 @@
     from url_subtitle
   nfo:      /abo/filme/Interview mit Boris Maximov - Regisseur von _Erbschaft_/Interview mit Boris Maximov - Regisseur von _Erbschaft_.nfo
     Title=<title>, Description=<description>, Show='', Season=-, Episode=-, IsEpisode='false', Studio=<channel>, Id=<id>, IdSource='MediathekView', AirDate='2026-12-07T17:18:44', RunTime=<duration>, Set=''
-  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=<url_subtitle>, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-07T17:18:44+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=<url_subtitle>, originalTitle=<title>, originalTopic=<topic>, title=<title>, seriesName='Filme', kind='Movie', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-07T17:18:44+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ZDF] Bibi & Tina: Einfach anders - Darum geht's
   title:    Bibi & Tina: Einfach anders - Darum geht's
@@ -149,7 +149,7 @@
     from url_video_hd
   nfo:      /abo/filme/Bibi & Tina_ Einfach anders - Darum geht's/Bibi & Tina_ Einfach anders - Darum geht's.nfo
     Title=<title>, Description=<description>, Show='', Season=-, Episode=-, IsEpisode='false', Studio=<channel>, Id=<id>, IdSource='MediathekView', AirDate='2025-06-09T07:18:00', RunTime=<duration>, Set=''
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2025-06-09T07:18:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title=<title>, seriesName=<topic>, kind='Movie', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2025-06-09T07:18:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ZDF] Darum geht's
   title:    Darum geht's
@@ -160,7 +160,7 @@
     from url_video_hd
   nfo:      /abo/filme/Darum geht's/Darum geht's.nfo
     Title=<title>, Description=<description>, Show='', Season=-, Episode=-, IsEpisode='false', Studio=<channel>, Id=<id>, IdSource='MediathekView', AirDate='2025-11-28T04:00:00', RunTime=<duration>, Set=''
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2025-11-28T04:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title=<title>, seriesName=<topic>, kind='Movie', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2025-11-28T04:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 == Subscription 'Filme': Extras without interviews
 
@@ -175,7 +175,7 @@
     from url_subtitle
   SubtitleDownload: /abo/serien/Filme/extras/James Bond 007 - Casino Royale.deu.vtt
     from https://utstreaming.zdf.de/mtt/zdf/26/12/261201_1000_007_casino_royale_spf/3/F1055271_hoh_deu_James_Bond_Casino_Royale_301217.vtt
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://utstreaming.zdf.de/mtt/zdf/26/12/261201_1000_007_casino_royale_spf/3/F1055271_hoh_deu_James_Bond_Casino_Royale_301217.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-01T09:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://utstreaming.zdf.de/mtt/zdf/26/12/261201_1000_007_casino_royale_spf/3/F1055271_hoh_deu_James_Bond_Casino_Royale_301217.vtt, originalTitle=<title>, originalTopic=<topic>, title=<title>, seriesName='Filme', kind='Extra', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-01T09:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [3Sat] James Bond 007 - Casino Royale (Audiodeskription)
   skipped
@@ -187,7 +187,7 @@
   flags:    -
   AudioExtraction: /abo/serien/Filme/extras/James Bond 007 - Casino Royale.eng.mka
     from url_video_hd
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-01T09:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title='James Bond 007 - Casino Royale', seriesName='Filme', kind='Extra', partNumber=-, language='eng', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-01T09:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [3Sat] God Bless Ozzy Osbourne (OmU)
   title:    God Bless Ozzy Osbourne
@@ -196,7 +196,7 @@
   flags:    -
   AudioExtraction: /abo/serien/Filme/extras/God Bless Ozzy Osbourne.und.mka
     from url_video_hd
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2020-08-02T00:06:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title='God Bless Ozzy Osbourne', seriesName='Filme', kind='Extra', partNumber=-, language='und', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2020-08-02T00:06:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ZDF] Kriminelle Machenschaften (OmU, 3/5) -  Nach dem Roman "Die dritte Stimme" von Cilla & Rolf Börjlind
   title:    Kriminelle Machenschaften (3/5) - Nach dem Roman "Die dritte Stimme" von Cilla & Rolf Börjlind
@@ -205,7 +205,7 @@
   flags:    -
   AudioExtraction: /abo/serien/Filme/extras/Kriminelle Machenschaften (3_5) - Nach dem Roman _Die dritte Stimme_ von Cilla & Rolf Börjlind.und.mka
     from url_video_hd
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2022-11-08T00:35:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title='Kriminelle Machenschaften (3/5) - Nach dem Roman "Die dritte Stimme" von Cilla & Rolf Börjlind', seriesName='Filme', kind='Extra', partNumber=-, language='und', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2022-11-08T00:35:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ARTE.DE] Interview mit Boris Maximov - Regisseur von "Erbschaft"
   skipped
@@ -217,7 +217,7 @@
   flags:    trailer
   FFmpegDownload: /abo/serien/Filme/trailers/Bibi & Tina_ Einfach anders - Darum geht's.mkv
     from url_video_hd
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2025-06-09T07:18:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title=<title>, seriesName=<topic>, kind='Trailer', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2025-06-09T07:18:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ZDF] Darum geht's
   title:    Darum geht's
@@ -226,7 +226,7 @@
   flags:    trailer
   FFmpegDownload: /abo/serien/Filme/trailers/Darum geht's.mkv
     from url_video_hd
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2025-11-28T04:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title=<title>, seriesName=<topic>, kind='Trailer', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2025-11-28T04:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 == Subscription 'Filme': Extras without generic ones
 
@@ -254,7 +254,7 @@
     from url_video
   SubtitleDownload: /abo/serien/Filme/interviews/Interview mit Boris Maximov - Regisseur von _Erbschaft_.deu.vtt
     from url_subtitle
-  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=<url_subtitle>, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-07T17:18:44+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=<url_subtitle>, originalTitle=<title>, originalTopic=<topic>, title=<title>, seriesName='Filme', kind='Interview', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-07T17:18:44+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ZDF] Bibi & Tina: Einfach anders - Darum geht's
   title:    Bibi & Tina: Einfach anders - Darum geht's
@@ -263,7 +263,7 @@
   flags:    trailer
   FFmpegDownload: /abo/serien/Filme/trailers/Bibi & Tina_ Einfach anders - Darum geht's.mkv
     from url_video_hd
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2025-06-09T07:18:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title=<title>, seriesName=<topic>, kind='Trailer', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2025-06-09T07:18:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ZDF] Darum geht's
   title:    Darum geht's
@@ -272,7 +272,7 @@
   flags:    trailer
   FFmpegDownload: /abo/serien/Filme/trailers/Darum geht's.mkv
     from url_video_hd
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2025-11-28T04:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title=<title>, seriesName=<topic>, kind='Trailer', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2025-11-28T04:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 == Manual download
 
@@ -286,7 +286,7 @@
     from url_video_hd
   SubtitleDownload: /manuell/filme/Casino Royale/Casino Royale.deu.vtt
     from https://utstreaming.zdf.de/mtt/zdf/26/12/261201_1000_007_casino_royale_spf/3/F1055271_hoh_deu_James_Bond_Casino_Royale_301217.vtt
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://utstreaming.zdf.de/mtt/zdf/26/12/261201_1000_007_casino_royale_spf/3/F1055271_hoh_deu_James_Bond_Casino_Royale_301217.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-01T09:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://utstreaming.zdf.de/mtt/zdf/26/12/261201_1000_007_casino_royale_spf/3/F1055271_hoh_deu_James_Bond_Casino_Royale_301217.vtt, originalTitle=<title>, originalTopic=<topic>, title='Casino Royale', seriesName=<topic>, kind='Movie', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-01T09:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [3Sat] James Bond 007 - Casino Royale (Audiodeskription)
   title:    Casino Royale
@@ -296,7 +296,7 @@
   job:      James Bond 007 - Casino Royale (Audiodeskription)
   FFmpegDownload: /manuell/filme/Casino Royale/Casino Royale [AD].mkv
     from url_video_hd
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-01T09:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title='Casino Royale', seriesName=<topic>, kind='Movie', partNumber=-, language='deu', hasAudiodescription='true', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-01T09:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [3Sat] James Bond 007 - Casino Royale (Englisch)
   title:    Casino Royale
@@ -306,7 +306,7 @@
   job:      James Bond 007 - Casino Royale (Englisch)
   FFmpegDownload: /manuell/filme/Casino Royale/Casino Royale.eng.mkv
     from url_video_hd
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-01T09:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title='Casino Royale', seriesName=<topic>, kind='Movie', partNumber=-, language='eng', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-01T09:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [3Sat] God Bless Ozzy Osbourne (OmU)
   title:    God Bless Ozzy Osbourne
@@ -316,7 +316,7 @@
   job:      God Bless Ozzy Osbourne (OmU)
   FFmpegDownload: /manuell/filme/God Bless Ozzy Osbourne/God Bless Ozzy Osbourne.und.mkv
     from url_video_hd
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2020-08-02T00:06:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title='God Bless Ozzy Osbourne', seriesName=<topic>, kind='Movie', partNumber=-, language='und', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2020-08-02T00:06:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ZDF] Kriminelle Machenschaften (OmU, 3/5) -  Nach dem Roman "Die dritte Stimme" von Cilla & Rolf Börjlind
   title:    Kriminelle Machenschaften (3/5) - Nach dem Roman "Die dritte Stimme" von Cilla & Rolf Börjlind
@@ -326,7 +326,7 @@
   job:      Kriminelle Machenschaften (OmU, 3/5) -  Nach dem Roman "Die dritte Stimme" von Cilla & Rolf Börjlind
   FFmpegDownload: /manuell/filme/Kriminelle Machenschaften (3_5) - Nach dem Roman _Die dritte Stimme_ von Cilla & Rolf Börjlind/Kriminelle Machenschaften (3_5) - Nach dem Roman _Die dritte Stimme_ von Cilla & Rolf Börjlind.und.mkv
     from url_video_hd
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2022-11-08T00:35:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title='Kriminelle Machenschaften (3/5) - Nach dem Roman "Die dritte Stimme" von Cilla & Rolf Börjlind', seriesName=<topic>, kind='Movie', partNumber=-, language='und', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2022-11-08T00:35:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ARTE.DE] Interview mit Boris Maximov - Regisseur von "Erbschaft"
   title:    Interview mit Boris Maximov - Regisseur von "Erbschaft"
@@ -337,7 +337,7 @@
     from url_video
   SubtitleDownload: /manuell/filme/Interview mit Boris Maximov - Regisseur von _Erbschaft_/Interview mit Boris Maximov - Regisseur von _Erbschaft_.deu.vtt
     from url_subtitle
-  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=<url_subtitle>, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-07T17:18:44+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=<url_subtitle>, originalTitle=<title>, originalTopic=<topic>, title=<title>, seriesName=<topic>, kind='Movie', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-07T17:18:44+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ZDF] Bibi & Tina: Einfach anders - Darum geht's
   title:    Bibi & Tina: Einfach anders - Darum geht's
@@ -346,7 +346,7 @@
   flags:    trailer
   FFmpegDownload: /manuell/filme/Bibi & Tina_ Einfach anders - Darum geht's/Bibi & Tina_ Einfach anders - Darum geht's.mkv
     from url_video_hd
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2025-06-09T07:18:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title=<title>, seriesName=<topic>, kind='Movie', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2025-06-09T07:18:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ZDF] Darum geht's
   title:    Darum geht's
@@ -355,7 +355,7 @@
   flags:    trailer
   FFmpegDownload: /manuell/filme/Darum geht's/Darum geht's.mkv
     from url_video_hd
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2025-11-28T04:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title=<title>, seriesName=<topic>, kind='Movie', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2025-11-28T04:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 == Advanced download
 
@@ -364,41 +364,41 @@
     from url_video_hd
   SubtitleDownload: /manuell/serien/Eigener Ordner/Casino Royale.deu.vtt
     from https://utstreaming.zdf.de/mtt/zdf/26/12/261201_1000_007_casino_royale_spf/3/F1055271_hoh_deu_James_Bond_Casino_Royale_301217.vtt
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://utstreaming.zdf.de/mtt/zdf/26/12/261201_1000_007_casino_royale_spf/3/F1055271_hoh_deu_James_Bond_Casino_Royale_301217.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-01T09:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://utstreaming.zdf.de/mtt/zdf/26/12/261201_1000_007_casino_royale_spf/3/F1055271_hoh_deu_James_Bond_Casino_Royale_301217.vtt, originalTitle=<title>, originalTopic=<topic>, title='Casino Royale', seriesName=<topic>, kind='Movie', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-01T09:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [3Sat] James Bond 007 - Casino Royale (Audiodeskription)
   FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
     from url_video_hd
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-01T09:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title='Casino Royale', seriesName=<topic>, kind='Movie', partNumber=-, language='deu', hasAudiodescription='true', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-01T09:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [3Sat] James Bond 007 - Casino Royale (Englisch)
   FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
     from url_video_hd
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-01T09:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title='Casino Royale', seriesName=<topic>, kind='Movie', partNumber=-, language='eng', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-01T09:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [3Sat] God Bless Ozzy Osbourne (OmU)
   FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
     from url_video_hd
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2020-08-02T00:06:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title='God Bless Ozzy Osbourne', seriesName=<topic>, kind='Movie', partNumber=-, language='und', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2020-08-02T00:06:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ZDF] Kriminelle Machenschaften (OmU, 3/5) -  Nach dem Roman "Die dritte Stimme" von Cilla & Rolf Börjlind
   FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
     from url_video_hd
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2022-11-08T00:35:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title='Kriminelle Machenschaften (3/5) - Nach dem Roman "Die dritte Stimme" von Cilla & Rolf Börjlind', seriesName=<topic>, kind='Movie', partNumber=-, language='und', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2022-11-08T00:35:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ARTE.DE] Interview mit Boris Maximov - Regisseur von "Erbschaft"
   FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
     from url_video
   SubtitleDownload: /manuell/serien/Eigener Ordner/Interview mit Boris Maximov - Regisseur von _Erbschaft_.deu.vtt
     from url_subtitle
-  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=<url_subtitle>, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-07T17:18:44+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=<url_subtitle>, originalTitle=<title>, originalTopic=<topic>, title=<title>, seriesName=<topic>, kind='Movie', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-07T17:18:44+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ZDF] Bibi & Tina: Einfach anders - Darum geht's
   FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
     from url_video_hd
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2025-06-09T07:18:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title=<title>, seriesName=<topic>, kind='Movie', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2025-06-09T07:18:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ZDF] Darum geht's
   FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
     from url_video_hd
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2025-11-28T04:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title=<title>, seriesName=<topic>, kind='Movie', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2025-11-28T04:00:00+00:00', duration=<duration>, websiteUrl=<url_website>

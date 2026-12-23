@@ -13,7 +13,7 @@
     from url_subtitle
   SubtitleDownload: /abo/serien/Babylon Berlin/Staffel 5/S05E01 - Staffel 5 _ Babylon Berlin.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:247e3ec385bbdb63.vtt
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:247e3ec385bbdb63.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber='5', episodeNumber='1', absoluteEpisodeNumber='1', description=<description>, channel=<channel>, timestamp='2026-09-19T18:15:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:247e3ec385bbdb63.vtt, originalTitle=<title>, originalTopic=<topic>, title='Staffel 5 | Babylon Berlin', seriesName=<topic>, kind='Episode', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='5', episodeNumber='1', absoluteEpisodeNumber='1', description=<description>, channel=<channel>, timestamp='2026-09-19T18:15:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ARD] Folge 1 · Staffel 5 | Babylon Berlin (S05/E01) (Audiodeskription)
   skipped
@@ -29,7 +29,7 @@
     from url_subtitle
   SubtitleDownload: /abo/serien/Babylon Berlin/Staffel 5/S05E09 - Die Doku - Wie die Demokratie unterging.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:33fc8212edee4fbf.vtt
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:33fc8212edee4fbf.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber='5', episodeNumber='9', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-10-08T23:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:33fc8212edee4fbf.vtt, originalTitle=<title>, originalTopic=<topic>, title='Die Doku - Wie die Demokratie unterging', seriesName=<topic>, kind='Episode', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='5', episodeNumber='9', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-10-08T23:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [SWR] Babylon Berlin - Die Doku - Wie die Demokratie unterging (S05/E09) (Gebärdensprache)
   skipped
@@ -45,7 +45,7 @@
     from url_subtitle
   SubtitleDownload: /abo/filme/Making-of/Making-of.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:55901af55bd2aa5f.vtt
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:55901af55bd2aa5f.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-09-25T23:05:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:55901af55bd2aa5f.vtt, originalTitle=<title>, originalTopic=<topic>, title='Making-of', seriesName=<topic>, kind='Movie', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-09-25T23:05:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ARD] Babylon Berlin in Concert
   title:    Babylon Berlin in Concert
@@ -58,7 +58,7 @@
     from url_subtitle
   SubtitleDownload: /abo/filme/Babylon Berlin in Concert/Babylon Berlin in Concert.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:c65a64ed5e559945.vtt
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:c65a64ed5e559945.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-08-15T03:30:07+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:c65a64ed5e559945.vtt, originalTitle=<title>, originalTopic=<topic>, title=<title>, seriesName=<topic>, kind='Movie', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-08-15T03:30:07+00:00', duration=<duration>, websiteUrl=<url_website>
 
 == Subscription 'Babylon Berlin': All versions, extras, NFO
 
@@ -75,7 +75,7 @@
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:247e3ec385bbdb63.vtt
   nfo:      /abo/serien/Babylon Berlin/Staffel 5/S05E01 - Staffel 5 _ Babylon Berlin.nfo
     Title='Staffel 5 | Babylon Berlin', Description=<description>, Show=<topic>, Season='5', Episode='1', IsEpisode='true', Studio=<channel>, Id=<id>, IdSource='MediathekView', AirDate='2026-09-19T18:15:00', RunTime=<duration>, Set=''
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:247e3ec385bbdb63.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber='5', episodeNumber='1', absoluteEpisodeNumber='1', description=<description>, channel=<channel>, timestamp='2026-09-19T18:15:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:247e3ec385bbdb63.vtt, originalTitle=<title>, originalTopic=<topic>, title='Staffel 5 | Babylon Berlin', seriesName=<topic>, kind='Episode', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='5', episodeNumber='1', absoluteEpisodeNumber='1', description=<description>, channel=<channel>, timestamp='2026-09-19T18:15:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ARD] Folge 1 · Staffel 5 | Babylon Berlin (S05/E01) (Audiodeskription)
   title:    Staffel 5 | Babylon Berlin
@@ -90,7 +90,7 @@
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:247e3ec385bbdb63.vtt
   nfo:      /abo/serien/Babylon Berlin/Staffel 5/S05E01 - Staffel 5 _ Babylon Berlin [AD].deu.nfo
     Title='Staffel 5 | Babylon Berlin', Description=<description>, Show=<topic>, Season='5', Episode='1', IsEpisode='true', Studio=<channel>, Id=<id>, IdSource='MediathekView', AirDate='2026-09-19T18:15:00', RunTime=<duration>, Set=''
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:247e3ec385bbdb63.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber='5', episodeNumber='1', absoluteEpisodeNumber='1', description=<description>, channel=<channel>, timestamp='2026-09-19T18:15:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:247e3ec385bbdb63.vtt, originalTitle=<title>, originalTopic=<topic>, title='Staffel 5 | Babylon Berlin', seriesName=<topic>, kind='Episode', partNumber=-, language='deu', hasAudiodescription='true', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='5', episodeNumber='1', absoluteEpisodeNumber='1', description=<description>, channel=<channel>, timestamp='2026-09-19T18:15:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [SWR] Babylon Berlin - Die Doku - Wie die Demokratie unterging (S05/E09)
   title:    Die Doku - Wie die Demokratie unterging
@@ -105,7 +105,7 @@
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:33fc8212edee4fbf.vtt
   nfo:      /abo/serien/Babylon Berlin/Staffel 5/S05E09 - Die Doku - Wie die Demokratie unterging.nfo
     Title='Die Doku - Wie die Demokratie unterging', Description=<description>, Show=<topic>, Season='5', Episode='9', IsEpisode='true', Studio=<channel>, Id=<id>, IdSource='MediathekView', AirDate='2026-10-08T23:00:00', RunTime=<duration>, Set=''
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:33fc8212edee4fbf.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber='5', episodeNumber='9', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-10-08T23:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:33fc8212edee4fbf.vtt, originalTitle=<title>, originalTopic=<topic>, title='Die Doku - Wie die Demokratie unterging', seriesName=<topic>, kind='Episode', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='5', episodeNumber='9', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-10-08T23:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [SWR] Babylon Berlin - Die Doku - Wie die Demokratie unterging (S05/E09) (Gebärdensprache)
   title:    Die Doku - Wie die Demokratie unterging
@@ -120,7 +120,7 @@
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:33fc8212edee4fbf.vtt
   nfo:      /abo/serien/Babylon Berlin/Staffel 5/S05E09 - Die Doku - Wie die Demokratie unterging [DGS].nfo
     Title='Die Doku - Wie die Demokratie unterging', Description=<description>, Show=<topic>, Season='5', Episode='9', IsEpisode='true', Studio=<channel>, Id=<id>, IdSource='MediathekView', AirDate='2026-10-08T23:00:00', RunTime=<duration>, Set=''
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:33fc8212edee4fbf.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber='5', episodeNumber='9', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-10-08T23:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:33fc8212edee4fbf.vtt, originalTitle=<title>, originalTopic=<topic>, title='Die Doku - Wie die Demokratie unterging', seriesName=<topic>, kind='Episode', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='true', hasClearLanguage='false', seasonNumber='5', episodeNumber='9', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-10-08T23:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ARD] Babylon Berlin · Making-of
   title:    Making-of
@@ -135,7 +135,7 @@
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:55901af55bd2aa5f.vtt
   nfo:      /abo/serien/Babylon Berlin/extras/Making-of.nfo
     Title='Making-of', Description=<description>, Show='', Season=-, Episode=-, IsEpisode='false', Studio=<channel>, Id=<id>, IdSource='MediathekView', AirDate='2026-09-25T23:05:00', RunTime=<duration>, Set=''
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:55901af55bd2aa5f.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-09-25T23:05:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:55901af55bd2aa5f.vtt, originalTitle=<title>, originalTopic=<topic>, title='Making-of', seriesName=<topic>, kind='Extra', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-09-25T23:05:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ARD] Babylon Berlin in Concert
   title:    Babylon Berlin in Concert
@@ -150,7 +150,7 @@
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:c65a64ed5e559945.vtt
   nfo:      /abo/serien/Babylon Berlin/extras/Babylon Berlin in Concert.nfo
     Title=<title>, Description=<description>, Show='', Season=-, Episode=-, IsEpisode='false', Studio=<channel>, Id=<id>, IdSource='MediathekView', AirDate='2026-08-15T03:30:07', RunTime=<duration>, Set=''
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:c65a64ed5e559945.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-08-15T03:30:07+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:c65a64ed5e559945.vtt, originalTitle=<title>, originalTopic=<topic>, title=<title>, seriesName=<topic>, kind='Extra', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-08-15T03:30:07+00:00', duration=<duration>, websiteUrl=<url_website>
 
 == Subscription 'Babylon Berlin': Episodes only
 
@@ -165,7 +165,7 @@
     from url_subtitle
   SubtitleDownload: /abo/serien/Babylon Berlin/Staffel 5/S05E01 - Staffel 5 _ Babylon Berlin.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:247e3ec385bbdb63.vtt
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:247e3ec385bbdb63.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber='5', episodeNumber='1', absoluteEpisodeNumber='1', description=<description>, channel=<channel>, timestamp='2026-09-19T18:15:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:247e3ec385bbdb63.vtt, originalTitle=<title>, originalTopic=<topic>, title='Staffel 5 | Babylon Berlin', seriesName=<topic>, kind='Episode', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='5', episodeNumber='1', absoluteEpisodeNumber='1', description=<description>, channel=<channel>, timestamp='2026-09-19T18:15:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ARD] Folge 1 · Staffel 5 | Babylon Berlin (S05/E01) (Audiodeskription)
   skipped
@@ -181,7 +181,7 @@
     from url_subtitle
   SubtitleDownload: /abo/serien/Babylon Berlin/Staffel 5/S05E09 - Die Doku - Wie die Demokratie unterging.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:33fc8212edee4fbf.vtt
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:33fc8212edee4fbf.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber='5', episodeNumber='9', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-10-08T23:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:33fc8212edee4fbf.vtt, originalTitle=<title>, originalTopic=<topic>, title='Die Doku - Wie die Demokratie unterging', seriesName=<topic>, kind='Episode', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='5', episodeNumber='9', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-10-08T23:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [SWR] Babylon Berlin - Die Doku - Wie die Demokratie unterging (S05/E09) (Gebärdensprache)
   skipped
@@ -204,7 +204,7 @@
     from url_video_hd
   SubtitleDownload: /manuell/serien/Babylon Berlin/Staffel 5/S05E01 - Staffel 5 _ Babylon Berlin.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:247e3ec385bbdb63.vtt
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:247e3ec385bbdb63.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber='5', episodeNumber='1', absoluteEpisodeNumber='1', description=<description>, channel=<channel>, timestamp='2026-09-19T18:15:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:247e3ec385bbdb63.vtt, originalTitle=<title>, originalTopic=<topic>, title='Staffel 5 | Babylon Berlin', seriesName=<topic>, kind='Episode', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='5', episodeNumber='1', absoluteEpisodeNumber='1', description=<description>, channel=<channel>, timestamp='2026-09-19T18:15:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ARD] Folge 1 · Staffel 5 | Babylon Berlin (S05/E01) (Audiodeskription)
   title:    Staffel 5 | Babylon Berlin
@@ -216,7 +216,7 @@
     from url_video_hd
   SubtitleDownload: /manuell/serien/Babylon Berlin/Staffel 5/S05E01 - Staffel 5 _ Babylon Berlin.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:247e3ec385bbdb63.vtt
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:247e3ec385bbdb63.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber='5', episodeNumber='1', absoluteEpisodeNumber='1', description=<description>, channel=<channel>, timestamp='2026-09-19T18:15:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:247e3ec385bbdb63.vtt, originalTitle=<title>, originalTopic=<topic>, title='Staffel 5 | Babylon Berlin', seriesName=<topic>, kind='Episode', partNumber=-, language='deu', hasAudiodescription='true', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='5', episodeNumber='1', absoluteEpisodeNumber='1', description=<description>, channel=<channel>, timestamp='2026-09-19T18:15:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [SWR] Babylon Berlin - Die Doku - Wie die Demokratie unterging (S05/E09)
   title:    Die Doku - Wie die Demokratie unterging
@@ -228,7 +228,7 @@
     from url_video_hd
   SubtitleDownload: /manuell/serien/Babylon Berlin/Staffel 5/S05E09 - Die Doku - Wie die Demokratie unterging.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:33fc8212edee4fbf.vtt
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:33fc8212edee4fbf.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber='5', episodeNumber='9', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-10-08T23:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:33fc8212edee4fbf.vtt, originalTitle=<title>, originalTopic=<topic>, title='Die Doku - Wie die Demokratie unterging', seriesName=<topic>, kind='Episode', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='5', episodeNumber='9', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-10-08T23:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [SWR] Babylon Berlin - Die Doku - Wie die Demokratie unterging (S05/E09) (Gebärdensprache)
   title:    Die Doku - Wie die Demokratie unterging
@@ -240,7 +240,7 @@
     from url_video_hd
   SubtitleDownload: /manuell/serien/Babylon Berlin/Staffel 5/S05E09 - Die Doku - Wie die Demokratie unterging.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:33fc8212edee4fbf.vtt
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:33fc8212edee4fbf.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber='5', episodeNumber='9', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-10-08T23:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:33fc8212edee4fbf.vtt, originalTitle=<title>, originalTopic=<topic>, title='Die Doku - Wie die Demokratie unterging', seriesName=<topic>, kind='Episode', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='true', hasClearLanguage='false', seasonNumber='5', episodeNumber='9', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-10-08T23:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ARD] Babylon Berlin · Making-of
   title:    Making-of
@@ -252,7 +252,7 @@
     from url_video_hd
   SubtitleDownload: /manuell/filme/Making-of/Making-of.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:55901af55bd2aa5f.vtt
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:55901af55bd2aa5f.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-09-25T23:05:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:55901af55bd2aa5f.vtt, originalTitle=<title>, originalTopic=<topic>, title='Making-of', seriesName=<topic>, kind='Movie', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-09-25T23:05:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ARD] Babylon Berlin in Concert
   title:    Babylon Berlin in Concert
@@ -263,7 +263,7 @@
     from url_video_hd
   SubtitleDownload: /manuell/filme/Babylon Berlin in Concert/Babylon Berlin in Concert.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:c65a64ed5e559945.vtt
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:c65a64ed5e559945.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-08-15T03:30:07+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:c65a64ed5e559945.vtt, originalTitle=<title>, originalTopic=<topic>, title=<title>, seriesName=<topic>, kind='Movie', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-08-15T03:30:07+00:00', duration=<duration>, websiteUrl=<url_website>
 
 == Advanced download
 
@@ -272,39 +272,39 @@
     from url_video_hd
   SubtitleDownload: /manuell/serien/Eigener Ordner/S05E01 - Staffel 5 _ Babylon Berlin.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:247e3ec385bbdb63.vtt
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:247e3ec385bbdb63.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber='5', episodeNumber='1', absoluteEpisodeNumber='1', description=<description>, channel=<channel>, timestamp='2026-09-19T18:15:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:247e3ec385bbdb63.vtt, originalTitle=<title>, originalTopic=<topic>, title='Staffel 5 | Babylon Berlin', seriesName=<topic>, kind='Episode', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='5', episodeNumber='1', absoluteEpisodeNumber='1', description=<description>, channel=<channel>, timestamp='2026-09-19T18:15:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ARD] Folge 1 · Staffel 5 | Babylon Berlin (S05/E01) (Audiodeskription)
   FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
     from url_video_hd
   SubtitleDownload: /manuell/serien/Eigener Ordner/S05E01 - Staffel 5 _ Babylon Berlin.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:247e3ec385bbdb63.vtt
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:247e3ec385bbdb63.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber='5', episodeNumber='1', absoluteEpisodeNumber='1', description=<description>, channel=<channel>, timestamp='2026-09-19T18:15:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:247e3ec385bbdb63.vtt, originalTitle=<title>, originalTopic=<topic>, title='Staffel 5 | Babylon Berlin', seriesName=<topic>, kind='Episode', partNumber=-, language='deu', hasAudiodescription='true', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='5', episodeNumber='1', absoluteEpisodeNumber='1', description=<description>, channel=<channel>, timestamp='2026-09-19T18:15:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [SWR] Babylon Berlin - Die Doku - Wie die Demokratie unterging (S05/E09)
   FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
     from url_video_hd
   SubtitleDownload: /manuell/serien/Eigener Ordner/S05E09 - Die Doku - Wie die Demokratie unterging.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:33fc8212edee4fbf.vtt
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:33fc8212edee4fbf.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber='5', episodeNumber='9', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-10-08T23:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:33fc8212edee4fbf.vtt, originalTitle=<title>, originalTopic=<topic>, title='Die Doku - Wie die Demokratie unterging', seriesName=<topic>, kind='Episode', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='5', episodeNumber='9', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-10-08T23:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [SWR] Babylon Berlin - Die Doku - Wie die Demokratie unterging (S05/E09) (Gebärdensprache)
   FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
     from url_video_hd
   SubtitleDownload: /manuell/serien/Eigener Ordner/S05E09 - Die Doku - Wie die Demokratie unterging.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:33fc8212edee4fbf.vtt
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:33fc8212edee4fbf.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber='5', episodeNumber='9', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-10-08T23:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:33fc8212edee4fbf.vtt, originalTitle=<title>, originalTopic=<topic>, title='Die Doku - Wie die Demokratie unterging', seriesName=<topic>, kind='Episode', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='true', hasClearLanguage='false', seasonNumber='5', episodeNumber='9', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-10-08T23:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ARD] Babylon Berlin · Making-of
   FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
     from url_video_hd
   SubtitleDownload: /manuell/serien/Eigener Ordner/Making-of.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:55901af55bd2aa5f.vtt
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:55901af55bd2aa5f.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-09-25T23:05:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:55901af55bd2aa5f.vtt, originalTitle=<title>, originalTopic=<topic>, title='Making-of', seriesName=<topic>, kind='Movie', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-09-25T23:05:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ARD] Babylon Berlin in Concert
   FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
     from url_video_hd
   SubtitleDownload: /manuell/serien/Eigener Ordner/Babylon Berlin in Concert.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:c65a64ed5e559945.vtt
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:c65a64ed5e559945.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-08-15T03:30:07+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:c65a64ed5e559945.vtt, originalTitle=<title>, originalTopic=<topic>, title=<title>, seriesName=<topic>, kind='Movie', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-08-15T03:30:07+00:00', duration=<duration>, websiteUrl=<url_website>

@@ -18,8 +18,8 @@ public static class MediaMetadataFactory
     /// <param name="item">The result item from the MediathekView API.</param>
     /// <param name="downloadUrl">The URL that was selected for the download.</param>
     /// <param name="subtitleUrl">The optional URL of the preferred subtitle.</param>
-    /// <param name="plan">The optional plan with the season/episode numbers. When <c>null</c> the
-    /// season/episode fields stay empty.</param>
+    /// <param name="plan">The optional plan: the title, the numbers and the version as they are saved. When
+    /// <c>null</c> these fields stay empty.</param>
     /// <returns>The populated <see cref="MediaMetadata"/> instance.</returns>
     public static MediaMetadata Create(
         ResultItemDto item,
@@ -40,6 +40,16 @@ public static class MediaMetadataFactory
             SubtitleUrl = subtitleUrl,
             OriginalTitle = item.Title,
             OriginalTopic = item.Topic,
+
+            // The NFO file and Jellyfin's metadata search show the same title.
+            Title = plan?.ShownTitle,
+            SeriesName = plan?.SeriesName,
+            Kind = plan?.Kind.ToString(),
+            PartNumber = plan?.PartNumber,
+            Language = plan?.Language,
+            HasAudiodescription = plan?.HasAudiodescription,
+            HasSignLanguage = plan?.HasSignLanguage,
+            HasClearLanguage = plan?.HasClearLanguage,
             SeasonNumber = plan?.SeasonNumber,
             EpisodeNumber = plan?.EpisodeNumber,
             AbsoluteEpisodeNumber = plan?.AbsoluteEpisodeNumber,

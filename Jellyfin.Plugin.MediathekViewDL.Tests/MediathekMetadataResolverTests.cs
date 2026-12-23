@@ -113,7 +113,6 @@ public sealed class MediathekMetadataResolverTests : IDisposable
         Assert.Equal(5, result.EpisodeNumber);
         Assert.Equal("ARD", result.Channel);
         Assert.Equal("https://www.ardmediathek.de/video/hist-id", result.WebsiteUrl);
-        _embeddedReaderMock.Verify(r => r.ReadAsync(It.IsAny<string?>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]
@@ -191,6 +190,149 @@ public sealed class MediathekMetadataResolverTests : IDisposable
         Assert.Equal(2, result.SeasonNumber);
         _apiClientMock.Verify(a => a.GetEntryByIdAsync("expired", It.IsAny<CancellationToken>()), Times.Once);
         _apiClientMock.Verify(a => a.SearchAsync(It.IsAny<ApiQueryDto>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Theory]
+    [InlineData("file-id", null)]
+    [InlineData("another-id", null)] // found again in the library by a subscription
+    [InlineData(null, null)] // the subscription was deleted
+    [InlineData(null, "file-id")]
+    [InlineData(null, " file-id ")]
+    [InlineData(null, " ")]
+    public async Task ResolveItemAsync_ShouldUseTheStoredResult_WithoutReadingTheTitleAgain(string? historyId, string? providerId)
+    {
+        // Arrange: the original title alone would be S02E05 "Zerrissen"
+        SetupStoredResult(historyId, StoredResult());
+
+        // Act
+        var result = await _resolver.ResolveItemAsync(CreateLookup(providerId), CancellationToken.None);
+
+        // Assert
+        Assert.NotNull(result);
+        Assert.Equal((MediathekMetadataSource.Embedded, "file-id", "Zerrissen - 2024-01-21"), (result.Source, result.Id, result.Name));
+        Assert.Equal((3, 7, 27), (result.SeasonNumber, result.EpisodeNumber, result.AbsoluteEpisodeNumber));
+        Assert.Equal(("Folge 5: Zerrissen (S02/E05)", "Tatort", "ARD", "Eingebettet"), (result.OriginalTitle, result.Topic, result.Channel, result.Description));
+        Assert.Equal((new DateTimeOffset(2024, 1, 21, 20, 15, 0, TimeSpan.Zero), TimeSpan.FromMinutes(90)), (result.Timestamp, result.Duration));
+        _apiClientMock.VerifyNoOtherCalls();
+    }
+
+    [Fact]
+    public async Task ResolveItemAsync_ShouldNotFindNumbers_TheDownloadDidNotFind()
+    {
+        // Arrange
+        var metadata = StoredResult();
+        metadata.SeasonNumber = metadata.EpisodeNumber = metadata.AbsoluteEpisodeNumber = null;
+        SetupStoredResult("file-id", metadata);
+
+        // Act
+        var result = await _resolver.ResolveItemAsync(CreateLookup(providerId: null), CancellationToken.None);
+
+        // Assert
+        Assert.NotNull(result);
+        Assert.Equal((null, null, null), (result.SeasonNumber, result.EpisodeNumber, result.AbsoluteEpisodeNumber));
+    }
+
+    [Theory]
+    [InlineData(null, "chosen-id", "chosen-id", "chosen-id")]
+    [InlineData(null, "FILE-ID", "FILE-ID", "FILE-ID")] // IDs are case-sensitive
+    [InlineData("file-id", "chosen-id", "chosen-id", "chosen-id")] // the item in the history has expired
+    [InlineData("file-id", "chosen-id", "file-id chosen-id", "file-id")]
+    [InlineData("another-id", "chosen-id", "another-id chosen-id", "file-id")] // the file was replaced
+    [InlineData("another-id", "another-id", "another-id", "file-id")]
+    [InlineData(null, "chosen-id", "", "file-id")] // nobody knows the chosen item
+    [InlineData("file-id", "chosen-id", "", "file-id")]
+    public async Task ResolveItemAsync_ShouldUseTheItemTheUserAssigned_IfTheHistoryDoesNotKnowBetter(string? historyId, string providerId, string available, string expectedId)
+    {
+        // Arrange
+        SetupStoredResult(historyId, StoredResult());
+        foreach (var id in available.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+        {
+            _apiClientMock.Setup(a => a.GetEntryByIdAsync(id, It.IsAny<CancellationToken>())).ReturnsAsync(ResultGroupDto.FromSingleVersion(Item("Der Film", id: id)));
+        }
+
+        // Act
+        var result = await _resolver.ResolveItemAsync(CreateLookup(providerId), CancellationToken.None);
+
+        // Assert
+        Assert.Equal((expectedId, expectedId == "file-id" ? "Zerrissen - 2024-01-21" : "Der Film"), (result?.Id, result?.Name));
+    }
+
+    [Fact]
+    public async Task ResolveItemAsync_ShouldUseTheStoredResult_WhenTheHistoryCannotBeRead()
+    {
+        // Arrange
+        SetupStoredResult(historyId: null, StoredResult());
+        _historyMock.Setup(h => h.GetByDownloadPathAsync(It.IsAny<string>())).ThrowsAsync(new InvalidOperationException("database is locked"));
+
+        // Act
+        var result = await _resolver.ResolveItemAsync(CreateLookup(providerId: null), CancellationToken.None);
+
+        // Assert
+        Assert.Equal("file-id", result?.Id);
+    }
+
+    [Fact]
+    public async Task ResolveItemAsync_ShouldKeepTheStoredResult_WithoutABroadcastDate()
+    {
+        // Arrange: files of older versions are completed by the API in this case
+        var metadata = StoredResult();
+        metadata.Timestamp = null;
+        SetupStoredResult(historyId: null, metadata);
+        _apiClientMock.Setup(a => a.GetEntryByIdAsync("file-id", It.IsAny<CancellationToken>())).ReturnsAsync(ResultGroupDto.FromSingleVersion(Item("Der Film", id: "file-id")));
+
+        // Act
+        var result = await _resolver.ResolveItemAsync(CreateLookup("chosen-id"), CancellationToken.None);
+
+        // Assert
+        Assert.Equal("Zerrissen - 2024-01-21", result?.Name);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData(" ")]
+    public async Task ResolveItemAsync_ShouldReadTheTitle_OfFilesFromOlderVersions(string? storedTitle)
+    {
+        // Arrange
+        var metadata = StoredResult();
+        metadata.Title = storedTitle;
+        SetupStoredResult("file-id", metadata);
+        _apiClientMock.Setup(a => a.GetEntryByIdAsync("file-id", It.IsAny<CancellationToken>())).ReturnsAsync(ResultGroupDto.FromSingleVersion(Item("Folge 5: Zerrissen (S02/E05)", id: "file-id")));
+
+        // Act
+        var result = await _resolver.ResolveItemAsync(CreateLookup(providerId: null), CancellationToken.None);
+
+        // Assert
+        Assert.NotNull(result);
+        Assert.Equal((MediathekMetadataSource.ApiById, "Zerrissen", 2, 5), (result.Source, result.Name, result.SeasonNumber, result.EpisodeNumber));
+    }
+
+    private static MediathekItemLookup CreateLookup(string? providerId) => new()
+    {
+        Path = "/media/Tatort/Zerrissen.mkv",
+        IsEpisode = true,
+        ProviderIds = providerId is null ? new Dictionary<string, string>() : new Dictionary<string, string> { [MediathekProviderConstants.IdKey] = providerId },
+    };
+
+    private static MediaMetadata StoredResult() => new()
+    {
+        Id = "file-id",
+        Title = "Zerrissen - 2024-01-21",
+        SeasonNumber = 3,
+        EpisodeNumber = 7,
+        AbsoluteEpisodeNumber = 27,
+        Timestamp = new DateTimeOffset(2024, 1, 21, 20, 15, 0, TimeSpan.Zero),
+        DurationSeconds = 5400,
+        OriginalTitle = "Folge 5: Zerrissen (S02/E05)",
+        OriginalTopic = "Tatort",
+        Channel = "ARD",
+        Description = "Eingebettet",
+    };
+
+    private void SetupStoredResult(string? historyId, MediaMetadata metadata)
+    {
+        const string path = "/media/Tatort/Zerrissen.mkv";
+        _embeddedReaderMock.Setup(r => r.ReadAsync(path, It.IsAny<CancellationToken>())).ReturnsAsync(metadata);
+        _historyMock.Setup(h => h.GetByDownloadPathAsync(path)).ReturnsAsync(historyId is null ? null : new DownloadHistoryEntry { ItemId = historyId, DownloadPath = path });
     }
 
     [Fact]

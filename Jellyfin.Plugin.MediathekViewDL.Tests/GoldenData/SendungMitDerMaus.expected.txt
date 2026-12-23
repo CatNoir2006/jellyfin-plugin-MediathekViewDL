@@ -13,7 +13,7 @@
     from url_subtitle
   SubtitleDownload: /abo/serien/Die Sendung mit der Maus/Die Sendung vom 06.12.2026.deu.vtt
     from https://www.kika.de/ackley/v1/videos/die-sendung-mit-der-maus-vom-zwoelfzweitausendsechsundzwanzig-118/webvtt
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://www.kika.de/ackley/v1/videos/die-sendung-mit-der-maus-vom-zwoelfzweitausendsechsundzwanzig-118/webvtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-06T10:30:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://www.kika.de/ackley/v1/videos/die-sendung-mit-der-maus-vom-zwoelfzweitausendsechsundzwanzig-118/webvtt, originalTitle=<title>, originalTopic=<topic>, title=<title>, seriesName=<topic>, kind='Episode', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-06T10:30:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [WDR] Die Sendung mit der Maus vom 06.12.2026
   title:    vom 06.12.2026
@@ -26,7 +26,7 @@
     from url_subtitle
   SubtitleDownload: /abo/serien/Die Sendung mit der Maus/vom 06.12.2026.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:d2828936c428b10b.vtt
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:d2828936c428b10b.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-06T08:30:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:d2828936c428b10b.vtt, originalTitle=<title>, originalTopic=<topic>, title='vom 06.12.2026', seriesName=<topic>, kind='Episode', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-06T08:30:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [WDR] Die Sendung mit der Maus vom 06.12.2026 (Audiodeskription)
   skipped
@@ -42,7 +42,7 @@
     from url_subtitle
   SubtitleDownload: /abo/filme/Deine Sendung mit der Maus - Türen auf mit der Maus 2026 - Kleine Wunder/Deine Sendung mit der Maus - Türen auf mit der Maus 2026 - Kleine Wunder.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:5e1737b16a592f8e.vtt
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:5e1737b16a592f8e.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-10-03T09:30:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:5e1737b16a592f8e.vtt, originalTitle=<title>, originalTopic=<topic>, title=<title>, seriesName=<topic>, kind='Movie', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-10-03T09:30:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [WDR] Deine Sendung mit der Maus - Türen auf mit der Maus 2026 - Kleine Wunder (Audiodeskription)
   skipped
@@ -61,7 +61,7 @@
     from url_subtitle
   SubtitleDownload: /abo/filme/MausSpezial_ Wie wird das höchste Windrad der Welt gebaut_ (Langfassung)/MausSpezial_ Wie wird das höchste Windrad der Welt gebaut_ (Langfassung).deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:8377a12a6873de11.vtt
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:8377a12a6873de11.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-11-15T08:30:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:8377a12a6873de11.vtt, originalTitle=<title>, originalTopic=<topic>, title=<title>, seriesName=<topic>, kind='Movie', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-11-15T08:30:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 == Subscription 'Die Sendung mit der Maus': Date appended, NFO
 
@@ -78,7 +78,7 @@
     from https://www.kika.de/ackley/v1/videos/die-sendung-mit-der-maus-vom-zwoelfzweitausendsechsundzwanzig-118/webvtt
   nfo:      /abo/serien/Die Sendung mit der Maus/Die Sendung vom 06.12.2026 - 2026-12-06.nfo
     Title='Die Sendung vom 06.12.2026 - 2026-12-06', Description=<description>, Show='', Season=-, Episode=-, IsEpisode='false', Studio=<channel>, Id=<id>, IdSource='MediathekView', AirDate='2026-12-06T10:30:00', RunTime=<duration>, Set=''
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://www.kika.de/ackley/v1/videos/die-sendung-mit-der-maus-vom-zwoelfzweitausendsechsundzwanzig-118/webvtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-06T10:30:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://www.kika.de/ackley/v1/videos/die-sendung-mit-der-maus-vom-zwoelfzweitausendsechsundzwanzig-118/webvtt, originalTitle=<title>, originalTopic=<topic>, title='Die Sendung vom 06.12.2026 - 2026-12-06', seriesName=<topic>, kind='Episode', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-06T10:30:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [WDR] Die Sendung mit der Maus vom 06.12.2026
   title:    vom 06.12.2026 - 2026-12-06
@@ -93,7 +93,7 @@
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:d2828936c428b10b.vtt
   nfo:      /abo/serien/Die Sendung mit der Maus/vom 06.12.2026 - 2026-12-06.nfo
     Title='vom 06.12.2026 - 2026-12-06', Description=<description>, Show='', Season=-, Episode=-, IsEpisode='false', Studio=<channel>, Id=<id>, IdSource='MediathekView', AirDate='2026-12-06T08:30:00', RunTime=<duration>, Set=''
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:d2828936c428b10b.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-06T08:30:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:d2828936c428b10b.vtt, originalTitle=<title>, originalTopic=<topic>, title='vom 06.12.2026 - 2026-12-06', seriesName=<topic>, kind='Episode', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-06T08:30:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [WDR] Die Sendung mit der Maus vom 06.12.2026 (Audiodeskription)
   skipped
@@ -111,7 +111,7 @@
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:5e1737b16a592f8e.vtt
   nfo:      /abo/serien/Die Sendung mit der Maus/Deine Sendung mit der Maus - Türen auf mit der Maus 2026 - Kleine Wunder - 2026-10-03.nfo
     Title='Deine Sendung mit der Maus - Türen auf mit der Maus 2026 - Kleine Wunder - 2026-10-03', Description=<description>, Show='', Season=-, Episode=-, IsEpisode='false', Studio=<channel>, Id=<id>, IdSource='MediathekView', AirDate='2026-10-03T09:30:00', RunTime=<duration>, Set=''
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:5e1737b16a592f8e.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-10-03T09:30:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:5e1737b16a592f8e.vtt, originalTitle=<title>, originalTopic=<topic>, title='Deine Sendung mit der Maus - Türen auf mit der Maus 2026 - Kleine Wunder - 2026-10-03', seriesName=<topic>, kind='Episode', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-10-03T09:30:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [WDR] Deine Sendung mit der Maus - Türen auf mit der Maus 2026 - Kleine Wunder (Audiodeskription)
   skipped
@@ -132,7 +132,7 @@
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:8377a12a6873de11.vtt
   nfo:      /abo/serien/Die Sendung mit der Maus/MausSpezial_ Wie wird das höchste Windrad der Welt gebaut_ (Langfassung) - 2026-11-15.nfo
     Title='MausSpezial: Wie wird das höchste Windrad der Welt gebaut? (Langfassung) - 2026-11-15', Description=<description>, Show='', Season=-, Episode=-, IsEpisode='false', Studio=<channel>, Id=<id>, IdSource='MediathekView', AirDate='2026-11-15T08:30:00', RunTime=<duration>, Set=''
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:8377a12a6873de11.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-11-15T08:30:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:8377a12a6873de11.vtt, originalTitle=<title>, originalTopic=<topic>, title='MausSpezial: Wie wird das höchste Windrad der Welt gebaut? (Langfassung) - 2026-11-15', seriesName=<topic>, kind='Episode', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-11-15T08:30:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 == Subscription 'Die Sendung mit der Maus': Sundays only
 
@@ -147,7 +147,7 @@
     from url_subtitle
   SubtitleDownload: /abo/serien/Die Sendung mit der Maus/Die Sendung vom 06.12.2026.deu.vtt
     from https://www.kika.de/ackley/v1/videos/die-sendung-mit-der-maus-vom-zwoelfzweitausendsechsundzwanzig-118/webvtt
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://www.kika.de/ackley/v1/videos/die-sendung-mit-der-maus-vom-zwoelfzweitausendsechsundzwanzig-118/webvtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-06T10:30:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://www.kika.de/ackley/v1/videos/die-sendung-mit-der-maus-vom-zwoelfzweitausendsechsundzwanzig-118/webvtt, originalTitle=<title>, originalTopic=<topic>, title=<title>, seriesName=<topic>, kind='Episode', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-06T10:30:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [WDR] Die Sendung mit der Maus vom 06.12.2026
   title:    vom 06.12.2026
@@ -160,7 +160,7 @@
     from url_subtitle
   SubtitleDownload: /abo/serien/Die Sendung mit der Maus/vom 06.12.2026.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:d2828936c428b10b.vtt
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:d2828936c428b10b.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-06T08:30:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:d2828936c428b10b.vtt, originalTitle=<title>, originalTopic=<topic>, title='vom 06.12.2026', seriesName=<topic>, kind='Episode', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-06T08:30:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [WDR] Die Sendung mit der Maus vom 06.12.2026 (Audiodeskription)
   skipped
@@ -185,7 +185,7 @@
     from url_subtitle
   SubtitleDownload: /abo/filme/MausSpezial_ Wie wird das höchste Windrad der Welt gebaut_ (Langfassung)/MausSpezial_ Wie wird das höchste Windrad der Welt gebaut_ (Langfassung).deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:8377a12a6873de11.vtt
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:8377a12a6873de11.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-11-15T08:30:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:8377a12a6873de11.vtt, originalTitle=<title>, originalTopic=<topic>, title=<title>, seriesName=<topic>, kind='Movie', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-11-15T08:30:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 == Manual download
 
@@ -198,7 +198,7 @@
     from url_video_hd
   SubtitleDownload: /manuell/serien/Die Sendung mit der Maus/Die Sendung vom 06.12.2026.deu.vtt
     from https://www.kika.de/ackley/v1/videos/die-sendung-mit-der-maus-vom-zwoelfzweitausendsechsundzwanzig-118/webvtt
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://www.kika.de/ackley/v1/videos/die-sendung-mit-der-maus-vom-zwoelfzweitausendsechsundzwanzig-118/webvtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-06T10:30:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://www.kika.de/ackley/v1/videos/die-sendung-mit-der-maus-vom-zwoelfzweitausendsechsundzwanzig-118/webvtt, originalTitle=<title>, originalTopic=<topic>, title=<title>, seriesName=<topic>, kind='Episode', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-06T10:30:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [WDR] Die Sendung mit der Maus vom 06.12.2026
   title:    vom 06.12.2026
@@ -210,7 +210,7 @@
     from url_video_hd
   SubtitleDownload: /manuell/serien/Die Sendung mit der Maus/vom 06.12.2026.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:d2828936c428b10b.vtt
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:d2828936c428b10b.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-06T08:30:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:d2828936c428b10b.vtt, originalTitle=<title>, originalTopic=<topic>, title='vom 06.12.2026', seriesName=<topic>, kind='Episode', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-06T08:30:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [WDR] Die Sendung mit der Maus vom 06.12.2026 (Audiodeskription)
   title:    vom 06.12.2026
@@ -222,7 +222,7 @@
     from url_video_hd
   SubtitleDownload: /manuell/serien/Die Sendung mit der Maus/vom 06.12.2026.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:d2828936c428b10b.vtt
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:d2828936c428b10b.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-06T08:30:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:d2828936c428b10b.vtt, originalTitle=<title>, originalTopic=<topic>, title='vom 06.12.2026', seriesName=<topic>, kind='Episode', partNumber=-, language='deu', hasAudiodescription='true', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-06T08:30:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [WDR] Deine Sendung mit der Maus - Türen auf mit der Maus 2026 - Kleine Wunder
   title:    Deine Sendung mit der Maus - Türen auf mit der Maus 2026 - Kleine Wunder
@@ -233,7 +233,7 @@
     from url_video_hd
   SubtitleDownload: /manuell/filme/Deine Sendung mit der Maus - Türen auf mit der Maus 2026 - Kleine Wunder/Deine Sendung mit der Maus - Türen auf mit der Maus 2026 - Kleine Wunder.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:5e1737b16a592f8e.vtt
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:5e1737b16a592f8e.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-10-03T09:30:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:5e1737b16a592f8e.vtt, originalTitle=<title>, originalTopic=<topic>, title=<title>, seriesName=<topic>, kind='Movie', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-10-03T09:30:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [WDR] Deine Sendung mit der Maus - Türen auf mit der Maus 2026 - Kleine Wunder (Audiodeskription)
   title:    Deine Sendung mit der Maus - Türen auf mit der Maus 2026 - Kleine Wunder
@@ -245,7 +245,7 @@
     from url_video_hd
   SubtitleDownload: /manuell/filme/Deine Sendung mit der Maus - Türen auf mit der Maus 2026 - Kleine Wunder/Deine Sendung mit der Maus - Türen auf mit der Maus 2026 - Kleine Wunder.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:5e1737b16a592f8e.vtt
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:5e1737b16a592f8e.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-10-03T09:30:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:5e1737b16a592f8e.vtt, originalTitle=<title>, originalTopic=<topic>, title='Deine Sendung mit der Maus - Türen auf mit der Maus 2026 - Kleine Wunder', seriesName=<topic>, kind='Movie', partNumber=-, language='deu', hasAudiodescription='true', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-10-03T09:30:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [WDR] Deine Sendung mit der Maus - Türen auf mit der Maus 2026 - Kleine Wunder (Gebärdensprache)
   title:    Deine Sendung mit der Maus - Türen auf mit der Maus 2026 - Kleine Wunder
@@ -257,7 +257,7 @@
     from url_video_hd
   SubtitleDownload: /manuell/filme/Deine Sendung mit der Maus - Türen auf mit der Maus 2026 - Kleine Wunder/Deine Sendung mit der Maus - Türen auf mit der Maus 2026 - Kleine Wunder.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:5e1737b16a592f8e.vtt
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:5e1737b16a592f8e.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-10-03T09:30:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:5e1737b16a592f8e.vtt, originalTitle=<title>, originalTopic=<topic>, title='Deine Sendung mit der Maus - Türen auf mit der Maus 2026 - Kleine Wunder', seriesName=<topic>, kind='Movie', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='true', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-10-03T09:30:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [WDR] MausSpezial: Wie wird das höchste Windrad der Welt gebaut? (Langfassung)
   title:    MausSpezial: Wie wird das höchste Windrad der Welt gebaut? (Langfassung)
@@ -268,7 +268,7 @@
     from url_video_hd
   SubtitleDownload: /manuell/filme/MausSpezial_ Wie wird das höchste Windrad der Welt gebaut_ (Langfassung)/MausSpezial_ Wie wird das höchste Windrad der Welt gebaut_ (Langfassung).deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:8377a12a6873de11.vtt
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:8377a12a6873de11.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-11-15T08:30:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:8377a12a6873de11.vtt, originalTitle=<title>, originalTopic=<topic>, title=<title>, seriesName=<topic>, kind='Movie', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-11-15T08:30:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 == Advanced download
 
@@ -277,46 +277,46 @@
     from url_video_hd
   SubtitleDownload: /manuell/serien/Eigener Ordner/Die Sendung vom 06.12.2026.deu.vtt
     from https://www.kika.de/ackley/v1/videos/die-sendung-mit-der-maus-vom-zwoelfzweitausendsechsundzwanzig-118/webvtt
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://www.kika.de/ackley/v1/videos/die-sendung-mit-der-maus-vom-zwoelfzweitausendsechsundzwanzig-118/webvtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-06T10:30:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://www.kika.de/ackley/v1/videos/die-sendung-mit-der-maus-vom-zwoelfzweitausendsechsundzwanzig-118/webvtt, originalTitle=<title>, originalTopic=<topic>, title=<title>, seriesName=<topic>, kind='Episode', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-06T10:30:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [WDR] Die Sendung mit der Maus vom 06.12.2026
   FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
     from url_video_hd
   SubtitleDownload: /manuell/serien/Eigener Ordner/vom 06.12.2026.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:d2828936c428b10b.vtt
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:d2828936c428b10b.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-06T08:30:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:d2828936c428b10b.vtt, originalTitle=<title>, originalTopic=<topic>, title='vom 06.12.2026', seriesName=<topic>, kind='Episode', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-06T08:30:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [WDR] Die Sendung mit der Maus vom 06.12.2026 (Audiodeskription)
   FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
     from url_video_hd
   SubtitleDownload: /manuell/serien/Eigener Ordner/vom 06.12.2026.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:d2828936c428b10b.vtt
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:d2828936c428b10b.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-06T08:30:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:d2828936c428b10b.vtt, originalTitle=<title>, originalTopic=<topic>, title='vom 06.12.2026', seriesName=<topic>, kind='Episode', partNumber=-, language='deu', hasAudiodescription='true', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-06T08:30:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [WDR] Deine Sendung mit der Maus - Türen auf mit der Maus 2026 - Kleine Wunder
   FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
     from url_video_hd
   SubtitleDownload: /manuell/serien/Eigener Ordner/Deine Sendung mit der Maus - Türen auf mit der Maus 2026 - Kleine Wunder.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:5e1737b16a592f8e.vtt
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:5e1737b16a592f8e.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-10-03T09:30:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:5e1737b16a592f8e.vtt, originalTitle=<title>, originalTopic=<topic>, title=<title>, seriesName=<topic>, kind='Movie', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-10-03T09:30:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [WDR] Deine Sendung mit der Maus - Türen auf mit der Maus 2026 - Kleine Wunder (Audiodeskription)
   FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
     from url_video_hd
   SubtitleDownload: /manuell/serien/Eigener Ordner/Deine Sendung mit der Maus - Türen auf mit der Maus 2026 - Kleine Wunder.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:5e1737b16a592f8e.vtt
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:5e1737b16a592f8e.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-10-03T09:30:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:5e1737b16a592f8e.vtt, originalTitle=<title>, originalTopic=<topic>, title='Deine Sendung mit der Maus - Türen auf mit der Maus 2026 - Kleine Wunder', seriesName=<topic>, kind='Movie', partNumber=-, language='deu', hasAudiodescription='true', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-10-03T09:30:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [WDR] Deine Sendung mit der Maus - Türen auf mit der Maus 2026 - Kleine Wunder (Gebärdensprache)
   FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
     from url_video_hd
   SubtitleDownload: /manuell/serien/Eigener Ordner/Deine Sendung mit der Maus - Türen auf mit der Maus 2026 - Kleine Wunder.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:5e1737b16a592f8e.vtt
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:5e1737b16a592f8e.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-10-03T09:30:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:5e1737b16a592f8e.vtt, originalTitle=<title>, originalTopic=<topic>, title='Deine Sendung mit der Maus - Türen auf mit der Maus 2026 - Kleine Wunder', seriesName=<topic>, kind='Movie', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='true', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-10-03T09:30:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [WDR] MausSpezial: Wie wird das höchste Windrad der Welt gebaut? (Langfassung)
   FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
     from url_video_hd
   SubtitleDownload: /manuell/serien/Eigener Ordner/MausSpezial_ Wie wird das höchste Windrad der Welt gebaut_ (Langfassung).deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:8377a12a6873de11.vtt
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:8377a12a6873de11.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-11-15T08:30:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:8377a12a6873de11.vtt, originalTitle=<title>, originalTopic=<topic>, title=<title>, seriesName=<topic>, kind='Movie', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-11-15T08:30:00+00:00', duration=<duration>, websiteUrl=<url_website>
