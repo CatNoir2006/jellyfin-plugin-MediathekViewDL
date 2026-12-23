@@ -24,6 +24,12 @@ const maxBroadcastDate = ref(null)
 const results = ref([])
 const loading = ref(false)
 
+// The search shows one page. If it is full, there can be more.
+const resultCount = computed(() => {
+    const pageSize = props.pluginConfig?.Search?.PageSize ?? 500
+    return results.value.length < pageSize ? `${results.value.length}` : `${results.value.length}+`
+})
+
 const availableChannels = ref([])
 const availableTopics = ref([])
 
@@ -366,7 +372,7 @@ function closeAdvancedDownloadDialog() {
         </form>
 
         <div v-if="results.length > 0" class="results-list">
-            <h3>Ergebnisse ({{ results.length < 50 ? results.length : '50+'}})</h3>
+            <h3>Ergebnisse ({{ resultCount }})</h3>
             <div v-for="item in results" :key="item.Id" class="result-item">
                 <div class="result-info">
                     <div class="result-title">{{ item.Title }}</div>

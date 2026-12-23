@@ -32,8 +32,8 @@ const minFreeDiskSpaceMiB = ref('')
 // Search
 const fetchStreamSizes = ref(false)
 const searchInFutureBroadcasts = ref(false)
-const searchPageSize = ref(50)
-const searchMaxPages = ref(5)
+const searchPageSize = ref(500)
+const searchMaxPages = ref(10)
 
 // Network
 const allowUnknownDomains = ref(false)
@@ -104,7 +104,8 @@ const allowDownloadOnUnknownDiskSpace = ref(false)
 const searchTotalItems = computed(() => {
   const ps = parseInt(searchPageSize.value) || 0
   const mp = parseInt(searchMaxPages.value) || 0
-  return ps * mp
+  // MediathekView answers no further than this.
+  return Math.min(ps * mp, 10000)
 })
 
 // --- API ---
@@ -136,8 +137,8 @@ async function loadConfig() {
     // Search
     fetchStreamSizes.value = config.Search?.FetchStreamSizes ?? false
     searchInFutureBroadcasts.value = config.Search?.SearchInFutureBroadcasts ?? false
-    searchPageSize.value = config.Search?.PageSize ?? 50
-    searchMaxPages.value = config.Search?.MaxPages ?? 5
+    searchPageSize.value = config.Search?.PageSize ?? 500
+    searchMaxPages.value = config.Search?.MaxPages ?? 10
 
     // Network
     allowUnknownDomains.value = config.Network?.AllowUnknownDomains ?? false
@@ -222,8 +223,10 @@ async function saveConfig() {
     if (!config.Search) config.Search = {}
     config.Search.FetchStreamSizes = fetchStreamSizes.value
     config.Search.SearchInFutureBroadcasts = searchInFutureBroadcasts.value
-    config.Search.PageSize = parseInt(searchPageSize.value) || 50
-    config.Search.MaxPages = parseInt(searchMaxPages.value) || 5
+    searchPageSize.value = Math.min(1000, Math.max(1, parseInt(searchPageSize.value) || 500))
+    config.Search.PageSize = searchPageSize.value
+    searchMaxPages.value = Math.min(100, Math.max(1, parseInt(searchMaxPages.value) || 10))
+    config.Search.MaxPages = searchMaxPages.value
 
     // Network
     if (!config.Network) config.Network = {}
@@ -577,7 +580,7 @@ defineExpose({ save: saveConfig })
         <div class="section-body">
           <div class="checkbox-field">
             <label><input v-model="fetchStreamSizes" type="checkbox"> Größe des Streams abrufen</label>
-            <p class="field-desc">Wenn aktiviert, wird die Größe der Video-Dateien bei der Suche abgerufen. Dies verlangsamt die Suche erheblich.</p>
+            <p class="field-desc">Wenn aktiviert, wird die Größe der Video-Dateien bei der Suche abgerufen. Dies verlangsamt die Suche erheblich: Für jedes Ergebnis kommen bis zu drei Anfragen dazu. Dann am besten eine kleinere Seitengröße einstellen.</p>
           </div>
           <div class="checkbox-field">
             <label><input v-model="searchInFutureBroadcasts" type="checkbox"> Suche in zukünftigen Ausstrahlungen</label>
@@ -586,17 +589,17 @@ defineExpose({ save: saveConfig })
           <div class="grid-2">
             <div class="field">
               <label class="field-label">Seitengröße (API-Anfragen)</label>
-              <input v-model="searchPageSize" type="number" class="field-input" min="1" max="100">
-              <p class="field-desc">Wie viele Ergebnisse pro Seite von der API abgefragt werden.</p>
+              <input v-model="searchPageSize" type="number" class="field-input" min="1" max="1000">
+              <p class="field-desc">Wie viele Ergebnisse pro Seite von der API abgefragt werden (höchstens 1000). Die Suche zeigt eine Seite.</p>
             </div>
             <div class="field">
               <label class="field-label">Maximale Seitenanzahl</label>
               <input v-model="searchMaxPages" type="number" class="field-input" min="1" max="100">
-              <p class="field-desc">Maximale Anzahl an Seiten pro Suchanfrage / Abo-Lauf.</p>
+              <p class="field-desc">Wie viele Seiten ein Abo-Lauf höchstens lädt. Mit ausgeschlossenen Begriffen oder einem Datum gilt das auch für die Suche.</p>
             </div>
           </div>
           <div v-if="searchTotalItems > 0" class="info-msg">
-            Aktuelle Konfiguration: Bis zu <strong>{{ searchTotalItems }}</strong> Medien können pro Suche/Abo-Lauf gefunden werden.
+            Aktuelle Konfiguration: Bis zu <strong>{{ searchTotalItems }}</strong> Medien können pro Abo-Lauf gefunden werden.
           </div>
         </div>
       </details>
