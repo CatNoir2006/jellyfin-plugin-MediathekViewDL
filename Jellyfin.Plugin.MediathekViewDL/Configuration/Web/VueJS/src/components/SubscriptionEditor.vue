@@ -474,7 +474,7 @@ function updateDate(target, field, value) {
                         <label>
                             <input v-model="editedSub.Accessibility.AllowClearLanguage" type="checkbox"> Versionen in klarer Sprache herunterladen
                         </label>
-                        <p class="field-desc">Lädt auch Fassungen in klarer Sprache – wie die Audiodeskription als zusätzliche Tonspur (<code>Titel [KS].deu.mka</code>).</p>
+                        <p class="field-desc">Lädt auch Fassungen in klarer Sprache – wie die Audiodeskription als zusätzliche Tonspur (<code>Titel.[KS].deu.mka</code>).</p>
                     </div>
                 </div>
             </div>
