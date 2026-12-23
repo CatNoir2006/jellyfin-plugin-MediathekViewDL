@@ -1,5 +1,6 @@
 using Jellyfin.Plugin.MediathekViewDL.Configuration;
 using Jellyfin.Plugin.MediathekViewDL.Data;
+using Jellyfin.Plugin.MediathekViewDL.Services.Arte;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Clients;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Queue;
 using Jellyfin.Plugin.MediathekViewDL.Services.Duplicates;
@@ -10,6 +11,7 @@ using Jellyfin.Plugin.MediathekViewDL.Services.Metadata;
 using Jellyfin.Plugin.MediathekViewDL.Services.Subscriptions;
 using MediaBrowser.Controller.Library;
 using MediathekView.Api.External;
+using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging;
 using Moq;
 
@@ -30,7 +32,8 @@ internal static class SubscriptionProcessorFactory
         IDownloadHistoryRepository? history = null,
         IDownloadQueueManager? queue = null,
         IVideoQualitySelector? qualitySelector = null,
-        IEmbeddedMetadataReader? metadataReader = null)
+        IEmbeddedMetadataReader? metadataReader = null,
+        IArteClient? arteClient = null)
     {
         history ??= Mock.Of<IDownloadHistoryRepository>();
         qualitySelector ??= CreateQualitySelector();
@@ -48,7 +51,8 @@ internal static class SubscriptionProcessorFactory
             configurationProvider,
             queue ?? Mock.Of<IDownloadQueueManager>(),
             qualitySelector,
-            new DownloadJobFactory(fileNameBuilder, qualitySelector, metadataReader));
+            new DownloadJobFactory(fileNameBuilder, qualitySelector, metadataReader),
+            new ArteVersionFinder(arteClient ?? Mock.Of<IArteClient>(), new MemoryCache(new MemoryCacheOptions()), Mock.Of<ILogger<ArteVersionFinder>>()));
     }
 
     /// <summary>

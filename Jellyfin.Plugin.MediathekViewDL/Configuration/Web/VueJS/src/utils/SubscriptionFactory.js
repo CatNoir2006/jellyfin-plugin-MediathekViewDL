@@ -22,7 +22,9 @@ export const SubscriptionFactory = {
       SkipVideoQualityProbing: defaults.DownloadSettings?.SkipVideoQualityProbing ?? true,
       EnhancedDuplicateDetection: defaults.DownloadSettings?.EnhancedDuplicateDetection || false,
       DownloadFullVideoForSecondaryAudio: defaults.DownloadSettings?.DownloadFullVideoForSecondaryAudio || false,
-      SelectedAudioLanguages: []
+      SelectedAudioLanguages: [],
+      SearchArteLanguages: defaults.DownloadSettings?.SearchArteLanguages ?? true,
+      SubtitleLanguages: defaults.DownloadSettings?.SubtitleLanguages || 'GermanAndAudio'
     },
     Series: {
       EnforceSeriesParsing: defaults.SeriesSettings?.EnforceSeriesParsing || false,

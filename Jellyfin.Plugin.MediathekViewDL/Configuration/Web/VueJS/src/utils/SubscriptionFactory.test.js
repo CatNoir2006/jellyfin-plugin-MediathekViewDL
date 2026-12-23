@@ -43,7 +43,9 @@ describe('SubscriptionFactory', () => {
                     StrictResolution: true,
                     SkipVideoQualityProbing: false,
                     EnhancedDuplicateDetection: true,
-                    DownloadFullVideoForSecondaryAudio: true
+                    DownloadFullVideoForSecondaryAudio: true,
+                    SearchArteLanguages: false,
+                    SubtitleLanguages: 'All'
                 }
             }
             // Act
@@ -58,6 +60,14 @@ describe('SubscriptionFactory', () => {
             expect(subscription.Download.SkipVideoQualityProbing).toBe(false)
             expect(subscription.Download.EnhancedDuplicateDetection).toBe(true)
             expect(subscription.Download.DownloadFullVideoForSecondaryAudio).toBe(true)
+            expect([subscription.Download.SearchArteLanguages, subscription.Download.SubtitleLanguages]).toEqual([false, 'All'])
+        })
+
+        it('ShouldAskArteByDefault_ButKeepWhatIsSet', () => {
+            // Arrange / Act: null is what the server sends as long as nobody saved a default
+            const values = [undefined, null, true, false].map(value => SubscriptionFactory.createDefault({ DownloadSettings: { SearchArteLanguages: value } }).Download.SearchArteLanguages)
+            // Assert
+            expect(values).toEqual([true, true, true, false])
         })
 
         it('ShouldDefaultHeightRangeToNullAndOrderToHighestToLowest_WhenNotProvided', () => {
@@ -68,6 +78,7 @@ describe('SubscriptionFactory', () => {
             expect(subscription.Download.MaxHeight).toBeNull()
             expect(subscription.Download.SelectionOrder).toBe('HighestToLowest')
             expect(subscription.Download.StrictResolution).toBe(false)
+            expect([subscription.Download.SearchArteLanguages, subscription.Download.SubtitleLanguages]).toEqual([true, 'GermanAndAudio'])
             expect(subscription.Download.SkipVideoQualityProbing).toBe(true)
         })
 

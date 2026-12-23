@@ -5,7 +5,9 @@ using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
 using Jellyfin.Plugin.MediathekViewDL.Configuration;
+using Jellyfin.Plugin.MediathekViewDL.Configuration.SubscriptionSettings;
 using Jellyfin.Plugin.MediathekViewDL.Data;
+using Jellyfin.Plugin.MediathekViewDL.Services.Arte;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Models;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Queue;
 using Jellyfin.Plugin.MediathekViewDL.Services.Duplicates;
@@ -26,6 +28,11 @@ namespace Jellyfin.Plugin.MediathekViewDL.Services.Subscriptions;
 /// </summary>
 public class SubscriptionProcessor : ISubscriptionProcessor
 {
+    /// <summary>
+    /// After how many playlists in a row that cannot be read arte is not asked for subtitles any more.
+    /// </summary>
+    internal const int MaxSubtitleFailures = 3;
+
     private readonly ILogger<SubscriptionProcessor> _logger;
     private readonly IMediathekViewApiClient _apiClient;
     private readonly IEnrichmentService _enrichmentService;
@@ -37,6 +44,7 @@ public class SubscriptionProcessor : ISubscriptionProcessor
     private readonly IDownloadQueueManager _downloadQueueManager;
     private readonly IVideoQualitySelector _qualitySelector;
     private readonly IDownloadJobFactory _jobFactory;
+    private readonly IArteVersionFinder _arteVersionFinder;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="SubscriptionProcessor"/> class.
@@ -52,6 +60,7 @@ public class SubscriptionProcessor : ISubscriptionProcessor
     /// <param name="downloadQueueManager">The download queue manager.</param>
     /// <param name="qualitySelector">The video quality selector.</param>
     /// <param name="jobFactory">The job factory.</param>
+    /// <param name="arteVersionFinder">Finds further languages of arte programmes.</param>
     public SubscriptionProcessor(
         ILogger<SubscriptionProcessor> logger,
         IMediathekViewApiClient apiClient,
@@ -63,7 +72,8 @@ public class SubscriptionProcessor : ISubscriptionProcessor
         IConfigurationProvider configurationProvider,
         IDownloadQueueManager downloadQueueManager,
         IVideoQualitySelector qualitySelector,
-        IDownloadJobFactory jobFactory)
+        IDownloadJobFactory jobFactory,
+        IArteVersionFinder arteVersionFinder)
     {
         _logger = logger;
         _apiClient = apiClient;
@@ -76,6 +86,7 @@ public class SubscriptionProcessor : ISubscriptionProcessor
         _downloadQueueManager = downloadQueueManager;
         _qualitySelector = qualitySelector;
         _jobFactory = jobFactory;
+        _arteVersionFinder = arteVersionFinder;
     }
 
     /// <inheritdoc/>
@@ -94,11 +105,12 @@ public class SubscriptionProcessor : ISubscriptionProcessor
             return 0;
         }
 
-        var checks = await CheckVersionsAsync(subscription, honorHistory: true, cancellationToken).ToListAsync(cancellationToken).ConfigureAwait(false);
+        var checks = await CheckVersionsAsync(subscription, honorHistory: true, keepUnanswered: false, cancellationToken).ToListAsync(cancellationToken).ConfigureAwait(false);
         await RememberLibraryAsync(checks.SelectMany(check => check.Existing), subscription).ConfigureAwait(false);
+        await RememberReplacedAsync(checks.SelectMany(check => check.Existing), subscription).ConfigureAwait(false);
 
         var jobs = await CreateJobsAsync(
-            checks.SelectMany(check => check.Missing).ToAsyncEnumerable(),
+            checks.ToAsyncEnumerable(),
             subscription,
             config.Download.DownloadSubtitles,
             cancellationToken).ConfigureAwait(false);
@@ -121,7 +133,7 @@ public class SubscriptionProcessor : ISubscriptionProcessor
     /// <inheritdoc/>
     public IAsyncEnumerable<PlannedVersion> GetEligibleItemsAsync(Subscription subscription, CancellationToken cancellationToken)
     {
-        return CheckVersionsAsync(subscription, honorHistory: true, cancellationToken).SelectMany(check => check.Missing);
+        return CheckVersionsAsync(subscription, honorHistory: true, keepUnanswered: true, cancellationToken).SelectMany(check => check.Missing);
     }
 
     /// <summary>
@@ -134,7 +146,7 @@ public class SubscriptionProcessor : ISubscriptionProcessor
     /// <returns>The matching items.</returns>
     public IAsyncEnumerable<PlannedVersion> GetChannelItemsAsync(Subscription subscription, CancellationToken cancellationToken)
     {
-        return CheckVersionsAsync(subscription, honorHistory: false, cancellationToken).SelectMany(check => check.Missing);
+        return CheckVersionsAsync(subscription, honorHistory: false, keepUnanswered: true, cancellationToken).SelectMany(check => check.Missing);
     }
 
     /// <summary>
@@ -157,19 +169,27 @@ public class SubscriptionProcessor : ISubscriptionProcessor
     /// </summary>
     /// <param name="subscription">The subscription.</param>
     /// <param name="honorHistory">Whether to skip items already present in the download history.</param>
+    /// <param name="keepUnanswered">Whether to show the entries of arte that a download has to wait with.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The missing and the existing versions of every episode or film.</returns>
     private async IAsyncEnumerable<DuplicateCheck> CheckVersionsAsync(
         Subscription subscription,
         bool honorHistory,
+        bool keepUnanswered,
         [EnumeratorCancellation] CancellationToken cancellationToken)
     {
         var library = _duplicateFinder.ScanLibrary(subscription);
 
         // Collected up front: which groups belong together and whether an item is a burned-in duplicate
         // depends on the other results.
+        IReadOnlyList<ResultGroupDto> results = await QueryApiAsync(subscription, cancellationToken: cancellationToken).ToListAsync(cancellationToken).ConfigureAwait(false);
+        if (subscription.Download.SearchArteLanguages == true)
+        {
+            results = await _arteVersionFinder.CompleteAsync(results, keepUnanswered, cancellationToken).ConfigureAwait(false);
+        }
+
         var groups = new List<EnrichedGroup>();
-        await foreach (var group in QueryApiAsync(subscription, cancellationToken: cancellationToken).ConfigureAwait(false))
+        foreach (var group in results)
         {
             groups.AddRange(await _enrichmentService.EnrichAsync(group, subscription.Name, cancellationToken).ConfigureAwait(false));
         }
@@ -238,36 +258,135 @@ public class SubscriptionProcessor : ISubscriptionProcessor
         bool downloadSubtitles,
         CancellationToken cancellationToken)
     {
-        return CreateJobsAsync(GetEligibleItemsAsync(subscription, cancellationToken), subscription, downloadSubtitles, cancellationToken);
+        return CreateJobsAsync(CheckVersionsAsync(subscription, honorHistory: true, keepUnanswered: false, cancellationToken), subscription, downloadSubtitles, cancellationToken);
+    }
+
+    /// <summary>
+    /// Adds entries of MediathekView to the history that arte's versions were put in place of, and whose soundtrack is already
+    /// there. The job only knew those that were listed at the time.
+    /// </summary>
+    private async Task RememberReplacedAsync(IEnumerable<ExistingVersion> existing, Subscription subscription)
+    {
+        foreach (var (entry, plan) in existing.Where(other => other.IsProcessed).Select(other => other.Version))
+        {
+            foreach (var replaced in entry.Replaces)
+            {
+                if (!await _duplicateFinder.IsInHistoryAsync(replaced, subscription.Id).ConfigureAwait(false))
+                {
+                    await _downloadHistoryRepository.AddAsync(replaced.GetAddress(), replaced.Id, subscription.Id, string.Empty, entry.Title, plan.Language).ConfigureAwait(false);
+                }
+            }
+        }
     }
 
     private async Task<List<DownloadJob>> CreateJobsAsync(
-        IAsyncEnumerable<PlannedVersion> versions,
+        IAsyncEnumerable<DuplicateCheck> checks,
         Subscription subscription,
         bool downloadSubtitles,
         CancellationToken cancellationToken)
     {
         var settings = JobSettings.ForSubscription(subscription, downloadSubtitles);
         var jobs = new List<DownloadJob>();
-
-        await foreach (var version in versions.ConfigureAwait(false))
+        var failures = 0;
+        await foreach (var check in checks.ConfigureAwait(false))
         {
-            var result = await _jobFactory.CreateAsync(version, settings, cancellationToken).ConfigureAwait(false);
-            for (var i = 0; result.Job is null && i < version.Alternatives.Count; i++)
-            {
-                result = await _jobFactory.CreateAsync(version.Alternatives[i], settings, cancellationToken).ConfigureAwait(false);
-            }
+            // Every video needs subtitles that go by its name. If only soundtracks are missing, the video is already there and
+            // one of them brings the subtitles along.
+            var isVideoThere = check.Missing.All(version => version.Plan.FileType == FileType.Audio);
+            var needsVideo = false;
 
-            if (result.Job is null)
+            // The main video comes first. If it has no fitting resolution, the next version has to bring the picture.
+            foreach (var planned in check.Missing.OrderBy(version => !IsMainVideo(version.Plan)))
             {
-                _logger.LogWarning("Cannot download '{Title}' (ID: {Id}) for subscription '{SubscriptionName}': {Reason}.", version.Entry.Title, version.Entry.Id, subscription.Name, result.Text);
-                continue;
-            }
+                var version = needsVideo && CanBeMainVideo(planned) ? ToMainVideo(planned) : planned;
+                var takesSubtitles = version.Plan.FileType != FileType.Audio || (isVideoThere && ReferenceEquals(planned, check.Missing[0]));
+                if (downloadSubtitles && takesSubtitles && version.Entry.SubtitlePlaylists.Count > 0)
+                {
+                    // Each further request could take as long as the timeout.
+                    var completed = failures < MaxSubtitleFailures ? await AddSubtitlesAsync(version, check, subscription, cancellationToken).ConfigureAwait(false) : null;
+                    if (completed is null)
+                    {
+                        // Once the video is in the history, nothing would look for them again.
+                        failures++;
+                        _logger.LogInformation("'{Title}' (ID: {Id}) for subscription '{SubscriptionName}' waits for the next run, because arte's subtitles could not be read.", version.Entry.Title, version.Entry.Id, subscription.Name);
+                        continue;
+                    }
 
-            jobs.Add(result.Job);
+                    failures = 0;
+                    version = completed;
+                }
+
+                var job = await CreateJobAsync(version, settings, subscription, cancellationToken).ConfigureAwait(false);
+                if (job is not null)
+                {
+                    jobs.Add(job);
+                }
+
+                if (IsMainVideo(version.Plan))
+                {
+                    needsVideo = job is null;
+                }
+            }
         }
 
         return jobs;
+    }
+
+    private async Task<DownloadJob?> CreateJobAsync(PlannedVersion version, JobSettings settings, Subscription subscription, CancellationToken cancellationToken)
+    {
+        var result = await _jobFactory.CreateAsync(version, settings, cancellationToken).ConfigureAwait(false);
+        for (var i = 0; result.Job is null && i < version.Alternatives.Count; i++)
+        {
+            result = await _jobFactory.CreateAsync(version.Alternatives[i], settings, cancellationToken).ConfigureAwait(false);
+        }
+
+        if (result.Job is null)
+        {
+            _logger.LogWarning("Cannot download '{Title}' (ID: {Id}) for subscription '{SubscriptionName}': {Reason}.", version.Entry.Title, version.Entry.Id, subscription.Name, result.Text);
+        }
+
+        return result.Job;
+    }
+
+    /// <summary>
+    /// Adds the subtitles to a version of arte, or returns null if they cannot be read.
+    /// </summary>
+    private async Task<PlannedVersion?> AddSubtitlesAsync(PlannedVersion version, DuplicateCheck check, Subscription subscription, CancellationToken cancellationToken)
+    {
+        if (await _arteVersionFinder.AddSubtitlesAsync(version.Entry, GetSubtitleLanguages(check, subscription), cancellationToken).ConfigureAwait(false) is not { } entry)
+        {
+            return null;
+        }
+
+        return version with
+        {
+            Entry = entry,
+            Alternatives = version.Alternatives
+                .Select(other => other.Entry.SubtitlePlaylists.SequenceEqual(entry.SubtitlePlaylists) ? other with { Entry = other.Entry with { SubtitleUrls = entry.SubtitleUrls } } : other)
+                .ToList(),
+        };
+    }
+
+    private static bool IsMainVideo(DownloadPlan plan) => plan is { FileType: FileType.Video, IsMainVideo: true };
+
+    private static bool CanBeMainVideo(PlannedVersion version) => ArteEpisodeUrl.GetProgramme(version.Entry.WebsiteUrl) is not null
+        && version.Plan is { HasAudiodescription: false, HasClearLanguage: false, HasSignLanguage: false };
+
+    private static PlannedVersion ToMainVideo(PlannedVersion version) => version with
+    {
+        Plan = version.Plan with { FileType = FileType.Video, IsMainVideo = true },
+        Alternatives = version.Alternatives.Select(ToMainVideo).ToList(),
+    };
+
+    private static HashSet<string>? GetSubtitleLanguages(DuplicateCheck check, Subscription subscription)
+    {
+        var soundtracks = check.Missing.Concat(check.Existing.Select(existing => existing.Version)).Select(version => version.Plan.Language);
+        return subscription.Download.SubtitleLanguages switch
+        {
+            SubtitleLanguageSelection.All => null,
+            SubtitleLanguageSelection.German => ["deu"],
+            _ => ["deu", .. soundtracks],
+        };
     }
 
     /// <inheritdoc/>

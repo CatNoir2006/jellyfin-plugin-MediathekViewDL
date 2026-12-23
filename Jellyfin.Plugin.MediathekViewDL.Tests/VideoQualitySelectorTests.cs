@@ -221,6 +221,24 @@ namespace Jellyfin.Plugin.MediathekViewDL.Tests
             Assert.Single(result);
         }
 
+        [Theory]
+        [InlineData(null, null, true)]
+        [InlineData(1080, null, true)]
+        [InlineData(null, 720, true)]
+        [InlineData(null, 480, false)]
+        public async Task GetOrderedCandidatesAsync_ShouldTakeAPlaylistOnce_WhenItIsListedWithSeveralQualities(int? minHeight, int? maxHeight, bool expected)
+        {
+            // Arrange
+            var streams = new[] { 3, 2 }.Select(quality => new VideoUrlDto { Url = "https://arte.tv/a.m3u8", Quality = quality }).ToList();
+            var settings = new BaseDownloadSettings { MinHeight = minHeight, MaxHeight = maxHeight };
+
+            // Act
+            var result = await _selector.GetOrderedCandidatesAsync(streams, settings, CancellationToken.None);
+
+            // Assert
+            Assert.Equal(expected ? 1 : 0, result.Count);
+        }
+
         [Fact]
         public async Task GetOrderedCandidatesAsync_ShouldIgnoreStreamsWithEmptyUrl()
         {

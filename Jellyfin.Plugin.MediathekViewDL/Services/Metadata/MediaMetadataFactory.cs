@@ -30,6 +30,7 @@ public static class MediaMetadataFactory
         var videoUrls = item.VideoUrls
             .Select(v => v.Url)
             .Where(u => !string.IsNullOrWhiteSpace(u))
+            .Distinct()
             .ToList();
 
         return new MediaMetadata

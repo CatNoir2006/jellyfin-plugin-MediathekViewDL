@@ -1,0 +1,205 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Net;
+using System.Net.Http;
+using System.Net.Http.Json;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using System.Threading;
+using System.Threading.Tasks;
+using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Clients;
+using Jellyfin.Plugin.MediathekViewDL.Services.Media;
+using MediathekView.Api.Models;
+using MediathekView.Api.Models.ResourceItem;
+using Microsoft.Extensions.Logging;
+
+namespace Jellyfin.Plugin.MediathekViewDL.Services.Arte;
+
+/// <inheritdoc />
+/// <remarks>
+/// The German and the French page together have nearly always every language the others have, but the German one alone does
+/// not: each of the two can have a cut of its own, and then only its own languages.
+/// </remarks>
+public partial class ArteClient : IArteClient
+{
+    private static readonly string[] _pages = ["de", "fr"];
+
+    // What can be watched before the programme is available: an excerpt or the trailer.
+    private static readonly string[] _previews = ["CLIP", "TRAILER"];
+
+    private readonly HttpClient _httpClient;
+    private readonly ILogger<ArteClient> _logger;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="ArteClient"/> class.
+    /// </summary>
+    /// <param name="httpClient">The HTTP client.</param>
+    /// <param name="logger">The logger.</param>
+    public ArteClient(HttpClient httpClient, ILogger<ArteClient> logger)
+    {
+        _httpClient = httpClient;
+        _logger = logger;
+    }
+
+    /// <summary>
+    /// Gets how long one request may take.
+    /// </summary>
+    internal TimeSpan RequestTimeout { get; init; } = TimeSpan.FromSeconds(20);
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<ArteProgrammeVersion>?> GetVersionsAsync(string programme, CancellationToken cancellationToken)
+    {
+        var versions = new List<ArteProgrammeVersion>();
+        foreach (var page in _pages)
+        {
+            try
+            {
+                var url = new Uri($"https://api.arte.tv/api/player/v2/config/{page}/{Uri.EscapeDataString(programme)}");
+                using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+                timeout.CancelAfter(RequestTimeout);
+                using var response = await _httpClient.GetAsync(url, timeout.Token).ConfigureAwait(false);
+                if (response.StatusCode is HttpStatusCode.NotFound or HttpStatusCode.Gone)
+                {
+                    continue;
+                }
+
+                response.EnsureSuccessStatusCode();
+                var answer = await response.Content.ReadFromJsonAsync<PlayerAnswer>(timeout.Token).ConfigureAwait(false);
+                versions.AddRange(ReadVersions(answer?.Data?.Attributes, programme, page));
+            }
+            catch (Exception ex) when (!cancellationToken.IsCancellationRequested && ex is HttpRequestException or JsonException or OperationCanceledException)
+            {
+                _logger.LogWarning("Could not ask arte for the languages of programme {Programme}: {Error}", programme, ex.Message);
+                return null;
+            }
+        }
+
+        return versions;
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<SubtitleUrlDto>?> GetSubtitlesAsync(string playlistUrl, CancellationToken cancellationToken)
+    {
+        try
+        {
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            timeout.CancelAfter(RequestTimeout);
+            using var response = await _httpClient.GetAsync(new Uri(playlistUrl), timeout.Token).ConfigureAwait(false);
+            if (response.StatusCode is HttpStatusCode.NotFound or HttpStatusCode.Gone)
+            {
+                return [];
+            }
+
+            response.EnsureSuccessStatusCode();
+            var playlist = await response.Content.ReadAsStringAsync(timeout.Token).ConfigureAwait(false);
+            return SubtitleTrack().Matches(playlist).Select(track => ReadSubtitle(track.Value)).OfType<SubtitleUrlDto>().ToList();
+        }
+        catch (Exception ex) when (!cancellationToken.IsCancellationRequested && ex is HttpRequestException or OperationCanceledException)
+        {
+            _logger.LogWarning("Could not read the subtitles of '{Url}': {Error}", playlistUrl, ex.Message);
+            return null;
+        }
+    }
+
+    private static SubtitleUrlDto? ReadSubtitle(string track)
+    {
+        var language = GetLanguage(TrackLanguage().Match(track).Groups["value"].Value);
+        var address = TrackAddress().Match(track);
+
+        // The original has some tracks twice: under their language, and once more under the one of the original for players
+        // that must not leave them out.
+        if (language is null || !address.Success || track.Contains("subtitle.mandatory", StringComparison.Ordinal))
+        {
+            return null;
+        }
+
+        return new SubtitleUrlDto
+        {
+            // The track is a playlist, too, with a single file of the same name.
+            Url = address.Groups["value"].Value + ".vtt",
+            Type = SubtitleType.WEBVTT,
+            Language = language,
+            Kind = track.Contains("FORCED=YES", StringComparison.Ordinal) ? SubtitleKind.Forced
+                : track.Contains("describes-music-and-sound", StringComparison.Ordinal) ? SubtitleKind.HearingImpaired
+                : SubtitleKind.Full,
+        };
+    }
+
+    private static IEnumerable<ArteProgrammeVersion> ReadVersions(PlayerAttributes? attributes, string programme, string page)
+    {
+        // A programme that is not available has no streams, or a preview under another number.
+        if (attributes?.Metadata is not { } metadata
+            || attributes.Live == true
+            || metadata.ProviderId != programme
+            || (attributes.Stickers ?? []).Any(sticker => _previews.Contains(sticker.Code)))
+        {
+            yield break;
+        }
+
+        foreach (var stream in attributes.Streams ?? [])
+        {
+            foreach (var version in stream.Versions ?? [])
+            {
+                // Mixed versions ("VOEU[ALL]") have no playlist of their own.
+                if (ArteVersion.FromCode(version.Code) is not { } described || version.Code!.StartsWith("VOEU", StringComparison.Ordinal))
+                {
+                    continue;
+                }
+
+                // The playlist of the page has all versions, German or French first. With the code in place of the
+                // language it only has this one.
+                var videoUrl = PlaylistLanguage().Replace(stream.Url ?? string.Empty, Uri.EscapeDataString(version.Code), 1);
+                if (videoUrl == stream.Url || string.IsNullOrWhiteSpace(metadata.Title))
+                {
+                    continue;
+                }
+
+                yield return new ArteProgrammeVersion(
+                    version.Code,
+                    GetLanguage(version.AudioLanguage) ?? described.Language,
+                    videoUrl,
+                    stream.Url!,
+                    page,
+                    metadata.Link?.Url ?? $"https://www.arte.tv/{page}/videos/{programme}/",
+                    metadata.Title,
+                    string.IsNullOrWhiteSpace(metadata.Subtitle) ? null : metadata.Subtitle,
+                    metadata.Description,
+                    TimeSpan.FromSeconds(metadata.Duration?.Seconds ?? 0));
+            }
+        }
+    }
+
+    // Empty for music, "mul" for an original in several languages.
+    private static string? GetLanguage(string? code) => string.IsNullOrWhiteSpace(code) || code is "mul" or "und" ? null : AudioLanguageList.Normalize(code);
+
+    [GeneratedRegex(@"(?<=/Generate/[^/]+/)[a-z]{2}(?=/)")]
+    private static partial Regex PlaylistLanguage();
+
+    [GeneratedRegex(@"#EXT-X-MEDIA:TYPE=SUBTITLES,[^\r\n]*")]
+    private static partial Regex SubtitleTrack();
+
+    [GeneratedRegex(@",LANGUAGE=""(?<value>[^""]*)""")]
+    private static partial Regex TrackLanguage();
+
+    [GeneratedRegex(@",URI=""(?<value>https://[^""?]+)\.m3u8")]
+    private static partial Regex TrackAddress();
+
+    private sealed record PlayerAnswer(PlayerData? Data);
+
+    private sealed record PlayerData(PlayerAttributes? Attributes);
+
+    private sealed record PlayerAttributes(PlayerMetadata? Metadata, bool? Live, IReadOnlyList<PlayerStream>? Streams, IReadOnlyList<PlayerSticker>? Stickers);
+
+    private sealed record PlayerMetadata(string? ProviderId, string? Title, string? Subtitle, string? Description, PlayerLink? Link, PlayerDuration? Duration);
+
+    private sealed record PlayerLink(string? Url);
+
+    private sealed record PlayerDuration(double? Seconds);
+
+    private sealed record PlayerStream(string? Url, IReadOnlyList<PlayerVersion>? Versions);
+
+    private sealed record PlayerVersion(string? Code, string? AudioLanguage);
+
+    private sealed record PlayerSticker(string? Code);
+}

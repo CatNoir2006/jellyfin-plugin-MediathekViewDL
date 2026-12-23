@@ -43,7 +43,7 @@ public class VideoQualitySelector : IVideoQualitySelector
     {
         var candidates = videoUrls
             .Where(v => !string.IsNullOrWhiteSpace(v.Url))
-            .DistinctBy(v => v.Url, StringComparer.OrdinalIgnoreCase);
+            .DistinctBy(v => (v.Url.ToUpperInvariant(), v.Quality));
 
         bool rangeConfigured = settings.MinHeight is not null || settings.MaxHeight is not null;
         var matched = new List<(VideoUrlDto Stream, int? Height)>();
@@ -74,6 +74,7 @@ public class VideoQualitySelector : IVideoQualitySelector
 
         return OrderByHeight(matched, settings.SelectionOrder)
             .Select(entry => entry.Stream)
+            .DistinctBy(stream => stream.Url, StringComparer.OrdinalIgnoreCase)
             .ToList();
     }
 
@@ -98,19 +99,18 @@ public class VideoQualitySelector : IVideoQualitySelector
         {
             // Probing is disabled: trust the quality estimation of the API instead
             // of running ffprobe (and its URL validation) against the stream.
-            height = EstimateHeight(stream.Quality);
+            // Not remembered: a playlist with several resolutions can be listed with more than one quality.
+            return EstimateHeight(stream.Quality);
         }
-        else
+
+        try
         {
-            try
-            {
-                var info = await _ffmpegService.GetMediaInfoAsync(stream.Url, cancellationToken).ConfigureAwait(false);
-                height = info?.Height;
-            }
-            catch (Exception ex)
-            {
-                _logger.LogWarning(ex, "Failed to probe the resolution of '{Url}'. Using fallback estimate.", stream.Url);
-            }
+            var info = await _ffmpegService.GetMediaInfoAsync(stream.Url, cancellationToken).ConfigureAwait(false);
+            height = info?.Height;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Failed to probe the resolution of '{Url}'. Using fallback estimate.", stream.Url);
         }
 
         _probedHeights[stream.Url] = height;

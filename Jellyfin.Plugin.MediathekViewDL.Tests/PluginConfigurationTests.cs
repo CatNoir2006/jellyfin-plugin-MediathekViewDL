@@ -54,6 +54,24 @@ namespace Jellyfin.Plugin.MediathekViewDL.Tests
             Assert.True(config.SubscriptionDefaults.DownloadSettings.SkipVideoQualityProbing);
         }
 
+        [Theory]
+        [InlineData("", null)]
+        [InlineData("<SearchArteLanguages>true</SearchArteLanguages>", true)]
+        [InlineData("<SearchArteLanguages>false</SearchArteLanguages>", false)]
+        public void Deserialize_ShouldNotAskArte_ForSubscriptionsFromBeforeTheSetting(string setting, bool? expected)
+        {
+            // Arrange
+            var xml = $"<PluginConfiguration><Subscriptions><Subscription><Name>Karambolage</Name><Download>{setting}</Download></Subscription></Subscriptions></PluginConfiguration>";
+            using var reader = XmlReader.Create(new StringReader(xml));
+
+            // Act
+            var config = (PluginConfiguration)new XmlSerializer(typeof(PluginConfiguration)).Deserialize(reader)!;
+
+            // Assert
+            var download = Assert.Single(config.Subscriptions).Download;
+            Assert.Equal((expected, SubtitleLanguageSelection.GermanAndAudio), (download.SearchArteLanguages, download.SubtitleLanguages));
+        }
+
         [Fact]
         public void Constructor_ShouldSearchDeepEnoughForLongSeriesByDefault()
         {

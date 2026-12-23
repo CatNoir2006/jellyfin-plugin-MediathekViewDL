@@ -11,4 +11,9 @@ public record SubtitleUrlDto : ResourceBaseItem
     /// Gets the type of the subtitle.
     /// </summary>
     public SubtitleType Type { get; init; }
+
+    /// <summary>
+    /// Gets what the subtitle is for. MediathekView does not say it, there it is always a full one.
+    /// </summary>
+    public SubtitleKind Kind { get; init; }
 }

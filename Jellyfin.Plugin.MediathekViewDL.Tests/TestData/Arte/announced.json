@@ -1,0 +1,33 @@
+{
+  "data": {
+    "id": "132132-001-A_de",
+    "type": "ConfigPlayer",
+    "attributes": {
+      "provider": "arte",
+      "metadata": {
+        "providerId": "132132-001-A",
+        "language": "de",
+        "title": "Küchen der Welt",
+        "subtitle": "Singapur: Chicken Rice",
+        "description": "Chinesische Aromen aus Singapur: Chicken Rice / Ein Biss’chen Heimat: Alan, von Singapur nach New York / Ran an die Töpfe!",
+        "link": {
+          "url": "https://www.arte.tv/de/videos/132132-001-A/kuechen-der-welt/",
+          "deeplink": "arte://program/132132-001-A",
+          "videoOnDemand": null,
+          "replayUrl": null
+        },
+        "duration": {
+          "seconds": 1790
+        }
+      },
+      "live": false,
+      "rights": {
+        "begin": "2027-01-04T04:00:00+00:00",
+        "end": "2029-11-26T04:00:00+00:00"
+      },
+      "streams": [],
+      "stickers": [],
+      "error": null
+    }
+  }
+}

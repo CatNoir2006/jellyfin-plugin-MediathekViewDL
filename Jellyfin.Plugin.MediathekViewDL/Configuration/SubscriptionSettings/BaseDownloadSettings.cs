@@ -26,6 +26,18 @@ public record BaseDownloadSettings
     public Collection<string> SelectedAudioLanguages { get; init; } = new();
 
     /// <summary>
+    /// Gets a value indicating whether to ask arte for the versions of a programme, instead of only using those the search
+    /// found. Null for a subscription from before this setting existed: it does not ask, or it would suddenly
+    /// load further languages. As a default for new subscriptions, null means yes.
+    /// </summary>
+    public bool? SearchArteLanguages { get; init; }
+
+    /// <summary>
+    /// Gets the languages of the subtitles that are loaded for a programme of arte.
+    /// </summary>
+    public SubtitleLanguageSelection SubtitleLanguages { get; init; } = SubtitleLanguageSelection.GermanAndAudio;
+
+    /// <summary>
     /// Gets the minimum desired video height in pixels, or <see langword="null"/> for no limit.
     /// Streams below this height are skipped.
     /// </summary>

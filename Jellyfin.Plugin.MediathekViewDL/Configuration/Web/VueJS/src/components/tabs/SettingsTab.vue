@@ -54,6 +54,8 @@ const defUseStreamingUrlFiles = ref(false)
 const defDownloadFullVideoSecondaryAudio = ref(false)
 const defAlwaysCreateSubfolder = ref(false)
 const defEnhancedDuplicateDetection = ref(false)
+const defSearchArteLanguages = ref(true)
+const defSubtitleLanguages = ref('GermanAndAudio')
 const defMinHeight = ref('')
 const defMaxHeight = ref('')
 const defSelectionOrder = ref('HighestToLowest')
@@ -165,6 +167,8 @@ async function loadConfig() {
     defDownloadFullVideoSecondaryAudio.value = defDl.DownloadFullVideoForSecondaryAudio ?? false
     defAlwaysCreateSubfolder.value = defDl.AlwaysCreateSubfolder ?? false
     defEnhancedDuplicateDetection.value = defDl.EnhancedDuplicateDetection ?? false
+    defSearchArteLanguages.value = defDl.SearchArteLanguages ?? true
+    defSubtitleLanguages.value = defDl.SubtitleLanguages || 'GermanAndAudio'
     defMinHeight.value = defDl.MinHeight ?? ''
     defMaxHeight.value = defDl.MaxHeight ?? ''
     defSelectionOrder.value = defDl.SelectionOrder || 'HighestToLowest'
@@ -253,6 +257,8 @@ async function saveConfig() {
         DownloadFullVideoForSecondaryAudio: defDownloadFullVideoSecondaryAudio.value,
         AlwaysCreateSubfolder: defAlwaysCreateSubfolder.value,
         EnhancedDuplicateDetection: defEnhancedDuplicateDetection.value,
+        SearchArteLanguages: defSearchArteLanguages.value,
+        SubtitleLanguages: defSubtitleLanguages.value,
         MinHeight: defMinHeight.value !== '' ? parseInt(defMinHeight.value) : null,
         MaxHeight: defMaxHeight.value !== '' ? parseInt(defMaxHeight.value) : null,
         SelectionOrder: defSelectionOrder.value,
@@ -675,6 +681,18 @@ defineExpose({ save: saveConfig })
               <label><input v-model="defDownloadFullVideoSecondaryAudio" type="checkbox"> Vollständiges Video für sekundäre Audiosprachen</label>
               <p class="field-desc">Wenn aktiviert, wird das vollständige Video heruntergeladen, auch wenn es eine andere Audiosprache als Deutsch enthält. Andernfalls wird nur die Audiospur dieser Sprache extrahiert.</p>
             </div>
+          </div>
+          <div class="checkbox-field">
+            <label><input v-model="defSearchArteLanguages" type="checkbox"> Sprachen bei arte abfragen</label>
+            <p class="field-desc">Fragt bei Sendungen von arte direkt dort nach allen Sprachen und Untertiteln. Die anderen Sprachen kommen als Tonspur dazu. Bestehende Abos ändern sich nicht.</p>
+          </div>
+          <div v-if="defSearchArteLanguages" class="field">
+            <label class="field-label">Untertitel von arte</label>
+            <select v-model="defSubtitleLanguages" class="field-select">
+              <option value="GermanAndAudio">Deutsch und die Sprachen der Tonspuren</option>
+              <option value="German">Nur Deutsch</option>
+              <option value="All">Alle Sprachen</option>
+            </select>
           </div>
           <div class="checkbox-field">
             <label><input v-model="defAlwaysCreateSubfolder" type="checkbox"> Unterordner für Abo erstellen</label>

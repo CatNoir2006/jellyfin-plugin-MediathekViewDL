@@ -31,6 +31,14 @@ public static partial class ArteEpisodeUrl
     }
 
     /// <summary>
+    /// Tells whether a programme is one of many with the same title: "125544-222-A" is number 222 of its series, "093651-000-A"
+    /// stands alone.
+    /// </summary>
+    /// <param name="programme">The number of the programme.</param>
+    /// <returns>True if it is part of a series.</returns>
+    public static bool IsPartOfSeries(string programme) => !programme.Contains("-000-", StringComparison.Ordinal);
+
+    /// <summary>
     /// Orders the pages of a programme: the German one first, then the French one, on which arte shows the most, then the others.
     /// </summary>
     /// <param name="url">The item's website URL.</param>

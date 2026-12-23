@@ -78,6 +78,12 @@ public class DownloadFinisher : IDownloadFinisher
         }
 
         // Only now: what is in the history is never tried again.
+        foreach (var (itemId, videoUrl) in job.ReplacedItems)
+        {
+            // Without a path: there is no file of its own.
+            await _historyRepository.AddAsync(videoUrl, itemId, subscriptionId ?? Guid.Empty, string.Empty, job.Title, job.ItemInfo.Language).ConfigureAwait(false);
+        }
+
         foreach (var item in job.DownloadItems)
         {
             await _historyRepository.AddAsync(

@@ -57,6 +57,20 @@ public class DownloadFinisherTests
             _steps);
     }
 
+    [Fact]
+    public async Task FinishAsync_ShouldRememberTheReplacedItems_WithoutAFile()
+    {
+        // Arrange
+        var job = CreateJob(("other", "https://arte.tv/other.mp4"));
+
+        // Act
+        await _finisher.FinishAsync(job, CreateResult("new", "new"), _subscriptionId);
+
+        // Assert: the ones with a file come last, they are what a search by path finds
+        Assert.Equal("history https://arte.tv/other.mp4 other subscription  Film eng", _steps[1]);
+        Assert.Equal(["nfo", "history", "history", "history"], _steps.Select(step => step.Split(' ')[0]));
+    }
+
     [Theory]
     [InlineData("new", "failed", false, "nfo, scan")]
     [InlineData("there", "failed", false, "nfo, scan")] // the NFO file is new
@@ -158,9 +172,10 @@ public class DownloadFinisherTests
         Assert.Equal(ServiceLifetime.Singleton, Assert.Single(services, service => service.ServiceType == typeof(IDownloadFinisher)).Lifetime);
     }
 
-    private static DownloadJob CreateJob() => new()
+    private static DownloadJob CreateJob(params (string ItemId, string VideoUrl)[] replaced) => new()
     {
         ItemId = "id",
+        ReplacedItems = replaced,
         Title = "Film",
         ItemInfo = new VideoInfo { Title = "Film", Language = "eng" },
         NfoMetadata = new NfoDTO { Title = "Film", FilePath = "/missing/Film.nfo" },

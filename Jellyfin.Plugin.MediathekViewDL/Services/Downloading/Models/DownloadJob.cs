@@ -18,6 +18,12 @@ public class DownloadJob
     public string ItemId { get; init; } = string.Empty;
 
     /// <summary>
+    /// Gets the other entries of MediathekView that count as processed together with this one, because they have the same
+    /// soundtrack: their ID and the address of their video.
+    /// </summary>
+    public IReadOnlyList<(string ItemId, string VideoUrl)> ReplacedItems { get; init; } = [];
+
+    /// <summary>
     /// Gets the collection of download items associated with this job.
     /// </summary>
     public HashSet<DownloadItem> DownloadItems { get; } = new();

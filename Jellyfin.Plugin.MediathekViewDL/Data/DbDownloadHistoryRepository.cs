@@ -257,6 +257,10 @@ public class DbDownloadHistoryRepository : IDownloadHistoryRepository
 
         return await context.DownloadHistory
             .AsNoTracking()
+
+            // The others have no file of their own.
+            .Where(e => e.DownloadPath != string.Empty)
+
             // SQLite has issues sorting by DateTimeOffset.
             // Since Timestamp is set to UtcNow on insertion and Id is auto-incrementing,
             // sorting by Id yields the same chronological order.
