@@ -6,15 +6,10 @@ namespace Jellyfin.Plugin.MediathekViewDL.Configuration.SubscriptionSettings;
 public record SeriesSettings
 {
     /// <summary>
-    /// Gets a value indicating whether to only download content where season and episode can be parsed from the title.
+    /// Gets a value indicating whether to only download episodes: videos with season and episode, with a number
+    /// counted through all seasons ("Folge 5") or with a date.
     /// </summary>
     public bool EnforceSeriesParsing { get; init; }
-
-    /// <summary>
-    /// Gets a value indicating whether to allow downloading content with absolute episode numbering.
-    /// This is ignored if EnforceSeriesParsing is false.
-    /// </summary>
-    public bool AllowAbsoluteEpisodeNumbering { get; init; }
 
     /// <summary>
     /// Gets a value indicating whether to treat videos that are not recognized as episodes as extras.

@@ -26,7 +26,6 @@ export const SubscriptionFactory = {
     },
     Series: {
       EnforceSeriesParsing: defaults.SeriesSettings?.EnforceSeriesParsing || false,
-      AllowAbsoluteEpisodeNumbering: defaults.SeriesSettings?.AllowAbsoluteEpisodeNumbering || false,
       TreatNonEpisodesAsExtras: defaults.SeriesSettings?.TreatNonEpisodesAsExtras || false,
       SaveTrailers: defaults.SeriesSettings?.SaveTrailers ?? true,
       SaveInterviews: defaults.SeriesSettings?.SaveInterviews ?? true,

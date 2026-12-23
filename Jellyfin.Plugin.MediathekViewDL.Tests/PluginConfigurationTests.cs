@@ -1,4 +1,9 @@
+using System;
+using System.IO;
+using System.Xml;
+using System.Xml.Serialization;
 using Jellyfin.Plugin.MediathekViewDL.Configuration;
+using Jellyfin.Plugin.MediathekViewDL.Configuration.SubscriptionSettings;
 using Xunit;
 
 namespace Jellyfin.Plugin.MediathekViewDL.Tests
@@ -47,6 +52,27 @@ namespace Jellyfin.Plugin.MediathekViewDL.Tests
 
             // Assert
             Assert.True(config.SubscriptionDefaults.DownloadSettings.SkipVideoQualityProbing);
+        }
+
+        [Fact]
+        public void Deserialize_ShouldIgnoreSettingsThatNoLongerExist()
+        {
+            // Arrange: Jellyfin stores the configuration as XML, here from before the setting was removed
+            var config = new PluginConfiguration();
+            config.Subscriptions.Add(new Subscription { Name = "Tatort", Series = new SeriesSettings { EnforceSeriesParsing = true, SaveTrailers = false } });
+            var serializer = new XmlSerializer(typeof(PluginConfiguration));
+            using var writer = new StringWriter();
+            serializer.Serialize(writer, config);
+            var xml = writer.ToString().Replace("<SaveTrailers>", "<AllowAbsoluteEpisodeNumbering>true</AllowAbsoluteEpisodeNumbering><SaveTrailers>", StringComparison.Ordinal);
+            Assert.Contains("AllowAbsoluteEpisodeNumbering", xml, StringComparison.Ordinal);
+
+            // Act
+            using var reader = XmlReader.Create(new StringReader(xml));
+            var loaded = (PluginConfiguration)serializer.Deserialize(reader)!;
+
+            // Assert
+            var subscription = Assert.Single(loaded.Subscriptions);
+            Assert.Equal(("Tatort", true, false), (subscription.Name, subscription.Series.EnforceSeriesParsing, subscription.Series.SaveTrailers));
         }
     }
 }
