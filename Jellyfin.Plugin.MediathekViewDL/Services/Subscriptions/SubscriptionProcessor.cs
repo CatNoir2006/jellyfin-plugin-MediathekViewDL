@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Threading;
@@ -12,8 +11,8 @@ using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Queue;
 using Jellyfin.Plugin.MediathekViewDL.Services.Duplicates;
 using Jellyfin.Plugin.MediathekViewDL.Services.Enrichment;
 using Jellyfin.Plugin.MediathekViewDL.Services.Grouping;
+using Jellyfin.Plugin.MediathekViewDL.Services.Jobs;
 using Jellyfin.Plugin.MediathekViewDL.Services.Media;
-using Jellyfin.Plugin.MediathekViewDL.Services.Metadata;
 using Jellyfin.Plugin.MediathekViewDL.Services.Planning;
 using MediathekView.Api.Exceptions;
 using MediathekView.Api.External;
@@ -37,6 +36,7 @@ public class SubscriptionProcessor : ISubscriptionProcessor
     private readonly IConfigurationProvider _configurationProvider;
     private readonly IDownloadQueueManager _downloadQueueManager;
     private readonly IVideoQualitySelector _qualitySelector;
+    private readonly IDownloadJobFactory _jobFactory;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="SubscriptionProcessor"/> class.
@@ -51,6 +51,7 @@ public class SubscriptionProcessor : ISubscriptionProcessor
     /// <param name="configurationProvider">The Configuration Provider.</param>
     /// <param name="downloadQueueManager">The download queue manager.</param>
     /// <param name="qualitySelector">The video quality selector.</param>
+    /// <param name="jobFactory">The job factory.</param>
     public SubscriptionProcessor(
         ILogger<SubscriptionProcessor> logger,
         IMediathekViewApiClient apiClient,
@@ -61,7 +62,8 @@ public class SubscriptionProcessor : ISubscriptionProcessor
         IDownloadHistoryRepository downloadHistoryRepository,
         IConfigurationProvider configurationProvider,
         IDownloadQueueManager downloadQueueManager,
-        IVideoQualitySelector qualitySelector)
+        IVideoQualitySelector qualitySelector,
+        IDownloadJobFactory jobFactory)
     {
         _logger = logger;
         _apiClient = apiClient;
@@ -73,6 +75,7 @@ public class SubscriptionProcessor : ISubscriptionProcessor
         _configurationProvider = configurationProvider;
         _downloadQueueManager = downloadQueueManager;
         _qualitySelector = qualitySelector;
+        _jobFactory = jobFactory;
     }
 
     /// <inheritdoc/>
@@ -144,7 +147,9 @@ public class SubscriptionProcessor : ISubscriptionProcessor
     /// <returns>The streamable URL, or <c>null</c> if none could be resolved.</returns>
     public Task<string?> GetStreamUrlAsync(Subscription subscription, ResultItemDto item, CancellationToken cancellationToken = default)
     {
-        return GetUrlCandidate(item, subscription, cancellationToken);
+        ArgumentNullException.ThrowIfNull(subscription);
+
+        return _qualitySelector.SelectBestUrlAsync(item, subscription.Download, cancellationToken);
     }
 
     /// <summary>
@@ -232,96 +237,19 @@ public class SubscriptionProcessor : ISubscriptionProcessor
         bool downloadSubtitles,
         CancellationToken cancellationToken)
     {
+        var settings = JobSettings.ForSubscription(subscription, downloadSubtitles);
         var jobs = new List<DownloadJob>();
 
-        await foreach (var (item, plan) in versions.ConfigureAwait(false))
+        await foreach (var version in versions.ConfigureAwait(false))
         {
-            var paths = _fileNameBuilderService.GenerateDownloadPaths(plan, DownloadContext.Subscription);
-            if (!paths.IsValid)
+            var result = await _jobFactory.CreateAsync(version, settings, cancellationToken).ConfigureAwait(false);
+            if (result.Job is null)
             {
+                _logger.LogWarning("Cannot download '{Title}' (ID: {Id}) for subscription '{SubscriptionName}': {Reason}.", version.Entry.Title, version.Entry.Id, subscription.Name, result.Text);
                 continue;
             }
 
-            string? videoUrl = await GetUrlCandidate(item, subscription, cancellationToken).ConfigureAwait(false);
-            if (string.IsNullOrWhiteSpace(videoUrl))
-            {
-                continue;
-            }
-
-            // Subtitle URL for media metadata (only the preferred one). Always stored, even if subtitles are not downloaded,
-            // so the subtitle provider can offer them later.
-            string? preferredSubtitleUrl = item.GetSubtitle()?.Url;
-
-            // Download Task
-            var downloadJob = new DownloadJob
-            {
-                ItemId = item.Id,
-                Title = plan.Title,
-                ItemInfo = plan.ToVideoInfo(),
-                MediaMetadata = MediaMetadataFactory.Create(item, videoUrl, preferredSubtitleUrl, plan),
-            };
-
-            // Video/Main Item
-            switch (paths.MainType)
-            {
-                case FileType.Strm:
-                    downloadJob.DownloadItems.Add(new DownloadItem { SourceUrl = videoUrl, DestinationPath = paths.MainFilePath, JobType = DownloadType.StreamingUrl });
-                    break;
-                case FileType.Video:
-                    downloadJob.DownloadItems.Add(new DownloadItem { SourceUrl = videoUrl, DestinationPath = paths.MainFilePath, JobType = DownloadType.FFmpegDownload });
-
-                    break;
-                case FileType.Audio:
-                    downloadJob.DownloadItems.Add(new DownloadItem { SourceUrl = videoUrl, DestinationPath = paths.MainFilePath, JobType = DownloadType.AudioExtraction });
-                    break;
-                // Subtitles are downloaded separately.
-                case FileType.Subtitle:
-                default:
-                    _logger.LogError("Unknown file type '{FileType}'.", paths.MainType);
-                    break;
-            }
-
-            // Subtitle Item
-            if (downloadSubtitles)
-            {
-                foreach (var sub in item.SubtitleUrls)
-                {
-                    if (sub.Type == SubtitleType.Unknown)
-                    {
-                        continue;
-                    }
-
-                    string subPath = paths.SubtitleFilePath;
-                    if (sub.Type == SubtitleType.WEBVTT)
-                    {
-                        subPath = Path.ChangeExtension(subPath, ".vtt");
-                    }
-
-                    downloadJob.DownloadItems.Add(new DownloadItem { SourceUrl = sub.Url, DestinationPath = subPath, JobType = DownloadType.SubtitleDownload });
-                }
-            }
-
-            if (plan.NfoTitle is not null)
-            {
-                var seriesName = string.IsNullOrWhiteSpace(plan.SeriesName) ? item.Topic : plan.SeriesName;
-
-                downloadJob.NfoMetadata = new NfoDTO()
-                {
-                    Title = plan.NfoTitle,
-                    Description = item.Description,
-                    Show = plan.SeasonNumber.HasValue ? seriesName : string.Empty,
-                    Season = plan.SeasonNumber,
-                    Episode = plan.EpisodeNumber,
-                    Id = item.Id,
-                    FilePath = paths.NfoFilePath,
-                    Studio = item.Channel,
-                    RunTime = item.Duration,
-                    AirDate = item.Timestamp.DateTime,
-                    Set = string.Empty
-                };
-            }
-
-            jobs.Add(downloadJob);
+            jobs.Add(result.Job);
         }
 
         return jobs;
@@ -354,28 +282,6 @@ public class SubscriptionProcessor : ISubscriptionProcessor
 
             yield return item with { Description = $"Pfad: {path} | {description}" };
         }
-    }
-
-    /// <summary>
-    /// Gets the best available URL candidate for downloading the video.
-    /// </summary>
-    /// <param name="item">The item to get the url for.</param>
-    /// <param name="subscription">The subscription.</param>
-    /// <param name="cancellationToken">The cancellationToken.</param>
-    /// <returns>The best URL candidate, or null if none found.</returns>
-    private async Task<string?> GetUrlCandidate(ResultItemDto item, Subscription subscription, CancellationToken cancellationToken = default)
-    {
-        var candidates = await _qualitySelector
-            .GetOrderedCandidatesAsync(item.VideoUrls, subscription.Download, cancellationToken)
-            .ConfigureAwait(false);
-
-        if (candidates.Count == 0)
-        {
-            _logger.LogWarning("No video URL matches the configured quality settings for item '{Title}'.", item.Title);
-            return null;
-        }
-
-        return candidates[0].Url;
     }
 
     /// <summary>

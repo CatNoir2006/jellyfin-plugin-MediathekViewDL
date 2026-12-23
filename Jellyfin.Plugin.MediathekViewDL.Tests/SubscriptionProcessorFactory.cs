@@ -3,6 +3,7 @@ using Jellyfin.Plugin.MediathekViewDL.Data;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Clients;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Queue;
 using Jellyfin.Plugin.MediathekViewDL.Services.Duplicates;
+using Jellyfin.Plugin.MediathekViewDL.Services.Jobs;
 using Jellyfin.Plugin.MediathekViewDL.Services.Library;
 using Jellyfin.Plugin.MediathekViewDL.Services.Media;
 using Jellyfin.Plugin.MediathekViewDL.Services.Subscriptions;
@@ -30,6 +31,7 @@ internal static class SubscriptionProcessorFactory
         IVideoQualitySelector? qualitySelector = null)
     {
         history ??= Mock.Of<IDownloadHistoryRepository>();
+        qualitySelector ??= CreateQualitySelector();
         fileNameBuilder ??= new FileNameBuilderService(Mock.Of<ILogger<FileNameBuilderService>>(), configurationProvider, Mock.Of<ILibraryManager>());
 
         return new SubscriptionProcessor(
@@ -42,6 +44,12 @@ internal static class SubscriptionProcessorFactory
             history,
             configurationProvider,
             queue ?? Mock.Of<IDownloadQueueManager>(),
-            qualitySelector ?? new VideoQualitySelector(Mock.Of<ILogger<VideoQualitySelector>>(), Mock.Of<IFFmpegService>()));
+            qualitySelector,
+            new DownloadJobFactory(fileNameBuilder, qualitySelector));
     }
+
+    /// <summary>
+    /// Creates a selector that takes the quality the entry names, without looking into the streams.
+    /// </summary>
+    public static VideoQualitySelector CreateQualitySelector() => new(Mock.Of<ILogger<VideoQualitySelector>>(), Mock.Of<IFFmpegService>());
 }

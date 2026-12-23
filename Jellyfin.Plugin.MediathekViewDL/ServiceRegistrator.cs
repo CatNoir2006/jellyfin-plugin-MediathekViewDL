@@ -13,6 +13,7 @@ using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Queue;
 using Jellyfin.Plugin.MediathekViewDL.Services.Duplicates;
 using Jellyfin.Plugin.MediathekViewDL.Services.Enrichment;
 using Jellyfin.Plugin.MediathekViewDL.Services.Grouping;
+using Jellyfin.Plugin.MediathekViewDL.Services.Jobs;
 using Jellyfin.Plugin.MediathekViewDL.Services.Library;
 using Jellyfin.Plugin.MediathekViewDL.Services.Media;
 using Jellyfin.Plugin.MediathekViewDL.Services.Metadata;
@@ -84,6 +85,7 @@ namespace Jellyfin.Plugin.MediathekViewDL
             serviceCollection.AddTransient<IFileDownloader, FileDownloader>();
             serviceCollection.AddTransient<IVideoQualitySelector, VideoQualitySelector>();
             serviceCollection.AddTransient<IDuplicateFinder, DuplicateFinder>();
+            serviceCollection.AddTransient<IDownloadJobFactory, DownloadJobFactory>();
             serviceCollection.AddTransient<ISubscriptionProcessor, SubscriptionProcessor>();
 
             // Live TV

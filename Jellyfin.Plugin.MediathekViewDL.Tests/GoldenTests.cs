@@ -12,6 +12,7 @@ using Jellyfin.Plugin.MediathekViewDL.Data;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Clients;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Models;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Queue;
+using Jellyfin.Plugin.MediathekViewDL.Services.Jobs;
 using Jellyfin.Plugin.MediathekViewDL.Services.Library;
 using Jellyfin.Plugin.MediathekViewDL.Services.Media;
 using Jellyfin.Plugin.MediathekViewDL.Services.Subscriptions;
@@ -92,7 +93,7 @@ public class GoldenTests
             configurationMock.Object,
             EnrichmentTestHelper.CreateService(videoParser),
             fileNameBuilder,
-            qualitySelector,
+            new DownloadJobFactory(fileNameBuilder, qualitySelector),
             Mock.Of<ILogger<DownloadsController>>());
     }
 

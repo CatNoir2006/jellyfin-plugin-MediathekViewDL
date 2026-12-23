@@ -7,16 +7,14 @@ using System.Threading.Tasks;
 using Jellyfin.Plugin.MediathekViewDL.Api.Models;
 using Jellyfin.Plugin.MediathekViewDL.Api.Models.Enums;
 using Jellyfin.Plugin.MediathekViewDL.Configuration;
-using Jellyfin.Plugin.MediathekViewDL.Configuration.SubscriptionSettings;
 using Jellyfin.Plugin.MediathekViewDL.Data;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Clients;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Models;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Queue;
 using Jellyfin.Plugin.MediathekViewDL.Services.Enrichment;
+using Jellyfin.Plugin.MediathekViewDL.Services.Jobs;
 using Jellyfin.Plugin.MediathekViewDL.Services.Media;
-using Jellyfin.Plugin.MediathekViewDL.Services.Metadata;
 using Jellyfin.Plugin.MediathekViewDL.Services.Planning;
-using Jellyfin.Plugin.MediathekViewDL.Services.Subscriptions;
 using MediaBrowser.Common.Api;
 using MediathekView.Api.Models;
 using Microsoft.AspNetCore.Authorization;
@@ -38,7 +36,7 @@ public class DownloadsController : ControllerBase
     private readonly IConfigurationProvider _configurationProvider;
     private readonly IEnrichmentService _enrichmentService;
     private readonly IFileNameBuilderService _fileNameBuilder;
-    private readonly IVideoQualitySelector _qualitySelector;
+    private readonly IDownloadJobFactory _jobFactory;
     private readonly ILogger<DownloadsController> _logger;
 
     /// <summary>
@@ -49,7 +47,7 @@ public class DownloadsController : ControllerBase
     /// <param name="configurationProvider">The configuration provider.</param>
     /// <param name="enrichmentService">The enrichment service.</param>
     /// <param name="fileNameBuilder">The file name builder service.</param>
-    /// <param name="qualitySelector">The video quality selector.</param>
+    /// <param name="jobFactory">The job factory.</param>
     /// <param name="logger">The logger.</param>
     public DownloadsController(
         IDownloadQueueManager downloadQueueManager,
@@ -57,7 +55,7 @@ public class DownloadsController : ControllerBase
         IConfigurationProvider configurationProvider,
         IEnrichmentService enrichmentService,
         IFileNameBuilderService fileNameBuilder,
-        IVideoQualitySelector qualitySelector,
+        IDownloadJobFactory jobFactory,
         ILogger<DownloadsController> logger)
     {
         _downloadQueueManager = downloadQueueManager;
@@ -65,23 +63,8 @@ public class DownloadsController : ControllerBase
         _configurationProvider = configurationProvider;
         _enrichmentService = enrichmentService;
         _fileNameBuilder = fileNameBuilder;
-        _qualitySelector = qualitySelector;
+        _jobFactory = jobFactory;
         _logger = logger;
-    }
-
-    /// <summary>
-    /// Selects the best matching video URL for a manual download using the globally configured default quality settings.
-    /// </summary>
-    /// <param name="item">The item to select a video URL for.</param>
-    /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The best matching video URL, or null if none matches.</returns>
-    private async Task<string?> SelectVideoUrlAsync(ResultItemDto item, CancellationToken cancellationToken)
-    {
-        var settings = _configurationProvider.ConfigurationOrNull?.SubscriptionDefaults.DownloadSettings ?? new BaseDownloadSettings();
-        var candidates = await _qualitySelector
-            .GetOrderedCandidatesAsync(item.VideoUrls, settings, cancellationToken)
-            .ConfigureAwait(false);
-        return candidates.Count > 0 ? candidates[0].Url : null;
     }
 
     /// <summary>
@@ -255,61 +238,14 @@ public class DownloadsController : ControllerBase
             return StatusCode(500, new ApiErrorDto(ApiErrorId.ConfigurationNotAvailable, "Plugin-Konfiguration ist nicht verfügbar."));
         }
 
-        string? videoUrl = null;
-        if (item is not null)
+        if (item == null)
         {
-            videoUrl = await SelectVideoUrlAsync(item, cancellationToken).ConfigureAwait(false);
+            return InvalidItem();
         }
 
-        if (item == null || string.IsNullOrWhiteSpace(videoUrl))
-        {
-            return BadRequest(new ApiErrorDto(ApiErrorId.InvalidItem, "Ungültiges Element für den Download bereitgestellt (keine Video-URL)."));
-        }
-
-        var videoInfo = await _enrichmentService.DescribeSingleItemAsync(item, cancellationToken).ConfigureAwait(false);
-        if (videoInfo == null)
-        {
-            _logger.LogError("Could not parse video info for item: {Title}", item.Title);
-            return BadRequest(new ApiErrorDto(ApiErrorId.ParseError, "Video-Informationen konnten nicht analysiert werden."));
-        }
-
-        var plan = DownloadPlanner.PlanManualDownload(videoInfo);
-        var paths = _fileNameBuilder.GenerateDownloadPaths(plan, DownloadContext.Manual);
-
-        if (!paths.IsValid)
-        {
-            _logger.LogError("Could not generate download paths for item: {Title}", item.Title);
-            return BadRequest(new ApiErrorDto(ApiErrorId.InvalidPath, "Download-Pfade konnten nicht generiert werden."));
-        }
-
-        if (FileDownloader.GetDiskSpace(paths.DirectoryPath) < config.Download.MinFreeDiskSpaceBytes)
-        {
-            _logger.LogError("Not enough free disk space to start download for item: {Title} at {Path}", item.Title, paths.DirectoryPath);
-            return BadRequest(new ApiErrorDto(ApiErrorId.InsufficientDiskSpace, "Nicht genügend freier Speicherplatz, um den Download zu starten."));
-        }
-
-        _logger.LogInformation("Manual download requested for item: {Title}", item.Title);
-
-        var subtitle = item.GetSubtitle();
-        var subtitleUrl = (config.Download.DownloadSubtitles && !string.IsNullOrWhiteSpace(subtitle?.Url)) ? subtitle!.Url : null;
-
-        var job = new DownloadJob
-        {
-            ItemId = item.Id,
-            Title = item.Title,
-            ItemInfo = videoInfo,
-            MediaMetadata = MediaMetadataFactory.Create(item, videoUrl, subtitle?.Url, plan),
-        };
-
-        job.DownloadItems.Add(new DownloadItem { SourceUrl = videoUrl, DestinationPath = paths.MainFilePath, JobType = DownloadType.FFmpegDownload });
-
-        if (subtitleUrl is not null)
-        {
-            job.DownloadItems.Add(new DownloadItem { SourceUrl = subtitleUrl, DestinationPath = paths.SubtitleFilePath, JobType = DownloadType.SubtitleDownload });
-        }
-
-        _downloadQueueManager.QueueJob(job);
-        return Ok($"Download für '{item.Title}' in Warteschlange.");
+        var settings = JobSettings.ForManualDownload(config, config.Download.DownloadSubtitles);
+        return await QueueAsync(item, settings, config, cancellationToken).ConfigureAwait(false)
+            ?? Ok($"Download für '{item.Title}' in Warteschlange.");
     }
 
     /// <summary>
@@ -339,13 +275,6 @@ public class DownloadsController : ControllerBase
         }
 
         var item = options.Item;
-        var videoUrl = await SelectVideoUrlAsync(item, cancellationToken).ConfigureAwait(false);
-
-        if (string.IsNullOrWhiteSpace(videoUrl))
-        {
-            return BadRequest(new ApiErrorDto(ApiErrorId.InvalidItem, "Ungültiges Element für den Download bereitgestellt (keine Video-URL)."));
-        }
-
         if (string.IsNullOrWhiteSpace(options.DownloadPath) || string.IsNullOrWhiteSpace(options.FileName))
         {
             return BadRequest(new ApiErrorDto(ApiErrorId.InvalidOptions, "Download-Pfad und Dateiname sind für den erweiterten Download erforderlich."));
@@ -362,6 +291,21 @@ public class DownloadsController : ControllerBase
             return BadRequest(new ApiErrorDto(ApiErrorId.InvalidFilename, "Der Dateiname enthält ungültige Zeichen."));
         }
 
+        _logger.LogInformation("Advanced download to path: {Path} with filename: {FileName}", options.DownloadPath, options.FileName);
+
+        var settings = JobSettings.ForManualDownload(config, options.DownloadSubtitles, new CustomPaths(options.DownloadPath, options.FileName, options.SubtitleName));
+        return await QueueAsync(item, settings, config, cancellationToken).ConfigureAwait(false)
+            ?? Ok($"Advanced download for '{item.Title}' queued.");
+    }
+
+    private BadRequestObjectResult InvalidItem() => BadRequest(new ApiErrorDto(ApiErrorId.InvalidItem, "Ungültiges Element für den Download bereitgestellt (keine Video-URL)."));
+
+    /// <summary>
+    /// Creates the job of a download by hand and queues it.
+    /// </summary>
+    /// <returns>The error, or null if the job was queued.</returns>
+    private async Task<IActionResult?> QueueAsync(ResultItemDto item, JobSettings settings, PluginConfiguration config, CancellationToken cancellationToken)
+    {
         var videoInfo = await _enrichmentService.DescribeSingleItemAsync(item, cancellationToken).ConfigureAwait(false);
         if (videoInfo == null)
         {
@@ -369,49 +313,27 @@ public class DownloadsController : ControllerBase
             return BadRequest(new ApiErrorDto(ApiErrorId.ParseError, "Video-Informationen konnten nicht analysiert werden."));
         }
 
-#pragma warning disable CA3003 // Path is validated via manual check and directory creation rules
-        if (FileDownloader.GetDiskSpace(options.DownloadPath) < config.Download.MinFreeDiskSpaceBytes)
+        var version = new PlannedVersion(item, DownloadPlanner.PlanManualDownload(videoInfo));
+        var result = await _jobFactory.CreateAsync(version, settings, cancellationToken).ConfigureAwait(false);
+        if (result.Job is not { } job)
+        {
+            _logger.LogError("Cannot download item: {Title}: {Reason}", item.Title, result.Text);
+            return result.Failure == JobFailure.NoVideoUrl
+                ? InvalidItem()
+                : BadRequest(new ApiErrorDto(ApiErrorId.InvalidPath, "Download-Pfade konnten nicht generiert werden."));
+        }
+
+        var directory = Path.GetDirectoryName(job.DownloadItems.First().DestinationPath)!;
+#pragma warning disable CA3003 // A path chosen by the user was validated before
+        if (FileDownloader.GetDiskSpace(directory) < config.Download.MinFreeDiskSpaceBytes)
 #pragma warning restore CA3003
         {
-            _logger.LogError("Not enough free disk space to start advanced download for item: {Title} at {Path}", item.Title, options.DownloadPath);
+            _logger.LogError("Not enough free disk space to start download for item: {Title} at {Path}", item.Title, directory);
             return BadRequest(new ApiErrorDto(ApiErrorId.InsufficientDiskSpace, "Nicht genügend freier Speicherplatz, um den Download zu starten."));
         }
 
-        _logger.LogInformation("Advanced download requested for item: {Title} to path: {Path} with filename: {FileName}", item.Title, options.DownloadPath, options.FileName);
-
-        var videoDestinationPath = Path.Combine(options.DownloadPath, _fileNameBuilder.SanitizeFileName(options.FileName));
-        var subtitle = item.GetSubtitle();
-        var subtitleUrl = (options.DownloadSubtitles && !string.IsNullOrWhiteSpace(subtitle?.Url)) ? subtitle!.Url : null;
-
-        var plan = DownloadPlanner.PlanManualDownload(videoInfo);
-        var job = new DownloadJob
-        {
-            ItemId = item.Id,
-            Title = item.Title,
-            ItemInfo = videoInfo,
-            MediaMetadata = MediaMetadataFactory.Create(item, videoUrl, subtitle?.Url, plan),
-        };
-
-        job.DownloadItems.Add(new DownloadItem { SourceUrl = videoUrl, DestinationPath = videoDestinationPath, JobType = DownloadType.FFmpegDownload });
-
-        if (subtitleUrl is not null)
-        {
-            string subtitleFileName;
-            if (!string.IsNullOrWhiteSpace(options.SubtitleName))
-            {
-                subtitleFileName = _fileNameBuilder.SanitizeFileName(options.SubtitleName);
-            }
-            else
-            {
-                var genPaths = _fileNameBuilder.GenerateDownloadPaths(plan, DownloadContext.Manual);
-                subtitleFileName = Path.GetFileName(genPaths.SubtitleFilePath);
-            }
-
-            var subtitleDestinationPath = Path.Combine(options.DownloadPath, subtitleFileName);
-            job.DownloadItems.Add(new DownloadItem { SourceUrl = subtitleUrl, DestinationPath = subtitleDestinationPath, JobType = DownloadType.SubtitleDownload });
-        }
-
+        _logger.LogInformation("Manual download requested for item: {Title}", item.Title);
         _downloadQueueManager.QueueJob(job);
-        return Ok($"Advanced download for '{item.Title}' queued.");
+        return null;
     }
 }

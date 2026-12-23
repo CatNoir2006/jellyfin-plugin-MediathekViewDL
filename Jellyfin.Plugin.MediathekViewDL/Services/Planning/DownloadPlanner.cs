@@ -42,7 +42,7 @@ public static class DownloadPlanner
             }
             else
             {
-                planned.Add(new PlannedVersion(entry, CreatePlan(videoInfo, subscription)));
+                planned.Add(new PlannedVersion(entry, CreatePlan(videoInfo, PlanSettings.Of(subscription))));
             }
         }
 
@@ -59,22 +59,22 @@ public static class DownloadPlanner
     {
         ArgumentNullException.ThrowIfNull(videoInfo);
 
-        return CreatePlan(videoInfo, new Subscription { Name = videoInfo.Topic }) with { FileType = FileType.Video };
+        return CreatePlan(videoInfo, PlanSettings.Default(videoInfo.Topic)) with { FileType = FileType.Video };
     }
 
     /// <summary>
     /// Plans how a video is saved, without asking whether the subscription wants it.
     /// </summary>
     /// <param name="videoInfo">The video, described the way the subscription wants it.</param>
-    /// <param name="subscription">The subscription.</param>
+    /// <param name="settings">The settings.</param>
     /// <returns>The plan.</returns>
-    internal static DownloadPlan CreatePlan(VideoInfo videoInfo, Subscription subscription)
+    internal static DownloadPlan CreatePlan(VideoInfo videoInfo, PlanSettings settings)
     {
-        var metadata = subscription.Metadata;
+        var metadata = settings.Metadata;
         return new DownloadPlan
         {
-            Kind = GetKind(videoInfo, subscription.Series),
-            SeriesName = subscription.Name,
+            Kind = GetKind(videoInfo, settings.Series),
+            SeriesName = settings.SeriesName,
             Title = videoInfo.Title,
             FileTitle = AppendFileNameSuffix(videoInfo.Title, metadata.FileNameSuffix),
             FileNumber = GetFileNumber(videoInfo, metadata),
@@ -83,7 +83,7 @@ public static class DownloadPlanner
             EpisodeNumber = videoInfo.EpisodeNumber,
             AbsoluteEpisodeNumber = videoInfo.AbsoluteEpisodeNumber,
             PartNumber = videoInfo.PartNumber,
-            SeasonFolder = GetSeasonFolder(videoInfo, subscription),
+            SeasonFolder = GetSeasonFolder(videoInfo, settings),
             Language = videoInfo.Language,
             HasAudiodescription = videoInfo.HasAudiodescription,
             HasSignLanguage = videoInfo.HasSignLanguage,
@@ -91,9 +91,9 @@ public static class DownloadPlanner
             IsTrailer = videoInfo.IsTrailer,
             IsInterview = videoInfo.IsInterview,
             SubtitleType = videoInfo.SubtitleType,
-            FileType = GetFileType(videoInfo, subscription),
-            DownloadDirectory = string.IsNullOrWhiteSpace(subscription.Download.DownloadPath) ? null : subscription.Download.DownloadPath,
-            AlwaysCreateSubfolder = subscription.Download.AlwaysCreateSubfolder,
+            FileType = GetFileType(videoInfo, settings),
+            DownloadDirectory = string.IsNullOrWhiteSpace(settings.Download.DownloadPath) ? null : settings.Download.DownloadPath,
+            AlwaysCreateSubfolder = settings.Download.AlwaysCreateSubfolder,
         };
     }
 
@@ -279,18 +279,18 @@ public static class DownloadPlanner
         return metadata.KeepOriginalTitle ? videoInfo.Title : TitleCleanup.RemoveParts(videoInfo.Title, metadata.TitleRemovals);
     }
 
-    private static int? GetSeasonFolder(VideoInfo videoInfo, Subscription subscription)
+    private static int? GetSeasonFolder(VideoInfo videoInfo, PlanSettings settings)
     {
         // Extras go into the folder of their season, too, if they name one.
-        var belongsToSeason = videoInfo is { IsShow: true, HasSeasonEpisodeNumbering: true } || subscription.Series.TreatNonEpisodesAsExtras;
-        return belongsToSeason && !subscription.Metadata.KeepOriginalTitle ? videoInfo.SeasonNumber : null;
+        var belongsToSeason = videoInfo is { IsShow: true, HasSeasonEpisodeNumbering: true } || settings.Series.TreatNonEpisodesAsExtras;
+        return belongsToSeason && !settings.Metadata.KeepOriginalTitle ? videoInfo.SeasonNumber : null;
     }
 
-    private static FileType GetFileType(VideoInfo videoInfo, Subscription subscription)
+    private static FileType GetFileType(VideoInfo videoInfo, PlanSettings settings)
     {
-        var download = subscription.Download;
-        var isExtra = subscription.Series.TreatNonEpisodesAsExtras && !videoInfo.IsShow;
-        if (download.UseStreamingUrlFiles || (isExtra && subscription.Series.SaveExtrasAsStrm))
+        var download = settings.Download;
+        var isExtra = settings.Series.TreatNonEpisodesAsExtras && !videoInfo.IsShow;
+        if (download.UseStreamingUrlFiles || (isExtra && settings.Series.SaveExtrasAsStrm))
         {
             return FileType.Strm;
         }

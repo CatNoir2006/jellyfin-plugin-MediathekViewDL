@@ -11,5 +11,5 @@ internal static class PlanningTestHelper
     /// Plans a video for a subscription and builds its paths.
     /// </summary>
     public static DownloadPaths GenerateDownloadPaths(this IFileNameBuilderService service, VideoInfo videoInfo, Subscription subscription, DownloadContext context) =>
-        service.GenerateDownloadPaths(DownloadPlanner.CreatePlan(videoInfo, subscription), context);
+        service.GenerateDownloadPaths(DownloadPlanner.CreatePlan(videoInfo, PlanSettings.Of(subscription)), context);
 }
