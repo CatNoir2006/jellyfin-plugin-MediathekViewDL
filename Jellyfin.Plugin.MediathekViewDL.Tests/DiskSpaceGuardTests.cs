@@ -117,7 +117,7 @@ public sealed class DiskSpaceGuardTests : IDisposable
     }
 
     [Theory]
-    [InlineData(0.0, 0.0, "temporary")]
+    [InlineData(1.9, 0.0, "temporary")] // never both almost full: a check between the two changes below would name the other one
     [InlineData(1.9, 0.9, "temporary")]
     [InlineData(0.9, 1.9, "library")]
     [InlineData(10.0, 0.9, "temporary")] // only the other drive is full
