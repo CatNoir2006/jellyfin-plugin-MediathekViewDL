@@ -243,6 +243,12 @@ public sealed class DuplicateDetectionVersionTests : IDisposable
     [InlineData("Folge 59 - Unterwegs zu Hause", "Rückblick_ Folge 59 - Unterwegs zu Hause.mkv")]
     [InlineData("Folge 82 - Der Unbestechliche", "Making-of Folge 82 - Der Unbestechliche.mkv")]
     [InlineData("Folge 1746 \"Zum letzten Mal\"", "Vorschau Folge 1746 _Zum letzten Mal_.mkv")]
+    [InlineData("Folge 82: Der Unbestechliche", "Making-of Folge 82_ Der Unbestechliche.mkv")]
+    [InlineData("Folge 2: Ein neuer Tag", "Behind the Scenes zu Folge 446 _Vorurteil_ (2).mkv")]
+    [InlineData("Folge 446: Vorurteil", "Behind the Scenes zu Folge 446 _Vorurteil_ (2).mkv")]
+    [InlineData("Folge 1: Schweres Erbe", "Outtakes _ Folge 1_ Schweres Erbe.mkv")]
+    [InlineData("Folge 1: Schweres Erbe", "Outtakes_ Folge 1.mkv")]
+    [InlineData("Folge 1: Willkommen im Schloss", "Schloss Einstein_ Outtakes (1).mkv")]
     public async Task GetJobsForSubscriptionAsync_ShouldDownloadTheEpisode_WhenOnlyAVideoAboutItExists(string episode, string existingFile)
     {
         // Arrange: saved with the original title
@@ -256,18 +262,21 @@ public sealed class DuplicateDetectionVersionTests : IDisposable
         Assert.Equal(_titles, files.Keys);
     }
 
-    [Fact]
-    public async Task GetJobsForSubscriptionAsync_ShouldStillSkipTheEpisode_WhenItExistsWithItsOriginalTitle()
+    [Theory]
+    [InlineData("Folge 9 - Es ist wie es ist", "Rückblick Folge 9 - Es ist wie es ist", "Folge 9 - Es ist wie es ist.mkv")]
+    [InlineData("Folge 82: Der Unbestechliche", "Making-of Folge 82: Der Unbestechliche", "Folge 82_ Der Unbestechliche.mkv")] // no colons in file names
+    [InlineData("Folge 1: Schweres Erbe", "Outtakes | Folge 1: Schweres Erbe", "Folge 1_ Schweres Erbe.mkv")]
+    public async Task GetJobsForSubscriptionAsync_ShouldStillSkipTheEpisode_WhenItExistsWithItsOriginalTitle(string episode, string videoAboutIt, string existingFile)
     {
         // Arrange
-        _titles = ["Folge 9 - Es ist wie es ist", "Rückblick Folge 9 - Es ist wie es ist"];
-        await File.WriteAllTextAsync(Path.Combine(_library.FullName, "Folge 9 - Es ist wie es ist.mkv"), string.Empty);
+        _titles = [episode, videoAboutIt];
+        await File.WriteAllTextAsync(Path.Combine(_library.FullName, existingFile), string.Empty);
 
         // Act
         var files = await GetFilesAsync(new Subscription());
 
         // Assert
-        Assert.Equal(["Rückblick Folge 9 - Es ist wie es ist"], files.Keys);
+        Assert.Equal([videoAboutIt], files.Keys);
     }
 
     // Title of the entry -> file it is saved to.
