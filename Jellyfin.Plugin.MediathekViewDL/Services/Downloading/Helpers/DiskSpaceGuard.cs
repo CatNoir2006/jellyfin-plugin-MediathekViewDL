@@ -13,7 +13,7 @@ namespace Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Helpers;
 
 /// <inheritdoc />
 /// <remarks>
-/// Has to be a single instance: when several downloads run out of space together, only one of them is stopped.
+/// Has to be a single instance: when several downloads run out of space together, only one of them is stopped at first.
 /// </remarks>
 public class DiskSpaceGuard : IDiskSpaceGuard
 {
@@ -45,7 +45,7 @@ public class DiskSpaceGuard : IDiskSpaceGuard
 
     /// <summary>
     /// Gets or sets how long the others wait after one download was stopped. By then its file is deleted, and
-    /// there may be enough space for them again.
+    /// there may be enough space for them again. Nobody waits once less than half of the reserve is left.
     /// </summary>
     internal TimeSpan TimeToRecover { get; set; } = TimeSpan.FromSeconds(30);
 
@@ -53,7 +53,7 @@ public class DiskSpaceGuard : IDiskSpaceGuard
     public string? FindShortage(DownloadItem item, long? size)
     {
         ArgumentNullException.ThrowIfNull(item);
-        return FindShortage(GetDirectories(item), size);
+        return FindShortage(GetDirectories(item), size)?.Reason;
     }
 
     /// <inheritdoc />
@@ -99,9 +99,11 @@ public class DiskSpaceGuard : IDiskSpaceGuard
             .ToArray();
     }
 
-    private string? FindShortage(string[] directories, long? size)
+    // Of two drives, the fuller one counts.
+    private Shortage? FindShortage(string[] directories, long? size)
     {
         var reserve = _configurationProvider.ConfigurationOrNull?.Download.MinFreeDiskSpaceBytes ?? 0;
+        Shortage? shortage = null;
         foreach (var directory in directories)
         {
             var free = GetFreeSpace(directory);
@@ -109,14 +111,15 @@ public class DiskSpaceGuard : IDiskSpaceGuard
             {
                 _logger.LogDebug("The free disk space of '{Directory}' is unknown, going on without a check.", directory);
             }
-            else if (free < reserve + (size ?? 0))
+            else if (free < reserve + (size ?? 0) && (shortage is null || free < shortage.Free))
             {
                 var needed = size is null ? string.Empty : $"{Format(size.Value)} für das Video und ";
-                return $"Nicht genügend freier Speicherplatz in '{directory}': {Format(free.Value)} frei, benötigt werden {needed}{Format(reserve)} Reserve.";
+                var reason = $"Nicht genügend freier Speicherplatz in '{directory}': {Format(free.Value)} frei, benötigt werden {needed}{Format(reserve)} Reserve.";
+                shortage = new Shortage(reason, free.Value, IsSevere: free < reserve / 2);
             }
         }
 
-        return null;
+        return shortage;
     }
 
     private string? FindShortageToStopFor(DownloadItem item, string[] directories)
@@ -128,8 +131,9 @@ public class DiskSpaceGuard : IDiskSpaceGuard
 
         lock (_stopLock)
         {
+            // With less than half of the reserve left, the disk could be full before the others get their turn.
             var now = Environment.TickCount64;
-            if (_lastStop != long.MinValue && now - _lastStop < TimeToRecover.TotalMilliseconds)
+            if (!shortage.IsSevere && _lastStop != long.MinValue && now - _lastStop < TimeToRecover.TotalMilliseconds)
             {
                 return null;
             }
@@ -137,7 +141,9 @@ public class DiskSpaceGuard : IDiskSpaceGuard
             _lastStop = now;
         }
 
-        _logger.LogWarning("Stopping the download of '{Path}': {Reason}", item.DestinationPath, shortage);
-        return shortage;
+        _logger.LogWarning("Stopping the download of '{Path}': {Reason}", item.DestinationPath, shortage.Reason);
+        return shortage.Reason;
     }
+
+    private sealed record Shortage(string Reason, long Free, bool IsSevere);
 }

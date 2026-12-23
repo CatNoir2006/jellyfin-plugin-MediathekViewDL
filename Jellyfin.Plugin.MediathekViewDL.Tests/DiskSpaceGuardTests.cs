@@ -116,6 +116,30 @@ public sealed class DiskSpaceGuardTests : IDisposable
         await WaitForCancellationAsync(second);
     }
 
+    [Theory]
+    [InlineData(0.0, 0.0, "temporary")]
+    [InlineData(1.9, 0.9, "temporary")]
+    [InlineData(0.9, 1.9, "library")]
+    [InlineData(10.0, 0.9, "temporary")] // only the other drive is full
+    public async Task Watch_ShouldStopTheNextDownloadAtOnce_WhenTheDiskIsAlmostFull(double library, double temporary, string expectedDirectory)
+    {
+        // Arrange: a little is missing, one download is stopped
+        _guard.Free[_library] = _guard.Free[_temporary] = ToBytes(1.9);
+        using var first = _guard.Watch(_item, CancellationToken.None);
+        await WaitForCancellationAsync(first);
+        using var second = _guard.Watch(_item, CancellationToken.None);
+        await Task.Delay(100);
+        Assert.False(second.Token.IsCancellationRequested);
+
+        // Act: that did not help, less than half of the reserve is left
+        _guard.Free[_library] = ToBytes(library);
+        _guard.Free[_temporary] = ToBytes(temporary);
+
+        // Assert: it does not wait for an hour
+        await WaitForCancellationAsync(second);
+        Assert.Contains(Path.Combine(_root.FullName, expectedDirectory), second.Shortage, StringComparison.Ordinal);
+    }
+
     [Fact]
     public async Task Watch_ShouldGoOn_WhenTheSpaceIsUnknownOrCannotBeRead()
     {
