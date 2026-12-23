@@ -249,6 +249,11 @@ public sealed class DuplicateDetectionVersionTests : IDisposable
     [InlineData("Folge 1: Schweres Erbe", "Outtakes _ Folge 1_ Schweres Erbe.mkv")]
     [InlineData("Folge 1: Schweres Erbe", "Outtakes_ Folge 1.mkv")]
     [InlineData("Folge 1: Willkommen im Schloss", "Schloss Einstein_ Outtakes (1).mkv")]
+    [InlineData("Der Anfang (S01/E02)", "Trailer_ Der Anfang (S01_E02).mkv")]
+    [InlineData("Folge 17", "Trailer_ Folge 17.mkv")]
+    [InlineData("Folge 12", "Interview_ Der Anfang (12).mkv")]
+    [InlineData("Folge 12", "Outtakes_ Wenn's mal schief geht (12).mkv")]
+    [InlineData("Highlights (S2026/E06)", "Sailing To The Games 2026_ Folge 6, Highlights.mkv")]
     public async Task GetJobsForSubscriptionAsync_ShouldDownloadTheEpisode_WhenOnlyAVideoAboutItExists(string episode, string existingFile)
     {
         // Arrange: saved with the original title
@@ -277,6 +282,37 @@ public sealed class DuplicateDetectionVersionTests : IDisposable
 
         // Assert
         Assert.Equal([videoAboutIt], files.Keys);
+    }
+
+    /// <summary>
+    /// With the original title in the file name, "_" stands for every character that is not allowed there. A file
+    /// has to be read like the title it was saved with.
+    /// </summary>
+    [Theory]
+    [InlineData("Der Anfang (S01/E02)")]
+    [InlineData("Der Anfang (S01/E02) (Audiodeskription)")]
+    [InlineData("Audiodeskription: Der Anfang (S01/E02)")]
+    [InlineData("Gebärdensprache: Der Anfang (S01/E02)")]
+    [InlineData("Der Anfang (Staffel 1, Folge 2): Klare Sprache")]
+    [InlineData("Folge 82: Der Unbestechliche")]
+    [InlineData("Sailing To The Games 2026: Folge 6, Highlights")]
+    public async Task GetJobsForSubscriptionAsync_ShouldRecognizeItsOwnFile_WithTheOriginalTitle(string title)
+    {
+        // Arrange: the regular version of the same episode is listed, too
+        var regular = title.Replace(" (Audiodeskription)", string.Empty, StringComparison.Ordinal)
+            .Replace("Audiodeskription: ", string.Empty, StringComparison.Ordinal)
+            .Replace("Gebärdensprache: ", string.Empty, StringComparison.Ordinal)
+            .Replace(": Klare Sprache", string.Empty, StringComparison.Ordinal);
+        _titles = new[] { title, regular }.Distinct().ToArray();
+        var settings = new Subscription { Metadata = new MetadataSettings { KeepOriginalTitle = true } };
+        var path = Path.Combine(_library.FullName, string.Join('_', title.Split(':', '/', '"', '|')) + ".mkv");
+        await File.WriteAllTextAsync(path, string.Empty);
+
+        // Act
+        var files = await GetFilesAsync(settings);
+
+        // Assert
+        Assert.Equal(_titles.Except([title]), files.Keys);
     }
 
     // Title of the entry -> file it is saved to.

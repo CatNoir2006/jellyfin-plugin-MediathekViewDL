@@ -131,6 +131,8 @@ public class VideoParserTests
     [InlineData("Outtakes der ersten Staffel (Staffel 1, Folge 11)", null, 11)]
     [InlineData("\"Making-of\" - Folge 12", 12, null)]
     [InlineData("Making of \"Lindenstraße\" Folge 1700", 1700, null)]
+    [InlineData("Sailing To The Games 2026 Folge 6, Highlights", 6, null)] // no season 2026
+    [InlineData("Sommerstaffel 3, Folge 5", null, 5)]
     [InlineData("Making Of: All Female Cypher (Staffel 1, Folge 7)", null, 7)]
     [InlineData("Chantez-vous Suisse: Ein Rückblick (Staffel 1, Folge 2)", null, 2)]
     [InlineData("Die absoluten Highlights aus Folge 3 (S01/E11)", null, 11)]
