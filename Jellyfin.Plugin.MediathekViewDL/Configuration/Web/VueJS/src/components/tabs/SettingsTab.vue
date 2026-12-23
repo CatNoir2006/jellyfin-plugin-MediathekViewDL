@@ -74,7 +74,6 @@ const heightOptions = [
 
 // Subscription Defaults - Series
 const defEnforceSeries = ref(false)
-const defAllowAbsoluteEpisodeNumbering = ref(false)
 const defTreatNonEpisodesAsExtras = ref(false)
 const defSaveExtrasAsStrm = ref(false)
 const defSaveTrailers = ref(true)
@@ -172,7 +171,6 @@ async function loadConfig() {
     defSkipVideoQualityProbing.value = defDl.SkipVideoQualityProbing ?? true
 
     defEnforceSeries.value = defSeries.EnforceSeriesParsing ?? false
-    defAllowAbsoluteEpisodeNumbering.value = defSeries.AllowAbsoluteEpisodeNumbering ?? false
     defTreatNonEpisodesAsExtras.value = defSeries.TreatNonEpisodesAsExtras ?? false
     defSaveExtrasAsStrm.value = defSeries.SaveExtrasAsStrm ?? false
     defSaveTrailers.value = defSeries.SaveTrailers !== undefined ? defSeries.SaveTrailers : true
@@ -260,7 +258,6 @@ async function saveConfig() {
       },
       SeriesSettings: {
         EnforceSeriesParsing: defEnforceSeries.value,
-        AllowAbsoluteEpisodeNumbering: defAllowAbsoluteEpisodeNumbering.value,
         TreatNonEpisodesAsExtras: defTreatNonEpisodesAsExtras.value,
         SaveExtrasAsStrm: defSaveExtrasAsStrm.value,
         SaveTrailers: defSaveTrailers.value,
@@ -726,13 +723,7 @@ defineExpose({ save: saveConfig })
           <div class="sub-section-title">Serien</div>
           <div class="checkbox-field">
             <label><input v-model="defEnforceSeries" type="checkbox"> Nur Serien herunterladen</label>
-            <p class="field-desc">Nur Videos herunterladen, die als Serie erkannt werden</p>
-          </div>
-          <div v-if="defEnforceSeries" class="sub-options">
-            <div class="checkbox-field">
-              <label><input v-model="defAllowAbsoluteEpisodeNumbering" type="checkbox"> Absolute Episodennummerierung erlauben</label>
-              <p class="field-desc">Episoden auch herunterladen, wenn nur Absolute Episodennummerierung vorliegt (z.B. "Episode 5" statt "Staffel 1, Episode 5").</p>
-            </div>
+            <p class="field-desc">Nur Videos herunterladen, die als Folge erkannt werden: mit Staffel und Folge, mit fortlaufender Nummer („Folge 5“) oder mit Datum.</p>
           </div>
           <div v-if="!defEnforceSeries">
             <div class="checkbox-field">

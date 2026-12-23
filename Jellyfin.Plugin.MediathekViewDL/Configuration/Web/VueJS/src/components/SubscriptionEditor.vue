@@ -375,17 +375,9 @@ function updateDate(target, field, value) {
                         <label>
                             <input v-model="editedSub.Series.EnforceSeriesParsing" type="checkbox"> Nur Serien herunterladen
                         </label>
-                        <p class="field-desc">Nur Videos herunterladen, die als Serie erkannt werden</p>
+                        <p class="field-desc">Nur Videos herunterladen, die als Folge erkannt werden: mit Staffel und Folge, mit fortlaufender Nummer („Folge 5“) oder mit Datum.</p>
                     </div>
-                    <div v-if="editedSub.Series.EnforceSeriesParsing" class="sub-options">
-                        <div class="checkbox-field">
-                            <label>
-                                <input v-model="editedSub.Series.AllowAbsoluteEpisodeNumbering" type="checkbox"> Absolute Episodennummerierung erlauben
-                            </label>
-                            <p class="field-desc">Episoden auch herunterladen, wenn nur Absolute Episodennummerierung vorliegt (z.B. "Episode 5" statt "Staffel 1, Episode 5").</p>
-                        </div>
-                    </div>
-                    <div v-else class="sub-options">
+                    <div v-if="!editedSub.Series.EnforceSeriesParsing" class="sub-options">
                         <div class="checkbox-field">
                             <label>
                                 <input v-model="editedSub.Series.TreatNonEpisodesAsExtras" type="checkbox"> Nicht Episoden als Extras behandeln

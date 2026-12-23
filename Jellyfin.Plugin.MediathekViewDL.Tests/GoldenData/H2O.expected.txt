@@ -38,7 +38,7 @@
 [ZDF-tivi] Eine folgenschwere Bootstour (S01/E01) (Audiodeskription)
   skipped
 
-== Subscription 'H2O - Plötzlich Meerjungfrau': Episodes only, no absolute numbers
+== Subscription 'H2O - Plötzlich Meerjungfrau': Episodes only, all versions
 
 [KiKA] 1. Eine folgenschwere Bootstour
   title:    Eine folgenschwere Bootstour
@@ -88,7 +88,7 @@
     from url_video_hd
   metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, seasonNumber='1', episodeNumber='1', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2007-10-14T03:45:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
-== Subscription 'H2O - Plötzlich Meerjungfrau': Episodes only, absolute numbers allowed
+== Subscription 'H2O - Plötzlich Meerjungfrau': Episodes only
 
 [KiKA] 1. Eine folgenschwere Bootstour
   title:    Eine folgenschwere Bootstour

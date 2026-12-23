@@ -11,7 +11,7 @@
       }
     },
     {
-      "Label": "Episodes only, no absolute numbers",
+      "Label": "Episodes only, all versions",
       "Subscription": {
         "Name": "H2O - Plötzlich Meerjungfrau",
         "Accessibility": {
@@ -25,12 +25,11 @@
       }
     },
     {
-      "Label": "Episodes only, absolute numbers allowed",
+      "Label": "Episodes only",
       "Subscription": {
         "Name": "H2O - Plötzlich Meerjungfrau",
         "Series": {
-          "EnforceSeriesParsing": true,
-          "AllowAbsoluteEpisodeNumbering": true
+          "EnforceSeriesParsing": true
         }
       }
     }

@@ -76,7 +76,6 @@ describe('SubscriptionFactory', () => {
             const defaults = {
                 SeriesSettings: {
                     EnforceSeriesParsing: true,
-                    AllowAbsoluteEpisodeNumbering: true,
                     TreatNonEpisodesAsExtras: true,
                     SaveTrailers: false,
                     SaveInterviews: false,
@@ -88,7 +87,6 @@ describe('SubscriptionFactory', () => {
             const subscription = SubscriptionFactory.createDefault(defaults)
             // Assert
             expect(subscription.Series.EnforceSeriesParsing).toBe(true)
-            expect(subscription.Series.AllowAbsoluteEpisodeNumbering).toBe(true)
             expect(subscription.Series.TreatNonEpisodesAsExtras).toBe(true)
             expect(subscription.Series.SaveTrailers).toBe(false)
             expect(subscription.Series.SaveInterviews).toBe(false)
