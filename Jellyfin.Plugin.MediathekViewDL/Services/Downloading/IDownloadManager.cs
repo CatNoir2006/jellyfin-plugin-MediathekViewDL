@@ -16,6 +16,9 @@ public interface IDownloadManager
     /// <param name="job">The job to execute.</param>
     /// <param name="progress">The progress reporter.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The result of the download job with per-item details.</returns>
+    /// <returns>
+    /// The result with the details of every file that was tried. A cancellation or an unexpected error is part of the
+    /// result, not an exception: some of the files can be there already.
+    /// </returns>
     Task<DownloadJobResult> ExecuteJobAsync(DownloadJob job, IProgress<double> progress, CancellationToken cancellationToken);
 }

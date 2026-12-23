@@ -13,9 +13,14 @@ public sealed class DownloadJobResult
     public bool Success { get; init; }
 
     /// <summary>
-    /// Gets a value indicating whether an NFO file was written. It is not among the item results.
+    /// Gets a value indicating whether the job was cancelled. The item results tell what was saved until then.
     /// </summary>
-    public bool HasNewNfo { get; init; }
+    public bool IsCancelled { get; init; }
+
+    /// <summary>
+    /// Gets what stopped the whole job, or null if at most single files failed.
+    /// </summary>
+    public string? ErrorMessage { get; init; }
 
     /// <summary>
     /// Gets the per-item results.

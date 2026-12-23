@@ -13,6 +13,7 @@ using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Helpers;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Queue;
 using Jellyfin.Plugin.MediathekViewDL.Services.Duplicates;
 using Jellyfin.Plugin.MediathekViewDL.Services.Enrichment;
+using Jellyfin.Plugin.MediathekViewDL.Services.Finishing;
 using Jellyfin.Plugin.MediathekViewDL.Services.Grouping;
 using Jellyfin.Plugin.MediathekViewDL.Services.Jobs;
 using Jellyfin.Plugin.MediathekViewDL.Services.Library;
@@ -120,6 +121,9 @@ namespace Jellyfin.Plugin.MediathekViewDL
             serviceCollection.AddHttpClient<IDownloadSizeEstimator, DownloadSizeEstimator>();
             serviceCollection.AddSingleton<IDiskSpaceGuard, DiskSpaceGuard>();
             serviceCollection.AddSingleton<IDownloadQueueManager, DownloadQueueManager>();
+
+            // Remembers for all downloads whether a library scan is needed, so there is only one.
+            serviceCollection.AddSingleton<IDownloadFinisher, DownloadFinisher>();
             serviceCollection.AddSingleton<IUrlValidationService, UrlValidationService>();
             serviceCollection.AddTransient<INfoService, NfoService>();
 

@@ -9,7 +9,6 @@ using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Handlers;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Helpers;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Models;
 using Jellyfin.Plugin.MediathekViewDL.Services.Library;
-using Jellyfin.Plugin.MediathekViewDL.Services.Metadata;
 using Microsoft.Extensions.Logging;
 
 namespace Jellyfin.Plugin.MediathekViewDL.Services.Downloading;
@@ -20,7 +19,6 @@ namespace Jellyfin.Plugin.MediathekViewDL.Services.Downloading;
 public class DownloadManager : IDownloadManager
 {
     private readonly ILogger<DownloadManager> _logger;
-    private readonly INfoService _nfoService;
     private readonly IEnumerable<IDownloadHandler> _downloadHandlers;
     private readonly IUrlValidationService _urlValidationService;
     private readonly IHlsLiveStreamDetector _liveStreamDetector;
@@ -31,7 +29,6 @@ public class DownloadManager : IDownloadManager
     /// Initializes a new instance of the <see cref="DownloadManager"/> class.
     /// </summary>
     /// <param name="logger">The logger.</param>
-    /// <param name="nfoService">The NFO service.</param>
     /// <param name="downloadHandlers">The download handlers.</param>
     /// <param name="urlValidationService">The URL validation service.</param>
     /// <param name="liveStreamDetector">Tells HLS recordings apart from live streams.</param>
@@ -39,7 +36,6 @@ public class DownloadManager : IDownloadManager
     /// <param name="diskSpaceGuard">Keeps the configured minimum of disk space free.</param>
     public DownloadManager(
         ILogger<DownloadManager> logger,
-        INfoService nfoService,
         IEnumerable<IDownloadHandler> downloadHandlers,
         IUrlValidationService urlValidationService,
         IHlsLiveStreamDetector liveStreamDetector,
@@ -47,7 +43,6 @@ public class DownloadManager : IDownloadManager
         IDiskSpaceGuard diskSpaceGuard)
     {
         _logger = logger;
-        _nfoService = nfoService;
         _downloadHandlers = downloadHandlers;
         _urlValidationService = urlValidationService;
         _liveStreamDetector = liveStreamDetector;
@@ -61,14 +56,38 @@ public class DownloadManager : IDownloadManager
     /// <param name="job">The job to execute.</param>
     /// <param name="progress">The progress reporter.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The result of the download job with per-item details.</returns>
+    /// <returns>The result of the download job with per-item details, also if it was cancelled.</returns>
     public async Task<DownloadJobResult> ExecuteJobAsync(DownloadJob job, IProgress<double> progress, CancellationToken cancellationToken)
     {
         _logger.LogInformation("Starting download job for '{Title}'.", job.Title);
-        var overallSuccess = true;
-        var hasNewNfo = false;
-        var itemResults = new List<DownloadItemResult>();
 
+        // Whatever happens, the files saved until then still have to be finished.
+        var itemResults = new List<DownloadItemResult>();
+        try
+        {
+            var success = await ExecuteItemsAsync(job, itemResults, progress, cancellationToken).ConfigureAwait(false);
+            return new DownloadJobResult { Success = success, IsCancelled = !success && cancellationToken.IsCancellationRequested, ItemResults = itemResults };
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            return new DownloadJobResult { IsCancelled = true, ItemResults = itemResults };
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Exception during download job '{Title}'.", job.Title);
+            return new DownloadJobResult { ErrorMessage = ex.Message, ItemResults = itemResults };
+        }
+    }
+
+    private static bool RunsThroughFFmpeg(DownloadItem item) => item.JobType is DownloadType.FFmpegDownload or DownloadType.AudioExtraction;
+
+    /// <summary>
+    /// Downloads the files of a job, one after the other.
+    /// </summary>
+    /// <returns>Whether all of them are there.</returns>
+    private async Task<bool> ExecuteItemsAsync(DownloadJob job, List<DownloadItemResult> itemResults, IProgress<double> progress, CancellationToken cancellationToken)
+    {
+        var overallSuccess = true;
         foreach (var item in job.DownloadItems)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -76,7 +95,6 @@ public class DownloadManager : IDownloadManager
             if (File.Exists(item.DestinationPath))
             {
                 _logger.LogDebug("File '{Path}' already exists. Skipping download.", item.DestinationPath);
-                hasNewNfo |= CreateMissingNfo(item, job);
                 itemResults.Add(new DownloadItemResult
                 {
                     DestinationPath = item.DestinationPath,
@@ -166,7 +184,6 @@ public class DownloadManager : IDownloadManager
             {
                 var (itemSuccess, shortage) = await ExecuteItemAsync(handler, item, job, progress, cancellationToken).ConfigureAwait(false);
                 overallSuccess &= itemSuccess;
-                hasNewNfo |= itemSuccess && CreateMissingNfo(item, job);
                 itemResults.Add(new DownloadItemResult
                 {
                     DestinationPath = item.DestinationPath,
@@ -200,27 +217,7 @@ public class DownloadManager : IDownloadManager
             progress.Report(100);
         }
 
-        return new DownloadJobResult
-        {
-            Success = overallSuccess,
-            HasNewNfo = hasNewNfo,
-            ItemResults = itemResults
-        };
-    }
-
-    private static bool RunsThroughFFmpeg(DownloadItem item) => item.JobType is DownloadType.FFmpegDownload or DownloadType.AudioExtraction;
-
-    /// <summary>
-    /// Writes the NFO file as soon as its main file is there. The subtitle does not matter: if it fails for good, the
-    /// video would never get one.
-    /// </summary>
-    /// <returns>True if there is a new NFO file.</returns>
-    private bool CreateMissingNfo(DownloadItem savedItem, DownloadJob job)
-    {
-        return savedItem.JobType != DownloadType.SubtitleDownload
-            && job.NfoMetadata is { } nfo
-            && !File.Exists(nfo.FilePath)
-            && _nfoService.CreateNfo(nfo);
+        return overallSuccess;
     }
 
     /// <summary>

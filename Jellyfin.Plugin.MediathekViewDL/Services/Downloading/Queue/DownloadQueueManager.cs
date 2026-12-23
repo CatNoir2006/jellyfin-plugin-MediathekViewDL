@@ -6,9 +6,8 @@ using System.Threading;
 using System.Threading.Channels;
 using System.Threading.Tasks;
 using Jellyfin.Plugin.MediathekViewDL.Configuration;
-using Jellyfin.Plugin.MediathekViewDL.Data;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Models;
-using MediaBrowser.Controller.Library;
+using Jellyfin.Plugin.MediathekViewDL.Services.Finishing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
@@ -28,12 +27,10 @@ public sealed class DownloadQueueManager : IDownloadQueueManager, IDisposable
     private readonly IConfigurationProvider _configurationProvider;
     private readonly CancellationTokenSource _shutdownCts = new();
     private readonly Task _queueProcessor;
-    // Guards the status of all downloads and _hasUnscannedFiles.
+
+    // Guards the status of all downloads.
     private readonly object _statusLock = new();
     private DynamicSemaphore? _semaphore;
-
-    // Set when a download saves a file, cleared once a library scan was queued (guarded by _statusLock).
-    private bool _hasUnscannedFiles;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="DownloadQueueManager"/> class.
@@ -349,34 +346,23 @@ public sealed class DownloadQueueManager : IDownloadQueueManager, IDisposable
     }
 
     /// <summary>
-    /// Queues a library scan once no download is queued or running any more, if there are new files since the
-    /// last one. How the last download ended does not matter: when it failed, the files of the others were
-    /// never scanned. Two jobs ending close together both find the queue drained, but only the first of them
-    /// finds unscanned files.
+    /// Asks for a library scan once no download is queued or running any more. How the last download ended does
+    /// not matter: when it failed, the files of the others were never scanned.
     /// </summary>
     private void QueueLibraryScanIfDone()
     {
-        if (_configurationProvider.ConfigurationOrNull?.Download.ScanLibraryAfterDownload != true)
-        {
-            return;
-        }
-
         lock (_statusLock)
         {
-            var isDrained = _activeDownloads.Values.All(HasEnded);
-            if (!isDrained || !_hasUnscannedFiles)
+            if (!_activeDownloads.Values.All(HasEnded))
             {
                 return;
             }
-
-            _hasUnscannedFiles = false;
         }
 
-        _logger.LogInformation("Triggering library scan (all downloads finished).");
         try
         {
             using var scope = _scopeFactory.CreateScope();
-            scope.ServiceProvider.GetRequiredService<ILibraryManager>().QueueLibraryScan();
+            scope.ServiceProvider.GetRequiredService<IDownloadFinisher>().ScanLibrary();
         }
         catch (Exception ex)
         {
@@ -405,7 +391,7 @@ public sealed class DownloadQueueManager : IDownloadQueueManager, IDisposable
 
         using var scope = _scopeFactory.CreateScope();
         var downloadManager = scope.ServiceProvider.GetRequiredService<IDownloadManager>();
-        var historyRepository = scope.ServiceProvider.GetRequiredService<IDownloadHistoryRepository>();
+        var finisher = scope.ServiceProvider.GetRequiredService<IDownloadFinisher>();
 
         var progress = new Progress<double>(p =>
         {
@@ -425,53 +411,40 @@ public sealed class DownloadQueueManager : IDownloadQueueManager, IDisposable
         {
             var result = await downloadManager.ExecuteJobAsync(download.Job, progress, download.Cts.Token).ConfigureAwait(false);
 
-            // One failed file, often the subtitle, makes the whole job fail although the video is there. A file
-            // from an earlier run is not new: otherwise every run would scan as long as the subtitle fails.
-            var hasNewFile = result.HasNewNfo || result.ItemResults.Any(item => item is { Success: true, Skipped: false });
+            download.ItemResults = result.ItemResults;
+
+            // Before the status: QueueJob only holds back a second job as long as this one has not ended, so the
+            // history has to be complete by then. And the last job to end asks for the library scan.
+            var finished = await finisher.FinishAsync(download.Job, result, download.SubscriptionId).ConfigureAwait(false);
             lock (_statusLock)
             {
-                _hasUnscannedFiles |= hasNewFile;
-                if (result.Success)
+                if (finished.IsComplete)
                 {
                     download.Status = DownloadStatus.Finished;
+                    download.Progress = 100;
                 }
-                else if (download.Status != DownloadStatus.Cancelled)
+                else if (result.IsCancelled || download.Status == DownloadStatus.Cancelled)
+                {
+                    download.Status = DownloadStatus.Cancelled;
+                }
+                else
                 {
                     download.Status = DownloadStatus.Failed;
+                    download.ErrorMessage = finished.Error ?? result.ErrorMessage ?? "Download fehlgeschlagen (Details siehe unten).";
                 }
             }
-
-            download.ItemResults = result.ItemResults;
-            if (result.Success)
-            {
-                download.Progress = 100;
-
-                // Save every item in the job to history
-                foreach (var item in download.Job.DownloadItems)
-                {
-                    await historyRepository.AddAsync(
-                        item.SourceUrl,
-                        download.Job.ItemId,
-                        download.SubscriptionId ?? Guid.Empty,
-                        item.DestinationPath,
-                        download.Job.Title,
-                        download.Job.ItemInfo.Language).ConfigureAwait(false);
-                }
-            }
-            else if (download.Status == DownloadStatus.Failed)
-            {
-                download.ErrorMessage = "Download fehlgeschlagen (Details siehe unten).";
-            }
-        }
-        catch (OperationCanceledException)
-        {
-            SetStatus(download, DownloadStatus.Cancelled);
         }
         catch (Exception ex)
         {
-            SetStatus(download, DownloadStatus.Failed);
-            download.ErrorMessage = ex.Message;
             _logger.LogError(ex, "Exception during download job '{Title}' (ID: {Id}).", download.Job.Title, download.Id);
+            lock (_statusLock)
+            {
+                if (download.Status != DownloadStatus.Cancelled)
+                {
+                    download.Status = DownloadStatus.Failed;
+                    download.ErrorMessage = ex.Message;
+                }
+            }
         }
     }
 }
