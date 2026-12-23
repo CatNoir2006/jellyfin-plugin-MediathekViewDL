@@ -24,7 +24,7 @@ public class NfoService : INfoService
     }
 
     /// <inheritdoc />
-    public void CreateNfo(NfoDTO item)
+    public bool CreateNfo(NfoDTO item)
     {
         try
         {
@@ -107,10 +107,12 @@ public class NfoService : INfoService
 
             using var stream = new FileStream(item.FilePath, FileMode.Create, FileAccess.Write, FileShare.None);
             doc.Save(stream);
+            return true;
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error creating NFO file for {Title}", item.Title);
+            return false;
         }
     }
 }

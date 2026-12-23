@@ -427,7 +427,7 @@ public sealed class DownloadQueueManager : IDownloadQueueManager, IDisposable
 
             // One failed file, often the subtitle, makes the whole job fail although the video is there. A file
             // from an earlier run is not new: otherwise every run would scan as long as the subtitle fails.
-            var hasNewFile = result.ItemResults.Any(item => item is { Success: true, Skipped: false });
+            var hasNewFile = result.HasNewNfo || result.ItemResults.Any(item => item is { Success: true, Skipped: false });
             lock (_statusLock)
             {
                 _hasUnscannedFiles |= hasNewFile;

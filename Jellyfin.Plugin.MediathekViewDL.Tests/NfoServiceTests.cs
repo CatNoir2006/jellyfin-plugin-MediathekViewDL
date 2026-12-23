@@ -43,7 +43,7 @@ namespace Jellyfin.Plugin.MediathekViewDL.Tests
                 };
 
                 // Act
-                _nfoService.CreateNfo(dto);
+                Assert.True(_nfoService.CreateNfo(dto));
 
                 // Assert
                 Assert.True(File.Exists(nfoPath));
