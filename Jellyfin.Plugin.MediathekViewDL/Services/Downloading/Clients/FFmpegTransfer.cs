@@ -12,7 +12,7 @@ namespace Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Clients;
 /// <remarks>
 /// When the connection to an HTTP source drops, ffmpeg logs "Error during demuxing: Input/output
 /// error", finishes the file with what it got - and still exits with code 0. A two-hour film came
-/// out 49 minutes long and would have been stored as complete.
+/// out 49 minutes long and would have been stored as complete, another one without a single picture.
 /// </remarks>
 internal static class FFmpegTransfer
 {
@@ -23,7 +23,9 @@ internal static class FFmpegTransfer
     internal static readonly TimeSpan MinimumTolerance = TimeSpan.FromSeconds(10);
 
     private static readonly Regex DurationRegex = new(@"Duration:\s+(\d{2}:\d{2}:\d{2}\.\d+)", RegexOptions.Compiled);
-    private static readonly Regex TimeRegex = new(@"time=(\d{2}:\d{2}:\d{2}\.\d+)", RegexOptions.Compiled);
+
+    // "time=00:49:12.34", or "time=N/A" and "time=-00:00:00.02" as long as nothing has arrived
+    private static readonly Regex TimeRegex = new(@"\btime=(?:(?<time>\d{2}:\d{2}:\d{2}\.\d+)|-|N/A)", RegexOptions.Compiled);
 
     /// <summary>How long a network read may wait for data before ffmpeg gives up on it (microseconds).</summary>
     internal const string ReadTimeoutMicroseconds = "30000000";
@@ -109,22 +111,22 @@ internal static class FFmpegTransfer
             return null;
         }
 
-        TimeSpan? reached = null;
-        foreach (Match match in TimeRegex.Matches(ffmpegOutput))
+        if (TimeRegex.Matches(ffmpegOutput).LastOrDefault() is not { } last)
         {
-            if (TimeSpan.TryParse(match.Groups[1].Value, CultureInfo.InvariantCulture, out var time))
-            {
-                reached = time;
-            }
+            return null;
         }
 
-        if (reached is not TimeSpan last)
+        // When the connection breaks off right after the header, the file has no picture and no sound. That is
+        // never complete, not even for a source shorter than the tolerance.
+        var time = last.Groups["time"];
+        var reached = TimeSpan.Zero;
+        if (time.Success && !TimeSpan.TryParse(time.Value, CultureInfo.InvariantCulture, out reached))
         {
             return null;
         }
 
         var tolerance = TimeSpan.FromTicks(Math.Max(MinimumTolerance.Ticks, (long)(expected.Ticks * RelativeTolerance)));
-        return expected - last > tolerance ? (expected, last) : null;
+        return reached == TimeSpan.Zero || expected - reached > tolerance ? (expected, reached) : null;
     }
 
     private static bool IsHttp(string value) =>
