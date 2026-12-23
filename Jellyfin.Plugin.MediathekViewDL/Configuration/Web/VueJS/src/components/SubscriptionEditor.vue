@@ -447,7 +447,7 @@ function updateDate(target, field, value) {
                     <div v-if="!editedSub.Metadata.KeepOriginalTitle" class="field">
                         <label class="field-label">Aus dem Titel entfernen</label>
                         <textarea v-model="editedSub.Metadata.TitleRemovals" class="field-input" rows="3" placeholder="z.B. Die Trödel-Show mit Horst Lichter"></textarea>
-                        <p class="field-desc">Entfernt den Text <strong>nur aus dem Episodentitel in der .nfo</strong> – das ist der Titel, den Jellyfin anzeigt. Der Dateiname ist davon nicht betroffen und behält den Titel so, wie der Sender ihn liefert. Ein Eintrag pro Zeile; der Text wird samt Trennzeichen (" - ", " | ", ": ") entfernt, Groß-/Kleinschreibung egal. Gilt für neue Downloads.</p>
+                        <p class="field-desc">Entfernt den Text <strong>nur aus dem Titel, den Jellyfin anzeigt</strong> (in der .nfo und in den Metadaten der Datei). Der Dateiname ist davon nicht betroffen und behält den Titel so, wie der Sender ihn liefert. Ein Eintrag pro Zeile; der Text wird samt Trennzeichen (" - ", " | ", ": ") entfernt, Groß-/Kleinschreibung egal. Gilt für neue Downloads.</p>
                     </div>
                     <div class="field">
                         <label class="field-label">Zusatz am Dateinamen</label>

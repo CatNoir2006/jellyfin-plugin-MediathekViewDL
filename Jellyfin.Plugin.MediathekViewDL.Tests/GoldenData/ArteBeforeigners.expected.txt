@@ -11,7 +11,7 @@
     from url_video
   SubtitleDownload: /abo/serien/Beforeigners - Mörderische Zeiten/Staffel 1/S01E01 - Beforeigners - Mörderische Zeiten.deu.vtt
     from url_subtitle
-  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=<url_subtitle>, originalTitle=<title>, originalTopic=<topic>, seasonNumber='1', episodeNumber='1', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-09-21T09:48:44+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=<url_subtitle>, originalTitle=<title>, originalTopic=<topic>, title='Beforeigners - Mörderische Zeiten', seriesName='Beforeigners - Mörderische Zeiten', kind='Episode', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='1', episodeNumber='1', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-09-21T09:48:44+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ARTE.DE] Beforeigners - Mörderische Zeiten - Staffel 1 (2/6)
   title:    Beforeigners - Mörderische Zeiten
@@ -22,7 +22,7 @@
     from url_video
   SubtitleDownload: /abo/serien/Beforeigners - Mörderische Zeiten/Staffel 1/S01E02 - Beforeigners - Mörderische Zeiten.deu.vtt
     from url_subtitle
-  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=<url_subtitle>, originalTitle=<title>, originalTopic=<topic>, seasonNumber='1', episodeNumber='2', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-09-21T09:48:46+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=<url_subtitle>, originalTitle=<title>, originalTopic=<topic>, title='Beforeigners - Mörderische Zeiten', seriesName='Beforeigners - Mörderische Zeiten', kind='Episode', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='1', episodeNumber='2', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-09-21T09:48:46+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ARTE.DE] Beforeigners - Mörderische Zeiten - Staffel 2 (1/6)
   title:    Beforeigners - Mörderische Zeiten
@@ -33,7 +33,7 @@
     from url_video
   SubtitleDownload: /abo/serien/Beforeigners - Mörderische Zeiten/Staffel 2/S02E01 - Beforeigners - Mörderische Zeiten.deu.vtt
     from url_subtitle
-  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=<url_subtitle>, originalTitle=<title>, originalTopic=<topic>, seasonNumber='2', episodeNumber='1', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-09-21T09:48:56+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=<url_subtitle>, originalTitle=<title>, originalTopic=<topic>, title='Beforeigners - Mörderische Zeiten', seriesName='Beforeigners - Mörderische Zeiten', kind='Episode', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='2', episodeNumber='1', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-09-21T09:48:56+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ARTE.DE] Ashes to Ashes – Zurück in die 80er - Staffel 1 (1/8) (Originalversion mit Untertitel)
   title:    Ashes to Ashes – Zurück in die 80er
@@ -42,7 +42,7 @@
   flags:    show
   AudioExtraction: /abo/serien/Beforeigners - Mörderische Zeiten/Staffel 1/S01E01 - Ashes to Ashes – Zurück in die 80er.und.mka
     from url_video_hd
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, seasonNumber='1', episodeNumber='1', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-03-24T14:11:44+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title='Ashes to Ashes – Zurück in die 80er', seriesName='Beforeigners - Mörderische Zeiten', kind='Episode', partNumber=-, language='und', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='1', episodeNumber='1', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-03-24T14:11:44+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ARTE.DE] Ashes to Ashes – Zurück in die 80er - Staffel 2 (1/8) (Originalversion mit Untertitel)
   title:    Ashes to Ashes – Zurück in die 80er
@@ -51,7 +51,7 @@
   flags:    show
   AudioExtraction: /abo/serien/Beforeigners - Mörderische Zeiten/Staffel 2/S02E01 - Ashes to Ashes – Zurück in die 80er.und.mka
     from url_video_hd
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, seasonNumber='2', episodeNumber='1', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-03-24T14:12:15+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title='Ashes to Ashes – Zurück in die 80er', seriesName='Beforeigners - Mörderische Zeiten', kind='Episode', partNumber=-, language='und', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='2', episodeNumber='1', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-03-24T14:12:15+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ARTE.DE] Hungry - Staffel 1 (3/6) - Crush
   title:    Hungry - (3/6) - Crush
@@ -62,7 +62,7 @@
     from url_video
   SubtitleDownload: /abo/serien/Beforeigners - Mörderische Zeiten/Staffel 1/S01E03 - Hungry - (3_6) - Crush.deu.vtt
     from url_subtitle
-  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=<url_subtitle>, originalTitle=<title>, originalTopic=<topic>, seasonNumber='1', episodeNumber='3', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-09-14T13:22:18+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=<url_subtitle>, originalTitle=<title>, originalTopic=<topic>, title='Hungry - (3/6) - Crush', seriesName='Beforeigners - Mörderische Zeiten', kind='Episode', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='1', episodeNumber='3', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-09-14T13:22:18+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ARTE.DE] Hungry - Staffel 1 (3/6) - Crush (Audiodeskription)
   skipped
@@ -80,7 +80,7 @@
     from url_subtitle
   nfo:      /abo/serien/Ashes to Ashes/Staffel 1/S01E01 - Beforeigners - Mörderische Zeiten.nfo
     Title='Beforeigners - Mörderische Zeiten', Description=<description>, Show='Ashes to Ashes', Season='1', Episode='1', IsEpisode='true', Studio=<channel>, Id=<id>, IdSource='MediathekView', AirDate='2026-09-21T09:48:44', RunTime=<duration>, Set=''
-  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=<url_subtitle>, originalTitle=<title>, originalTopic=<topic>, seasonNumber='1', episodeNumber='1', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-09-21T09:48:44+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=<url_subtitle>, originalTitle=<title>, originalTopic=<topic>, title='Beforeigners - Mörderische Zeiten', seriesName='Ashes to Ashes', kind='Episode', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='1', episodeNumber='1', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-09-21T09:48:44+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ARTE.DE] Beforeigners - Mörderische Zeiten - Staffel 1 (2/6)
   title:    Beforeigners - Mörderische Zeiten
@@ -93,7 +93,7 @@
     from url_subtitle
   nfo:      /abo/serien/Ashes to Ashes/Staffel 1/S01E02 - Beforeigners - Mörderische Zeiten.nfo
     Title='Beforeigners - Mörderische Zeiten', Description=<description>, Show='Ashes to Ashes', Season='1', Episode='2', IsEpisode='true', Studio=<channel>, Id=<id>, IdSource='MediathekView', AirDate='2026-09-21T09:48:46', RunTime=<duration>, Set=''
-  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=<url_subtitle>, originalTitle=<title>, originalTopic=<topic>, seasonNumber='1', episodeNumber='2', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-09-21T09:48:46+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=<url_subtitle>, originalTitle=<title>, originalTopic=<topic>, title='Beforeigners - Mörderische Zeiten', seriesName='Ashes to Ashes', kind='Episode', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='1', episodeNumber='2', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-09-21T09:48:46+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ARTE.DE] Beforeigners - Mörderische Zeiten - Staffel 2 (1/6)
   title:    Beforeigners - Mörderische Zeiten
@@ -106,7 +106,7 @@
     from url_subtitle
   nfo:      /abo/serien/Ashes to Ashes/Staffel 2/S02E01 - Beforeigners - Mörderische Zeiten.nfo
     Title='Beforeigners - Mörderische Zeiten', Description=<description>, Show='Ashes to Ashes', Season='2', Episode='1', IsEpisode='true', Studio=<channel>, Id=<id>, IdSource='MediathekView', AirDate='2026-09-21T09:48:56', RunTime=<duration>, Set=''
-  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=<url_subtitle>, originalTitle=<title>, originalTopic=<topic>, seasonNumber='2', episodeNumber='1', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-09-21T09:48:56+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=<url_subtitle>, originalTitle=<title>, originalTopic=<topic>, title='Beforeigners - Mörderische Zeiten', seriesName='Ashes to Ashes', kind='Episode', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='2', episodeNumber='1', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-09-21T09:48:56+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ARTE.DE] Ashes to Ashes – Zurück in die 80er - Staffel 1 (1/8) (Originalversion mit Untertitel)
   title:    Zurück in die 80er
@@ -117,7 +117,7 @@
     from url_video_hd
   nfo:      /abo/serien/Ashes to Ashes/Staffel 1/S01E01 - Zurück in die 80er.eng.nfo
     Title='Zurück in die 80er', Description=<description>, Show='Ashes to Ashes', Season='1', Episode='1', IsEpisode='true', Studio=<channel>, Id=<id>, IdSource='MediathekView', AirDate='2026-03-24T14:11:44', RunTime=<duration>, Set=''
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, seasonNumber='1', episodeNumber='1', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-03-24T14:11:44+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title='Zurück in die 80er', seriesName='Ashes to Ashes', kind='Episode', partNumber=-, language='eng', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='1', episodeNumber='1', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-03-24T14:11:44+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ARTE.DE] Ashes to Ashes – Zurück in die 80er - Staffel 2 (1/8) (Originalversion mit Untertitel)
   title:    Zurück in die 80er
@@ -128,7 +128,7 @@
     from url_video_hd
   nfo:      /abo/serien/Ashes to Ashes/Staffel 2/S02E01 - Zurück in die 80er.eng.nfo
     Title='Zurück in die 80er', Description=<description>, Show='Ashes to Ashes', Season='2', Episode='1', IsEpisode='true', Studio=<channel>, Id=<id>, IdSource='MediathekView', AirDate='2026-03-24T14:12:15', RunTime=<duration>, Set=''
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, seasonNumber='2', episodeNumber='1', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-03-24T14:12:15+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title='Zurück in die 80er', seriesName='Ashes to Ashes', kind='Episode', partNumber=-, language='eng', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='2', episodeNumber='1', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-03-24T14:12:15+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ARTE.DE] Hungry - Staffel 1 (3/6) - Crush
   title:    Hungry - (3/6) - Crush
@@ -141,7 +141,7 @@
     from url_subtitle
   nfo:      /abo/serien/Ashes to Ashes/Staffel 1/S01E03 - Hungry - (3_6) - Crush.nfo
     Title='Hungry - (3/6) - Crush', Description=<description>, Show='Ashes to Ashes', Season='1', Episode='3', IsEpisode='true', Studio=<channel>, Id=<id>, IdSource='MediathekView', AirDate='2026-09-14T13:22:18', RunTime=<duration>, Set=''
-  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=<url_subtitle>, originalTitle=<title>, originalTopic=<topic>, seasonNumber='1', episodeNumber='3', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-09-14T13:22:18+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=<url_subtitle>, originalTitle=<title>, originalTopic=<topic>, title='Hungry - (3/6) - Crush', seriesName='Ashes to Ashes', kind='Episode', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='1', episodeNumber='3', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-09-14T13:22:18+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ARTE.DE] Hungry - Staffel 1 (3/6) - Crush (Audiodeskription)
   title:    Hungry - (3/6) - Crush
@@ -152,7 +152,7 @@
     from url_video
   nfo:      /abo/serien/Ashes to Ashes/Staffel 1/S01E03 - Hungry - (3_6) - Crush [AD].deu.nfo
     Title='Hungry - (3/6) - Crush', Description=<description>, Show='Ashes to Ashes', Season='1', Episode='3', IsEpisode='true', Studio=<channel>, Id=<id>, IdSource='MediathekView', AirDate='2026-09-14T13:22:18', RunTime=<duration>, Set=''
-  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, seasonNumber='1', episodeNumber='3', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-09-14T13:22:18+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title='Hungry - (3/6) - Crush', seriesName='Ashes to Ashes', kind='Episode', partNumber=-, language='deu', hasAudiodescription='true', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='1', episodeNumber='3', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-09-14T13:22:18+00:00', duration=<duration>, websiteUrl=<url_website>
 
 == Subscription 'Hungry': Original title
 
@@ -165,7 +165,7 @@
     from url_video
   SubtitleDownload: /abo/serien/Hungry/Beforeigners - Mörderische Zeiten - Staffel 1 (1_6).deu.vtt
     from url_subtitle
-  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=<url_subtitle>, originalTitle=<title>, originalTopic=<topic>, seasonNumber='1', episodeNumber='1', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-09-21T09:48:44+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=<url_subtitle>, originalTitle=<title>, originalTopic=<topic>, title=<title>, seriesName='Hungry', kind='Episode', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='1', episodeNumber='1', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-09-21T09:48:44+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ARTE.DE] Beforeigners - Mörderische Zeiten - Staffel 1 (2/6)
   title:    Beforeigners - Mörderische Zeiten - Staffel 1 (2/6)
@@ -176,7 +176,7 @@
     from url_video
   SubtitleDownload: /abo/serien/Hungry/Beforeigners - Mörderische Zeiten - Staffel 1 (2_6).deu.vtt
     from url_subtitle
-  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=<url_subtitle>, originalTitle=<title>, originalTopic=<topic>, seasonNumber='1', episodeNumber='2', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-09-21T09:48:46+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=<url_subtitle>, originalTitle=<title>, originalTopic=<topic>, title=<title>, seriesName='Hungry', kind='Episode', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='1', episodeNumber='2', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-09-21T09:48:46+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ARTE.DE] Beforeigners - Mörderische Zeiten - Staffel 2 (1/6)
   title:    Beforeigners - Mörderische Zeiten - Staffel 2 (1/6)
@@ -187,7 +187,7 @@
     from url_video
   SubtitleDownload: /abo/serien/Hungry/Beforeigners - Mörderische Zeiten - Staffel 2 (1_6).deu.vtt
     from url_subtitle
-  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=<url_subtitle>, originalTitle=<title>, originalTopic=<topic>, seasonNumber='2', episodeNumber='1', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-09-21T09:48:56+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=<url_subtitle>, originalTitle=<title>, originalTopic=<topic>, title=<title>, seriesName='Hungry', kind='Episode', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='2', episodeNumber='1', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-09-21T09:48:56+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ARTE.DE] Ashes to Ashes – Zurück in die 80er - Staffel 1 (1/8) (Originalversion mit Untertitel)
   title:    Ashes to Ashes – Zurück in die 80er - Staffel 1 (1/8) (Originalversion mit Untertitel)
@@ -196,7 +196,7 @@
   flags:    show
   AudioExtraction: /abo/serien/Hungry/Ashes to Ashes – Zurück in die 80er - Staffel 1 (1_8) (Originalversion mit Untertitel).und.mka
     from url_video_hd
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, seasonNumber='1', episodeNumber='1', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-03-24T14:11:44+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title=<title>, seriesName='Hungry', kind='Episode', partNumber=-, language='und', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='1', episodeNumber='1', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-03-24T14:11:44+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ARTE.DE] Ashes to Ashes – Zurück in die 80er - Staffel 2 (1/8) (Originalversion mit Untertitel)
   title:    Ashes to Ashes – Zurück in die 80er - Staffel 2 (1/8) (Originalversion mit Untertitel)
@@ -205,7 +205,7 @@
   flags:    show
   AudioExtraction: /abo/serien/Hungry/Ashes to Ashes – Zurück in die 80er - Staffel 2 (1_8) (Originalversion mit Untertitel).und.mka
     from url_video_hd
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, seasonNumber='2', episodeNumber='1', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-03-24T14:12:15+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title=<title>, seriesName='Hungry', kind='Episode', partNumber=-, language='und', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='2', episodeNumber='1', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-03-24T14:12:15+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ARTE.DE] Hungry - Staffel 1 (3/6) - Crush
   title:    Hungry - Staffel 1 (3/6) - Crush
@@ -216,7 +216,7 @@
     from url_video
   SubtitleDownload: /abo/serien/Hungry/Hungry - Staffel 1 (3_6) - Crush.deu.vtt
     from url_subtitle
-  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=<url_subtitle>, originalTitle=<title>, originalTopic=<topic>, seasonNumber='1', episodeNumber='3', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-09-14T13:22:18+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=<url_subtitle>, originalTitle=<title>, originalTopic=<topic>, title=<title>, seriesName='Hungry', kind='Episode', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='1', episodeNumber='3', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-09-14T13:22:18+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ARTE.DE] Hungry - Staffel 1 (3/6) - Crush (Audiodeskription)
   title:    Hungry - Staffel 1 (3/6) - Crush (Audiodeskription)
@@ -225,7 +225,7 @@
   flags:    show, audio description
   AudioExtraction: /abo/serien/Hungry/Hungry - Staffel 1 (3_6) - Crush (Audiodeskription) [AD].deu.mka
     from url_video
-  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, seasonNumber='1', episodeNumber='3', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-09-14T13:22:18+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title=<title>, seriesName='Hungry', kind='Episode', partNumber=-, language='deu', hasAudiodescription='true', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='1', episodeNumber='3', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-09-14T13:22:18+00:00', duration=<duration>, websiteUrl=<url_website>
 
 == Manual download
 
@@ -239,7 +239,7 @@
     from url_video
   SubtitleDownload: /manuell/serien/Beforeigners - Mörderische Zeiten/Staffel 1/S01E01 - Beforeigners - Mörderische Zeiten.deu.vtt
     from url_subtitle
-  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=<url_subtitle>, originalTitle=<title>, originalTopic=<topic>, seasonNumber='1', episodeNumber='1', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-09-21T09:48:44+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=<url_subtitle>, originalTitle=<title>, originalTopic=<topic>, title='Beforeigners - Mörderische Zeiten', seriesName='Beforeigners - Mörderische Zeiten', kind='Episode', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='1', episodeNumber='1', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-09-21T09:48:44+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ARTE.DE] Beforeigners - Mörderische Zeiten - Staffel 1 (2/6)
   title:    Beforeigners - Mörderische Zeiten
@@ -251,7 +251,7 @@
     from url_video
   SubtitleDownload: /manuell/serien/Beforeigners - Mörderische Zeiten/Staffel 1/S01E02 - Beforeigners - Mörderische Zeiten.deu.vtt
     from url_subtitle
-  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=<url_subtitle>, originalTitle=<title>, originalTopic=<topic>, seasonNumber='1', episodeNumber='2', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-09-21T09:48:46+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=<url_subtitle>, originalTitle=<title>, originalTopic=<topic>, title='Beforeigners - Mörderische Zeiten', seriesName='Beforeigners - Mörderische Zeiten', kind='Episode', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='1', episodeNumber='2', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-09-21T09:48:46+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ARTE.DE] Beforeigners - Mörderische Zeiten - Staffel 2 (1/6)
   title:    Beforeigners - Mörderische Zeiten
@@ -263,7 +263,7 @@
     from url_video
   SubtitleDownload: /manuell/serien/Beforeigners - Mörderische Zeiten/Staffel 2/S02E01 - Beforeigners - Mörderische Zeiten.deu.vtt
     from url_subtitle
-  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=<url_subtitle>, originalTitle=<title>, originalTopic=<topic>, seasonNumber='2', episodeNumber='1', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-09-21T09:48:56+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=<url_subtitle>, originalTitle=<title>, originalTopic=<topic>, title='Beforeigners - Mörderische Zeiten', seriesName='Beforeigners - Mörderische Zeiten', kind='Episode', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='2', episodeNumber='1', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-09-21T09:48:56+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ARTE.DE] Ashes to Ashes – Zurück in die 80er - Staffel 1 (1/8) (Originalversion mit Untertitel)
   title:    Ashes to Ashes – Zurück in die 80er
@@ -273,7 +273,7 @@
   job:      Ashes to Ashes – Zurück in die 80er - Staffel 1 (1/8) (Originalversion mit Untertitel)
   FFmpegDownload: /manuell/serien/Ashes to Ashes – Zurück in die 80er/Staffel 1/S01E01 - Ashes to Ashes – Zurück in die 80er.und.mkv
     from url_video_hd
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, seasonNumber='1', episodeNumber='1', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-03-24T14:11:44+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title='Ashes to Ashes – Zurück in die 80er', seriesName='Ashes to Ashes – Zurück in die 80er', kind='Episode', partNumber=-, language='und', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='1', episodeNumber='1', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-03-24T14:11:44+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ARTE.DE] Ashes to Ashes – Zurück in die 80er - Staffel 2 (1/8) (Originalversion mit Untertitel)
   title:    Ashes to Ashes – Zurück in die 80er
@@ -283,7 +283,7 @@
   job:      Ashes to Ashes – Zurück in die 80er - Staffel 2 (1/8) (Originalversion mit Untertitel)
   FFmpegDownload: /manuell/serien/Ashes to Ashes – Zurück in die 80er/Staffel 2/S02E01 - Ashes to Ashes – Zurück in die 80er.und.mkv
     from url_video_hd
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, seasonNumber='2', episodeNumber='1', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-03-24T14:12:15+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title='Ashes to Ashes – Zurück in die 80er', seriesName='Ashes to Ashes – Zurück in die 80er', kind='Episode', partNumber=-, language='und', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='2', episodeNumber='1', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-03-24T14:12:15+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ARTE.DE] Hungry - Staffel 1 (3/6) - Crush
   title:    Hungry - (3/6) - Crush
@@ -295,7 +295,7 @@
     from url_video
   SubtitleDownload: /manuell/serien/Hungry/Staffel 1/S01E03 - Hungry - (3_6) - Crush.deu.vtt
     from url_subtitle
-  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=<url_subtitle>, originalTitle=<title>, originalTopic=<topic>, seasonNumber='1', episodeNumber='3', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-09-14T13:22:18+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=<url_subtitle>, originalTitle=<title>, originalTopic=<topic>, title='Hungry - (3/6) - Crush', seriesName='Hungry', kind='Episode', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='1', episodeNumber='3', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-09-14T13:22:18+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ARTE.DE] Hungry - Staffel 1 (3/6) - Crush (Audiodeskription)
   title:    Hungry - (3/6) - Crush
@@ -305,7 +305,7 @@
   job:      Hungry - Staffel 1 (3/6) - Crush (Audiodeskription)
   FFmpegDownload: /manuell/serien/Hungry/Staffel 1/S01E03 - Hungry - (3_6) - Crush [AD].mkv
     from url_video
-  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, seasonNumber='1', episodeNumber='3', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-09-14T13:22:18+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title='Hungry - (3/6) - Crush', seriesName='Hungry', kind='Episode', partNumber=-, language='deu', hasAudiodescription='true', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='1', episodeNumber='3', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-09-14T13:22:18+00:00', duration=<duration>, websiteUrl=<url_website>
 
 == Advanced download
 
@@ -314,40 +314,40 @@
     from url_video
   SubtitleDownload: /manuell/serien/Eigener Ordner/S01E01 - Beforeigners - Mörderische Zeiten.deu.vtt
     from url_subtitle
-  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=<url_subtitle>, originalTitle=<title>, originalTopic=<topic>, seasonNumber='1', episodeNumber='1', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-09-21T09:48:44+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=<url_subtitle>, originalTitle=<title>, originalTopic=<topic>, title='Beforeigners - Mörderische Zeiten', seriesName='Beforeigners - Mörderische Zeiten', kind='Episode', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='1', episodeNumber='1', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-09-21T09:48:44+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ARTE.DE] Beforeigners - Mörderische Zeiten - Staffel 1 (2/6)
   FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
     from url_video
   SubtitleDownload: /manuell/serien/Eigener Ordner/S01E02 - Beforeigners - Mörderische Zeiten.deu.vtt
     from url_subtitle
-  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=<url_subtitle>, originalTitle=<title>, originalTopic=<topic>, seasonNumber='1', episodeNumber='2', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-09-21T09:48:46+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=<url_subtitle>, originalTitle=<title>, originalTopic=<topic>, title='Beforeigners - Mörderische Zeiten', seriesName='Beforeigners - Mörderische Zeiten', kind='Episode', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='1', episodeNumber='2', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-09-21T09:48:46+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ARTE.DE] Beforeigners - Mörderische Zeiten - Staffel 2 (1/6)
   FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
     from url_video
   SubtitleDownload: /manuell/serien/Eigener Ordner/S02E01 - Beforeigners - Mörderische Zeiten.deu.vtt
     from url_subtitle
-  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=<url_subtitle>, originalTitle=<title>, originalTopic=<topic>, seasonNumber='2', episodeNumber='1', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-09-21T09:48:56+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=<url_subtitle>, originalTitle=<title>, originalTopic=<topic>, title='Beforeigners - Mörderische Zeiten', seriesName='Beforeigners - Mörderische Zeiten', kind='Episode', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='2', episodeNumber='1', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-09-21T09:48:56+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ARTE.DE] Ashes to Ashes – Zurück in die 80er - Staffel 1 (1/8) (Originalversion mit Untertitel)
   FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
     from url_video_hd
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, seasonNumber='1', episodeNumber='1', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-03-24T14:11:44+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title='Ashes to Ashes – Zurück in die 80er', seriesName='Ashes to Ashes – Zurück in die 80er', kind='Episode', partNumber=-, language='und', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='1', episodeNumber='1', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-03-24T14:11:44+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ARTE.DE] Ashes to Ashes – Zurück in die 80er - Staffel 2 (1/8) (Originalversion mit Untertitel)
   FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
     from url_video_hd
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, seasonNumber='2', episodeNumber='1', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-03-24T14:12:15+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title='Ashes to Ashes – Zurück in die 80er', seriesName='Ashes to Ashes – Zurück in die 80er', kind='Episode', partNumber=-, language='und', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='2', episodeNumber='1', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-03-24T14:12:15+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ARTE.DE] Hungry - Staffel 1 (3/6) - Crush
   FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
     from url_video
   SubtitleDownload: /manuell/serien/Eigener Ordner/S01E03 - Hungry - (3_6) - Crush.deu.vtt
     from url_subtitle
-  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=<url_subtitle>, originalTitle=<title>, originalTopic=<topic>, seasonNumber='1', episodeNumber='3', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-09-14T13:22:18+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=<url_subtitle>, originalTitle=<title>, originalTopic=<topic>, title='Hungry - (3/6) - Crush', seriesName='Hungry', kind='Episode', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='1', episodeNumber='3', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-09-14T13:22:18+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [ARTE.DE] Hungry - Staffel 1 (3/6) - Crush (Audiodeskription)
   FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
     from url_video
-  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, seasonNumber='1', episodeNumber='3', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-09-14T13:22:18+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title='Hungry - (3/6) - Crush', seriesName='Hungry', kind='Episode', partNumber=-, language='deu', hasAudiodescription='true', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='1', episodeNumber='3', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-09-14T13:22:18+00:00', duration=<duration>, websiteUrl=<url_website>

@@ -71,14 +71,16 @@ public static class DownloadPlanner
     internal static DownloadPlan CreatePlan(VideoInfo videoInfo, PlanSettings settings)
     {
         var metadata = settings.Metadata;
+        var shownTitle = GetShownTitle(videoInfo, metadata);
         return new DownloadPlan
         {
             Kind = GetKind(videoInfo, settings.Series),
             SeriesName = settings.SeriesName,
             Title = videoInfo.Title,
+            ShownTitle = shownTitle,
             FileTitle = AppendFileNameSuffix(videoInfo.Title, metadata.FileNameSuffix),
             FileNumber = GetFileNumber(videoInfo, metadata),
-            NfoTitle = GetNfoTitle(videoInfo, metadata),
+            NfoTitle = metadata.CreateNfo ? shownTitle : null,
             SeasonNumber = videoInfo.SeasonNumber,
             EpisodeNumber = videoInfo.EpisodeNumber,
             AbsoluteEpisodeNumber = videoInfo.AbsoluteEpisodeNumber,
@@ -267,15 +269,10 @@ public static class DownloadPlanner
         return videoInfo.AbsoluteEpisodeNumber?.ToString("D3", CultureInfo.InvariantCulture);
     }
 
-    private static string? GetNfoTitle(VideoInfo videoInfo, MetadataSettings metadata)
+    private static string GetShownTitle(VideoInfo videoInfo, MetadataSettings metadata)
     {
-        if (!metadata.CreateNfo)
-        {
-            return null;
-        }
-
-        // "Aus dem Titel entfernen" applies to the NFO title only - the episode title
-        // Jellyfin shows. The file name keeps the title as the broadcaster sent it.
+        // "Aus dem Titel entfernen" only applies to the title Jellyfin shows, in the NFO file and in the
+        // metadata of the video. The file name keeps the title as the broadcaster sent it.
         return metadata.KeepOriginalTitle ? videoInfo.Title : TitleCleanup.RemoveParts(videoInfo.Title, metadata.TitleRemovals);
     }
 

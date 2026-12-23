@@ -12,8 +12,9 @@ public interface IMediathekMetadataResolver
     /// <summary>
     /// Resolves the metadata of an episode or movie. The following sources are tried in order:
     /// <list type="number">
+    /// <item>The result of the download stored in the file, unless the user assigned another item.</item>
     /// <item>The ID from the download history (by file path) or the item's provider IDs, looked up via the API.</item>
-    /// <item>The metadata embedded into the file.</item>
+    /// <item>The metadata embedded into the file by an older plugin version.</item>
     /// <item>A search in the MediathekViewWeb API (only if <see cref="MediathekItemLookup.AllowSearch"/> is set).</item>
     /// </list>
     /// </summary>

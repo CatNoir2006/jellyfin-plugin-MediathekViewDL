@@ -1,5 +1,8 @@
 using System.Text.Json;
+using Jellyfin.Plugin.MediathekViewDL.Services.Media;
 using Jellyfin.Plugin.MediathekViewDL.Services.Metadata;
+using Jellyfin.Plugin.MediathekViewDL.Services.Planning;
+using MediathekView.Api.Models;
 using Xunit;
 
 namespace Jellyfin.Plugin.MediathekViewDL.Tests;
@@ -158,6 +161,71 @@ public class MediaMetadataTests
         Assert.Equal(original.AbsoluteEpisodeNumber, deserialized.AbsoluteEpisodeNumber);
         Assert.Equal(original.Description, deserialized.Description);
     }
+
+    [Fact]
+    public void Create_ShouldStoreWhatTheDownloadMadeOfTheItem()
+    {
+        // Arrange
+        var plan = new DownloadPlan
+        {
+            Kind = PlanKind.Trailer,
+            SeriesName = "Mein Tatort",
+            Title = "Zerrissen - Der Krimi",
+            ShownTitle = "Zerrissen",
+            FileTitle = "Zerrissen - Der Krimi - Zusatz",
+            SeasonNumber = 2,
+            EpisodeNumber = 5,
+            PartNumber = 1,
+            Language = "eng",
+            HasSignLanguage = true,
+            FileType = FileType.Video,
+        };
+
+        // Act
+        var stored = MediaMetadataKeys.TryDeserialize(MediaMetadataKeys.Serialize(MediaMetadataFactory.Create(CreateEntry(), "https://ard.de/video.mp4", plan: plan)));
+
+        // Assert
+        Assert.NotNull(stored);
+        Assert.Equal(("Zerrissen", "Mein Tatort", "Trailer", 2, 5, 1), (stored.Title, stored.SeriesName, stored.Kind, stored.SeasonNumber, stored.EpisodeNumber, stored.PartNumber));
+        Assert.Equal(("eng", false, true, false), (stored.Language, stored.HasAudiodescription, stored.HasSignLanguage, stored.HasClearLanguage));
+        Assert.Equal(("Folge 5: Zerrissen (S02/E05)", "Tatort"), (stored.OriginalTitle, stored.OriginalTopic));
+    }
+
+    [Fact]
+    public void Create_ShouldNotClaimAResult_WithoutAPlan()
+    {
+        // Act
+        var stored = MediaMetadataFactory.Create(CreateEntry(), "https://ard.de/video.mp4");
+
+        // Assert
+        Assert.Equal((null, null, null, null, null), (stored.Title, stored.SeriesName, stored.Kind, stored.Language, stored.HasAudiodescription));
+    }
+
+    [Theory]
+    [InlineData("""{"id":"1","originalTitle":"Zerrissen"}""", null)] // older version
+    [InlineData("""{"id":"1","title":"Zerrissen","kind":"SomethingNew","group":{"id":1}}""", "Zerrissen")] // newer version
+    public void TryDeserialize_ShouldReadFilesOfOtherVersions(string json, string? expectedTitle)
+    {
+        // Act
+        var stored = MediaMetadataKeys.TryDeserialize(json);
+
+        // Assert
+        Assert.NotNull(stored);
+        Assert.Equal(("1", expectedTitle), (stored.Id, stored.Title));
+    }
+
+    private static ResultItemDto CreateEntry() => new()
+    {
+        Id = "1",
+        Title = "Folge 5: Zerrissen (S02/E05)",
+        Topic = "Tatort",
+        Channel = "ARD",
+        Description = string.Empty,
+        WebsiteUrl = string.Empty,
+        VideoUrls = [],
+        SubtitleUrls = [],
+        ExternalIds = [],
+    };
 
     [Fact]
     public void StrmCommentPrefix_ShouldMatchExpectedFormat()

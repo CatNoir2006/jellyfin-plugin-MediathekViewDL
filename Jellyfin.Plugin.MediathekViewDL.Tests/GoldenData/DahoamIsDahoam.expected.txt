@@ -13,7 +13,7 @@
     from url_subtitle
   SubtitleDownload: /abo/serien/Dahoam is Dahoam/1631 - Die (wirklich) große Liebe.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:637e457a06b71c12.vtt
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:637e457a06b71c12.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber='1631', description=<description>, channel=<channel>, timestamp='2027-01-12T08:45:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:637e457a06b71c12.vtt, originalTitle=<title>, originalTopic=<topic>, title='Die (wirklich) große Liebe', seriesName=<topic>, kind='Episode', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber='1631', description=<description>, channel=<channel>, timestamp='2027-01-12T08:45:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [BR] Dinner für Zwoa? · 29.12.15 | Folge 1638
   title:    Dinner für Zwoa?
@@ -26,7 +26,7 @@
     from url_subtitle
   SubtitleDownload: /abo/serien/Dahoam is Dahoam/1638 - Dinner für Zwoa_.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:df9fe6749176981a.vtt
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:df9fe6749176981a.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber='1638', description=<description>, channel=<channel>, timestamp='2027-01-14T09:15:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:df9fe6749176981a.vtt, originalTitle=<title>, originalTopic=<topic>, title='Dinner für Zwoa?', seriesName=<topic>, kind='Episode', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber='1638', description=<description>, channel=<channel>, timestamp='2027-01-14T09:15:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 == Subscription 'Dahoam is Dahoam': Date appended
 
@@ -41,7 +41,7 @@
     from url_subtitle
   SubtitleDownload: /abo/serien/Dahoam is Dahoam/1631 - Die (wirklich) große Liebe - 2027-01-12.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:637e457a06b71c12.vtt
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:637e457a06b71c12.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber='1631', description=<description>, channel=<channel>, timestamp='2027-01-12T08:45:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:637e457a06b71c12.vtt, originalTitle=<title>, originalTopic=<topic>, title='Die (wirklich) große Liebe - 2027-01-12', seriesName=<topic>, kind='Episode', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber='1631', description=<description>, channel=<channel>, timestamp='2027-01-12T08:45:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [BR] Dinner für Zwoa? · 29.12.15 | Folge 1638
   title:    Dinner für Zwoa? - 2027-01-14
@@ -54,7 +54,7 @@
     from url_subtitle
   SubtitleDownload: /abo/serien/Dahoam is Dahoam/1638 - Dinner für Zwoa_ - 2027-01-14.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:df9fe6749176981a.vtt
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:df9fe6749176981a.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber='1638', description=<description>, channel=<channel>, timestamp='2027-01-14T09:15:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:df9fe6749176981a.vtt, originalTitle=<title>, originalTopic=<topic>, title='Dinner für Zwoa? - 2027-01-14', seriesName=<topic>, kind='Episode', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber='1638', description=<description>, channel=<channel>, timestamp='2027-01-14T09:15:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 == Manual download
 
@@ -68,7 +68,7 @@
     from url_video_hd
   SubtitleDownload: /manuell/serien/Dahoam is Dahoam/1631 - Die (wirklich) große Liebe.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:637e457a06b71c12.vtt
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:637e457a06b71c12.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber='1631', description=<description>, channel=<channel>, timestamp='2027-01-12T08:45:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:637e457a06b71c12.vtt, originalTitle=<title>, originalTopic=<topic>, title='Die (wirklich) große Liebe', seriesName=<topic>, kind='Episode', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber='1631', description=<description>, channel=<channel>, timestamp='2027-01-12T08:45:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [BR] Dinner für Zwoa? · 29.12.15 | Folge 1638
   title:    Dinner für Zwoa?
@@ -80,7 +80,7 @@
     from url_video_hd
   SubtitleDownload: /manuell/serien/Dahoam is Dahoam/1638 - Dinner für Zwoa_.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:df9fe6749176981a.vtt
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:df9fe6749176981a.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber='1638', description=<description>, channel=<channel>, timestamp='2027-01-14T09:15:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:df9fe6749176981a.vtt, originalTitle=<title>, originalTopic=<topic>, title='Dinner für Zwoa?', seriesName=<topic>, kind='Episode', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber='1638', description=<description>, channel=<channel>, timestamp='2027-01-14T09:15:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 == Advanced download
 
@@ -89,11 +89,11 @@
     from url_video_hd
   SubtitleDownload: /manuell/serien/Eigener Ordner/1631 - Die (wirklich) große Liebe.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:637e457a06b71c12.vtt
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:637e457a06b71c12.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber='1631', description=<description>, channel=<channel>, timestamp='2027-01-12T08:45:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:637e457a06b71c12.vtt, originalTitle=<title>, originalTopic=<topic>, title='Die (wirklich) große Liebe', seriesName=<topic>, kind='Episode', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber='1631', description=<description>, channel=<channel>, timestamp='2027-01-12T08:45:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
 [BR] Dinner für Zwoa? · 29.12.15 | Folge 1638
   FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
     from url_video_hd
   SubtitleDownload: /manuell/serien/Eigener Ordner/1638 - Dinner für Zwoa_.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:df9fe6749176981a.vtt
-  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:df9fe6749176981a.vtt, originalTitle=<title>, originalTopic=<topic>, seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber='1638', description=<description>, channel=<channel>, timestamp='2027-01-14T09:15:00+00:00', duration=<duration>, websiteUrl=<url_website>
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:df9fe6749176981a.vtt, originalTitle=<title>, originalTopic=<topic>, title='Dinner für Zwoa?', seriesName=<topic>, kind='Episode', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber='1638', description=<description>, channel=<channel>, timestamp='2027-01-14T09:15:00+00:00', duration=<duration>, websiteUrl=<url_website>
