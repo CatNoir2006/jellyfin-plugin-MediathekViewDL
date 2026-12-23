@@ -94,7 +94,8 @@ public class DownloadQueueManagerTests : IDisposable
                     _ =>
                     {
                         Interlocked.Decrement(ref jobs.CurrentCount);
-                        return new DownloadJobResult { Success = true };
+                        ct.ThrowIfCancellationRequested();
+                        return new DownloadJobResult { Success = isJobA ? !jobs.FailA : !jobs.FailB };
                     },
                     CancellationToken.None,
                     TaskContinuationOptions.ExecuteSynchronously,
@@ -110,6 +111,8 @@ public class DownloadQueueManagerTests : IDisposable
         public TaskCompletionSource StartedB { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public TaskCompletionSource FinishA { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public TaskCompletionSource FinishB { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public bool FailA { get; set; }
+        public bool FailB { get; set; }
         public int CurrentCount;
         public int MaxCount;
     }
@@ -278,6 +281,10 @@ public class DownloadQueueManagerTests : IDisposable
 
         // Act - A finishes and waits on its history; B finishes and queues the scan; then A goes on.
         jobs.FinishA.SetResult();
+        await WaitForConditionAsync(
+            () => _historyRepositoryMock.Invocations.Any(i => i.Method.Name == nameof(IDownloadHistoryRepository.AddAsync)),
+            TimeSpan.FromSeconds(10),
+            "A writes its history");
         jobs.FinishB.SetResult();
         await WaitForConditionAsync(
             () => _libraryManagerMock.Invocations.Any(i => i.Method.Name == nameof(ILibraryManager.QueueLibraryScan)),
@@ -292,6 +299,63 @@ public class DownloadQueueManagerTests : IDisposable
 
         // Assert
         _libraryManagerMock.Verify(l => l.QueueLibraryScan(), Times.Once);
+    }
+
+    [Fact]
+    public async Task ExecuteDownloadAsync_ShouldNotScan_WhenTheSettingIsOff()
+    {
+        // Arrange
+        var manager = CreateManager(maxParallelDownloads: 1, scanLibraryAfterDownload: false);
+        var jobs = SetupBlockingJobs();
+        manager.QueueJob(CreateJob("A"));
+        var download = Assert.Single(manager.GetActiveDownloads());
+
+        // Act
+        jobs.FinishA.SetResult();
+        await WaitForConditionAsync(() => download.Status == DownloadStatus.Finished, TimeSpan.FromSeconds(10), "download finished");
+        await Task.Delay(200);
+
+        // Assert
+        _libraryManagerMock.Verify(l => l.QueueLibraryScan(), Times.Never);
+    }
+
+    [Theory]
+    [InlineData(false, "failed", 1)]
+    [InlineData(false, "cancelled", 1)]
+    [InlineData(true, "failed", 0)] // no new file
+    public async Task ExecuteDownloadAsync_ScanLibraryAfterDownload_ShouldScan_WhenTheLastDownloadDoesNotSucceed(bool firstFails, string end, int expectedScans)
+    {
+        // Arrange
+        var manager = CreateManager(maxParallelDownloads: 2);
+        var jobs = SetupBlockingJobs();
+        jobs.FailA = firstFails;
+        jobs.FailB = true;
+        manager.QueueJob(CreateJob("A"));
+        manager.QueueJob(CreateJob("B"));
+        var downloads = manager.GetActiveDownloads().ToDictionary(d => d.Job.Title);
+        await Task.WhenAll(jobs.StartedA.Task, jobs.StartedB.Task).WaitAsync(TimeSpan.FromSeconds(10));
+
+        // Act - A ends while B is still running, then B ends without a file
+        jobs.FinishA.SetResult();
+        await WaitForConditionAsync(() => downloads["A"].Status is DownloadStatus.Finished or DownloadStatus.Failed, TimeSpan.FromSeconds(10), "download A ended");
+        await Task.Delay(100);
+        _libraryManagerMock.Verify(l => l.QueueLibraryScan(), Times.Never);
+        if (end == "cancelled")
+        {
+            manager.CancelJob(downloads["B"].Id);
+        }
+
+        jobs.FinishB.SetResult();
+        await WaitForConditionAsync(() => downloads["B"].Status is DownloadStatus.Failed or DownloadStatus.Cancelled, TimeSpan.FromSeconds(10), "download B ended");
+
+        // Assert
+        if (expectedScans > 0)
+        {
+            await WaitForConditionAsync(() => _libraryManagerMock.Invocations.Count > 0, TimeSpan.FromSeconds(5), "library scan queued");
+        }
+
+        await Task.Delay(100);
+        _libraryManagerMock.Verify(l => l.QueueLibraryScan(), Times.Exactly(expectedScans));
     }
 
     [Fact]
