@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Clients;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Handlers;
+using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Helpers;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Models;
 using Jellyfin.Plugin.MediathekViewDL.Services.Library;
 using Jellyfin.Plugin.MediathekViewDL.Services.Media;
@@ -22,6 +23,9 @@ public class DownloadManagerTests
     private readonly Mock<IFileDownloader> _fileDownloaderMock;
     private readonly Mock<IUrlValidationService> _validationServiceMock;
     private readonly Mock<IHlsLiveStreamDetector> _liveStreamDetectorMock = new();
+    private readonly Mock<IDownloadSizeEstimator> _sizeEstimatorMock = new();
+    private readonly Mock<IDiskSpaceGuard> _diskSpaceGuardMock = new();
+    private string? _shortageWhileRunning;
     private readonly DownloadManager _downloadManager;
 
     public DownloadManagerTests()
@@ -45,7 +49,12 @@ public class DownloadManagerTests
             _nfoServiceMock.Object,
             new[] { handler.Object },
             _validationServiceMock.Object,
-            _liveStreamDetectorMock.Object);
+            _liveStreamDetectorMock.Object,
+            _sizeEstimatorMock.Object,
+            _diskSpaceGuardMock.Object);
+        _diskSpaceGuardMock
+            .Setup(g => g.Watch(It.IsAny<DownloadItem>(), It.IsAny<CancellationToken>()))
+            .Returns((DownloadItem _, CancellationToken token) => new DiskSpaceWatch(() => _shortageWhileRunning, TimeSpan.FromMilliseconds(10), token));
     }
 
     private static DownloadJob CreateJob(string sourceUrl, string destPath, DownloadType type = DownloadType.SubtitleDownload)
@@ -65,6 +74,121 @@ public class DownloadManagerTests
                 }
             }
         };
+    }
+
+    [Theory]
+    [InlineData(DownloadType.FFmpegDownload, 4711L)]
+    [InlineData(DownloadType.AudioExtraction, null)] // only a small part of the video is saved
+    public async Task ExecuteJobAsync_ShouldNotStart_WithoutEnoughDiskSpace(DownloadType type, long? expectedSize)
+    {
+        // Arrange
+        var job = CreateValidJob(type);
+        job.MediaMetadata = new MediaMetadata { DurationSeconds = 90 };
+        _sizeEstimatorMock.Setup(e => e.EstimateAsync("https://ard.de/video.mp4", TimeSpan.FromSeconds(90), It.IsAny<CancellationToken>())).ReturnsAsync(4711);
+        _diskSpaceGuardMock.Setup(g => g.FindShortage(Assert.Single(job.DownloadItems), expectedSize)).Returns("Platte voll");
+
+        // Act
+        var result = await _downloadManager.ExecuteJobAsync(job, Mock.Of<IProgress<double>>(), CancellationToken.None);
+
+        // Assert
+        AssertFailure("Platte voll", result);
+        VerifyHandler(Times.Never());
+    }
+
+    [Theory]
+    [InlineData(DownloadType.SubtitleDownload)] // checked by the file downloader
+    [InlineData(DownloadType.StreamingUrl)]
+    public async Task ExecuteJobAsync_ShouldNotCheckTheDiskSpace_ForSmallFiles(DownloadType type)
+    {
+        // Act
+        var result = await _downloadManager.ExecuteJobAsync(CreateValidJob(type), Mock.Of<IProgress<double>>(), CancellationToken.None);
+
+        // Assert
+        Assert.True(result.Success);
+        _diskSpaceGuardMock.VerifyNoOtherCalls();
+        _sizeEstimatorMock.VerifyNoOtherCalls();
+    }
+
+    [Theory]
+    [InlineData(true)] // the handlers catch the cancellation
+    [InlineData(false)]
+    public async Task ExecuteJobAsync_ShouldSayWhy_WhenTheDiskSpaceRunsOutMeanwhile(bool handlerCatches)
+    {
+        // Arrange
+        SetupHandler(async token =>
+        {
+            _shortageWhileRunning = "Platte voll";
+            try
+            {
+                await Task.Delay(TimeSpan.FromSeconds(10), token);
+                return true;
+            }
+            catch (OperationCanceledException) when (handlerCatches)
+            {
+                return false;
+            }
+        });
+
+        // Act
+        var result = await _downloadManager.ExecuteJobAsync(CreateValidJob(DownloadType.FFmpegDownload), Mock.Of<IProgress<double>>(), CancellationToken.None);
+
+        // Assert
+        AssertFailure("Platte voll", result);
+    }
+
+    [Fact]
+    public async Task ExecuteJobAsync_ShouldNotBlameTheDiskSpace_WhenTheUserCancels()
+    {
+        // Arrange
+        using var cancellation = new CancellationTokenSource();
+        SetupHandler(async token =>
+        {
+            await cancellation.CancelAsync();
+            await Task.Delay(TimeSpan.FromSeconds(10), token);
+            return true;
+        });
+
+        // Act
+        var act = () => _downloadManager.ExecuteJobAsync(CreateValidJob(DownloadType.FFmpegDownload), Mock.Of<IProgress<double>>(), cancellation.Token);
+
+        // Assert
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(act);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task ExecuteJobAsync_ShouldReportTheUsualResult_WithEnoughDiskSpace(bool success)
+    {
+        // Arrange
+        SetupHandler(_ => Task.FromResult(success));
+
+        // Act
+        var result = await _downloadManager.ExecuteJobAsync(CreateValidJob(DownloadType.FFmpegDownload), Mock.Of<IProgress<double>>(), CancellationToken.None);
+
+        // Assert
+        Assert.Equal(success, result.Success);
+        Assert.Equal(success ? null : "Download fehlgeschlagen (FFmpegDownload)", Assert.Single(result.ItemResults).ErrorMessage);
+    }
+
+    private DownloadJob CreateValidJob(DownloadType type)
+    {
+        _validationServiceMock.Setup(s => s.ValidateUrlAsync(It.IsAny<string>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
+        return CreateJob("https://ard.de/video.mp4", Path.Combine(Path.GetTempPath(), $"test_{Guid.NewGuid():N}.tmp"), type);
+    }
+
+    private void SetupHandler(Func<CancellationToken, Task<bool>> execute) => _fileDownloaderMock.As<IDownloadHandler>()
+        .Setup(h => h.ExecuteAsync(It.IsAny<DownloadItem>(), It.IsAny<DownloadJob>(), It.IsAny<IProgress<double>>(), It.IsAny<CancellationToken>()))
+        .Returns((DownloadItem _, DownloadJob _, IProgress<double> _, CancellationToken token) => execute(token));
+
+    private void VerifyHandler(Times times) => _fileDownloaderMock.As<IDownloadHandler>().Verify(
+        h => h.ExecuteAsync(It.IsAny<DownloadItem>(), It.IsAny<DownloadJob>(), It.IsAny<IProgress<double>>(), It.IsAny<CancellationToken>()), times);
+
+    private static void AssertFailure(string expectedMessage, DownloadJobResult result)
+    {
+        Assert.False(result.Success);
+        var item = Assert.Single(result.ItemResults);
+        Assert.Equal((false, expectedMessage), (item.Success, item.ErrorMessage));
     }
 
     [Fact]

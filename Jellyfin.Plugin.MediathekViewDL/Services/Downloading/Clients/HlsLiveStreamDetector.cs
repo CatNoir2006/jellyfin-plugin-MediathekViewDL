@@ -20,12 +20,8 @@ namespace Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Clients;
 /// </remarks>
 public class HlsLiveStreamDetector : IHlsLiveStreamDetector
 {
-    private const string PlaylistHeader = "#EXTM3U";
-    private const string VariantTag = "#EXT-X-STREAM-INF";
     private const string EndListTag = "#EXT-X-ENDLIST";
     private const string VodTypeTag = "#EXT-X-PLAYLIST-TYPE:VOD";
-
-    private static readonly TimeSpan _requestTimeout = TimeSpan.FromSeconds(20);
 
     private readonly HttpClient _httpClient;
     private readonly ILogger<HlsLiveStreamDetector> _logger;
@@ -63,13 +59,13 @@ public class HlsLiveStreamDetector : IHlsLiveStreamDetector
         try
         {
             var playlistUri = new Uri(url);
-            var playlist = await ReadPlaylistAsync(playlistUri, cancellationToken).ConfigureAwait(false);
+            var playlist = await HlsPlaylist.ReadAsync(_httpClient, playlistUri, _logger, cancellationToken).ConfigureAwait(false);
             if (playlist is null)
             {
                 return false;
             }
 
-            if (playlist.Contains(VariantTag, StringComparison.Ordinal))
+            if (playlist.Contains(HlsPlaylist.VariantTag, StringComparison.Ordinal))
             {
                 var variantUri = GetFirstVariantUri(playlist, playlistUri);
                 if (variantUri is null)
@@ -77,7 +73,7 @@ public class HlsLiveStreamDetector : IHlsLiveStreamDetector
                     return false;
                 }
 
-                playlist = await ReadPlaylistAsync(variantUri, cancellationToken).ConfigureAwait(false);
+                playlist = await HlsPlaylist.ReadAsync(_httpClient, variantUri, _logger, cancellationToken).ConfigureAwait(false);
                 if (playlist is null)
                 {
                     return false;
@@ -110,7 +106,7 @@ public class HlsLiveStreamDetector : IHlsLiveStreamDetector
         while ((line = reader.ReadLine()) is not null)
         {
             line = line.Trim();
-            if (line.StartsWith(VariantTag, StringComparison.Ordinal))
+            if (line.StartsWith(HlsPlaylist.VariantTag, StringComparison.Ordinal))
             {
                 afterVariantTag = true;
                 continue;
@@ -123,21 +119,5 @@ public class HlsLiveStreamDetector : IHlsLiveStreamDetector
         }
 
         return null;
-    }
-
-    private async Task<string?> ReadPlaylistAsync(Uri uri, CancellationToken cancellationToken)
-    {
-        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        timeout.CancelAfter(_requestTimeout);
-
-        using var response = await _httpClient.GetAsync(uri, HttpCompletionOption.ResponseHeadersRead, timeout.Token).ConfigureAwait(false);
-        if (!response.IsSuccessStatusCode)
-        {
-            _logger.LogDebug("HLS playlist '{Url}' answered {StatusCode}; treating it as a recording.", uri, response.StatusCode);
-            return null;
-        }
-
-        var content = await response.Content.ReadAsStringAsync(timeout.Token).ConfigureAwait(false);
-        return content.TrimStart().StartsWith(PlaylistHeader, StringComparison.Ordinal) ? content : null;
     }
 }

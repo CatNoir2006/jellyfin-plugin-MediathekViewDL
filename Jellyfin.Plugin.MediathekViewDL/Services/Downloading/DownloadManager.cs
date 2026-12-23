@@ -24,6 +24,8 @@ public class DownloadManager : IDownloadManager
     private readonly IEnumerable<IDownloadHandler> _downloadHandlers;
     private readonly IUrlValidationService _urlValidationService;
     private readonly IHlsLiveStreamDetector _liveStreamDetector;
+    private readonly IDownloadSizeEstimator _sizeEstimator;
+    private readonly IDiskSpaceGuard _diskSpaceGuard;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="DownloadManager"/> class.
@@ -33,18 +35,24 @@ public class DownloadManager : IDownloadManager
     /// <param name="downloadHandlers">The download handlers.</param>
     /// <param name="urlValidationService">The URL validation service.</param>
     /// <param name="liveStreamDetector">Tells HLS recordings apart from live streams.</param>
+    /// <param name="sizeEstimator">Finds out how large a video will be.</param>
+    /// <param name="diskSpaceGuard">Keeps the configured minimum of disk space free.</param>
     public DownloadManager(
         ILogger<DownloadManager> logger,
         INfoService nfoService,
         IEnumerable<IDownloadHandler> downloadHandlers,
         IUrlValidationService urlValidationService,
-        IHlsLiveStreamDetector liveStreamDetector)
+        IHlsLiveStreamDetector liveStreamDetector,
+        IDownloadSizeEstimator sizeEstimator,
+        IDiskSpaceGuard diskSpaceGuard)
     {
         _logger = logger;
         _nfoService = nfoService;
         _downloadHandlers = downloadHandlers;
         _urlValidationService = urlValidationService;
         _liveStreamDetector = liveStreamDetector;
+        _sizeEstimator = sizeEstimator;
+        _diskSpaceGuard = diskSpaceGuard;
     }
 
     /// <summary>
@@ -154,14 +162,14 @@ public class DownloadManager : IDownloadManager
             var handler = _downloadHandlers.FirstOrDefault(h => h.CanHandle(item.JobType));
             if (handler != null)
             {
-                var itemSuccess = await handler.ExecuteAsync(item, job, progress, cancellationToken).ConfigureAwait(false);
+                var (itemSuccess, shortage) = await ExecuteItemAsync(handler, item, job, progress, cancellationToken).ConfigureAwait(false);
                 overallSuccess &= itemSuccess;
                 itemResults.Add(new DownloadItemResult
                 {
                     DestinationPath = item.DestinationPath,
                     JobType = item.JobType,
                     Success = itemSuccess,
-                    ErrorMessage = itemSuccess ? null : $"Download fehlgeschlagen ({item.JobType})"
+                    ErrorMessage = itemSuccess ? null : shortage ?? $"Download fehlgeschlagen ({item.JobType})"
                 });
             }
             else
@@ -193,6 +201,50 @@ public class DownloadManager : IDownloadManager
             Success = overallSuccess,
             ItemResults = itemResults
         };
+    }
+
+    private static bool RunsThroughFFmpeg(DownloadItem item) => item.JobType is DownloadType.FFmpegDownload or DownloadType.AudioExtraction;
+
+    /// <summary>
+    /// Downloads a file, if there is room for it. The other handlers only write small files or check it themselves.
+    /// </summary>
+    /// <returns>Whether it worked, and what was missing if the disk space was the problem.</returns>
+    private async Task<(bool Success, string? Shortage)> ExecuteItemAsync(
+        IDownloadHandler handler,
+        DownloadItem item,
+        DownloadJob job,
+        IProgress<double> progress,
+        CancellationToken cancellationToken)
+    {
+        if (!RunsThroughFFmpeg(item))
+        {
+            return (await handler.ExecuteAsync(item, job, progress, cancellationToken).ConfigureAwait(false), null);
+        }
+
+        // Of a sound track, only a small part of the size is saved.
+        long? size = null;
+        if (item.JobType == DownloadType.FFmpegDownload)
+        {
+            TimeSpan? duration = job.MediaMetadata?.DurationSeconds is { } seconds ? TimeSpan.FromSeconds(seconds) : null;
+            size = await _sizeEstimator.EstimateAsync(item.SourceUrl, duration, cancellationToken).ConfigureAwait(false);
+        }
+
+        if (_diskSpaceGuard.FindShortage(item, size) is { } missing)
+        {
+            _logger.LogError("Not downloading '{Title}': {Reason}", job.Title, missing);
+            return (false, missing);
+        }
+
+        using var watch = _diskSpaceGuard.Watch(item, cancellationToken);
+        try
+        {
+            var success = await handler.ExecuteAsync(item, job, progress, watch.Token).ConfigureAwait(false);
+            return (success, success ? null : watch.Shortage);
+        }
+        catch (OperationCanceledException) when (watch.Shortage is not null && !cancellationToken.IsCancellationRequested)
+        {
+            return (false, watch.Shortage);
+        }
     }
 
     /// <summary>
@@ -233,7 +285,7 @@ public class DownloadManager : IDownloadManager
     /// </summary>
     private Task<bool> IsLiveStreamAsync(DownloadItem item, CancellationToken cancellationToken)
     {
-        return item.JobType is DownloadType.FFmpegDownload or DownloadType.AudioExtraction
+        return RunsThroughFFmpeg(item)
             ? _liveStreamDetector.IsLiveStreamAsync(item.SourceUrl, cancellationToken)
             : Task.FromResult(false);
     }
