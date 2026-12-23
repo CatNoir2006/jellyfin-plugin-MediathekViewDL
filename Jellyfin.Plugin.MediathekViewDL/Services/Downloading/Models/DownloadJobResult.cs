@@ -13,6 +13,11 @@ public sealed class DownloadJobResult
     public bool Success { get; init; }
 
     /// <summary>
+    /// Gets a value indicating whether an NFO file was written. It is not among the item results.
+    /// </summary>
+    public bool HasNewNfo { get; init; }
+
+    /// <summary>
     /// Gets the per-item results.
     /// </summary>
     public IReadOnlyList<DownloadItemResult> ItemResults { get; init; } = [];

@@ -66,6 +66,7 @@ public class DownloadManager : IDownloadManager
     {
         _logger.LogInformation("Starting download job for '{Title}'.", job.Title);
         var overallSuccess = true;
+        var hasNewNfo = false;
         var itemResults = new List<DownloadItemResult>();
 
         foreach (var item in job.DownloadItems)
@@ -75,6 +76,7 @@ public class DownloadManager : IDownloadManager
             if (File.Exists(item.DestinationPath))
             {
                 _logger.LogDebug("File '{Path}' already exists. Skipping download.", item.DestinationPath);
+                hasNewNfo |= CreateMissingNfo(item, job);
                 itemResults.Add(new DownloadItemResult
                 {
                     DestinationPath = item.DestinationPath,
@@ -164,6 +166,7 @@ public class DownloadManager : IDownloadManager
             {
                 var (itemSuccess, shortage) = await ExecuteItemAsync(handler, item, job, progress, cancellationToken).ConfigureAwait(false);
                 overallSuccess &= itemSuccess;
+                hasNewNfo |= itemSuccess && CreateMissingNfo(item, job);
                 itemResults.Add(new DownloadItemResult
                 {
                     DestinationPath = item.DestinationPath,
@@ -195,21 +198,30 @@ public class DownloadManager : IDownloadManager
         if (overallSuccess)
         {
             progress.Report(100);
-
-            if (job.NfoMetadata is not null && !File.Exists(job.NfoMetadata.FilePath))
-            {
-                _nfoService.CreateNfo(job.NfoMetadata);
-            }
         }
 
         return new DownloadJobResult
         {
             Success = overallSuccess,
+            HasNewNfo = hasNewNfo,
             ItemResults = itemResults
         };
     }
 
     private static bool RunsThroughFFmpeg(DownloadItem item) => item.JobType is DownloadType.FFmpegDownload or DownloadType.AudioExtraction;
+
+    /// <summary>
+    /// Writes the NFO file as soon as its main file is there. The subtitle does not matter: if it fails for good, the
+    /// video would never get one.
+    /// </summary>
+    /// <returns>True if there is a new NFO file.</returns>
+    private bool CreateMissingNfo(DownloadItem savedItem, DownloadJob job)
+    {
+        return savedItem.JobType != DownloadType.SubtitleDownload
+            && job.NfoMetadata is { } nfo
+            && !File.Exists(nfo.FilePath)
+            && _nfoService.CreateNfo(nfo);
+    }
 
     /// <summary>
     /// Downloads a file, if there is room for it. The other handlers only write small files or check it themselves.

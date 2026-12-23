@@ -11,5 +11,6 @@ public interface INfoService
     /// Creates an NFO file for the specified video.
     /// </summary>
     /// <param name="item">The NFO item to create.</param>
-    void CreateNfo(NfoDTO item);
+    /// <returns>True if the file was written.</returns>
+    bool CreateNfo(NfoDTO item);
 }
