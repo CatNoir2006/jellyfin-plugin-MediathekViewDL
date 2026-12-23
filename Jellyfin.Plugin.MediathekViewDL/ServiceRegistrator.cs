@@ -19,6 +19,7 @@ using Jellyfin.Plugin.MediathekViewDL.Services.Library;
 using Jellyfin.Plugin.MediathekViewDL.Services.Media;
 using Jellyfin.Plugin.MediathekViewDL.Services.Metadata;
 using Jellyfin.Plugin.MediathekViewDL.Services.Subscriptions;
+using MediaBrowser.Common.Net;
 using MediaBrowser.Controller;
 using MediaBrowser.Controller.Channels;
 using MediaBrowser.Controller.LiveTv;
@@ -40,11 +41,15 @@ namespace Jellyfin.Plugin.MediathekViewDL
         /// <inheritdoc />
         public void RegisterServices(IServiceCollection serviceCollection, IServerApplicationHost applicationHost)
         {
-            // The clients for requests to the broadcasters send the configured user agent. A typed client goes by the name of its type.
+            // The clients for requests to the broadcasters send the configured user agent. They connect through Jellyfin's own
+            // client, which tries the addresses of a server in parallel: otherwise a single one that does not answer, often
+            // IPv6, blocks the request for minutes. A typed client goes by the name of its type.
             serviceCollection.AddTransient<UserAgentHandler>();
-            foreach (var clientName in new[] { FileDownloader.HttpClientName, nameof(IHlsLiveStreamDetector) })
+            foreach (var clientName in new[] { FileDownloader.HttpClientName, nameof(IHlsLiveStreamDetector), nameof(IDownloadSizeEstimator) })
             {
-                serviceCollection.AddHttpClient(clientName).AddHttpMessageHandler<UserAgentHandler>();
+                serviceCollection.AddHttpClient(clientName)
+                    .ConfigurePrimaryHttpMessageHandler(services => services.GetRequiredService<IHttpMessageHandlerFactory>().CreateHandler(NamedClient.Default))
+                    .AddHttpMessageHandler<UserAgentHandler>();
             }
 
             // Register the typed client for API with live configuration
