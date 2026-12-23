@@ -45,7 +45,8 @@ public record NetworkOptions
     /// <summary>
     /// Gets or sets the User-Agent header for all requests to the broadcasters: downloads through ffmpeg,
     /// subtitles and the checks before them.
-    /// Leave empty to use the default. It is also used if the value contains anything but printable ASCII characters.
+    /// Leave empty to use the default. It is also used if the value contains a quote, a backslash
+    /// or anything else but printable ASCII characters.
     /// </summary>
     public string UserAgent { get; set; } = DefaultUserAgent;
 }

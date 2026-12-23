@@ -42,8 +42,8 @@ namespace Jellyfin.Plugin.MediathekViewDL
         public void RegisterServices(IServiceCollection serviceCollection, IServerApplicationHost applicationHost)
         {
             // The clients for requests to the broadcasters send the configured user agent. They connect through Jellyfin's own
-            // client, which tries the addresses of a server in parallel: otherwise a single one that does not answer, often
-            // IPv6, blocks the request for minutes. A typed client goes by the name of its type.
+            // client, which tries IPv6 and IPv4 in parallel: otherwise broken IPv6 blocks the request for minutes. Several
+            // addresses of the same kind are still tried one after the other. A typed client goes by the name of its type.
             serviceCollection.AddTransient<UserAgentHandler>();
             foreach (var clientName in new[] { FileDownloader.HttpClientName, nameof(IHlsLiveStreamDetector), nameof(IDownloadSizeEstimator) })
             {
