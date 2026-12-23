@@ -85,47 +85,7 @@ public class FFmpegService : IFFmpegService
 
         _logger.LogInformation("Extracting audio from '{Input}' to '{Output}' with language '{Lang}'", videoUrl, outputAudioPath, languageCode);
 
-        // Build ffmpeg arguments
-        var args = new List<string>(FFmpegTransfer.ReconnectArguments(videoUrl))
-        {
-            "-i",
-            videoUrl,
-            "-vn",
-            "-acodec",
-            "copy",
-            "-metadata:s:a:0",
-            $"language={languageCode}"
-        };
-
-        if (!string.IsNullOrWhiteSpace(trackTitle))
-        {
-            args.Add("-metadata:s:a:0");
-            args.Add($"title={trackTitle}");
-        }
-
-        var dispositions = new List<string>();
-
-        if (setOriginalLanguageTag)
-        {
-            dispositions.Add("original");
-        }
-
-        if (isAudioDescription)
-        {
-            dispositions.Add("visual_impaired");
-        }
-
-        if (dispositions.Count > 0)
-        {
-            args.Add("-disposition:a:0");
-            args.Add(string.Join("+", dispositions));
-        }
-
-        args.Add("-f");
-        args.Add("matroska");
-        args.Add("-y"); // Force overwrite Temp Path.
-        args.Add(outputAudioPath);
-
+        var args = CreateAudioArguments(videoUrl, outputAudioPath, languageCode, setOriginalLanguageTag, isAudioDescription, trackTitle);
         var res = await ExecuteFFmpegAsync(args, cancellationToken, false, progress).ConfigureAwait(false);
         return res.ExitCode == 0 && IsCompleteTransfer(res.Error, videoUrl);
     }
@@ -278,6 +238,36 @@ public class FFmpegService : IFFmpegService
 
         _logger.LogInformation("Downloading media from '{Url}' to '{Output}'", url, outputPath);
 
+        var args = CreateDownloadArguments(url, outputPath, readRate, metadata);
+        var res = await ExecuteFFmpegAsync(args, cancellationToken, false, progress).ConfigureAwait(false);
+
+        if (res.ExitCode != 0)
+        {
+            _logger.LogError(
+                "FFmpeg download failed with exit code {ExitCode}. Error output (last 2000 chars): {Error}",
+                res.ExitCode,
+                res.Error?.Length > 2000 ? res.Error[^2000..] : res.Error);
+            return false;
+        }
+
+        return IsCompleteTransfer(res.Error, url);
+    }
+
+    /// <summary>
+    /// Creates the arguments to save a video from the web.
+    /// </summary>
+    /// <remarks>
+    /// ffmpeg 8.1 takes over the subtitles of a playlist, too, and then reports the time of the track that is furthest behind.
+    /// A complete video whose last subtitle is a minute before the end looked as if it had broken off there, see
+    /// <see cref="FFmpegTransfer.FindShortfall"/>. If the user wants subtitles, the plugin loads them as a file of their own.
+    /// </remarks>
+    /// <param name="url">The source.</param>
+    /// <param name="outputPath">The file to write.</param>
+    /// <param name="readRate">The speed limit as a multiple of the playback speed, 0 for none.</param>
+    /// <param name="metadata">The metadata to embed, or null for none.</param>
+    /// <returns>The arguments.</returns>
+    internal static IReadOnlyList<string> CreateDownloadArguments(string url, string outputPath, int readRate, Metadata.MediaMetadata? metadata)
+    {
         var args = new List<string>();
 
         // M3U8/HLS streams need protocol whitelist
@@ -304,25 +294,69 @@ public class FFmpegService : IFFmpegService
             args.Add($"{MediaMetadataKeys.MetadataKey}={metadataJson}");
         }
 
+        args.Add("-sn");
         args.Add("-c");
         args.Add("copy");
         args.Add("-f");
         args.Add("matroska");
         args.Add("-y");
         args.Add(outputPath);
+        return args;
+    }
 
-        var res = await ExecuteFFmpegAsync(args, cancellationToken, false, progress).ConfigureAwait(false);
-
-        if (res.ExitCode != 0)
+    /// <summary>
+    /// Creates the arguments to save only the sound of a video from the web. Without subtitles, see <see cref="CreateDownloadArguments"/>.
+    /// </summary>
+    /// <param name="videoUrl">The source.</param>
+    /// <param name="outputAudioPath">The file to write.</param>
+    /// <param name="languageCode">The language of the sound track.</param>
+    /// <param name="setOriginalLanguageTag">Whether to mark it as the original.</param>
+    /// <param name="isAudioDescription">Whether to mark it as an audio description.</param>
+    /// <param name="trackTitle">The title of the sound track, or null for none.</param>
+    /// <returns>The arguments.</returns>
+    internal static IReadOnlyList<string> CreateAudioArguments(string videoUrl, string outputAudioPath, string languageCode, bool setOriginalLanguageTag, bool isAudioDescription, string? trackTitle)
+    {
+        var args = new List<string>(FFmpegTransfer.ReconnectArguments(videoUrl))
         {
-            _logger.LogError(
-                "FFmpeg download failed with exit code {ExitCode}. Error output (last 2000 chars): {Error}",
-                res.ExitCode,
-                res.Error?.Length > 2000 ? res.Error[^2000..] : res.Error);
-            return false;
+            "-i",
+            videoUrl,
+            "-vn",
+            "-sn",
+            "-acodec",
+            "copy",
+            "-metadata:s:a:0",
+            $"language={languageCode}"
+        };
+
+        if (!string.IsNullOrWhiteSpace(trackTitle))
+        {
+            args.Add("-metadata:s:a:0");
+            args.Add($"title={trackTitle}");
         }
 
-        return IsCompleteTransfer(res.Error, url);
+        var dispositions = new List<string>();
+
+        if (setOriginalLanguageTag)
+        {
+            dispositions.Add("original");
+        }
+
+        if (isAudioDescription)
+        {
+            dispositions.Add("visual_impaired");
+        }
+
+        if (dispositions.Count > 0)
+        {
+            args.Add("-disposition:a:0");
+            args.Add(string.Join("+", dispositions));
+        }
+
+        args.Add("-f");
+        args.Add("matroska");
+        args.Add("-y"); // Force overwrite Temp Path.
+        args.Add(outputAudioPath);
+        return args;
     }
 
     /// <summary>
