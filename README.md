@@ -135,7 +135,7 @@ Hier konfigurieren Sie das globale Verhalten des Plugins. Die Einstellungen sind
 | **Wartung** | Aktiviert die automatische Bereinigung ungültiger `.strm`-Dateien (Link-Check). |
 | **Suchtiefe & Seitengröße** | Konfigurieren Sie, wie viele Ergebnisse pro API-Anfrage geladen werden und wie viele Seiten maximal durchsucht werden sollen (optimiert die Geschwindigkeit vs. Vollständigkeit). |
 | **Untertitel herunterladen** | Aktiviert den automatischen Untertitel-Download. |
-| **Minimaler freier Speicherplatz** | Stoppt Downloads bei wenig Speicherplatz (konfigurierbar). |
+| **Minimaler freier Speicherplatz** | So viel Platz bleibt immer frei: Ein Download startet nur, wenn das Video noch hineinpasst, und wird abgebrochen, wenn der Platz unterwegs knapp wird. |
 | **Maximale Bandbreite** | Begrenzung in MBit/s (0 = unbegrenzt). |
 | **Parallele Downloads** | Anzahl der gleichzeitig laufenden Downloads (1–10, Standard: 1). |
 | **Bibliotheks-Scan** | Aktualisiert die Jellyfin-Bibliothek automatisch nach fertigen Downloads. |

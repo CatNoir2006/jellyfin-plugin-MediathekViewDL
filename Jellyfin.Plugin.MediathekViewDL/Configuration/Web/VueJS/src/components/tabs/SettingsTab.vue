@@ -553,7 +553,7 @@ defineExpose({ save: saveConfig })
             <div class="field">
               <label class="field-label">Mindestfreier Speicherplatz (MiB)</label>
               <input v-model="minFreeDiskSpaceMiB" type="number" class="field-input" placeholder="z.B. 1536">
-              <p class="field-desc">Minimaler freier Speicherplatz um einen neuen Download zu starten.</p>
+              <p class="field-desc">So viel Platz bleibt immer frei. Ein Download startet nur, wenn das Video noch hineinpasst, und wird abgebrochen, wenn der Platz unterwegs knapp wird.</p>
             </div>
             <div class="field">
               <label class="field-label">Download-Geschwindigkeit</label>

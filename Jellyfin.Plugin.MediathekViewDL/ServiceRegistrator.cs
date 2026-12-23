@@ -9,6 +9,7 @@ using Jellyfin.Plugin.MediathekViewDL.Services;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Clients;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Handlers;
+using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Helpers;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Queue;
 using Jellyfin.Plugin.MediathekViewDL.Services.Duplicates;
 using Jellyfin.Plugin.MediathekViewDL.Services.Enrichment;
@@ -105,6 +106,10 @@ namespace Jellyfin.Plugin.MediathekViewDL
 
             // Reads HLS playlists before a download, so a live stream is not recorded without end.
             serviceCollection.AddHttpClient<IHlsLiveStreamDetector, HlsLiveStreamDetector>();
+
+            // Keeps disk space free; one instance for all downloads that run at the same time.
+            serviceCollection.AddHttpClient<IDownloadSizeEstimator, DownloadSizeEstimator>();
+            serviceCollection.AddSingleton<IDiskSpaceGuard, DiskSpaceGuard>();
             serviceCollection.AddSingleton<IDownloadQueueManager, DownloadQueueManager>();
             serviceCollection.AddSingleton<IUrlValidationService, UrlValidationService>();
             serviceCollection.AddTransient<INfoService, NfoService>();
