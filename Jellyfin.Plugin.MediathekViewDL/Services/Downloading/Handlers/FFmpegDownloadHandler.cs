@@ -71,17 +71,7 @@ public class FFmpegDownloadHandler : IDownloadHandler
         }
         finally
         {
-            if (File.Exists(tempPath))
-            {
-                try
-                {
-                    File.Delete(tempPath);
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogWarning(ex, "Failed to delete temporary video file {TempPath}", tempPath);
-                }
-            }
+            await TempFileHelper.DeleteAsync(tempPath, _logger).ConfigureAwait(false);
         }
     }
 }
