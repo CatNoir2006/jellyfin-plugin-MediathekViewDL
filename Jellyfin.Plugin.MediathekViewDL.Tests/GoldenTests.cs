@@ -78,18 +78,14 @@ public class GoldenTests
         var qualitySelector = new VideoQualitySelector(Mock.Of<ILogger<VideoQualitySelector>>(), ffmpeg);
 
         _apiClient = new MediathekViewApiClient(new HttpClient(_apiHandler), Mock.Of<ILogger<MediathekViewApiClient>>(), optionsMonitor);
-        _processor = new SubscriptionProcessor(
-            Mock.Of<ILogger<SubscriptionProcessor>>(),
+        _processor = SubscriptionProcessorFactory.Create(
             _apiClient,
-            EnrichmentTestHelper.CreateService(videoParser),
-            EnrichmentTestHelper.CreateMerger(),
-            Mock.Of<ILocalMediaScanner>(),
-            fileNameBuilder,
-            ffmpeg,
-            history,
+            videoParser,
             configurationMock.Object,
-            _queueMock.Object,
-            qualitySelector);
+            fileNameBuilder: fileNameBuilder,
+            history: history,
+            queue: _queueMock.Object,
+            qualitySelector: qualitySelector);
         _controller = new DownloadsController(
             _queueMock.Object,
             history,

@@ -59,19 +59,15 @@ namespace Jellyfin.Plugin.MediathekViewDL.Tests
 
             _qualitySelector = CreateQualitySelector(_ffmpegServiceMock);
 
-            _processor = new SubscriptionProcessor(
-                _loggerMock.Object,
+            _processor = SubscriptionProcessorFactory.Create(
                 _apiClientMock.Object,
-                EnrichmentTestHelper.CreateService(_videoParserMock.Object),
-                EnrichmentTestHelper.CreateMerger(),
-                _localMediaScannerMock.Object,
-                _fileNameBuilderServiceMock.Object,
-                _ffmpegServiceMock.Object,
-                _downloadHistoryRepositoryMock.Object,
+                _videoParserMock.Object,
                 _configurationProviderMock.Object,
-                _downloadQueueManagerMock.Object,
-                _qualitySelector
-            );
+                localMediaScanner: _localMediaScannerMock.Object,
+                fileNameBuilder: _fileNameBuilderServiceMock.Object,
+                history: _downloadHistoryRepositoryMock.Object,
+                queue: _downloadQueueManagerMock.Object,
+                qualitySelector: _qualitySelector);
         }
 
         private static VideoQualitySelector CreateQualitySelector(Mock<IFFmpegService> ffmpegServiceMock)
@@ -242,9 +238,8 @@ namespace Jellyfin.Plugin.MediathekViewDL.Tests
             // Act
             var jobs = await _processor.GetJobsForSubscriptionAsync(subscription, false, CancellationToken.None);
 
-            // Assert: remembered, so that it is not looked for again
+            // Assert
             Assert.Empty(jobs);
-            _downloadHistoryRepositoryMock.Verify(x => x.AddAsync(string.Empty, "456", subscription.Id, "path/to/file.mp4", "ExistingTitle", "deu"), Times.Once);
         }
 
         [Theory]

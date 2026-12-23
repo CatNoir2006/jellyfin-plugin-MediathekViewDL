@@ -1,0 +1,47 @@
+using Jellyfin.Plugin.MediathekViewDL.Configuration;
+using Jellyfin.Plugin.MediathekViewDL.Data;
+using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Clients;
+using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Queue;
+using Jellyfin.Plugin.MediathekViewDL.Services.Duplicates;
+using Jellyfin.Plugin.MediathekViewDL.Services.Library;
+using Jellyfin.Plugin.MediathekViewDL.Services.Media;
+using Jellyfin.Plugin.MediathekViewDL.Services.Subscriptions;
+using MediaBrowser.Controller.Library;
+using MediathekView.Api.External;
+using Microsoft.Extensions.Logging;
+using Moq;
+
+namespace Jellyfin.Plugin.MediathekViewDL.Tests;
+
+internal static class SubscriptionProcessorFactory
+{
+    /// <summary>
+    /// Creates a processor with the real services. The history is empty, the queue does nothing and the library
+    /// is not read, unless given otherwise.
+    /// </summary>
+    public static SubscriptionProcessor Create(
+        IMediathekViewApiClient apiClient,
+        IVideoParser videoParser,
+        IConfigurationProvider configurationProvider,
+        ILocalMediaScanner? localMediaScanner = null,
+        IFileNameBuilderService? fileNameBuilder = null,
+        IDownloadHistoryRepository? history = null,
+        IDownloadQueueManager? queue = null,
+        IVideoQualitySelector? qualitySelector = null)
+    {
+        history ??= Mock.Of<IDownloadHistoryRepository>();
+        fileNameBuilder ??= new FileNameBuilderService(Mock.Of<ILogger<FileNameBuilderService>>(), configurationProvider, Mock.Of<ILibraryManager>());
+
+        return new SubscriptionProcessor(
+            Mock.Of<ILogger<SubscriptionProcessor>>(),
+            apiClient,
+            EnrichmentTestHelper.CreateService(videoParser),
+            EnrichmentTestHelper.CreateMerger(),
+            new DuplicateFinder(history, localMediaScanner ?? Mock.Of<ILocalMediaScanner>(), fileNameBuilder),
+            fileNameBuilder,
+            history,
+            configurationProvider,
+            queue ?? Mock.Of<IDownloadQueueManager>(),
+            qualitySelector ?? new VideoQualitySelector(Mock.Of<ILogger<VideoQualitySelector>>(), Mock.Of<IFFmpegService>()));
+    }
+}
