@@ -41,18 +41,11 @@ public sealed class TrailerTests : IDisposable
             });
 
         var videoParser = new VideoParser(Mock.Of<ILogger<VideoParser>>(), new LanguageDetectionService());
-        _processor = new SubscriptionProcessor(
-            Mock.Of<ILogger<SubscriptionProcessor>>(),
+        _processor = SubscriptionProcessorFactory.Create(
             apiClientMock.Object,
-            EnrichmentTestHelper.CreateService(videoParser),
-            EnrichmentTestHelper.CreateMerger(),
-            new LocalMediaScanner(Mock.Of<ILogger<LocalMediaScanner>>(), videoParser),
-            new FileNameBuilderService(Mock.Of<ILogger<FileNameBuilderService>>(), configurationMock.Object, Mock.Of<ILibraryManager>()),
-            Mock.Of<IFFmpegService>(),
-            Mock.Of<IDownloadHistoryRepository>(),
+            videoParser,
             configurationMock.Object,
-            Mock.Of<IDownloadQueueManager>(),
-            new VideoQualitySelector(Mock.Of<ILogger<VideoQualitySelector>>(), Mock.Of<IFFmpegService>()));
+            localMediaScanner: new LocalMediaScanner(Mock.Of<ILogger<LocalMediaScanner>>(), videoParser));
     }
 
     public static TheoryData<SeriesSettings, string[]> Settings => new()

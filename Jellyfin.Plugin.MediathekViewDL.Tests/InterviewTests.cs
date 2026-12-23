@@ -30,18 +30,7 @@ public class InterviewTests
         configurationMock.Setup(x => x.ConfigurationOrNull).Returns(new PluginConfiguration());
 
         var videoParser = new VideoParser(Mock.Of<ILogger<VideoParser>>(), new LanguageDetectionService());
-        _processor = new SubscriptionProcessor(
-            Mock.Of<ILogger<SubscriptionProcessor>>(),
-            _apiClientMock.Object,
-            EnrichmentTestHelper.CreateService(videoParser),
-            EnrichmentTestHelper.CreateMerger(),
-            Mock.Of<ILocalMediaScanner>(),
-            new FileNameBuilderService(Mock.Of<ILogger<FileNameBuilderService>>(), configurationMock.Object, Mock.Of<ILibraryManager>()),
-            Mock.Of<IFFmpegService>(),
-            Mock.Of<IDownloadHistoryRepository>(),
-            configurationMock.Object,
-            Mock.Of<IDownloadQueueManager>(),
-            new VideoQualitySelector(Mock.Of<ILogger<VideoQualitySelector>>(), Mock.Of<IFFmpegService>()));
+        _processor = SubscriptionProcessorFactory.Create(_apiClientMock.Object, videoParser, configurationMock.Object);
     }
 
     public static TheoryData<string, SeriesSettings, string?> Items => new()

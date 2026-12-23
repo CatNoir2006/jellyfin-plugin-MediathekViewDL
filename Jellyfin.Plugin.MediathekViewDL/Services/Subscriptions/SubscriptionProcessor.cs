@@ -1,7 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
-using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Runtime.CompilerServices;
@@ -9,12 +7,11 @@ using System.Threading;
 using System.Threading.Tasks;
 using Jellyfin.Plugin.MediathekViewDL.Configuration;
 using Jellyfin.Plugin.MediathekViewDL.Data;
-using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Clients;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Models;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Queue;
+using Jellyfin.Plugin.MediathekViewDL.Services.Duplicates;
 using Jellyfin.Plugin.MediathekViewDL.Services.Enrichment;
 using Jellyfin.Plugin.MediathekViewDL.Services.Grouping;
-using Jellyfin.Plugin.MediathekViewDL.Services.Library;
 using Jellyfin.Plugin.MediathekViewDL.Services.Media;
 using Jellyfin.Plugin.MediathekViewDL.Services.Metadata;
 using Jellyfin.Plugin.MediathekViewDL.Services.Planning;
@@ -34,9 +31,8 @@ public class SubscriptionProcessor : ISubscriptionProcessor
     private readonly IMediathekViewApiClient _apiClient;
     private readonly IEnrichmentService _enrichmentService;
     private readonly IGroupMerger _groupMerger;
-    private readonly ILocalMediaScanner _localMediaScanner;
+    private readonly IDuplicateFinder _duplicateFinder;
     private readonly IFileNameBuilderService _fileNameBuilderService;
-    private readonly IFFmpegService _ffmpegService;
     private readonly IDownloadHistoryRepository _downloadHistoryRepository;
     private readonly IConfigurationProvider _configurationProvider;
     private readonly IDownloadQueueManager _downloadQueueManager;
@@ -49,9 +45,8 @@ public class SubscriptionProcessor : ISubscriptionProcessor
     /// <param name="apiClient">The API client.</param>
     /// <param name="enrichmentService">The enrichment service.</param>
     /// <param name="groupMerger">The group merger.</param>
-    /// <param name="localMediaScanner">The local media scanner.</param>
+    /// <param name="duplicateFinder">The duplicate finder.</param>
     /// <param name="fileNameBuilderService">The file name builder service.</param>
-    /// <param name="ffmpegService">The ffmpeg Service.</param>
     /// <param name="downloadHistoryRepository">The Download History Repo.</param>
     /// <param name="configurationProvider">The Configuration Provider.</param>
     /// <param name="downloadQueueManager">The download queue manager.</param>
@@ -61,9 +56,8 @@ public class SubscriptionProcessor : ISubscriptionProcessor
         IMediathekViewApiClient apiClient,
         IEnrichmentService enrichmentService,
         IGroupMerger groupMerger,
-        ILocalMediaScanner localMediaScanner,
+        IDuplicateFinder duplicateFinder,
         IFileNameBuilderService fileNameBuilderService,
-        IFFmpegService ffmpegService,
         IDownloadHistoryRepository downloadHistoryRepository,
         IConfigurationProvider configurationProvider,
         IDownloadQueueManager downloadQueueManager,
@@ -73,9 +67,8 @@ public class SubscriptionProcessor : ISubscriptionProcessor
         _apiClient = apiClient;
         _enrichmentService = enrichmentService;
         _groupMerger = groupMerger;
-        _localMediaScanner = localMediaScanner;
+        _duplicateFinder = duplicateFinder;
         _fileNameBuilderService = fileNameBuilderService;
-        _ffmpegService = ffmpegService;
         _downloadHistoryRepository = downloadHistoryRepository;
         _configurationProvider = configurationProvider;
         _downloadQueueManager = downloadQueueManager;
@@ -98,7 +91,11 @@ public class SubscriptionProcessor : ISubscriptionProcessor
             return 0;
         }
 
-        var jobs = await GetJobsForSubscriptionAsync(
+        var checks = await CheckVersionsAsync(subscription, honorHistory: true, cancellationToken).ToListAsync(cancellationToken).ConfigureAwait(false);
+        await RememberLibraryAsync(checks.SelectMany(check => check.Existing), subscription).ConfigureAwait(false);
+
+        var jobs = await CreateJobsAsync(
+            checks.SelectMany(check => check.Missing).ToAsyncEnumerable(),
             subscription,
             config.Download.DownloadSubtitles,
             cancellationToken).ConfigureAwait(false);
@@ -119,14 +116,9 @@ public class SubscriptionProcessor : ISubscriptionProcessor
     }
 
     /// <inheritdoc/>
-    public async IAsyncEnumerable<PlannedVersion> GetEligibleItemsAsync(
-        Subscription subscription,
-        [EnumeratorCancellation] CancellationToken cancellationToken)
+    public IAsyncEnumerable<PlannedVersion> GetEligibleItemsAsync(Subscription subscription, CancellationToken cancellationToken)
     {
-        await foreach (var entry in GetEligibleItemsAsync(subscription, honorHistory: true, cancellationToken).ConfigureAwait(false))
-        {
-            yield return entry;
-        }
+        return CheckVersionsAsync(subscription, honorHistory: true, cancellationToken).SelectMany(check => check.Missing);
     }
 
     /// <summary>
@@ -137,14 +129,9 @@ public class SubscriptionProcessor : ISubscriptionProcessor
     /// <param name="subscription">The subscription.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The matching items.</returns>
-    public async IAsyncEnumerable<PlannedVersion> GetChannelItemsAsync(
-        Subscription subscription,
-        [EnumeratorCancellation] CancellationToken cancellationToken)
+    public IAsyncEnumerable<PlannedVersion> GetChannelItemsAsync(Subscription subscription, CancellationToken cancellationToken)
     {
-        await foreach (var entry in GetEligibleItemsAsync(subscription, honorHistory: false, cancellationToken).ConfigureAwait(false))
-        {
-            yield return entry;
-        }
+        return CheckVersionsAsync(subscription, honorHistory: false, cancellationToken).SelectMany(check => check.Missing);
     }
 
     /// <summary>
@@ -161,27 +148,18 @@ public class SubscriptionProcessor : ISubscriptionProcessor
     }
 
     /// <summary>
-    /// Returns all items matching the subscription, optionally filtering out items that were
-    /// already processed according to the download history.
+    /// Finds everything the subscription wants and checks what of it already exists. Changes nothing.
     /// </summary>
     /// <param name="subscription">The subscription.</param>
     /// <param name="honorHistory">Whether to skip items already present in the download history.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The matching items.</returns>
-    private async IAsyncEnumerable<PlannedVersion> GetEligibleItemsAsync(
+    /// <returns>The missing and the existing versions of every episode or film.</returns>
+    private async IAsyncEnumerable<DuplicateCheck> CheckVersionsAsync(
         Subscription subscription,
         bool honorHistory,
         [EnumeratorCancellation] CancellationToken cancellationToken)
     {
-        LocalEpisodeCache? localEpisodeCache = null;
-        if (subscription.Download.EnhancedDuplicateDetection && !subscription.IgnoreLocalFiles)
-        {
-            var subscriptionBaseDir = _fileNameBuilderService.GetSubscriptionBaseDirectory(subscription, DownloadContext.Subscription);
-            if (!string.IsNullOrWhiteSpace(subscriptionBaseDir))
-            {
-                localEpisodeCache = _localMediaScanner.ScanDirectory(subscriptionBaseDir, subscription.Name);
-            }
-        }
+        var library = _duplicateFinder.ScanLibrary(subscription);
 
         // Collected up front: which groups belong together and whether an item is a burned-in duplicate
         // depends on the other results.
@@ -201,41 +179,62 @@ public class SubscriptionProcessor : ISubscriptionProcessor
                 _logger.LogDebug("Skipping '{Title}' (ID: {Id}) for subscription '{SubscriptionName}': {Reason}.", skipped.Entry.Title, skipped.Entry.Id, subscription.Name, skipped.Text);
             }
 
-            // Every version is still processed on its own (#241).
-            foreach (var version in plan.Versions)
+            var versions = plan.Versions.ToLookup(version => burnedInDuplicates.Contains(version.Entry));
+            foreach (var version in versions[true])
             {
-                var item = version.Entry;
-                if (burnedInDuplicates.Contains(item))
-                {
-                    _logger.LogDebug("Skipping '{Title}' (ID: {Id}): the same version without burned-in subtitles is listed too.", item.Title, item.Id);
-                    continue;
-                }
+                _logger.LogDebug("Skipping '{Title}' (ID: {Id}): the same version without burned-in subtitles is listed too.", version.Entry.Title, version.Entry.Id);
+            }
 
-                if (honorHistory && !subscription.IgnoreHistory && await IsInDownloadCache(item, subscription.Id).ConfigureAwait(false))
-                {
-                    _logger.LogDebug("Skipping item '{Title}' (ID: {Id}) as it was already processed for subscription '{SubscriptionName}'.", item.Title, item.Id, subscription.Name);
-                    continue;
-                }
+            var check = await _duplicateFinder.FindAsync(plan with { Versions = versions[false].ToList() }, subscription, library, honorHistory).ConfigureAwait(false);
+            foreach (var existing in check.Existing)
+            {
+                var entry = existing.Version.Entry;
+                _logger.Log(
+                    existing.Reason == ExistenceReason.Library ? LogLevel.Information : LogLevel.Debug,
+                    "Skipping '{Title}' (ID: {Id}) for subscription '{SubscriptionName}': {Reason}.",
+                    entry.Title,
+                    entry.Id,
+                    subscription.Name,
+                    existing.Text);
+            }
 
-                if (localEpisodeCache is not null && await ExistsLocallyAsync(version, subscription, localEpisodeCache).ConfigureAwait(false))
-                {
-                    continue;
-                }
+            yield return check;
+        }
+    }
 
-                yield return version;
+    /// <summary>
+    /// Adds the versions found in the library to the history, so that they are not looked for again.
+    /// </summary>
+    private async Task RememberLibraryAsync(IEnumerable<ExistingVersion> existing, Subscription subscription)
+    {
+        foreach (var ((entry, plan), _, _, path) in existing)
+        {
+            // A subscription that ignores the history finds the same file on every run.
+            if (path is not null && !await _duplicateFinder.IsInHistoryAsync(entry, subscription.Id).ConfigureAwait(false))
+            {
+                await _downloadHistoryRepository.AddAsync(string.Empty, entry.Id, subscription.Id, path, entry.Title, plan.Language).ConfigureAwait(false);
             }
         }
     }
 
     /// <inheritdoc/>
-    public async Task<List<DownloadJob>> GetJobsForSubscriptionAsync(
+    public Task<List<DownloadJob>> GetJobsForSubscriptionAsync(
+        Subscription subscription,
+        bool downloadSubtitles,
+        CancellationToken cancellationToken)
+    {
+        return CreateJobsAsync(GetEligibleItemsAsync(subscription, cancellationToken), subscription, downloadSubtitles, cancellationToken);
+    }
+
+    private async Task<List<DownloadJob>> CreateJobsAsync(
+        IAsyncEnumerable<PlannedVersion> versions,
         Subscription subscription,
         bool downloadSubtitles,
         CancellationToken cancellationToken)
     {
         var jobs = new List<DownloadJob>();
 
-        await foreach (var (item, plan) in GetEligibleItemsAsync(subscription, cancellationToken).ConfigureAwait(false))
+        await foreach (var (item, plan) in versions.ConfigureAwait(false))
         {
             var paths = _fileNameBuilderService.GenerateDownloadPaths(plan, DownloadContext.Subscription);
             if (!paths.IsValid)
@@ -355,44 +354,6 @@ public class SubscriptionProcessor : ISubscriptionProcessor
 
             yield return item with { Description = $"Pfad: {path} | {description}" };
         }
-    }
-
-    /// <summary>
-    /// Tells whether the version is already in the library, and remembers it in the history if so.
-    /// </summary>
-    /// <returns>True if the version exists.</returns>
-    private async Task<bool> ExistsLocallyAsync(PlannedVersion version, Subscription subscription, LocalEpisodeCache localEpisodeCache)
-    {
-        var (item, plan) = version;
-        if (localEpisodeCache.GetExistingFilePath(plan.ToVideoInfo()) is not { } localPath)
-        {
-            return false;
-        }
-
-        _logger.LogInformation(
-            "Skipping item '{Title}' (S{Season}E{Episode} / Abs: {Abs}) as it was found locally via enhanced duplicate detection.",
-            item.Title,
-            plan.SeasonNumber,
-            plan.EpisodeNumber,
-            plan.AbsoluteEpisodeNumber);
-
-        await _downloadHistoryRepository.AddAsync(string.Empty, item.Id, subscription.Id, localPath, item.Title, plan.Language).ConfigureAwait(false);
-        return true;
-    }
-
-    private async Task<bool> IsInDownloadCache(ResultItemDto item, Guid subscriptionId)
-    {
-        // Primary check by the (possibly unstable) API item ID.
-        if (await _downloadHistoryRepository.ExistsByItemIdAndSubscriptionIdAsync(item.Id, subscriptionId).ConfigureAwait(false))
-        {
-            return true;
-        }
-
-        // Secondary, more robust check by video URL. The API item ID can change when an entry is
-        // re-published or de-duplicated, but the actual video URL stays the same. This prevents
-        // extras and one-off (non-series) items from being downloaded again and again.
-        var urls = item.VideoUrls.Select(v => v.Url).Where(u => !string.IsNullOrWhiteSpace(u));
-        return await _downloadHistoryRepository.ExistsByAnyUrlAndSubscriptionIdAsync(urls, subscriptionId).ConfigureAwait(false);
     }
 
     /// <summary>

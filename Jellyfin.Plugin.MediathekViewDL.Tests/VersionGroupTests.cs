@@ -186,18 +186,11 @@ public class VersionGroupTests
     private SubscriptionProcessor CreateProcessor()
     {
         var videoParser = new VideoParser(Mock.Of<ILogger<VideoParser>>(), new LanguageDetectionService());
-        return new SubscriptionProcessor(
-            Mock.Of<ILogger<SubscriptionProcessor>>(),
+        return SubscriptionProcessorFactory.Create(
             _apiClientMock.Object,
-            EnrichmentTestHelper.CreateService(videoParser),
-            EnrichmentTestHelper.CreateMerger(),
-            new LocalMediaScanner(Mock.Of<ILogger<LocalMediaScanner>>(), videoParser),
-            new FileNameBuilderService(Mock.Of<ILogger<FileNameBuilderService>>(), _configurationMock.Object, Mock.Of<ILibraryManager>()),
-            Mock.Of<IFFmpegService>(),
-            Mock.Of<IDownloadHistoryRepository>(),
+            videoParser,
             _configurationMock.Object,
-            Mock.Of<IDownloadQueueManager>(),
-            new VideoQualitySelector(Mock.Of<ILogger<VideoQualitySelector>>(), Mock.Of<IFFmpegService>()));
+            localMediaScanner: new LocalMediaScanner(Mock.Of<ILogger<LocalMediaScanner>>(), videoParser));
     }
 
     private static ResultItemDto CreateVersion(string id, string title, long timestamp) => new()

@@ -34,18 +34,7 @@ public class SeriesNameAsTitleTests
         configurationMock.Setup(x => x.Configuration).Returns(configuration);
         configurationMock.Setup(x => x.ConfigurationOrNull).Returns(configuration);
 
-        _processor = new SubscriptionProcessor(
-            Mock.Of<ILogger<SubscriptionProcessor>>(),
-            _apiClientMock.Object,
-            EnrichmentTestHelper.CreateService(new VideoParser(Mock.Of<ILogger<VideoParser>>(), new LanguageDetectionService())),
-            EnrichmentTestHelper.CreateMerger(),
-            Mock.Of<ILocalMediaScanner>(),
-            new FileNameBuilderService(Mock.Of<ILogger<FileNameBuilderService>>(), configurationMock.Object, Mock.Of<ILibraryManager>()),
-            Mock.Of<IFFmpegService>(),
-            Mock.Of<IDownloadHistoryRepository>(),
-            configurationMock.Object,
-            Mock.Of<IDownloadQueueManager>(),
-            new VideoQualitySelector(Mock.Of<ILogger<VideoQualitySelector>>(), Mock.Of<IFFmpegService>()));
+        _processor = SubscriptionProcessorFactory.Create(_apiClientMock.Object, new VideoParser(Mock.Of<ILogger<VideoParser>>(), new LanguageDetectionService()), configurationMock.Object);
     }
 
     [Theory]
