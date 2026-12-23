@@ -1,6 +1,8 @@
 using System;
 using System.Globalization;
 using System.IO;
+using System.Linq;
+using System.Xml;
 using System.Xml.Linq;
 using Jellyfin.Plugin.MediathekViewDL.Services.Media;
 using Microsoft.Extensions.Logging;
@@ -101,18 +103,48 @@ public class NfoService : INfoService
                 root.Add(new XElement("uniqueid", new XAttribute("type", item.IdSource), item.Id));
             }
 
-            var doc = new XDocument(
-                new XDeclaration("1.0", "UTF-8", "yes"),
-                root);
+            // Some descriptions contain control characters, which XML does not allow.
+            foreach (var element in root.Elements())
+            {
+                element.Value = RemoveInvalidCharacters(element.Value);
+            }
 
-            using var stream = new FileStream(item.FilePath, FileMode.Create, FileAccess.Write, FileShare.None);
-            doc.Save(stream);
+            Save(new XDocument(new XDeclaration("1.0", "UTF-8", "yes"), root), item.FilePath);
             return true;
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error creating NFO file for {Title}", item.Title);
             return false;
+        }
+    }
+
+    private static string RemoveInvalidCharacters(string text) =>
+        string.Concat(text.EnumerateRunes().Where(rune => !rune.IsBmp || XmlConvert.IsXmlChar((char)rune.Value)));
+
+    /// <summary>
+    /// Writes to a temporary file first: if the disk is full, half a file would be left, and an existing NFO file is
+    /// never replaced.
+    /// </summary>
+    private static void Save(XDocument document, string path)
+    {
+        // Named like the other temporary files, so the cleanup task finds leftovers.
+        var temporaryPath = Path.Combine(Path.GetDirectoryName(path) ?? string.Empty, $"{Guid.NewGuid()}.nfo.mvdl-tmp");
+        try
+        {
+            using (var stream = new FileStream(temporaryPath, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+            {
+                document.Save(stream);
+            }
+
+            File.Move(temporaryPath, path, overwrite: true);
+        }
+        finally
+        {
+            if (File.Exists(temporaryPath))
+            {
+                File.Delete(temporaryPath);
+            }
         }
     }
 }
