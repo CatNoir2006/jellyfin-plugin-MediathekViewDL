@@ -8,6 +8,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Jellyfin.Plugin.MediathekViewDL.Configuration;
+using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Clients;
 using Jellyfin.Plugin.MediathekViewDL.Services.Library;
 using Jellyfin.Plugin.MediathekViewDL.Services.Planning;
 using Jellyfin.Plugin.MediathekViewDL.Services.Subscriptions;
@@ -22,6 +23,7 @@ using MediaBrowser.Model.Entities;
 using MediaBrowser.Model.MediaInfo;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging;
+using Microsoft.Net.Http.Headers;
 
 namespace Jellyfin.Plugin.MediathekViewDL.Channels;
 
@@ -201,6 +203,9 @@ public class MediathekChannel : IChannel, IRequiresMediaInfoCallback, IDisposabl
             SupportsTranscoding = true,
             SupportsDirectStream = true,
             SupportsDirectPlay = true,
+
+            // For Jellyfin's ffmpeg, when it probes and plays the video: some broadcasters refuse the name it gives itself.
+            RequiredHttpHeaders = { [HeaderNames.UserAgent] = UserAgentHandler.GetUserAgent(_configurationProvider) },
         };
         using var probeCancellation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         probeCancellation.CancelAfter(TimeSpan.FromSeconds(4));
