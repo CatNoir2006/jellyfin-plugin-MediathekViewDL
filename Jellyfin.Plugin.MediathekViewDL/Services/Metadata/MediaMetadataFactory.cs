@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Jellyfin.Plugin.MediathekViewDL.Services.Media;
+using Jellyfin.Plugin.MediathekViewDL.Services.Planning;
 using MediathekView.Api.Models;
 
 namespace Jellyfin.Plugin.MediathekViewDL.Services.Metadata;
@@ -18,14 +18,14 @@ public static class MediaMetadataFactory
     /// <param name="item">The result item from the MediathekView API.</param>
     /// <param name="downloadUrl">The URL that was selected for the download.</param>
     /// <param name="subtitleUrl">The optional URL of the preferred subtitle.</param>
-    /// <param name="videoInfo">The optional parsed video info that contains the season/episode
-    /// numbers extracted from the title. When <c>null</c> the season/episode fields stay empty.</param>
+    /// <param name="plan">The optional plan with the season/episode numbers. When <c>null</c> the
+    /// season/episode fields stay empty.</param>
     /// <returns>The populated <see cref="MediaMetadata"/> instance.</returns>
     public static MediaMetadata Create(
         ResultItemDto item,
         string downloadUrl,
         string? subtitleUrl = null,
-        VideoInfo? videoInfo = null)
+        DownloadPlan? plan = null)
     {
         var videoUrls = item.VideoUrls
             .Select(v => v.Url)
@@ -40,9 +40,9 @@ public static class MediaMetadataFactory
             SubtitleUrl = subtitleUrl,
             OriginalTitle = item.Title,
             OriginalTopic = item.Topic,
-            SeasonNumber = videoInfo?.SeasonNumber,
-            EpisodeNumber = videoInfo?.EpisodeNumber,
-            AbsoluteEpisodeNumber = videoInfo?.AbsoluteEpisodeNumber,
+            SeasonNumber = plan?.SeasonNumber,
+            EpisodeNumber = plan?.EpisodeNumber,
+            AbsoluteEpisodeNumber = plan?.AbsoluteEpisodeNumber,
             Description = item.Description,
             Channel = string.IsNullOrWhiteSpace(item.Channel) ? null : item.Channel,
             Timestamp = item.Timestamp == default ? null : item.Timestamp,

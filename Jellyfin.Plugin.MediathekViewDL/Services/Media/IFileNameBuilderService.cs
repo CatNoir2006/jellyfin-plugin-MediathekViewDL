@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Jellyfin.Plugin.MediathekViewDL.Configuration;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Models;
+using Jellyfin.Plugin.MediathekViewDL.Services.Planning;
 
 namespace Jellyfin.Plugin.MediathekViewDL.Services.Media;
 
@@ -10,14 +11,12 @@ namespace Jellyfin.Plugin.MediathekViewDL.Services.Media;
 public interface IFileNameBuilderService
 {
     /// <summary>
-    /// Generates all necessary download paths for a given video and subscription.
+    /// Generates all necessary download paths.
     /// </summary>
-    /// <param name="videoInfo">The video information.</param>
-    /// <param name="subscription">The subscription settings.</param>
+    /// <param name="plan">The plan with the settings of the subscription already applied.</param>
     /// <param name="context">The download context.</param>
-    /// <param name="forceType">Forces the usage of a specific file type.</param>
     /// <returns>A <see cref="DownloadPaths"/> object containing all generated paths.</returns>
-    DownloadPaths GenerateDownloadPaths(VideoInfo videoInfo, Subscription subscription, DownloadContext context, FileType? forceType = null);
+    DownloadPaths GenerateDownloadPaths(DownloadPlan plan, DownloadContext context);
 
     /// <summary>
     /// Sanitizes a string to be used as a file name.

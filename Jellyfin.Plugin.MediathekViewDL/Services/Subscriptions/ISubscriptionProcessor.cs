@@ -3,7 +3,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Jellyfin.Plugin.MediathekViewDL.Configuration;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Models;
-using Jellyfin.Plugin.MediathekViewDL.Services.Media;
+using Jellyfin.Plugin.MediathekViewDL.Services.Planning;
 using MediathekView.Api.Models;
 
 namespace Jellyfin.Plugin.MediathekViewDL.Services.Subscriptions;
@@ -40,8 +40,8 @@ public interface ISubscriptionProcessor
     /// </summary>
     /// <param name="subscription">The subscription to process.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>An async enumerable of eligible result items and their parsed video info.</returns>
-    IAsyncEnumerable<(ResultItemDto Item, VideoInfo VideoInfo)> GetEligibleItemsAsync(
+    /// <returns>An async enumerable of the versions to download.</returns>
+    IAsyncEnumerable<PlannedVersion> GetEligibleItemsAsync(
         Subscription subscription,
         CancellationToken cancellationToken);
 
@@ -61,8 +61,8 @@ public interface ISubscriptionProcessor
     /// </summary>
     /// <param name="subscription">The subscription.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The matching items and their parsed video info.</returns>
-    IAsyncEnumerable<(ResultItemDto Item, VideoInfo VideoInfo)> GetChannelItemsAsync(
+    /// <returns>The matching versions.</returns>
+    IAsyncEnumerable<PlannedVersion> GetChannelItemsAsync(
         Subscription subscription,
         CancellationToken cancellationToken);
 

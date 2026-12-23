@@ -3,6 +3,7 @@ using MediathekView.Api.Models;
 using MediathekView.Api.Models.ResourceItem;
 using Jellyfin.Plugin.MediathekViewDL.Services.Media;
 using Jellyfin.Plugin.MediathekViewDL.Services.Metadata;
+using Jellyfin.Plugin.MediathekViewDL.Services.Planning;
 using Xunit;
 
 namespace Jellyfin.Plugin.MediathekViewDL.Tests;
@@ -54,7 +55,7 @@ public class MediaMetadataFactoryTests
         Assert.Equal(item.Description, metadata.Description);
         Assert.Equal(new[] { item.VideoUrls[0].Url, item.VideoUrls[1].Url }, metadata.VideoUrls);
 
-        // Without a VideoInfo, season / episode / absoluteEpisode stay null
+        // Without a plan, season / episode / absoluteEpisode stay null
         Assert.Null(metadata.SeasonNumber);
         Assert.Null(metadata.EpisodeNumber);
         Assert.Null(metadata.AbsoluteEpisodeNumber);
@@ -104,7 +105,7 @@ public class MediaMetadataFactoryTests
     }
 
     [Fact]
-    public void Create_ShouldPopulateSeasonAndEpisode_FromVideoInfo()
+    public void Create_ShouldPopulateSeasonAndEpisode_FromThePlan()
     {
         // Arrange
         var item = BuildItem();
@@ -118,7 +119,7 @@ public class MediaMetadataFactoryTests
         };
 
         // Act
-        var metadata = MediaMetadataFactory.Create(item, "https://example.com/video-1080.mp4", null, videoInfo);
+        var metadata = MediaMetadataFactory.Create(item, "https://example.com/video-1080.mp4", null, DownloadPlanner.PlanManualDownload(videoInfo));
 
         // Assert
         Assert.Equal(3, metadata.SeasonNumber);
@@ -139,7 +140,7 @@ public class MediaMetadataFactoryTests
         };
 
         // Act
-        var metadata = MediaMetadataFactory.Create(item, "https://example.com/video-1080.mp4", null, videoInfo);
+        var metadata = MediaMetadataFactory.Create(item, "https://example.com/video-1080.mp4", null, DownloadPlanner.PlanManualDownload(videoInfo));
 
         // Assert
         Assert.Null(metadata.SeasonNumber);

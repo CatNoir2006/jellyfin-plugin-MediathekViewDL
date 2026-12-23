@@ -15,6 +15,7 @@ using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Queue;
 using Jellyfin.Plugin.MediathekViewDL.Services.Enrichment;
 using Jellyfin.Plugin.MediathekViewDL.Services.Media;
 using Jellyfin.Plugin.MediathekViewDL.Services.Metadata;
+using Jellyfin.Plugin.MediathekViewDL.Services.Planning;
 using Jellyfin.Plugin.MediathekViewDL.Services.Subscriptions;
 using MediaBrowser.Common.Api;
 using MediathekView.Api.Models;
@@ -272,8 +273,8 @@ public class DownloadsController : ControllerBase
             return BadRequest(new ApiErrorDto(ApiErrorId.ParseError, "Video-Informationen konnten nicht analysiert werden."));
         }
 
-        var defaultSub = new Subscription() { Name = videoInfo.Topic };
-        var paths = _fileNameBuilder.GenerateDownloadPaths(videoInfo, defaultSub, DownloadContext.Manual, FileType.Video);
+        var plan = DownloadPlanner.PlanManualDownload(videoInfo);
+        var paths = _fileNameBuilder.GenerateDownloadPaths(plan, DownloadContext.Manual);
 
         if (!paths.IsValid)
         {
@@ -297,7 +298,7 @@ public class DownloadsController : ControllerBase
             ItemId = item.Id,
             Title = item.Title,
             ItemInfo = videoInfo,
-            MediaMetadata = MediaMetadataFactory.Create(item, videoUrl, subtitle?.Url, videoInfo),
+            MediaMetadata = MediaMetadataFactory.Create(item, videoUrl, subtitle?.Url, plan),
         };
 
         job.DownloadItems.Add(new DownloadItem { SourceUrl = videoUrl, DestinationPath = paths.MainFilePath, JobType = DownloadType.FFmpegDownload });
@@ -382,12 +383,13 @@ public class DownloadsController : ControllerBase
         var subtitle = item.GetSubtitle();
         var subtitleUrl = (options.DownloadSubtitles && !string.IsNullOrWhiteSpace(subtitle?.Url)) ? subtitle!.Url : null;
 
+        var plan = DownloadPlanner.PlanManualDownload(videoInfo);
         var job = new DownloadJob
         {
             ItemId = item.Id,
             Title = item.Title,
             ItemInfo = videoInfo,
-            MediaMetadata = MediaMetadataFactory.Create(item, videoUrl, subtitle?.Url, videoInfo),
+            MediaMetadata = MediaMetadataFactory.Create(item, videoUrl, subtitle?.Url, plan),
         };
 
         job.DownloadItems.Add(new DownloadItem { SourceUrl = videoUrl, DestinationPath = videoDestinationPath, JobType = DownloadType.FFmpegDownload });
@@ -401,8 +403,7 @@ public class DownloadsController : ControllerBase
             }
             else
             {
-                var defaultSub = new Subscription() { Name = videoInfo.Topic };
-                var genPaths = _fileNameBuilder.GenerateDownloadPaths(videoInfo, defaultSub, DownloadContext.Manual, FileType.Video);
+                var genPaths = _fileNameBuilder.GenerateDownloadPaths(plan, DownloadContext.Manual);
                 subtitleFileName = Path.GetFileName(genPaths.SubtitleFilePath);
             }
 

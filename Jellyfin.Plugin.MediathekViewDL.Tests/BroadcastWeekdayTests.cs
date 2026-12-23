@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using Jellyfin.Plugin.MediathekViewDL.Services.Subscriptions;
+using Jellyfin.Plugin.MediathekViewDL.Services.Planning;
 using MediathekView.Api.Models;
 using MediathekView.Api.Models.ResourceItem;
 using Xunit;
@@ -24,7 +24,7 @@ public class BroadcastWeekdayTests
         var item = CreateItem(utc);
 
         // Act
-        var result = SubscriptionProcessor.IsOnSelectedWeekday(item, _workdays);
+        var result = DownloadPlanner.IsOnSelectedWeekday(item, _workdays);
 
         // Assert
         Assert.Equal(expected, result);
@@ -37,7 +37,7 @@ public class BroadcastWeekdayTests
         var item = CreateItem("2026-12-05T14:05:00Z"); // Saturday
 
         // Act
-        var result = SubscriptionProcessor.IsOnSelectedWeekday(item, []);
+        var result = DownloadPlanner.IsOnSelectedWeekday(item, []);
 
         // Assert
         Assert.True(result);
