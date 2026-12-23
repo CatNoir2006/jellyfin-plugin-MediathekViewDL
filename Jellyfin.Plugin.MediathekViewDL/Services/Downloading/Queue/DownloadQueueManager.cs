@@ -28,10 +28,11 @@ public sealed class DownloadQueueManager : IDownloadQueueManager, IDisposable
     private readonly IConfigurationProvider _configurationProvider;
     private readonly CancellationTokenSource _shutdownCts = new();
     private readonly Task _queueProcessor;
-    private readonly object _scanLock = new();
+    // Guards the status of all downloads and _hasUnscannedFiles.
+    private readonly object _statusLock = new();
     private DynamicSemaphore? _semaphore;
 
-    // Set when a download succeeds, cleared once a library scan was queued (guarded by _scanLock).
+    // Set when a download saves a file, cleared once a library scan was queued (guarded by _statusLock).
     private bool _hasUnscannedFiles;
 
     /// <summary>
@@ -108,7 +109,7 @@ public sealed class DownloadQueueManager : IDownloadQueueManager, IDisposable
                 else
                 {
                     _logger.LogError("Failed to write download job '{Title}' (ID: {Id}) to channel.", job.Title, activeDownload.Id);
-                    activeDownload.Status = DownloadStatus.Failed;
+                    SetStatus(activeDownload, DownloadStatus.Failed);
                     activeDownload.ErrorMessage = "Internal error: Queue full or closed.";
                 }
             }
@@ -151,13 +152,17 @@ public sealed class DownloadQueueManager : IDownloadQueueManager, IDisposable
     {
         if (_activeDownloads.TryGetValue(id, out var download))
         {
-            if (download.Status == DownloadStatus.Finished || download.Status == DownloadStatus.Failed || download.Status == DownloadStatus.Cancelled)
+            lock (_statusLock)
             {
-                throw new InvalidOperationException($"Cannot cancel a download that is already in state '{download.Status}'.");
+                if (HasEnded(download))
+                {
+                    throw new InvalidOperationException($"Cannot cancel a download that is already in state '{download.Status}'.");
+                }
+
+                download.Status = DownloadStatus.Cancelled;
             }
 
             download.Cts.Cancel();
-            download.Status = DownloadStatus.Cancelled;
             _logger.LogInformation("Cancelled download job '{Title}' (ID: {Id}).", download.Job.Title, id);
         }
         else
@@ -172,19 +177,23 @@ public sealed class DownloadQueueManager : IDownloadQueueManager, IDisposable
         _logger.LogInformation("Cancellation of all download jobs requested.");
         foreach (var download in _activeDownloads.Values)
         {
-            if (download.Status == DownloadStatus.Queued ||
-                download.Status == DownloadStatus.Downloading ||
-                download.Status == DownloadStatus.Processing)
+            lock (_statusLock)
             {
-                try
+                if (HasEnded(download))
                 {
-                    download.Cts.Cancel();
-                    download.Status = DownloadStatus.Cancelled;
+                    continue;
                 }
-                catch (Exception ex)
-                {
-                    _logger.LogError(ex, "Error cancelling job '{Title}' (ID: {Id}).", download.Job.Title, download.Id);
-                }
+
+                download.Status = DownloadStatus.Cancelled;
+            }
+
+            try
+            {
+                download.Cts.Cancel();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error cancelling job '{Title}' (ID: {Id}).", download.Job.Title, download.Id);
             }
         }
     }
@@ -352,11 +361,9 @@ public sealed class DownloadQueueManager : IDownloadQueueManager, IDisposable
             return;
         }
 
-        lock (_scanLock)
+        lock (_statusLock)
         {
-            var isDrained = _activeDownloads.Values.All(d => d.Status != DownloadStatus.Queued
-                && d.Status != DownloadStatus.Downloading
-                && d.Status != DownloadStatus.Processing);
+            var isDrained = _activeDownloads.Values.All(HasEnded);
             if (!isDrained || !_hasUnscannedFiles)
             {
                 return;
@@ -378,12 +385,21 @@ public sealed class DownloadQueueManager : IDownloadQueueManager, IDisposable
         }
     }
 
+    private static bool HasEnded(ActiveDownload download) => download.Status is DownloadStatus.Finished or DownloadStatus.Failed or DownloadStatus.Cancelled;
+
+    // Progress is reported asynchronously. Without the lock a late report could come in between and turn an ended
+    // download back into a running one, and the queue would never count as drained again.
+    private void SetStatus(ActiveDownload download, DownloadStatus status)
+    {
+        lock (_statusLock)
+        {
+            download.Status = status;
+        }
+    }
+
     private async Task ExecuteDownloadAsync(ActiveDownload download)
     {
-        lock (_scanLock)
-        {
-            download.Status = DownloadStatus.Downloading;
-        }
+        SetStatus(download, DownloadStatus.Downloading);
 
         _logger.LogInformation("Starting execution of download job '{Title}' (ID: {Id}).", download.Job.Title, download.Id);
 
@@ -396,7 +412,7 @@ public sealed class DownloadQueueManager : IDownloadQueueManager, IDisposable
             download.Progress = p;
 
             // Reported asynchronously: a late report must not turn a finished download back into a running one.
-            lock (_scanLock)
+            lock (_statusLock)
             {
                 if (p > 90 && download.Status == DownloadStatus.Downloading)
                 {
@@ -409,16 +425,26 @@ public sealed class DownloadQueueManager : IDownloadQueueManager, IDisposable
         {
             var result = await downloadManager.ExecuteJobAsync(download.Job, progress, download.Cts.Token).ConfigureAwait(false);
 
-            if (result.Success)
+            // One failed file, often the subtitle, makes the whole job fail although the video is there. A file
+            // from an earlier run is not new: otherwise every run would scan as long as the subtitle fails.
+            var hasNewFile = result.ItemResults.Any(item => item is { Success: true, Skipped: false });
+            lock (_statusLock)
             {
-                lock (_scanLock)
+                _hasUnscannedFiles |= hasNewFile;
+                if (result.Success)
                 {
                     download.Status = DownloadStatus.Finished;
-                    _hasUnscannedFiles = true;
                 }
+                else if (download.Status != DownloadStatus.Cancelled)
+                {
+                    download.Status = DownloadStatus.Failed;
+                }
+            }
 
+            download.ItemResults = result.ItemResults;
+            if (result.Success)
+            {
                 download.Progress = 100;
-                download.ItemResults = result.ItemResults;
 
                 // Save every item in the job to history
                 foreach (var item in download.Job.DownloadItems)
@@ -432,20 +458,18 @@ public sealed class DownloadQueueManager : IDownloadQueueManager, IDisposable
                         download.Job.ItemInfo.Language).ConfigureAwait(false);
                 }
             }
-            else if (download.Status != DownloadStatus.Cancelled)
+            else if (download.Status == DownloadStatus.Failed)
             {
-                download.Status = DownloadStatus.Failed;
                 download.ErrorMessage = "Download fehlgeschlagen (Details siehe unten).";
-                download.ItemResults = result.ItemResults;
             }
         }
         catch (OperationCanceledException)
         {
-            download.Status = DownloadStatus.Cancelled;
+            SetStatus(download, DownloadStatus.Cancelled);
         }
         catch (Exception ex)
         {
-            download.Status = DownloadStatus.Failed;
+            SetStatus(download, DownloadStatus.Failed);
             download.ErrorMessage = ex.Message;
             _logger.LogError(ex, "Exception during download job '{Title}' (ID: {Id}).", download.Job.Title, download.Id);
         }
