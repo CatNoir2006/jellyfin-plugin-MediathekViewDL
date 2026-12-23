@@ -75,4 +75,17 @@ public class TitleCleanupTests
         // Assert
         Assert.Equal(Title, result);
     }
+
+    [Fact]
+    public void RemoveParts_ShouldKeepTitle_WhenItTakesTooLong()
+    {
+        // Arrange: no real title is like this
+        var title = "Taschenuhr" + new string(' ', 200_000) + "x";
+
+        // Act
+        var result = TitleCleanup.RemoveParts(title, "-");
+
+        // Assert
+        Assert.Equal(title, result);
+    }
 }

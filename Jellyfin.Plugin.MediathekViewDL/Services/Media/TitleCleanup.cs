@@ -38,7 +38,7 @@ public static class TitleCleanup
     /// </summary>
     /// <param name="title">The title.</param>
     /// <param name="configured">The parts to remove, one per line.</param>
-    /// <returns>The cleaned title; the original title if nothing would be left.</returns>
+    /// <returns>The cleaned title; the original title if nothing would be left or it took too long.</returns>
     public static string RemoveParts(string title, string? configured)
     {
         var parts = ParseParts(configured);
@@ -47,6 +47,19 @@ public static class TitleCleanup
             return title;
         }
 
+        try
+        {
+            return RemoveParts(title, parts);
+        }
+        catch (RegexMatchTimeoutException)
+        {
+            // Only the title shown in Jellyfin, not worth losing the whole subscription run.
+            return title;
+        }
+    }
+
+    private static string RemoveParts(string title, IReadOnlyList<string> parts)
+    {
         var cleaned = title;
         foreach (var part in parts)
         {

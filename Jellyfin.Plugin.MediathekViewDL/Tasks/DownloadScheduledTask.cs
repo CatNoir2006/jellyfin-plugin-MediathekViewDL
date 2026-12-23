@@ -78,6 +78,7 @@ public class DownloadScheduledTask : IScheduledTask
         }
 
         var newLastRun = DateTime.UtcNow;
+        var failures = new List<(string Name, Exception Error)>();
         var subscriptions = config.Subscriptions.ToList();
         var subscriptionProgressShare = subscriptions.Count > 0 ? 100.0 / subscriptions.Count : 0;
 
@@ -97,7 +98,16 @@ public class DownloadScheduledTask : IScheduledTask
 
             _logger.LogInformation("Processing subscription: {SubscriptionName}", subscription.Name);
 
-            await _subscriptionProcessor.ProcessSubscriptionAsync(subscription, cancellationToken).ConfigureAwait(false);
+            try
+            {
+                await _subscriptionProcessor.ProcessSubscriptionAsync(subscription, cancellationToken).ConfigureAwait(false);
+            }
+            catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
+            {
+                // The others must not wait until this one is repaired.
+                _logger.LogError(ex, "Processing subscription '{SubscriptionName}' failed, going on with the next one.", subscription.Name);
+                failures.Add((subscription.Name, ex));
+            }
 
             progress.Report(baseProgressForSubscription + subscriptionProgressShare);
         }
@@ -105,6 +115,12 @@ public class DownloadScheduledTask : IScheduledTask
         // Save the new timestamp
         config.LastRun = newLastRun;
         _configurationProvider.TryUpdate(config);
+
+        if (failures.Count > 0)
+        {
+            // Jellyfin shows the task as failed, with this message.
+            throw new AggregateException($"Fehler bei diesen Abos: {string.Join(", ", failures.Select(failure => failure.Name))}.", failures.Select(failure => failure.Error));
+        }
 
         progress.Report(100);
         _logger.LogInformation("Mediathek subscription discovery task finished. Jobs are in the download queue.");
