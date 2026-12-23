@@ -23,7 +23,7 @@ public sealed class TempFileDeletionTests : IDisposable
 
     public void Dispose() => _folder.Delete(recursive: true);
 
-    [Theory]
+    [NotAsRootTheory]
     [InlineData(DownloadType.FFmpegDownload)]
     [InlineData(DownloadType.AudioExtraction)]
     public async Task ExecuteAsync_ShouldDeleteThePartialFile_WhenItIsStillLockedAfterACancellation(DownloadType type)
@@ -60,7 +60,7 @@ public sealed class TempFileDeletionTests : IDisposable
         await unlocking;
     }
 
-    [Fact]
+    [NotAsRootFact]
     public async Task DeleteAsync_ShouldGiveUpWithOneWarning_WhenTheFileStaysLocked()
     {
         // Arrange
