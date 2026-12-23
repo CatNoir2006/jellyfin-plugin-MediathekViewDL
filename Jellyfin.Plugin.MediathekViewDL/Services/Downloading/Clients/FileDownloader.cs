@@ -303,25 +303,23 @@ public class FileDownloader : IFileDownloader
     /// <returns>The available free disk space in bytes, or null if it could not be determined.</returns>
     public static long? GetDiskSpace(string path)
     {
-        var directory = path;
-
-        if (string.IsNullOrWhiteSpace(directory))
+        if (string.IsNullOrWhiteSpace(path))
         {
             return 0;
         }
 
+        // The folders of a new series do not exist yet, neither its own nor that of the season.
+        var directory = Path.GetFullPath(path);
 #pragma warning disable CA3003 // The path is provieded by the Admin. Also there should be no issue with directory traversal. As we only check disk space, this is acceptable.
-        if (!Directory.Exists(directory))
+        while (!Directory.Exists(directory))
+#pragma warning restore CA3003
         {
-            directory = Path.GetDirectoryName(path)!;
+            directory = Path.GetDirectoryName(directory);
             if (string.IsNullOrWhiteSpace(directory))
             {
                 return 0;
             }
         }
-#pragma warning restore CA3003
-
-        directory = Path.GetFullPath(directory);
 
         try
         {

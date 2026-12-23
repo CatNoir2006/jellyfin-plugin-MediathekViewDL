@@ -57,6 +57,21 @@ public class FileDownloaderTests : IDisposable
         }
     }
 
+    [Theory]
+    [InlineData("")]
+    [InlineData("Film.mkv")]
+    [InlineData("Serie/Staffel 1")]
+    [InlineData("Serie/Staffel 1/S01E01.mkv")]
+    public void GetDiskSpace_ShouldFindTheDrive_HoweverManyFoldersAreMissing(string path)
+    {
+        // Act
+        var space = FileDownloader.GetDiskSpace(Path.Combine(_tempDir, path));
+
+        // Assert
+        Assert.NotNull(space);
+        Assert.True(space > 0);
+    }
+
     private void SetupHttpResponse(HttpStatusCode statusCode, byte[]? content = null)
     {
         var stream = content != null ? new MemoryStream(content) : Stream.Null;
