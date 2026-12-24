@@ -294,6 +294,12 @@ public class FFmpegService : IFFmpegService
             args.Add($"{MediaMetadataKeys.MetadataKey}={metadataJson}");
         }
 
+        // The sound in the video is the one to start with. Some streams (SRF) do not mark it, and between
+        // unmarked tracks Jellyfin prefers a file of its own, even the audio description.
+        // "+" keeps the other marks; a video without sound is no error.
+        args.Add("-disposition:a:0");
+        args.Add("+default");
+
         args.Add("-sn");
         args.Add("-c");
         args.Add("copy");
