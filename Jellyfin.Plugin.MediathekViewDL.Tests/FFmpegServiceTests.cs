@@ -55,7 +55,7 @@ public class FFmpegServiceTests
     [InlineData(true, false, null, new[] { "-disposition:a:0", "original" })]
     [InlineData(false, true, null, new[] { "-disposition:a:0", "visual_impaired" })]
     [InlineData(true, true, "Hörfassung", new[] { "-metadata:s:a:0", "title=Hörfassung", "-disposition:a:0", "original+visual_impaired" })]
-    [InlineData(false, false, "", new string[0])]
+    [InlineData(false, false, "", new[] { "-disposition:a:0", "0" })]
     public void CreateAudioArguments_ShouldOnlyKeepTheSound(bool isOriginal, bool isAudioDescription, string? title, string[] expected)
     {
         // Arrange

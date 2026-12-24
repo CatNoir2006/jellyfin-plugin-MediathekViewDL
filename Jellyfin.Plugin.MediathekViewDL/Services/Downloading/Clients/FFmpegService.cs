@@ -346,11 +346,10 @@ public class FFmpegService : IFFmpegService
             dispositions.Add("visual_impaired");
         }
 
-        if (dispositions.Count > 0)
-        {
-            args.Add("-disposition:a:0");
-            args.Add(string.Join("+", dispositions));
-        }
+        // Always set, otherwise ffmpeg takes over "default" from the source, and this is never the sound to start with.
+        // Jellyfin only looks for that in the file name, other players look at the track.
+        args.Add("-disposition:a:0");
+        args.Add(dispositions.Count > 0 ? string.Join("+", dispositions) : "0");
 
         args.Add("-f");
         args.Add("matroska");
