@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Clients;
 using Xunit;
 
@@ -72,8 +73,61 @@ public class FFmpegTransferTests
     }
 
     [Theory]
+    // What ffmpeg prints, depending on its version, when the connection breaks off right after the header
+    [InlineData("00:01:00.00", "size=       1kB time=N/A bitrate=N/A speed=N/A    \n")]
+    [InlineData("00:01:00.00", "size=       1kB time=-00:00:00.02 bitrate=N/A speed=N/A    \n")]
+    [InlineData("00:01:00.00", "frame=    0 fps=0.0 q=-1.0 Lsize=       1KiB time=00:00:00.00 bitrate=N/A speed=   0x elapsed=0:00:00.00    \n")]
+    [InlineData("00:00:04.02", "frame=    0 fps=0.0 q=-1.0 Lsize=       1KiB time=00:00:00.00 bitrate=N/A speed=   0x elapsed=0:00:00.00    \n")]
+    [InlineData("00:00:04.02", "size=       1kB time=N/A bitrate=N/A speed=N/A    \n")]
+    public void FindShortfall_ReportsAnEmptyFile_HoweverShortTheSourceIs(string duration, string lastReport)
+    {
+        // Arrange
+        var output = $"  Duration: {duration}, start: 0.000000, bitrate: N/A\n{lastReport}";
+
+        // Act
+        var shortfall = FFmpegTransfer.FindShortfall(output);
+
+        // Assert
+        Assert.NotNull(shortfall);
+        Assert.Equal(TimeSpan.Parse(duration, CultureInfo.InvariantCulture), shortfall.Value.Expected);
+        Assert.Equal(TimeSpan.Zero, shortfall.Value.Reached);
+    }
+
+    [Theory]
+    [InlineData("size=       0kB time=N/A bitrate=N/A speed=N/A    \r")]
+    [InlineData("size=       0kB time=-00:00:00.02 bitrate=  -0.0kbits/s speed=N/A    \r")]
+    public void FindShortfall_ReturnsNull_WhenOnlyTheFirstReportIsEmpty(string firstReport)
+    {
+        // Arrange: at the start nothing has arrived yet
+        var output = $"  Duration: 00:01:00.00, start: 0.000000, bitrate: 226 kb/s\n{firstReport}" +
+                     "size=    1660kB time=00:00:59.97 bitrate= 226.5kbits/s speed= 564x    \n";
+
+        // Act
+        var shortfall = FFmpegTransfer.FindShortfall(output);
+
+        // Assert
+        Assert.Null(shortfall);
+    }
+
+    [Fact]
+    public void FindShortfall_ReturnsNull_WhenAShortSourceIsComplete()
+    {
+        // Arrange
+        var output = "  Duration: 00:00:04.02, start: 0.000000, bitrate: 389 kb/s\n" +
+                     "frame=  100 fps=0.0 q=-1.0 Lsize=     190KiB time=00:00:04.00 bitrate= 388.5kbits/s speed=1.74e+03x elapsed=0:00:00.00    \n";
+
+        // Act
+        var shortfall = FFmpegTransfer.FindShortfall(output);
+
+        // Assert
+        Assert.Null(shortfall);
+    }
+
+    [Theory]
     [InlineData("  Duration: N/A, start: 0.000000, bitrate: N/A\nsize= 1kB time=00:00:05.00 bitrate=1kbits/s\n")]
-    [InlineData("  Duration: 00:10:00.00, start: 0.000000\nsize= 0kB time=N/A bitrate=N/A\n")]
+    [InlineData("  Duration: N/A, start: 0.000000, bitrate: N/A\nsize= 0kB time=N/A bitrate=N/A\n")]
+    [InlineData("  Duration: 00:10:00.00, start: 0.000000\n")]
+    [InlineData("  Duration: 00:10:00.00, start: 0.000000\nout_time=N/A\n")] // no progress report
     [InlineData("")]
     [InlineData(null)]
     public void FindShortfall_ReturnsNull_WhenLengthCannotBeJudged(string? output)
