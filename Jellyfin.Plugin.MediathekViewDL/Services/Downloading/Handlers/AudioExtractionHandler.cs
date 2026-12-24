@@ -19,8 +19,8 @@ public class AudioExtractionHandler : IDownloadHandler
 {
     /// <summary>
     /// The code for "a language without a code". Jellyfin takes the first soundtrack in the language the user prefers, and those
-    /// next to the video come first: with "deu", the audio description would play instead of the normal sound. Its title still
-    /// tells the language.
+    /// next to the video come first: with "deu", the audio description would play instead of the normal sound. The same goes for
+    /// the mark of the original. Its title still tells the language.
     /// </summary>
     private const string UncodedLanguage = "mis";
 
@@ -67,7 +67,7 @@ public class AudioExtractionHandler : IDownloadHandler
                 item.SourceUrl,
                 tempPath,
                 kind is null ? itemInfo.Language : UncodedLanguage,
-                itemInfo.Language != "deu",
+                kind is null && itemInfo.Language != "deu",
                 itemInfo.HasAudiodescription,
                 kind is null ? null : $"{kind} ({LanguageName.Get(itemInfo.Language)})",
                 progress,
