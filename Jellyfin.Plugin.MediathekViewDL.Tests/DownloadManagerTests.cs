@@ -360,6 +360,8 @@ public class DownloadManagerTests
     [InlineData(null, "deu", DownloadType.FFmpegDownload, true)]
     [InlineData("?", "deu", DownloadType.FFmpegDownload, false)] // it cannot be read, so it could be any language
     [InlineData("fra", "deu", DownloadType.SubtitleDownload, true)]
+    [InlineData("fra", "deu", DownloadType.AudioExtraction, true)] // the name says which language it is
+    [InlineData("?", "deu", DownloadType.StreamingUrl, true)]
     [InlineData("und", "fra", DownloadType.FFmpegDownload, true)] // the original can be French
     [InlineData("und VO", "fra VF", DownloadType.FFmpegDownload, false)] // but not if arte says that there is a French one, too
     public async Task ExecuteJobAsync_ShouldNotTakeAnotherLanguageForItsOwn(string? existing, string wanted, DownloadType type, bool expected)
@@ -386,6 +388,40 @@ public class DownloadManagerTests
             var item = Assert.Single(result.ItemResults);
             Assert.Equal((expected, expected, expected), (result.Success, item.Success, item.Skipped));
             Assert.Equal(expected, string.IsNullOrEmpty(item.ErrorMessage));
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Theory]
+    [InlineData("084085-282-A", DownloadType.FFmpegDownload, false)]
+    [InlineData("084085-282-A", DownloadType.AudioExtraction, false)]
+    [InlineData("084085-282-A", DownloadType.StreamingUrl, false)]
+    [InlineData("084085-282-A", DownloadType.SubtitleDownload, true)]
+    [InlineData("084085-283-A", DownloadType.FFmpegDownload, true)]
+    [InlineData("084085-283-A", DownloadType.AudioExtraction, true)]
+    [InlineData(null, DownloadType.FFmpegDownload, true)]
+    [InlineData(null, DownloadType.StreamingUrl, true)]
+    public async Task ExecuteJobAsync_ShouldNotTakeAnotherProgrammeForItsOwn(string? existing, DownloadType type, bool expected)
+    {
+        // Arrange: two subscriptions, or a download by hand, wanted the same name at the same time
+        static MediaMetadata CreateNote(string? programme) => new() { Id = "1", Language = "deu", DurationSeconds = 130, WebsiteUrl = programme is null ? null : $"https://www.arte.tv/de/videos/{programme}/rendezvous-kultur/" };
+        var path = Path.GetTempFileName();
+        try
+        {
+            _metadataReaderMock
+                .Setup(r => r.TryReadAsync(path, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new EmbeddedMetadata(CreateNote(existing)));
+            var job = CreateJob("https://arte.tv/video.mp4", path, type);
+            job.MediaMetadata = CreateNote("084085-283-A");
+
+            // Act
+            var result = await _downloadManager.ExecuteJobAsync(job, Mock.Of<IProgress<double>>(), CancellationToken.None);
+
+            // Assert: otherwise it would get into the history without ever being downloaded
+            Assert.Equal((expected, expected), (result.Success, Assert.Single(result.ItemResults).Skipped));
         }
         finally
         {

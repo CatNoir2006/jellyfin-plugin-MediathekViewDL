@@ -219,7 +219,7 @@ public static class DownloadPlanner
         var parts = new List<string>();
         if (metadata.AppendDateToTitle)
         {
-            parts.Add(airTime.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
+            parts.Add(BroadcastTime.ToGermanDate(timestamp));
         }
 
         if (metadata.AppendTimeToTitle)

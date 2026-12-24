@@ -130,20 +130,24 @@ public partial class DuplicateFinder : IDuplicateFinder
     {
         var videoInfo = version.Plan.ToVideoInfo();
         var isGerman = videoInfo.Language == German;
-        if (library.GetExistingFilePaths(videoInfo).FirstOrDefault(path => !isGerman || NamesGerman(path)) is { } named)
+        var programme = Programme.Of(version);
+        var named = library.GetExistingFilePaths(videoInfo).Where(path => !isGerman || NamesGerman(path)).ToList();
+        if (programme is null && named.Count > 0)
         {
-            return named;
+            return named[0];
         }
 
         // Trying a file again for every language could take as long as the timeout each time.
-        foreach (var path in library.GetExistingFilePaths(videoInfo with { Language = German }).Where(path => !NamesGerman(path) && !unreadable.Contains(path)))
+        var unnamed = library.GetExistingFilePaths(videoInfo with { Language = German }).Where(path => !NamesGerman(path));
+        foreach (var path in named.Concat(unnamed).Distinct().Where(path => !unreadable.Contains(path)).ToList())
         {
             var (metadata, isUnreadable) = await _metadataReader.TryReadAsync(path, cancellationToken).ConfigureAwait(false);
             if (isUnreadable)
             {
                 unreadable.Add(path);
             }
-            else if (metadata?.HasLanguageOf(version) ?? isGerman)
+            else if ((named.Contains(path) || (metadata?.HasLanguageOf(version) ?? isGerman))
+                && !(programme is not null && Programme.Of(metadata)?.IsOther(programme) == true))
             {
                 return path;
             }

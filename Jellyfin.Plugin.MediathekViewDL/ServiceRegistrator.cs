@@ -96,6 +96,7 @@ namespace Jellyfin.Plugin.MediathekViewDL
             serviceCollection.AddTransient<IDuplicateFinder, DuplicateFinder>();
             serviceCollection.AddTransient<IDownloadJobFactory, DownloadJobFactory>();
             serviceCollection.AddTransient<IKnownVideoFinder, KnownVideoFinder>();
+            serviceCollection.AddTransient<ISameTitleResolver, SameTitleResolver>();
             serviceCollection.AddTransient<ISubscriptionProcessor, SubscriptionProcessor>();
 
             // A single instance: it runs one subscription after another and knows the latest runs.

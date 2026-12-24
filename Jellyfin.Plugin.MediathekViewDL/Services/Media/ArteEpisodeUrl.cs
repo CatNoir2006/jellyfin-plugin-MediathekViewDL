@@ -31,6 +31,17 @@ public static partial class ArteEpisodeUrl
     }
 
     /// <summary>
+    /// Reads the number of the programme from the address of its video, ".../136819-000-A.m3u8". For files from before the plugin
+    /// noted the page.
+    /// </summary>
+    /// <param name="videoUrl">The address of the video.</param>
+    /// <returns>The number, or null if it is not certain: with another letter, it can differ from that of the page.</returns>
+    public static string? GetProgrammeOfVideo(string? videoUrl) =>
+        Uri.TryCreate(videoUrl, UriKind.Absolute, out var uri) && uri.Host.Contains("arte", StringComparison.OrdinalIgnoreCase) && VideoFile().Match(uri.AbsolutePath) is { Success: true } match
+            ? match.Groups["programme"].Value
+            : null;
+
+    /// <summary>
     /// Tells whether a programme is one of many with the same title: "125544-222-A" is number 222 of its series, "093651-000-A"
     /// stands alone.
     /// </summary>
@@ -126,6 +137,10 @@ public static partial class ArteEpisodeUrl
 
     [GeneratedRegex(@"^/(?<language>[a-z]{2})/videos/(?<programme>\d{6}-\d{3}-[A-Z])(?:/|$)", RegexOptions.IgnoreCase)]
     private static partial Regex VideoPage();
+
+    // ".../136819-000-A.m3u8", ".../129848-012-A_EQ_0_VA-STA_1.mp4"
+    [GeneratedRegex(@"/(?<programme>\d{6}-\d{3}-A)[._][^/]*$")]
+    private static partial Regex VideoFile();
 
     [GeneratedRegex("-(?:" + SeasonWords + @")-(?<season>\d{1,3})-(?<episode>\d{1,3})-(?<total>\d{1,3})/?$", RegexOptions.IgnoreCase)]
     private static partial Regex SeasonEpisodeSlug();

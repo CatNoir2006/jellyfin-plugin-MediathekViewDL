@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 
 namespace Jellyfin.Plugin.MediathekViewDL.Services.Media;
 
@@ -18,6 +19,13 @@ public static class BroadcastTime
     {
         return TimeZoneInfo.ConvertTime(airTime, _germanTime).DateTime;
     }
+
+    /// <summary>
+    /// Gets the German date of a broadcast, the way it is added to a title. Just after midnight, UTC has another one.
+    /// </summary>
+    /// <param name="airTime">The broadcast time.</param>
+    /// <returns>The date, "2026-12-08".</returns>
+    public static string ToGermanDate(DateTimeOffset airTime) => ToGermanTime(airTime).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
     private static TimeZoneInfo FindGermanTimeZone()
     {

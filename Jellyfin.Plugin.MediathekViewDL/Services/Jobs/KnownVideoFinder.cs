@@ -46,11 +46,11 @@ public partial class KnownVideoFinder : IKnownVideoFinder
             return null;
         }
 
-        var plan = check.Missing[0].Plan with { FileType = FileType.Video, IsMainVideo = true, HasAudiodescription = false, HasSignLanguage = false, HasClearLanguage = false };
-        var today = _fileNameBuilder.GenerateDownloadPaths(plan, DownloadContext.Subscription).MainFilePath;
+        var today = _fileNameBuilder.GenerateDownloadPaths(check.Missing[0].Plan.ToMainVideo(), DownloadContext.Subscription).MainFilePath;
 
         // A sound needs a video next to it, a further video can also be the first one with this name.
         var needsVideo = check.Missing.Any(version => version.Plan.FileType == FileType.Video);
+        var programme = Programme.Of(check.Missing[0]);
         string? known = null;
         var files = await _historyRepository.GetVideosAsync(subscriptionId, check.Key).ConfigureAwait(false);
 
@@ -68,7 +68,7 @@ public partial class KnownVideoFinder : IKnownVideoFinder
                 return null;
             }
 
-            var video = await GetMainVideoAsync(path, file.Version?.Language, needsVideo, cancellationToken).ConfigureAwait(false);
+            var video = await GetMainVideoAsync(path, file.Version?.Language, programme, needsVideo, cancellationToken).ConfigureAwait(false);
             if (video == today)
             {
                 return null;
@@ -81,7 +81,7 @@ public partial class KnownVideoFinder : IKnownVideoFinder
     }
 
     // Null if nothing can go by the file.
-    private async Task<string?> GetMainVideoAsync(string path, string? language, bool needsVideo, CancellationToken cancellationToken)
+    private async Task<string?> GetMainVideoAsync(string path, string? language, Programme? programme, bool needsVideo, CancellationToken cancellationToken)
     {
         // Files the plugin found in the library can have any name, but all others would get a clean one next to it.
         var name = Path.GetFileNameWithoutExtension(path);
@@ -104,8 +104,14 @@ public partial class KnownVideoFinder : IKnownVideoFinder
             }
         }
 
-        // Without a note it would count as German, and the German version would never be loaded.
+        // Earlier versions of the plugin noted the video of another programme with the same title.
         var (metadata, isUnreadable) = await _metadataReader.TryReadAsync(path, cancellationToken).ConfigureAwait(false);
+        if (programme is not null && Programme.Of(metadata)?.IsOther(programme) == true)
+        {
+            return null;
+        }
+
+        // Without a note it would count as German, and the German version would never be loaded.
         return isUnreadable || metadata?.Language is { Length: > 0 } || ArteVersion.Parse(metadata?.DownloadUrl) is not null ? path : null;
     }
 

@@ -24,6 +24,7 @@ public class DownloadJobFactory : IDownloadJobFactory
     private readonly IVideoQualitySelector _qualitySelector;
     private readonly IEmbeddedMetadataReader _metadataReader;
     private readonly IDownloadQueueManager _queue;
+    private readonly ISameTitleResolver _sameTitleResolver;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="DownloadJobFactory"/> class.
@@ -32,12 +33,19 @@ public class DownloadJobFactory : IDownloadJobFactory
     /// <param name="qualitySelector">The video quality selector.</param>
     /// <param name="metadataReader">Reads the language of a video that is already there.</param>
     /// <param name="queue">Knows which videos are still loading.</param>
-    public DownloadJobFactory(IFileNameBuilderService fileNameBuilder, IVideoQualitySelector qualitySelector, IEmbeddedMetadataReader metadataReader, IDownloadQueueManager queue)
+    /// <param name="sameTitleResolver">Keeps programmes with the same title apart.</param>
+    public DownloadJobFactory(
+        IFileNameBuilderService fileNameBuilder,
+        IVideoQualitySelector qualitySelector,
+        IEmbeddedMetadataReader metadataReader,
+        IDownloadQueueManager queue,
+        ISameTitleResolver sameTitleResolver)
     {
         _fileNameBuilder = fileNameBuilder;
         _qualitySelector = qualitySelector;
         _metadataReader = metadataReader;
         _queue = queue;
+        _sameTitleResolver = sameTitleResolver;
     }
 
     /// <inheritdoc />
@@ -52,7 +60,7 @@ public class DownloadJobFactory : IDownloadJobFactory
         if (settings.Paths is not null
             || plan is { FileType: FileType.Strm } or { HasSignLanguage: true }
             || (!(isNormal && plan.IsMainVideo) && ArteEpisodeUrl.GetProgramme(entry.WebsiteUrl) is null)
-            || GetPaths(plan with { FileType = FileType.Video, IsMainVideo = true, HasAudiodescription = false, HasClearLanguage = false }, settings) is not { MainFilePath: var mainVideo })
+            || GetPaths(plan.ToMainVideo(), settings) is not { MainFilePath: var mainVideo })
         {
             return version;
         }
@@ -69,7 +77,9 @@ public class DownloadJobFactory : IDownloadJobFactory
         }
 
         var (existing, isUnreadable) = await _metadataReader.TryReadAsync(mainVideo, cancellationToken).ConfigureAwait(false);
-        if (isUnreadable)
+
+        // If it is another programme, it came after the title was chosen. The next run gives this one another title.
+        if (isUnreadable || (Programme.Of(existing) is { } programme && Programme.Of(version)?.IsOther(programme) == true))
         {
             return null;
         }
@@ -80,11 +90,10 @@ public class DownloadJobFactory : IDownloadJobFactory
             return version with { Plan = plan with { FileType = FileType.Video, IsMainVideo = true } };
         }
 
-        // Only the soundtrack is missing. If the length differs or it is another programme with the same title, the sound would not
-        // fit: then the whole video gets its language into the name instead of counting as downloaded.
+        // Only the soundtrack is missing. If the length differs, the sound would not fit: then the whole video gets its language
+        // into the name instead of counting as downloaded.
         var wholeVideo = plan with { FileType = FileType.Video, IsMainVideo = false };
         var fits = settings is { Context: DownloadContext.Subscription, Quality.DownloadFullVideoForSecondaryAudio: false }
-            && !IsOtherProgramme(existing, entry)
             && (CutLength.IsSame(TimeSpan.FromSeconds(existing?.DurationSeconds ?? 0), entry.Duration) ?? plan.FileType == FileType.Audio);
 
         // German would have been the main video, so it shall also play by itself now. If it only comes along as the original, it is
@@ -102,6 +111,18 @@ public class DownloadJobFactory : IDownloadJobFactory
     {
         ArgumentNullException.ThrowIfNull(version);
         ArgumentNullException.ThrowIfNull(settings);
+
+        // The subscription does it for all versions at once.
+        if (settings is { Context: DownloadContext.Manual, Paths: null })
+        {
+            var named = await _sameTitleResolver.ResolveAsync([version], settings.Context, new Dictionary<string, Programme>(), cancellationToken).ConfigureAwait(false);
+            if (named is null)
+            {
+                return new JobResult(null, JobFailure.VideoNotReady, "a file with its name is still loading or cannot be read now");
+            }
+
+            version = named[0];
+        }
 
         // Before the address: finding that one can mean to probe every stream.
         if (await PlaceAsync(version, settings, cancellationToken).ConfigureAwait(false) is not { } placed)
@@ -150,9 +171,6 @@ public class DownloadJobFactory : IDownloadJobFactory
 
         return new JobResult(job);
     }
-
-    private static bool IsOtherProgramme(MediaMetadata? existing, ResultItemDto entry) =>
-        ArteEpisodeUrl.GetProgramme(existing?.WebsiteUrl) is { } programme && ArteEpisodeUrl.GetProgramme(entry.WebsiteUrl) is { } wanted && programme != wanted;
 
     private static DownloadType GetJobType(FileType fileType) => fileType switch
     {

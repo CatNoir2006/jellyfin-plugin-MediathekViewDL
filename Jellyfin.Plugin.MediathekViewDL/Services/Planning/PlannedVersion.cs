@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using Jellyfin.Plugin.MediathekViewDL.Services.Grouping;
 using MediathekView.Api.Models;
 
@@ -26,4 +28,16 @@ public sealed record PlannedVersion(ResultItemDto Entry, DownloadPlan Plan)
     /// downloaded together with this one, and must not come again once arte is not asked any more.
     /// </summary>
     public IReadOnlyList<ResultItemDto> Replaced { get; init; } = [];
+
+    /// <summary>
+    /// Changes the plan, also that of the entries that can step in.
+    /// </summary>
+    /// <param name="change">The change.</param>
+    /// <returns>The version.</returns>
+    public PlannedVersion WithPlan(Func<DownloadPlan, DownloadPlan> change)
+    {
+        ArgumentNullException.ThrowIfNull(change);
+
+        return this with { Plan = change(Plan), Alternatives = Alternatives.Select(version => version.WithPlan(change)).ToList() };
+    }
 }
