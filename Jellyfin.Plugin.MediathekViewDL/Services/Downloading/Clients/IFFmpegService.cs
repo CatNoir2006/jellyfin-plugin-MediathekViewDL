@@ -30,10 +30,11 @@ public interface IFFmpegService
     /// <param name="setOriginalLanguageTag">Whether to tag the audio as original language.</param>
     /// <param name="isAudioDescription">Whether the audio track is an audio description.</param>
     /// <param name="trackTitle">The track title, e.g. "Klare Sprache", or <see langword="null"/> for none.</param>
+    /// <param name="metadata">The metadata to embed, or <see langword="null"/> for none.</param>
     /// <param name="progress">The progress reporter.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>True if the extraction was successful, otherwise false.</returns>
-    Task<bool> ExtractAudioFromWebAsync(string videoUrl, string outputAudioPath, string languageCode, bool setOriginalLanguageTag, bool isAudioDescription, string? trackTitle, IProgress<double> progress, CancellationToken cancellationToken);
+    Task<bool> ExtractAudioFromWebAsync(string videoUrl, string outputAudioPath, string languageCode, bool setOriginalLanguageTag, bool isAudioDescription, string? trackTitle, Metadata.MediaMetadata? metadata, IProgress<double> progress, CancellationToken cancellationToken);
 
     /// <summary>
     /// Gets the media information (width, height, duration) from a remote URL or local file.

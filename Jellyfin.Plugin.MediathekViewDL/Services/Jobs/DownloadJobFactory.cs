@@ -5,6 +5,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Models;
+using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Queue;
 using Jellyfin.Plugin.MediathekViewDL.Services.Media;
 using Jellyfin.Plugin.MediathekViewDL.Services.Metadata;
 using Jellyfin.Plugin.MediathekViewDL.Services.Planning;
@@ -17,9 +18,12 @@ namespace Jellyfin.Plugin.MediathekViewDL.Services.Jobs;
 /// <inheritdoc />
 public class DownloadJobFactory : IDownloadJobFactory
 {
+    private const string German = "deu";
+
     private readonly IFileNameBuilderService _fileNameBuilder;
     private readonly IVideoQualitySelector _qualitySelector;
     private readonly IEmbeddedMetadataReader _metadataReader;
+    private readonly IDownloadQueueManager _queue;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="DownloadJobFactory"/> class.
@@ -27,11 +31,70 @@ public class DownloadJobFactory : IDownloadJobFactory
     /// <param name="fileNameBuilder">The file name builder service.</param>
     /// <param name="qualitySelector">The video quality selector.</param>
     /// <param name="metadataReader">Reads the language of a video that is already there.</param>
-    public DownloadJobFactory(IFileNameBuilderService fileNameBuilder, IVideoQualitySelector qualitySelector, IEmbeddedMetadataReader metadataReader)
+    /// <param name="queue">Knows which videos are still loading.</param>
+    public DownloadJobFactory(IFileNameBuilderService fileNameBuilder, IVideoQualitySelector qualitySelector, IEmbeddedMetadataReader metadataReader, IDownloadQueueManager queue)
     {
         _fileNameBuilder = fileNameBuilder;
         _qualitySelector = qualitySelector;
         _metadataReader = metadataReader;
+        _queue = queue;
+    }
+
+    /// <inheritdoc />
+    public async Task<PlannedVersion?> PlaceAsync(PlannedVersion version, JobSettings settings, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(version);
+        ArgumentNullException.ThrowIfNull(settings);
+
+        // Only arte's versions can share a video that is not German. The others always have what they are in their name.
+        var (entry, plan) = version;
+        var isNormal = plan is { HasAudiodescription: false, HasClearLanguage: false };
+        if (settings.Paths is not null
+            || plan is { FileType: FileType.Strm } or { HasSignLanguage: true }
+            || (!(isNormal && plan.IsMainVideo) && ArteEpisodeUrl.GetProgramme(entry.WebsiteUrl) is null)
+            || GetPaths(plan with { FileType = FileType.Video, IsMainVideo = true, HasAudiodescription = false, HasClearLanguage = false }, settings) is not { MainFilePath: var mainVideo })
+        {
+            return version;
+        }
+
+        // In this order: once it is no longer pending, the file is there.
+        if (_queue.IsPending(mainVideo))
+        {
+            return null;
+        }
+
+        if (!File.Exists(mainVideo))
+        {
+            return version;
+        }
+
+        var (existing, isUnreadable) = await _metadataReader.TryReadAsync(mainVideo, cancellationToken).ConfigureAwait(false);
+        if (isUnreadable)
+        {
+            return null;
+        }
+
+        // A file without a note is from elsewhere or an earlier version of the plugin, and counts as German.
+        if (isNormal && (existing?.HasLanguageOf(version) ?? (plan.Language == German || existing?.Language is { Length: > 0 })))
+        {
+            return version with { Plan = plan with { FileType = FileType.Video, IsMainVideo = true } };
+        }
+
+        // Only the soundtrack is missing. If the length differs or it is another programme with the same title, the sound would not
+        // fit: then the whole video gets its language into the name instead of counting as downloaded.
+        var wholeVideo = plan with { FileType = FileType.Video, IsMainVideo = false };
+        var fits = settings is { Context: DownloadContext.Subscription, Quality.DownloadFullVideoForSecondaryAudio: false }
+            && !IsOtherProgramme(existing, entry)
+            && (CutLength.IsSame(TimeSpan.FromSeconds(existing?.DurationSeconds ?? 0), entry.Duration) ?? plan.FileType == FileType.Audio);
+
+        // German would have been the main video, so it shall also play by itself now. If it only comes along as the original, it is
+        // no main video in the plan.
+        return version with
+        {
+            Plan = fits && !File.Exists(GetPaths(wholeVideo, settings)!.MainFilePath)
+                ? plan with { FileType = FileType.Audio, IsMainVideo = false, IsDefaultTrack = plan.IsDefaultTrack || (plan.IsMainVideo && plan.Language == German) }
+                : wholeVideo,
+        };
     }
 
     /// <inheritdoc />
@@ -41,20 +104,16 @@ public class DownloadJobFactory : IDownloadJobFactory
         ArgumentNullException.ThrowIfNull(settings);
 
         // Before the address: finding that one can mean to probe every stream.
-        var (entry, plan) = version;
+        if (await PlaceAsync(version, settings, cancellationToken).ConfigureAwait(false) is not { } placed)
+        {
+            return new JobResult(null, JobFailure.VideoNotReady, "its video is still loading or cannot be read now");
+        }
+
+        var (entry, plan) = placed;
         var paths = GetPaths(plan, settings);
         if (paths is null)
         {
             return new JobResult(null, JobFailure.NoPath, "no folder is configured for it");
-        }
-
-        if (settings.Paths is null
-            && plan is { FileType: FileType.Video, IsMainVideo: true }
-            && await _metadataReader.HasOtherLanguageAsync(paths.MainFilePath, version, cancellationToken).ConfigureAwait(false))
-        {
-            // Another language has the name. This one gets its language into the name instead of counting as downloaded.
-            plan = plan with { IsMainVideo = false };
-            paths = GetPaths(plan, settings)!;
         }
 
         var videoUrl = await _qualitySelector.SelectBestUrlAsync(entry, settings.Quality, cancellationToken).ConfigureAwait(false);
@@ -91,6 +150,9 @@ public class DownloadJobFactory : IDownloadJobFactory
 
         return new JobResult(job);
     }
+
+    private static bool IsOtherProgramme(MediaMetadata? existing, ResultItemDto entry) =>
+        ArteEpisodeUrl.GetProgramme(existing?.WebsiteUrl) is { } programme && ArteEpisodeUrl.GetProgramme(entry.WebsiteUrl) is { } wanted && programme != wanted;
 
     private static DownloadType GetJobType(FileType fileType) => fileType switch
     {

@@ -29,6 +29,7 @@ public class DuplicateFinderTests
     private readonly Mock<IDownloadHistoryRepository> _historyMock = new();
     private readonly Mock<ILocalMediaScanner> _scannerMock = new();
     private readonly Mock<IDownloadQueueManager> _queueMock = new();
+    private readonly Mock<IEmbeddedMetadataReader> _readerMock = new();
     private readonly DuplicateFinder _finder;
     private readonly SubscriptionProcessor _processor;
     private readonly Subscription _subscription = new()
@@ -48,7 +49,7 @@ public class DuplicateFinderTests
         configurationMock.Setup(x => x.Configuration).Returns(new PluginConfiguration());
         configurationMock.Setup(x => x.ConfigurationOrNull).Returns(new PluginConfiguration());
         var fileNameBuilder = new FileNameBuilderService(Mock.Of<ILogger<FileNameBuilderService>>(), configurationMock.Object, Mock.Of<MediaBrowser.Controller.Library.ILibraryManager>());
-        _finder = new DuplicateFinder(_historyMock.Object, _scannerMock.Object, fileNameBuilder, Mock.Of<IEmbeddedMetadataReader>());
+        _finder = new DuplicateFinder(_historyMock.Object, _scannerMock.Object, fileNameBuilder, _readerMock.Object);
 
         var apiClientMock = new Mock<IMediathekViewApiClient>();
         apiClientMock
@@ -74,7 +75,7 @@ public class DuplicateFinderTests
         var plan = CreatePlan();
 
         // Act
-        var check = await _finder.FindAsync(plan, _subscription, _finder.ScanLibrary(_subscription), honorHistory: true);
+        var check = await _finder.FindAsync(plan, _subscription, _finder.ScanLibrary(_subscription), honorHistory: true, CancellationToken.None);
 
         // Assert
         Assert.Equal(plan.Key, check.Key);
@@ -82,6 +83,40 @@ public class DuplicateFinderTests
         var existing = Assert.Single(check.Existing);
         Assert.Equal(("deu", ExistenceReason.Library, LocalFile), (existing.Version.Entry.Id, existing.Reason, existing.FilePath));
         Assert.Contains(LocalFile, existing.Text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task FindAsync_ShouldLetTheWholeEpisodeWait_WhenItsFileCannotBeRead()
+    {
+        // Arrange
+        _readerMock.Setup(x => x.TryReadAsync(LocalFile, It.IsAny<CancellationToken>())).ReturnsAsync(new EmbeddedMetadata(null, IsUnreadable: true));
+
+        // Act
+        var check = await _finder.FindAsync(CreatePlan(), _subscription, _finder.ScanLibrary(_subscription), honorHistory: true, CancellationToken.None);
+
+        // Assert: neither is it missing nor must it get into the history
+        Assert.Empty(check.Missing);
+        Assert.Equal(["deu", "eng"], check.Existing.Select(existing => existing.Version.Entry.Id).Order());
+        Assert.All(check.Existing, existing => Assert.Equal((ExistenceReason.Unreadable, null, false), (existing.Reason, existing.FilePath, existing.IsProcessed)));
+        _readerMock.Verify(x => x.TryReadAsync(LocalFile, It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task FindAsync_ShouldGoOnLooking_WhenOnlyOneOfTheFilesCannotBeRead()
+    {
+        // Arrange
+        const string Unreadable = "/abo/S02E05 - Zerrissen (alt).mkv";
+        var library = new LocalEpisodeCache();
+        library.Add(2, 5, null, Unreadable);
+        library.Add(2, 5, null, LocalFile);
+        _readerMock.Setup(x => x.TryReadAsync(Unreadable, It.IsAny<CancellationToken>())).ReturnsAsync(new EmbeddedMetadata(null, IsUnreadable: true));
+
+        // Act
+        var check = await _finder.FindAsync(CreatePlan(), _subscription, library, honorHistory: true, CancellationToken.None);
+
+        // Assert: the English version could be in the other one
+        Assert.Empty(check.Missing);
+        Assert.Equal([("deu", ExistenceReason.Library, LocalFile), ("eng", ExistenceReason.Unreadable, null)], check.Existing.Select(existing => (existing.Version.Entry.Id, existing.Reason, existing.FilePath)));
     }
 
     [Theory]
@@ -95,7 +130,7 @@ public class DuplicateFinderTests
         _subscription.IgnoreHistory = ignoreHistory;
 
         // Act
-        var check = await _finder.FindAsync(CreatePlan(), _subscription, null, honorHistory);
+        var check = await _finder.FindAsync(CreatePlan(), _subscription, null, honorHistory, CancellationToken.None);
 
         // Assert
         Assert.Equal(expectedExisting, string.Join(',', check.Existing.Where(e => e.Reason == ExistenceReason.History && e.FilePath is null).Select(e => e.Version.Entry.Id)));
@@ -111,7 +146,7 @@ public class DuplicateFinderTests
             .ReturnsAsync(true);
 
         // Act
-        var check = await _finder.FindAsync(CreatePlan(), _subscription, _finder.ScanLibrary(_subscription), honorHistory: true);
+        var check = await _finder.FindAsync(CreatePlan(), _subscription, _finder.ScanLibrary(_subscription), honorHistory: true, CancellationToken.None);
 
         // Assert
         Assert.Equal(ExistenceReason.History, Assert.Single(check.Existing).Reason);

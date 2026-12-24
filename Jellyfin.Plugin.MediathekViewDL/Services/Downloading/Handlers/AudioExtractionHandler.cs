@@ -70,6 +70,7 @@ public class AudioExtractionHandler : IDownloadHandler
                 kind is null && (itemInfo.IsOriginal ?? itemInfo.Language != "deu"),
                 itemInfo.HasAudiodescription,
                 kind is null ? null : $"{kind} ({LanguageName.Get(itemInfo.Language)})",
+                job.MediaMetadata,
                 progress,
                 cancellationToken).ConfigureAwait(false);
 

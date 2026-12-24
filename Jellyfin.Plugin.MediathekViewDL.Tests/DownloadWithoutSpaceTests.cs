@@ -50,6 +50,7 @@ public sealed class DownloadWithoutSpaceTests : IDisposable
             .AddSingleton(sizeMock.Object)
             .AddSingleton(_libraryManagerMock.Object)
             .AddSingleton(Mock.Of<IHlsLiveStreamDetector>())
+            .AddSingleton(Mock.Of<IEmbeddedMetadataReader>())
             .AddSingleton(Mock.Of<INfoService>())
             .AddSingleton(Mock.Of<IDownloadHistoryRepository>())
             .AddSingleton<IDiskSpaceGuard>(new Guard(configurationMock.Object, () => Volatile.Read(ref _freeSpace)) { CheckInterval = TimeSpan.FromMilliseconds(10) })

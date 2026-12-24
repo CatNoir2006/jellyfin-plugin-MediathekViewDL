@@ -46,8 +46,8 @@ public sealed class TempFileDeletionTests : IDisposable
             .Setup(x => x.DownloadFileAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<IProgress<double>>(), It.IsAny<CancellationToken>(), It.IsAny<MediaMetadata?>()))
             .ReturnsAsync((string _, string path, int _, IProgress<double> _, CancellationToken _, MediaMetadata? _) => SavePartially(path));
         _ffmpegMock
-            .Setup(x => x.ExtractAudioFromWebAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<string?>(), It.IsAny<IProgress<double>>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync((string _, string path, string _, bool _, bool _, string? _, IProgress<double> _, CancellationToken _) => SavePartially(path));
+            .Setup(x => x.ExtractAudioFromWebAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<string?>(), It.IsAny<MediaMetadata?>(), It.IsAny<IProgress<double>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((string _, string path, string _, bool _, bool _, string? _, IProgress<double> _, CancellationToken _, MediaMetadata? _) => SavePartially(path));
         var item = new DownloadItem { SourceUrl = "https://ard.de/video.mp4", DestinationPath = Path.Combine(_folder.FullName, "Film.mkv"), JobType = type };
         var job = new DownloadJob { ItemId = "film", Title = "Film", ItemInfo = new VideoInfo { Title = "Film", Language = "deu" } };
 
@@ -69,13 +69,13 @@ public sealed class TempFileDeletionTests : IDisposable
     {
         // Arrange
         var item = new DownloadItem { SourceUrl = "https://arte.tv/video.m3u8", DestinationPath = Path.Combine(_folder.FullName, "Film.mka"), JobType = DownloadType.AudioExtraction };
-        var job = new DownloadJob { ItemId = "film", Title = "Film", ItemInfo = new VideoInfo { Title = "Film", Language = language, IsOriginal = isOriginal } };
+        var job = new DownloadJob { ItemId = "film", Title = "Film", ItemInfo = new VideoInfo { Title = "Film", Language = language, IsOriginal = isOriginal }, MediaMetadata = new MediaMetadata { Id = "film" } };
 
         // Act
         await CreateHandler(DownloadType.AudioExtraction).ExecuteAsync(item, job, new Progress<double>(), CancellationToken.None);
 
         // Assert
-        _ffmpegMock.Verify(x => x.ExtractAudioFromWebAsync(item.SourceUrl, It.IsAny<string>(), language, expected, false, null, It.IsAny<IProgress<double>>(), It.IsAny<CancellationToken>()), Times.Once);
+        _ffmpegMock.Verify(x => x.ExtractAudioFromWebAsync(item.SourceUrl, It.IsAny<string>(), language, expected, false, null, job.MediaMetadata, It.IsAny<IProgress<double>>(), It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [NotAsRootFact]

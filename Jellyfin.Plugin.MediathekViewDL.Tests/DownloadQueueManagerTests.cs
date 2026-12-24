@@ -544,6 +544,26 @@ public class DownloadQueueManagerTests : IDisposable
     }
 
     [Fact]
+    public async Task IsPending_ShouldBeTrue_UntilTheDownloadHasEnded()
+    {
+        // Arrange
+        var manager = CreateManager(maxParallelDownloads: 1);
+        var jobs = SetupBlockingJobs();
+        const string Video = "/media/Show/S01E01.mkv";
+
+        // Act
+        var before = manager.IsPending(Video);
+        manager.QueueJob(CreateJobWithFile("A", Video));
+        await jobs.StartedA.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        var (during, another) = (manager.IsPending(Video), manager.IsPending("/media/Show/S01E02.mkv"));
+        jobs.FinishA.SetResult();
+        await WaitForConditionAsync(() => manager.GetActiveDownloads().All(d => d.Status == DownloadStatus.Finished), TimeSpan.FromSeconds(10), "the download finished");
+
+        // Assert
+        Assert.Equal((false, true, false, false), (before, during, another, manager.IsPending(Video)));
+    }
+
+    [Fact]
     public void QueueJob_ShouldQueueTheSameJobOnce_WhenTwoRunsQueueItAtTheSameTime()
     {
         // Arrange - the scheduled task and a manual run find the same item at the same moment.

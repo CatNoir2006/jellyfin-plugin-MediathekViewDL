@@ -18,9 +18,6 @@ public static class DownloadPlanner
 {
     private const string German = "deu";
 
-    // Nine out of ten arte programmes have the same length to the second in all languages.
-    private static readonly TimeSpan _sameCut = TimeSpan.FromSeconds(1);
-
     /// <summary>
     /// Plans all versions of an episode or film.
     /// </summary>
@@ -209,13 +206,10 @@ public static class DownloadPlanner
             }
 
             var isMain = version.Plan.Language == main.Plan.Language && candidates.Contains(version);
-            var hasPicture = isMain || HasAnotherCut(version.Entry, main.Entry);
+            var hasPicture = isMain || CutLength.IsSame(version.Entry.Duration, main.Entry.Duration) == false;
             planned[i] = version with { Plan = version.Plan with { FileType = hasPicture ? FileType.Video : FileType.Audio, IsMainVideo = isMain } };
         }
     }
-
-    private static bool HasAnotherCut(ResultItemDto entry, ResultItemDto other) =>
-        entry.Duration > TimeSpan.Zero && other.Duration > TimeSpan.Zero && (entry.Duration - other.Duration).Duration() > _sameCut;
 
     private static string AppendAirTime(string title, DateTimeOffset timestamp, MetadataSettings metadata)
     {

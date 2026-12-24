@@ -45,6 +45,11 @@ public static class RunTexts
     public const string NameTaken = "Unter demselben Namen lädt noch eine andere Sprache, der nächste Lauf versucht es wieder";
 
     /// <summary>
+    /// A version that has to go by a video which is still loading or cannot be read.
+    /// </summary>
+    public const string VideoNotReady = "Das Video dazu lädt noch oder lässt sich gerade nicht lesen, der nächste Lauf versucht es wieder";
+
+    /// <summary>
     /// Tells why the subscription does not want a version.
     /// </summary>
     /// <param name="skipped">The version.</param>
@@ -70,6 +75,18 @@ public static class RunTexts
     }
 
     /// <summary>
+    /// Tells what a run decided about a version that is not missing.
+    /// </summary>
+    /// <param name="reason">The reason.</param>
+    /// <returns>The decision.</returns>
+    public static RunOutcome GetOutcome(ExistenceReason reason) => reason switch
+    {
+        ExistenceReason.SameSoundtrack => RunOutcome.Skipped,
+        ExistenceReason.Unreadable => RunOutcome.Waiting,
+        _ => RunOutcome.Existing,
+    };
+
+    /// <summary>
     /// Tells where a version already exists.
     /// </summary>
     /// <param name="existing">The version.</param>
@@ -83,6 +100,7 @@ public static class RunTexts
             ExistenceReason.History => "Steht schon im Download-Verlauf",
             ExistenceReason.Library => $"Datei ist schon da: {Path.GetFileName(existing.FilePath)}",
             ExistenceReason.SameSoundtrack => "Ein anderer Eintrag hat dieselbe Tonspur",
+            ExistenceReason.Unreadable => "Eine vorhandene Datei lässt sich gerade nicht lesen, der nächste Lauf versucht es wieder",
             _ => existing.Text,
         };
     }
@@ -121,6 +139,7 @@ public static class RunTexts
         {
             JobFailure.NoPath => "Dafür ist kein Ordner eingestellt",
             JobFailure.NoVideoUrl => "Keine Videoadresse passt zu den Qualitätseinstellungen",
+            JobFailure.VideoNotReady => VideoNotReady,
             _ => result.Text ?? "Unbekannter Fehler",
         };
     }

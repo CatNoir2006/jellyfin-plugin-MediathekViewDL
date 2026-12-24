@@ -14,4 +14,9 @@ public enum JobFailure
     /// No video address matches the quality settings.
     /// </summary>
     NoVideoUrl,
+
+    /// <summary>
+    /// The video of the episode is still loading or cannot be read, so nothing can be said about what fits to it.
+    /// </summary>
+    VideoNotReady,
 }

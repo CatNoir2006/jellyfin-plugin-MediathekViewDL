@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using Jellyfin.Plugin.MediathekViewDL.Configuration;
@@ -16,8 +17,10 @@ using MediathekView.Api.Models;
 namespace Jellyfin.Plugin.MediathekViewDL.Services.Duplicates;
 
 /// <inheritdoc />
-public class DuplicateFinder : IDuplicateFinder
+public partial class DuplicateFinder : IDuplicateFinder
 {
+    private const string German = "deu";
+
     private readonly IDownloadHistoryRepository _historyRepository;
     private readonly ILocalMediaScanner _localMediaScanner;
     private readonly IFileNameBuilderService _fileNameBuilderService;
@@ -53,20 +56,21 @@ public class DuplicateFinder : IDuplicateFinder
     }
 
     /// <inheritdoc />
-    public async Task<DuplicateCheck> FindAsync(GroupPlan plan, Subscription subscription, LocalEpisodeCache? library, bool honorHistory)
+    public async Task<DuplicateCheck> FindAsync(GroupPlan plan, Subscription subscription, LocalEpisodeCache? library, bool honorHistory, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(plan);
         ArgumentNullException.ThrowIfNull(subscription);
 
         var missing = new List<PlannedVersion>();
         var existing = new List<ExistingVersion>();
+        var unreadable = new HashSet<string>();
         foreach (var version in plan.Versions)
         {
             if (honorHistory && !subscription.IgnoreHistory && await IsInHistoryAsync(version.Entry, subscription.Id).ConfigureAwait(false))
             {
                 existing.Add(new ExistingVersion(version, ExistenceReason.History, "it was already processed"));
             }
-            else if (library?.GetExistingFilePath(version.Plan.ToVideoInfo()) is { } path && !await IsOtherLanguageOfArteAsync(version, path).ConfigureAwait(false))
+            else if (library is not null && await FindFileAsync(library, version, unreadable, cancellationToken).ConfigureAwait(false) is { } path)
             {
                 existing.Add(new ExistingVersion(version, ExistenceReason.Library, $"it is in the library: {path}", path));
             }
@@ -74,6 +78,13 @@ public class DuplicateFinder : IDuplicateFinder
             {
                 missing.Add(version);
             }
+        }
+
+        if (unreadable.Count > 0)
+        {
+            // Any of them could be in there, and how the others are saved depends on that file, too.
+            existing.AddRange(missing.Select(version => new ExistingVersion(version, ExistenceReason.Unreadable, $"it has to wait, {unreadable.First()} cannot be read now") { IsProcessed = false }));
+            return new DuplicateCheck(plan.Key, [], existing);
         }
 
         // arte lists the original version on the page of every language, each time with other subtitles.
@@ -113,12 +124,39 @@ public class DuplicateFinder : IDuplicateFinder
         ? version
         : version with { Plan = version.Plan with { FileType = best.FileType, IsMainVideo = best.IsMainVideo } };
 
-    // A file without a language in its name counts as German, but the main video of an arte programme can be in any language.
-    private async Task<bool> IsOtherLanguageOfArteAsync(PlannedVersion version, string path)
+    // The library takes a file without a language in its name for German, but the video that was loaded first can be in any
+    // language. So such a file is only German if the file itself does not say otherwise.
+    private async Task<string?> FindFileAsync(LocalEpisodeCache library, PlannedVersion version, HashSet<string> unreadable, CancellationToken cancellationToken)
     {
-        return ArteEpisodeUrl.GetProgramme(version.Entry.WebsiteUrl) is not null
-            && await _metadataReader.HasOtherLanguageAsync(path, version, CancellationToken.None).ConfigureAwait(false);
+        var videoInfo = version.Plan.ToVideoInfo();
+        var isGerman = videoInfo.Language == German;
+        if (library.GetExistingFilePaths(videoInfo).FirstOrDefault(path => !isGerman || NamesGerman(path)) is { } named)
+        {
+            return named;
+        }
+
+        // Trying a file again for every language could take as long as the timeout each time.
+        foreach (var path in library.GetExistingFilePaths(videoInfo with { Language = German }).Where(path => !NamesGerman(path) && !unreadable.Contains(path)))
+        {
+            var (metadata, isUnreadable) = await _metadataReader.TryReadAsync(path, cancellationToken).ConfigureAwait(false);
+            if (isUnreadable)
+            {
+                unreadable.Add(path);
+            }
+            else if (metadata?.HasLanguageOf(version) ?? isGerman)
+            {
+                return path;
+            }
+        }
+
+        return null;
     }
+
+    private static bool NamesGerman(string path) => GermanName().IsMatch(path);
+
+    // "Titel.deu.mkv", "Titel.deu.default.mka"
+    [GeneratedRegex(@"\.deu(\.default)?\.[^.]+$", RegexOptions.IgnoreCase)]
+    private static partial Regex GermanName();
 
     private static (string Language, bool AudioDescription, bool SignLanguage, bool ClearLanguage) GetSoundtrack(DownloadPlan plan) =>
         (plan.Language, plan.HasAudiodescription, plan.HasSignLanguage, plan.HasClearLanguage);

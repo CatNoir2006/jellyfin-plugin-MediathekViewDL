@@ -82,43 +82,17 @@ public class LocalEpisodeCache
         => Add(CreateVideoInfo(season, episode, absolute, language, part), filePath);
 
     /// <summary>
-    /// Checks if the cache contains the episode described in the VideoInfo object, in the same version.
+    /// Gets all files with this version of the episode.
     /// </summary>
-    /// <param name="videoInfo">The video info object to check.</param>
-    /// <returns>True if the episode exists in the cache, otherwise false.</returns>
-    public bool Contains(VideoInfo videoInfo) => GetExistingFilePath(videoInfo) != null;
-
-    /// <summary>
-    /// Checks if the cache contains the specified episode, without audio description, sign language or plain language.
-    /// </summary>
-    /// <param name="season">The season number.</param>
-    /// <param name="episode">The episode number.</param>
-    /// <param name="absolute">The absolute episode number.</param>
-    /// <param name="language">The language code (default "deu").</param>
-    /// <param name="part">The part, if only one part of the episode is wanted.</param>
-    /// <returns>True if the episode exists in the cache, otherwise false.</returns>
-    public bool Contains(int? season, int? episode, int? absolute, string language = "deu", int? part = null)
-        => Contains(CreateVideoInfo(season, episode, absolute, language, part));
-
-    /// <summary>
-    /// Gets the file path for an existing episode if found in the cache in the same version.
-    /// </summary>
-    /// <param name="videoInfo">The video info object to search for.</param>
-    /// <returns>The full file path if found, otherwise null.</returns>
-    public string? GetExistingFilePath(VideoInfo videoInfo)
+    /// <param name="videoInfo">The video info to check. Files without a language in their name count as German.</param>
+    /// <returns>The paths.</returns>
+    public IEnumerable<string> GetExistingFilePaths(VideoInfo videoInfo)
     {
-        if (videoInfo == null)
-        {
-            return null;
-        }
+        ArgumentNullException.ThrowIfNull(videoInfo);
 
         var version = EpisodeVersion.Of(videoInfo);
-        if (FindSeasonEpisode(videoInfo.SeasonNumber, videoInfo.EpisodeNumber, version, videoInfo.PartNumber) is { } seasonEpisodePath)
-        {
-            return seasonEpisodePath;
-        }
-
-        return FindAbsoluteEpisode(videoInfo.AbsoluteEpisodeNumber, version, videoInfo.Title);
+        return FindSeasonEpisode(videoInfo.SeasonNumber, videoInfo.EpisodeNumber, version, videoInfo.PartNumber)
+            .Concat(FindAbsoluteEpisode(videoInfo.AbsoluteEpisodeNumber, version, videoInfo.Title));
     }
 
     // File names have "_" for characters that are not allowed there.
@@ -133,27 +107,27 @@ public class LocalEpisodeCache
         PartNumber = part,
     };
 
-    private string? FindSeasonEpisode(int? season, int? episode, EpisodeVersion version, int? part)
+    private IEnumerable<string> FindSeasonEpisode(int? season, int? episode, EpisodeVersion version, int? part)
     {
         if (!season.HasValue || !episode.HasValue || !_seasonEpisodes.TryGetValue((season.Value, episode.Value, version), out var files))
         {
-            return null;
+            return [];
         }
 
         // A file without a part number may be the whole episode, so it counts for every part.
-        return files.LastOrDefault(f => f.Part is null || part is null || f.Part == part).Path;
+        return files.Where(f => f.Part is null || part is null || f.Part == part).Select(f => f.Path);
     }
 
-    private string? FindAbsoluteEpisode(int? absolute, EpisodeVersion version, string title)
+    private IEnumerable<string> FindAbsoluteEpisode(int? absolute, EpisodeVersion version, string title)
     {
         if (!absolute.HasValue || !_absoluteEpisodes.TryGetValue((absolute.Value, version), out var files))
         {
-            return null;
+            return [];
         }
 
         // The file name may go on after the title, e.g. with the configured suffix or "[AD]".
         var wanted = Normalize(title);
-        return files.LastOrDefault(f => f.Title is null || (wanted.Length > 0 && f.Title.StartsWith(wanted, StringComparison.Ordinal))).Path;
+        return files.Where(f => f.Title is null || (wanted.Length > 0 && f.Title.StartsWith(wanted, StringComparison.Ordinal))).Select(f => f.Path);
     }
 
     private readonly record struct EpisodeVersion(string Language, bool HasAudiodescription, bool HasSignLanguage, bool HasClearLanguage)
