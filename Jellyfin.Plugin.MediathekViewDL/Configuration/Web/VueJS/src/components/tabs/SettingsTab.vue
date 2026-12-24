@@ -102,9 +102,9 @@ const allowDownloadOnUnknownDiskSpace = ref(false)
 
 // Computed
 const searchTotalItems = computed(() => {
-  const ps = parseInt(searchPageSize.value) || 0
+  // MediathekView sends at most 1000 at once, and answers no further than 10,000.
+  const ps = Math.min(parseInt(searchPageSize.value) || 0, 1000)
   const mp = parseInt(searchMaxPages.value) || 0
-  // MediathekView answers no further than this.
   return Math.min(ps * mp, 10000)
 })
 

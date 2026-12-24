@@ -26,11 +26,7 @@ public class SearchPagesTests
     private readonly MediathekViewApiClient _client;
     private readonly PluginConfiguration _configuration = new() { Search = new() { PageSize = PageSize, MaxPages = 4 } };
 
-    // 35 entries, only every fifth is not from "ARTE.FR"
-    public SearchPagesTests() => _client = new MediathekViewApiClient(
-        new HttpClient(new Server(_requestedOffsets, Enumerable.Range(0, 35).Select(CreateEntry).ToList())),
-        Mock.Of<ILogger<MediathekViewApiClient>>(),
-        Mock.Of<IOptionsMonitor<MediathekViewApiClientOptions>>(monitor => monitor.CurrentValue == new MediathekViewApiClientOptions { MaxSearchPages = 3 }));
+    public SearchPagesTests() => _client = CreateClient(entries: 35, maxPages: 3);
 
     [Theory]
     [InlineData(4, new[] { 0, 10, 20, 30 }, new[] { "0", "5", "10", "15", "20", "25", "30" })]
@@ -39,18 +35,30 @@ public class SearchPagesTests
     {
         // Arrange
         _configuration.Search = _configuration.Search with { MaxPages = maxPages };
-        var processor = SubscriptionProcessorFactory.Create(
-            _client,
-            new VideoParser(Mock.Of<ILogger<VideoParser>>(), new LanguageDetectionService()),
-            Mock.Of<IConfigurationProvider>(provider => provider.Configuration == _configuration && provider.ConfigurationOrNull == _configuration));
-        var subscription = new Subscription { Name = "Beforeigners", Search = new SearchSettings { Criteria = [_withoutFrench] } };
 
         // Act
-        var versions = await processor.GetEligibleItemsAsync(subscription, CancellationToken.None).ToListAsync();
+        var ids = await FindForSubscriptionAsync(_client);
 
         // Assert
         Assert.Equal(expectedOffsets, _requestedOffsets);
-        Assert.Equal(expectedIds, versions.Select(version => version.Entry.Id));
+        Assert.Equal(expectedIds, ids);
+    }
+
+    [Theory]
+    [InlineData(600, 100, 17)]
+    [InlineData(1000, 10, 10)]
+    [InlineData(2000, 200, 10)] // could be saved before the settings knew the limit
+    public async Task GetEligibleItemsAsync_ShouldFindAllReachableEntries(int pageSize, int maxPages, int expectedRequests)
+    {
+        // Arrange
+        _configuration.Search = _configuration.Search with { PageSize = pageSize, MaxPages = maxPages };
+
+        // Act
+        var ids = await FindForSubscriptionAsync(CreateClient(entries: 12_000));
+
+        // Assert
+        Assert.Equal(expectedRequests, _requestedOffsets.Count);
+        Assert.Equal(Enumerable.Range(0, 2000).Select(number => $"{number * 5}"), ids);
     }
 
     [Fact]
@@ -67,7 +75,50 @@ public class SearchPagesTests
         Assert.Equal(["0", "5", "10", "15", "20", "25"], result.Groups.SelectMany(group => group.Versions).Select(version => version.Id));
     }
 
+    [Theory]
+    [InlineData(600, 17)]
+    [InlineData(2000, 10)]
+    public async Task SearchAsync_ShouldStopAtTheLastReachableEntry_WhenThePageStaysEmpty(int pageSize, int expectedRequests)
+    {
+        // Arrange
+        var query = new ApiQueryDto { Size = pageSize, Queries = [_withoutFrench, _withoutFrench with { Query = "ARTE.DE" }] };
+
+        // Act
+        var result = await CreateClient(entries: 12_000, maxPages: 100).SearchAsync(query, CancellationToken.None);
+
+        // Assert
+        Assert.Empty(result.Groups);
+        Assert.Equal(expectedRequests, _requestedOffsets.Count);
+    }
+
+    [Fact]
+    public async Task SearchAsync_ShouldNotAskForEntriesOutOfReach()
+    {
+        // Act
+        var result = await CreateClient(entries: 12_000).SearchAsync(new ApiQueryDto { Offset = 10_000 }, CancellationToken.None);
+
+        // Assert
+        Assert.Empty(result.Groups);
+        Assert.Empty(_requestedOffsets);
+    }
+
     private static readonly QueryFieldsDto _withoutFrench = new() { Query = "ARTE.FR", Fields = [QueryFieldType.Channel], IsExclude = true };
+
+    // Only every fifth entry is not from "ARTE.FR".
+    private MediathekViewApiClient CreateClient(int entries, int maxPages = 1) => new(
+        new HttpClient(new Server(_requestedOffsets, Enumerable.Range(0, entries).Select(CreateEntry).ToList())),
+        Mock.Of<ILogger<MediathekViewApiClient>>(),
+        Mock.Of<IOptionsMonitor<MediathekViewApiClientOptions>>(monitor => monitor.CurrentValue == new MediathekViewApiClientOptions { MaxSearchPages = maxPages }));
+
+    private async Task<List<string>> FindForSubscriptionAsync(MediathekViewApiClient client)
+    {
+        var processor = SubscriptionProcessorFactory.Create(
+            client,
+            new VideoParser(Mock.Of<ILogger<VideoParser>>(), new LanguageDetectionService()),
+            Mock.Of<IConfigurationProvider>(provider => provider.Configuration == _configuration && provider.ConfigurationOrNull == _configuration));
+        var subscription = new Subscription { Name = "Beforeigners", Search = new SearchSettings { Criteria = [_withoutFrench] } };
+        return await processor.GetEligibleItemsAsync(subscription, CancellationToken.None).Select(version => version.Entry.Id).ToListAsync();
+    }
 
     private static ResultItem CreateEntry(int number) => new()
     {
@@ -78,19 +129,26 @@ public class SearchPagesTests
         UrlVideo = $"https://example.org/{number}.mp4",
     };
 
+    // Measured on 2026-12-24: never more than 1000 entries at once, and HTTP 500 beyond the 10,000th.
     private sealed class Server(List<int> requestedOffsets, List<ResultItem> entries) : HttpMessageHandler
     {
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
             var query = JsonNode.Parse(await request.Content!.ReadAsStringAsync(cancellationToken).ConfigureAwait(false))!;
             var offset = (int)query["offset"]!;
+            var size = (int)query["size"]!;
             requestedOffsets.Add(offset);
+            if (offset + size > 10_000)
+            {
+                return new HttpResponseMessage(HttpStatusCode.InternalServerError);
+            }
+
             var answer = new ApiResult
             {
                 Result = new ResultChannels
                 {
-                    Results = new Collection<ResultItem>(entries.Skip(offset).Take((int)query["size"]!).ToList()),
-                    QueryInfo = new QueryInfo { TotalResults = entries.Count },
+                    Results = new Collection<ResultItem>(entries.Skip(offset).Take(Math.Min(size, 1000)).ToList()),
+                    QueryInfo = new QueryInfo { TotalResults = Math.Min(entries.Count, 10_000) },
                 },
             };
             return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(JsonSerializer.Serialize(answer)) };

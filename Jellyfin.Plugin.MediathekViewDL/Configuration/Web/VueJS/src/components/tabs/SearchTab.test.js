@@ -20,6 +20,7 @@ describe('SearchTab', () => {
     it.each([
         [3, { Search: { PageSize: 20 } }, 'Ergebnisse (3)'],
         [20, { Search: { PageSize: 20 } }, 'Ergebnisse (20+)'],
+        [1000, { Search: { PageSize: 2000 } }, 'Ergebnisse (1000+)'],
         [60, null, 'Ergebnisse (60)']
     ])('Search_ShouldShowHowManyResultsThereAre_For %i', async (count, pluginConfig, expected) => {
         // Arrange
