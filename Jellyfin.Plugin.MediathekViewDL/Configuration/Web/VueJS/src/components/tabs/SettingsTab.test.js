@@ -189,6 +189,20 @@ describe('SettingsTab', () => {
         wrapper.unmount()
     })
 
+    it('SearchDepth_ShouldNotCountMoreThan1000PerPage_BeforeItIsSaved', async () => {
+        // Arrange
+        const wrapper = mount(SettingsTab, { attachTo: document.body })
+        await flushPromises()
+
+        // Act
+        await findPathRow(wrapper, 'Seitengröße').input.setValue('2000')
+        await findPathRow(wrapper, 'Maximale Seitenanzahl').input.setValue('3')
+
+        // Assert
+        expect(wrapper.text()).toContain('Bis zu 3000 Medien')
+        wrapper.unmount()
+    })
+
     it.each([
         ['', '', 500, 10, 5000],
         ['200', '3', 200, 3, 600],

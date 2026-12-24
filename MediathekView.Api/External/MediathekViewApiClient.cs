@@ -164,16 +164,16 @@ public class MediathekViewApiClient : IMediathekViewApiClient
         ApiQueryDto apiQueryDto,
         CancellationToken cancellationToken)
     {
-        var pageSize = apiQueryDto.Size;
+        var pageSize = Math.Min(apiQueryDto.Size, ApiQueryDto.MaxSize);
         var maxPages = apiQueryDto.FillPage ? _optionsMonitor.CurrentValue.MaxSearchPages : 1;
         var allGroups = new List<ResultGroupDto>();
         QueryInfoDto? lastQueryInfo = null;
         var currentOffset = apiQueryDto.Offset;
         var page = 0;
 
-        while (allGroups.Count < pageSize && page < maxPages)
+        while (allGroups.Count < pageSize && page < maxPages && currentOffset < ApiQueryDto.MaxResults)
         {
-            var currentQuery = apiQueryDto with { Size = pageSize, Offset = currentOffset };
+            var currentQuery = apiQueryDto with { Size = Math.Min(pageSize, ApiQueryDto.MaxResults - currentOffset), Offset = currentOffset };
             var res = await PerformSearchInternalAsync(currentQuery, cancellationToken).ConfigureAwait(false);
             allGroups.AddRange(res.Groups);
             lastQueryInfo = res.QueryInfo;

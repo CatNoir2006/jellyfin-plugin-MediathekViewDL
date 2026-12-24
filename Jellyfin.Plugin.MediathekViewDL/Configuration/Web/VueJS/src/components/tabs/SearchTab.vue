@@ -24,9 +24,9 @@ const maxBroadcastDate = ref(null)
 const results = ref([])
 const loading = ref(false)
 
-// The search shows one page. If it is full, there can be more.
+// The search shows one page. If it is full, there can be more. MediathekView never sends more than 1000 at once.
 const resultCount = computed(() => {
-    const pageSize = props.pluginConfig?.Search?.PageSize ?? 500
+    const pageSize = Math.min(props.pluginConfig?.Search?.PageSize ?? 500, 1000)
     return results.value.length < pageSize ? `${results.value.length}` : `${results.value.length}+`
 })
 
