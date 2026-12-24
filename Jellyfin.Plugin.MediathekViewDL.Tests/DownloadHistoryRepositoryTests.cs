@@ -1,6 +1,7 @@
 using Jellyfin.Plugin.MediathekViewDL.Data;
 using Jellyfin.Plugin.MediathekViewDL.Services.Enrichment;
 using Jellyfin.Plugin.MediathekViewDL.Services.Grouping;
+using Jellyfin.Plugin.MediathekViewDL.Services.Media;
 using Microsoft.EntityFrameworkCore;
 
 namespace Jellyfin.Plugin.MediathekViewDL.Tests;
@@ -241,6 +242,54 @@ public sealed class DownloadHistoryRepositoryTests : IDisposable
 
         // Assert
         Assert.Equal(20, Assert.Single(await _repository.GetRecentAsync(100)).Versions.Count);
+    }
+
+    [Fact]
+    public async Task GetVideosAsync_ShouldOnlyFindTheNormalVideosOfTheEpisode()
+    {
+        // Arrange: a soundtrack, an audio description, sign language, a trailer, a part, another programme, another origin, by hand
+        var key = new GroupKey("arte1", GroupKeyOrigin.MediathekView, new VideoRole(VideoKind.Programme, null));
+        async Task AddAsync(string name, string words, Action<HistoryEpisode>? change = null)
+        {
+            var episode = CreateEpisode(words, name);
+            episode.Versions.Single().Files.Single().Type = FileType.Video;
+            change?.Invoke(episode);
+            await _repository.AddAsync(episode);
+        }
+
+        await AddAsync("second", "id1");
+        await AddAsync("first", "id1");
+        await AddAsync("audio", "id1", episode => episode.Versions.Single().Files.Single().Type = FileType.Audio);
+        await AddAsync("ad", "id1", episode => episode.Versions.Single().HasAudiodescription = true);
+        await AddAsync("ks", "id1", episode => episode.Versions.Single().HasClearLanguage = true);
+        await AddAsync("dgs", "id1", episode => episode.Versions.Single().HasSignLanguage = true);
+        await AddAsync("trailer", "id1 trailer");
+        await AddAsync("part", "id1 part1");
+        await AddAsync("other", "id2");
+        await AddAsync("origin", "arte1");
+        await AddAsync("byhand", "id1 byhand");
+
+        // Act
+        var videos = await _repository.GetVideosAsync(_subscriptionId, key);
+
+        // Assert
+        Assert.Equal(["/serien/first.mkv deu", "/serien/second.mkv deu"], videos.Select(video => $"{video.Path} {video.Version?.Language}").Order(StringComparer.Ordinal));
+        Assert.Equal("/serien/part.mkv", Assert.Single(await _repository.GetVideosAsync(_subscriptionId, key with { Role = new VideoRole(VideoKind.Programme, 1) })).Path);
+    }
+
+    [Fact]
+    public async Task GetVideosAsync_ShouldFindAnInterviewOfArte_ThatOnlyTheGermanPageCallsOne()
+    {
+        // Arrange: "Rencontre avec ..." on the French page
+        var episode = CreateEpisode("arte1", "rencontre");
+        episode.Versions.Single().Files.Single().Type = FileType.Video;
+        await _repository.AddAsync(episode);
+
+        // Act
+        var videos = await _repository.GetVideosAsync(_subscriptionId, new GroupKey("arte1", GroupKeyOrigin.Arte, new VideoRole(VideoKind.Interview, null)));
+
+        // Assert
+        Assert.Equal("/serien/rencontre.mkv", Assert.Single(videos).Path);
     }
 
     [Fact]

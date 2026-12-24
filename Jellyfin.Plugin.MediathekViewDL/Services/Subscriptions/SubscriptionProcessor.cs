@@ -48,6 +48,7 @@ public class SubscriptionProcessor : ISubscriptionProcessor
     private readonly IVideoQualitySelector _qualitySelector;
     private readonly IDownloadJobFactory _jobFactory;
     private readonly IArteVersionFinder _arteVersionFinder;
+    private readonly IKnownVideoFinder _knownVideoFinder;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="SubscriptionProcessor"/> class.
@@ -64,6 +65,7 @@ public class SubscriptionProcessor : ISubscriptionProcessor
     /// <param name="qualitySelector">The video quality selector.</param>
     /// <param name="jobFactory">The job factory.</param>
     /// <param name="arteVersionFinder">Finds further languages of arte programmes.</param>
+    /// <param name="knownVideoFinder">Finds a video that was saved under another name.</param>
     public SubscriptionProcessor(
         ILogger<SubscriptionProcessor> logger,
         IMediathekViewApiClient apiClient,
@@ -76,7 +78,8 @@ public class SubscriptionProcessor : ISubscriptionProcessor
         IDownloadQueueManager downloadQueueManager,
         IVideoQualitySelector qualitySelector,
         IDownloadJobFactory jobFactory,
-        IArteVersionFinder arteVersionFinder)
+        IArteVersionFinder arteVersionFinder,
+        IKnownVideoFinder knownVideoFinder)
     {
         _logger = logger;
         _apiClient = apiClient;
@@ -90,6 +93,7 @@ public class SubscriptionProcessor : ISubscriptionProcessor
         _qualitySelector = qualitySelector;
         _jobFactory = jobFactory;
         _arteVersionFinder = arteVersionFinder;
+        _knownVideoFinder = knownVideoFinder;
     }
 
     /// <inheritdoc/>
@@ -352,7 +356,8 @@ public class SubscriptionProcessor : ISubscriptionProcessor
         var failures = 0;
         await foreach (var check in checks.ConfigureAwait(false))
         {
-            if (await PlaceAsync(check.Missing, settings, cancellationToken).ConfigureAwait(false) is not { } missing)
+            var known = await _knownVideoFinder.FindAsync(check, subscription.Id, cancellationToken).ConfigureAwait(false);
+            if (await PlaceAsync(GoBy(known, check.Missing), settings, cancellationToken).ConfigureAwait(false) is not { } missing)
             {
                 _logger.LogInformation("'{Title}' for subscription '{SubscriptionName}' waits for the next run, because its video is still loading or cannot be read now.", check.Missing[0].Entry.Title, subscription.Name);
                 run.Note(RunOutcome.Waiting, check.Missing[0].Entry, RunTexts.VideoNotReady, RunTexts.TitleOf(check.Missing[0].Plan));
@@ -407,6 +412,14 @@ public class SubscriptionProcessor : ISubscriptionProcessor
             }
         }
     }
+
+    private static IReadOnlyList<PlannedVersion> GoBy(string? video, IReadOnlyList<PlannedVersion> versions) => video is null
+        ? versions
+        : versions.Select(version => version with
+        {
+            Plan = version.Plan with { KnownVideoPath = video },
+            Alternatives = GoBy(video, version.Alternatives).ToList(),
+        }).ToList();
 
     /// <summary>
     /// Adapts the missing versions to the video that is already there, the main video first. Returns null if they have to wait for it.

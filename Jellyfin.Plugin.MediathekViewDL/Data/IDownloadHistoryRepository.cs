@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Jellyfin.Plugin.MediathekViewDL.Services.Grouping;
 
 namespace Jellyfin.Plugin.MediathekViewDL.Data;
 
@@ -24,6 +25,14 @@ public interface IDownloadHistoryRepository
     /// <param name="videoUrls">The addresses of its video. They still tell when MediathekView gave the entry another identifier.</param>
     /// <returns>True if the identifier or one of the addresses is known.</returns>
     Task<bool> ContainsAsync(Guid subscriptionId, string? itemId, IEnumerable<string> videoUrls);
+
+    /// <summary>
+    /// Gets the normal videos of an episode or film, as far as it is known without audio description and the like.
+    /// </summary>
+    /// <param name="subscriptionId">The subscription.</param>
+    /// <param name="key">The key of the episode or film.</param>
+    /// <returns>The files with their versions. They can be gone by now.</returns>
+    Task<IReadOnlyList<HistoryFile>> GetVideosAsync(Guid subscriptionId, GroupKey key);
 
     /// <summary>
     /// Gets the entry a file belongs to.

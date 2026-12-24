@@ -210,6 +210,11 @@ public class FileNameBuilderService : IFileNameBuilderService
     // Number and title, without what tells the versions apart
     private static string BuildBaseName(DownloadPlan plan)
     {
+        if (plan.KnownVideoPath is { } video)
+        {
+            return Path.GetFileNameWithoutExtension(video);
+        }
+
         var name = plan.FileNumber is null ? plan.FileTitle : $"{plan.FileNumber} - {plan.FileTitle}";
 
         // Without the part, both halves of a split episode got the same name and only one ever arrived.
@@ -231,6 +236,11 @@ public class FileNameBuilderService : IFileNameBuilderService
     /// <returns>The target directory name. Returns an empty string if no valid path is configured.</returns>
     private string BuildDirectoryName(DownloadPlan plan, DownloadContext context)
     {
+        if (Path.GetDirectoryName(plan.KnownVideoPath) is { Length: > 0 } knownDirectory)
+        {
+            return knownDirectory;
+        }
+
         var config = _configurationProvider.ConfigurationOrNull;
 
         if (config == null)

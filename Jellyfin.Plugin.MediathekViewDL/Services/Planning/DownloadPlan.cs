@@ -86,6 +86,12 @@ public sealed record DownloadPlan
     public bool IsMainVideo { get; init; }
 
     /// <summary>
+    /// Gets the path of the main video if everything was saved under another name before, for example because only the French page
+    /// of arte was listed then. Null if all files are named after this plan.
+    /// </summary>
+    public string? KnownVideoPath { get; init; }
+
+    /// <summary>
     /// Gets a value indicating whether Jellyfin shall play this soundtrack by itself, although the video next to it has another
     /// one. It only looks for that in the name of the file.
     /// </summary>
