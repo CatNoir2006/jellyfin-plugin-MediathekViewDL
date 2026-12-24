@@ -4,180 +4,102 @@ using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
+using Jellyfin.Plugin.MediathekViewDL.Services.Grouping;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace Jellyfin.Plugin.MediathekViewDL.Data;
 
 /// <summary>
 /// Database implementation of the download history repository.
 /// </summary>
-public class DbDownloadHistoryRepository : IDownloadHistoryRepository
+public sealed class DbDownloadHistoryRepository : IDownloadHistoryRepository, IDisposable
 {
-    private readonly IServiceScopeFactory _scopeFactory;
+    private readonly IDbContextFactory<MediathekViewDlDbContext> _contextFactory;
+
+    // Two versions of an episode that finish together would both find no episode and add one each.
+    private readonly SemaphoreSlim _writeLock = new(1, 1);
 
     /// <summary>
     /// Initializes a new instance of the <see cref="DbDownloadHistoryRepository"/> class.
     /// </summary>
-    /// <param name="scopeFactory">The service scope factory.</param>
-    public DbDownloadHistoryRepository(IServiceScopeFactory scopeFactory)
+    /// <param name="contextFactory">The factory for the database context.</param>
+    public DbDownloadHistoryRepository(IDbContextFactory<MediathekViewDlDbContext> contextFactory)
     {
-        _scopeFactory = scopeFactory;
+        _contextFactory = contextFactory;
     }
 
     /// <inheritdoc />
-    public async Task AddAsync(string videoUrl, string itemId, Guid subscriptionId, string downloadPath, string title, string? language)
+    public async Task AddAsync(HistoryEpisode episode)
     {
-        using var scope = _scopeFactory.CreateScope();
-        var context = scope.ServiceProvider.GetRequiredService<MediathekViewDlDbContext>();
+        ArgumentNullException.ThrowIfNull(episode);
 
-        var entry = new DownloadHistoryEntry
+        foreach (var file in episode.Versions.SelectMany(version => version.Files))
         {
-            ItemId = itemId,
-            VideoUrl = videoUrl,
-            VideoUrlHash = HashUrl(videoUrl),
-            SubscriptionId = subscriptionId,
-            Timestamp = DateTimeOffset.UtcNow,
-            DownloadPath = downloadPath,
-            Title = title,
-            Language = language ?? "deu"
-        };
-        context.DownloadHistory.Add(entry);
-        await context.SaveChangesAsync().ConfigureAwait(false);
-    }
-
-    /// <inheritdoc />
-    public async Task<bool> ExistsByUrlAsync(string videoUrl)
-    {
-        using var scope = _scopeFactory.CreateScope();
-        var context = scope.ServiceProvider.GetRequiredService<MediathekViewDlDbContext>();
-
-        var hash = HashUrl(videoUrl);
-        return await context.DownloadHistory
-            .AsNoTracking()
-            .AnyAsync(e => e.VideoUrlHash == hash)
-            .ConfigureAwait(false);
-    }
-
-    /// <inheritdoc />
-    public async Task<bool> ExistsByItemIdAsync(string itemId)
-    {
-        using var scope = _scopeFactory.CreateScope();
-        var context = scope.ServiceProvider.GetRequiredService<MediathekViewDlDbContext>();
-
-        return await context.DownloadHistory
-            .AsNoTracking()
-            .AnyAsync(e => e.ItemId == itemId)
-            .ConfigureAwait(false);
-    }
-
-    /// <inheritdoc />
-    public async Task<bool> ExistsByUrlAndSubscriptionIdAsync(string videoUrl, Guid subscriptionId)
-    {
-        using var scope = _scopeFactory.CreateScope();
-        var context = scope.ServiceProvider.GetRequiredService<MediathekViewDlDbContext>();
-
-        var hash = HashUrl(videoUrl);
-        return await context.DownloadHistory
-            .AsNoTracking()
-            .AnyAsync(e => e.VideoUrlHash == hash && e.SubscriptionId == subscriptionId)
-            .ConfigureAwait(false);
-    }
-
-    /// <inheritdoc />
-    public async Task<bool> ExistsByItemIdAndSubscriptionIdAsync(string itemId, Guid subscriptionId)
-    {
-        using var scope = _scopeFactory.CreateScope();
-        var context = scope.ServiceProvider.GetRequiredService<MediathekViewDlDbContext>();
-
-        return await context.DownloadHistory
-            .AsNoTracking()
-            .AnyAsync(e => e.ItemId == itemId && e.SubscriptionId == subscriptionId)
-            .ConfigureAwait(false);
-    }
-
-    /// <inheritdoc />
-    public async Task<bool> ExistsByAnyUrlAndSubscriptionIdAsync(IEnumerable<string> videoUrls, Guid subscriptionId)
-    {
-        using var scope = _scopeFactory.CreateScope();
-        var context = scope.ServiceProvider.GetRequiredService<MediathekViewDlDbContext>();
-
-        var hashes = videoUrls
-            .Where(u => !string.IsNullOrWhiteSpace(u))
-            .Select(HashUrl)
-            .Distinct()
-            .ToList();
-
-        if (hashes.Count == 0)
-        {
-            return false;
+            file.UrlHash = file.Url is null ? null : HashUrl(file.Url);
         }
 
-        return await context.DownloadHistory
-            .AsNoTracking()
-            .AnyAsync(e => e.SubscriptionId == subscriptionId && hashes.Contains(e.VideoUrlHash))
-            .ConfigureAwait(false);
+        await _writeLock.WaitAsync().ConfigureAwait(false);
+        try
+        {
+            using var context = await _contextFactory.CreateDbContextAsync().ConfigureAwait(false);
+            if (await FindIdAsync(context, episode).ConfigureAwait(false) is { } id)
+            {
+                Merge(await WithFiles(context.Episodes).SingleAsync(known => known.Id == id).ConfigureAwait(false), episode);
+            }
+            else
+            {
+                context.Episodes.Add(episode);
+            }
+
+            await context.SaveChangesAsync().ConfigureAwait(false);
+        }
+        finally
+        {
+            _writeLock.Release();
+        }
     }
 
     /// <inheritdoc />
-    public async Task<bool> ExistsByHashAsync(string videoUrlHash)
+    public async Task<bool> ContainsAsync(Guid subscriptionId, string? itemId, IEnumerable<string> videoUrls)
     {
-        using var scope = _scopeFactory.CreateScope();
-        var context = scope.ServiceProvider.GetRequiredService<MediathekViewDlDbContext>();
+        ArgumentNullException.ThrowIfNull(videoUrls);
 
-        return await context.DownloadHistory
-            .AsNoTracking()
-            .AnyAsync(e => e.VideoUrlHash == videoUrlHash)
-            .ConfigureAwait(false);
+        using var context = await _contextFactory.CreateDbContextAsync().ConfigureAwait(false);
+
+        // Two queries, because SQLite would not use an index for both conditions in one.
+        if (!string.IsNullOrEmpty(itemId)
+            && await context.Versions.AnyAsync(version => version.ItemId == itemId && version.Episode!.SubscriptionId == subscriptionId).ConfigureAwait(false))
+        {
+            return true;
+        }
+
+        var hashes = videoUrls.Where(url => !string.IsNullOrWhiteSpace(url)).Select(HashUrl).Distinct().ToList();
+        return hashes.Count > 0
+            && await context.Files.AnyAsync(file => hashes.Contains(file.UrlHash!) && file.Version!.Episode!.SubscriptionId == subscriptionId).ConfigureAwait(false);
     }
 
     /// <inheritdoc />
-    public async Task<DownloadHistoryEntry?> GetByVideoUrlAsync(string videoUrl)
+    public async Task<string?> GetItemIdByPathAsync(string? path)
     {
-        using var scope = _scopeFactory.CreateScope();
-        var context = scope.ServiceProvider.GetRequiredService<MediathekViewDlDbContext>();
-
-        var hash = HashUrl(videoUrl);
-        return await context.DownloadHistory
-            .AsNoTracking()
-            .FirstOrDefaultAsync(e => e.VideoUrlHash == hash)
-            .ConfigureAwait(false);
-    }
-
-    /// <inheritdoc />
-    public async Task<DownloadHistoryEntry?> GetByItemIdAndSubscriptionIdAsync(string itemId, Guid subscriptionId)
-    {
-        using var scope = _scopeFactory.CreateScope();
-        var context = scope.ServiceProvider.GetRequiredService<MediathekViewDlDbContext>();
-
-        return await context.DownloadHistory
-            .AsNoTracking()
-            .FirstOrDefaultAsync(e => e.ItemId == itemId && e.SubscriptionId == subscriptionId)
-            .ConfigureAwait(false);
-    }
-
-    /// <inheritdoc />
-    public async Task<DownloadHistoryEntry?> GetByDownloadPathAsync(string downloadPath)
-    {
-        if (string.IsNullOrWhiteSpace(downloadPath))
+        if (string.IsNullOrWhiteSpace(path))
         {
             return null;
         }
 
-        using var scope = _scopeFactory.CreateScope();
-        var context = scope.ServiceProvider.GetRequiredService<MediathekViewDlDbContext>();
-
-        return await context.DownloadHistory
-            .AsNoTracking()
-            .Where(e => e.DownloadPath == downloadPath && e.ItemId != string.Empty)
-            .OrderByDescending(e => e.Id)
+        using var context = await _contextFactory.CreateDbContextAsync().ConfigureAwait(false);
+        return await context.Files
+            .Where(file => file.Path == path && file.Version!.ItemId != null)
+            .OrderByDescending(file => file.CreatedAt)
+            .ThenByDescending(file => file.Id)
+            .Select(file => file.Version!.ItemId)
             .FirstOrDefaultAsync()
             .ConfigureAwait(false);
     }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<DownloadHistoryEntry>> GetByDirectoryAsync(string directoryPath, int limit)
+    public async Task<IReadOnlyList<string>> GetItemIdsByDirectoryAsync(string directoryPath, int limit)
     {
         if (string.IsNullOrWhiteSpace(directoryPath) || limit <= 0)
         {
@@ -186,88 +108,180 @@ public class DbDownloadHistoryRepository : IDownloadHistoryRepository
 
         var prefix = Path.TrimEndingDirectorySeparator(directoryPath) + Path.DirectorySeparatorChar;
 
-        using var scope = _scopeFactory.CreateScope();
-        var context = scope.ServiceProvider.GetRequiredService<MediathekViewDlDbContext>();
-
-        return await context.DownloadHistory
-            .AsNoTracking()
-            .Where(e => e.DownloadPath.StartsWith(prefix) && e.ItemId != string.Empty)
-            .OrderByDescending(e => e.Id)
+        using var context = await _contextFactory.CreateDbContextAsync().ConfigureAwait(false);
+        return await context.Files
+            .Where(file => file.Path!.StartsWith(prefix) && file.Version!.ItemId != null)
+            .GroupBy(file => file.Version!.ItemId!)
+            .OrderByDescending(files => files.Max(file => file.CreatedAt))
+            .ThenByDescending(files => files.Max(file => file.Id))
+            .Select(files => files.Key)
             .Take(limit)
             .ToListAsync()
             .ConfigureAwait(false);
     }
 
     /// <inheritdoc />
-    public async Task<DownloadHistoryEntry?> GetByItemIdAsync(string itemId)
+    public async Task<IReadOnlyList<HistoryEpisode>> GetRecentAsync(int limit)
     {
-        using var scope = _scopeFactory.CreateScope();
-        var context = scope.ServiceProvider.GetRequiredService<MediathekViewDlDbContext>();
+        using var context = await _contextFactory.CreateDbContextAsync().ConfigureAwait(false);
 
-        return await context.DownloadHistory
-            .AsNoTracking()
-            .FirstOrDefaultAsync(e => e.ItemId == itemId)
-            .ConfigureAwait(false);
-    }
-
-    /// <inheritdoc />
-    public async Task<DownloadHistoryEntry?> GetByUrlAndSubscriptionIdAsync(string videoUrl, Guid subscriptionId)
-    {
-        using var scope = _scopeFactory.CreateScope();
-        var context = scope.ServiceProvider.GetRequiredService<MediathekViewDlDbContext>();
-
-        var hash = HashUrl(videoUrl);
-        return await context.DownloadHistory
-            .AsNoTracking()
-            .FirstOrDefaultAsync(e => e.VideoUrlHash == hash && e.SubscriptionId == subscriptionId)
-            .ConfigureAwait(false);
-    }
-
-    /// <inheritdoc />
-    public async Task<IEnumerable<DownloadHistoryEntry>> GetBySubscriptionIdAsync(Guid subscriptionId)
-    {
-        using var scope = _scopeFactory.CreateScope();
-        var context = scope.ServiceProvider.GetRequiredService<MediathekViewDlDbContext>();
-
-        return await context.DownloadHistory
-            .AsNoTracking()
-            .Where(e => e.SubscriptionId == subscriptionId)
+        // Read one after another until there are enough episodes. Grouping them would go through the whole history each time.
+        var ids = await context.Files
+            .Where(file => file.Path != null)
+            .OrderByDescending(file => file.CreatedAt)
+            .ThenByDescending(file => file.Id)
+            .Select(file => file.Version!.EpisodeId)
+            .AsAsyncEnumerable()
+            .Distinct()
+            .Take(limit)
             .ToListAsync()
             .ConfigureAwait(false);
+        var episodes = await WithFiles(context.Episodes)
+            .AsNoTracking()
+            .Where(episode => EF.Parameter(ids).Contains(episode.Id))
+            .ToDictionaryAsync(episode => episode.Id)
+            .ConfigureAwait(false);
+
+        // One can be gone since the first query.
+        return ids.Where(episodes.ContainsKey).Select(id => episodes[id]).ToList();
     }
 
     /// <inheritdoc />
     public async Task RemoveBySubscriptionIdAsync(Guid subscriptionId)
     {
-        using var scope = _scopeFactory.CreateScope();
-        var context = scope.ServiceProvider.GetRequiredService<MediathekViewDlDbContext>();
+        await _writeLock.WaitAsync().ConfigureAwait(false);
+        try
+        {
+            using var context = await _contextFactory.CreateDbContextAsync().ConfigureAwait(false);
 
-        // ExecuteDeleteAsync is more efficient in EF Core 7+ (available in .NET 9)
-        await context.DownloadHistory
-            .Where(e => e.SubscriptionId == subscriptionId)
-            .ExecuteDeleteAsync()
-            .ConfigureAwait(false);
+            // The database deletes the versions and files along with them.
+            await context.Episodes.Where(episode => episode.SubscriptionId == subscriptionId).ExecuteDeleteAsync().ConfigureAwait(false);
+        }
+        finally
+        {
+            _writeLock.Release();
+        }
     }
 
     /// <inheritdoc />
-    public async Task<IEnumerable<DownloadHistoryEntry>> GetRecentHistoryAsync(int limit)
+    public void Dispose() => _writeLock.Dispose();
+
+    // As a single query, SQLite would go through all versions and files even for one episode.
+    private static IQueryable<HistoryEpisode> WithFiles(IQueryable<HistoryEpisode> episodes) =>
+        episodes.Include(episode => episode.Versions).ThenInclude(version => version.Files).AsSplitQuery();
+
+    /// <summary>
+    /// Finds the episode in the history that a new one belongs to: by the key all versions share, by an entry they have in
+    /// common, or because everything known about both is the same.
+    /// </summary>
+    private static async Task<int?> FindIdAsync(MediathekViewDlDbContext context, HistoryEpisode episode)
     {
-        using var scope = _scopeFactory.CreateScope();
-        var context = scope.ServiceProvider.GetRequiredService<MediathekViewDlDbContext>();
+        var episodes = context.Episodes.Where(known => known.SubscriptionId == episode.SubscriptionId);
+        var sameVideo = episodes.Where(known => known.Kind == episode.Kind && known.PartNumber == episode.PartNumber);
 
-        return await context.DownloadHistory
-            .AsNoTracking()
+        // The kind of what was taken over from earlier versions of the plugin is not known. And the pages of arte do not agree:
+        // "Interview mit ..." is "Rencontre avec ..." in French. There, a trailer has a key of its own.
+        var isKeyEnough = episode.GroupKeyOrigin == GroupKeyOrigin.Arte;
+        if (episode.GroupKey is not null
+            && await episodes
+                .Where(known => known.GroupKey == episode.GroupKey && known.GroupKeyOrigin == episode.GroupKeyOrigin)
+                .Where(known => isKeyEnough || known.Kind == null || (known.Kind == episode.Kind && known.PartNumber == episode.PartNumber))
+                .Select(known => (int?)known.Id)
+                .FirstOrDefaultAsync()
+                .ConfigureAwait(false) is { } byKey)
+        {
+            return byKey;
+        }
 
-            // The others have no file of their own.
-            .Where(e => e.DownloadPath != string.Empty)
+        var itemIds = episode.Versions.Where(version => version.ItemId is not null).Select(version => version.ItemId!).ToList();
+        if (await context.Versions
+            .Where(version => itemIds.Contains(version.ItemId!) && version.Episode!.SubscriptionId == episode.SubscriptionId)
+            .Select(version => (int?)version.EpisodeId)
+            .FirstOrDefaultAsync()
+            .ConfigureAwait(false) is { } byEntry)
+        {
+            return byEntry;
+        }
 
-            // SQLite has issues sorting by DateTimeOffset.
-            // Since Timestamp is set to UtcNow on insertion and Id is auto-incrementing,
-            // sorting by Id yields the same chronological order.
-            .OrderByDescending(e => e.Id)
-            .Take(limit)
-            .ToListAsync()
+        // Without a season, only the time tells two episodes with the same title apart ("Folge 5" of this year and of the last
+        // one). All versions are listed with the same time.
+        var hasNumber = episode.SeasonNumber is not null && episode.EpisodeNumber is not null;
+        if (episode.Title is null || !(hasNumber || episode.BroadcastAt is not null))
+        {
+            return null;
+        }
+
+        return await sameVideo
+            .Where(known => known.GroupKey == null || episode.GroupKey == null)
+            .Where(known => known.SeriesName == episode.SeriesName
+                && known.Title == episode.Title
+                && known.SeasonNumber == episode.SeasonNumber
+                && known.EpisodeNumber == episode.EpisodeNumber
+                && known.AbsoluteEpisodeNumber == episode.AbsoluteEpisodeNumber
+                && (hasNumber || known.BroadcastAt == episode.BroadcastAt))
+            .Select(known => (int?)known.Id)
+            .FirstOrDefaultAsync()
             .ConfigureAwait(false);
+    }
+
+    private static void Merge(HistoryEpisode known, HistoryEpisode episode)
+    {
+        if (episode.GroupKey is not null)
+        {
+            known.GroupKey = episode.GroupKey;
+            known.GroupKeyOrigin = episode.GroupKeyOrigin;
+        }
+
+        // Of what was taken over from earlier versions of the plugin, hardly anything is known.
+        if (known.Kind is null)
+        {
+            known.Kind = episode.Kind;
+            known.PartNumber = episode.PartNumber;
+        }
+
+        known.SeriesName ??= episode.SeriesName;
+        known.Title ??= episode.Title;
+        known.SeasonNumber ??= episode.SeasonNumber;
+        known.EpisodeNumber ??= episode.EpisodeNumber;
+        known.AbsoluteEpisodeNumber ??= episode.AbsoluteEpisodeNumber;
+        known.BroadcastAt ??= episode.BroadcastAt;
+
+        foreach (var version in episode.Versions)
+        {
+            if (known.Versions.FirstOrDefault(other => version.ItemId is not null && other.ItemId == version.ItemId) is { } same)
+            {
+                Merge(same, version);
+            }
+            else
+            {
+                known.Versions.Add(version);
+            }
+        }
+    }
+
+    private static void Merge(HistoryVersion known, HistoryVersion version)
+    {
+        known.Language = version.Language ?? known.Language;
+        known.HasAudiodescription = version.HasAudiodescription ?? known.HasAudiodescription;
+        known.HasSignLanguage = version.HasSignLanguage ?? known.HasSignLanguage;
+        known.HasClearLanguage = version.HasClearLanguage ?? known.HasClearLanguage;
+
+        foreach (var file in version.Files)
+        {
+            // The same file once more, for example if the subscription ignores the history.
+            if (known.Files.FirstOrDefault(other => other.Path == file.Path && (file.Path is not null || other.UrlHash == file.UrlHash)) is { } same)
+            {
+                known.Files.Remove(same);
+
+                // MediathekView can list the entry with another ID later, and only with the old address.
+                if (same.UrlHash is not null && same.UrlHash != file.UrlHash && known.Files.All(other => other.UrlHash != same.UrlHash))
+                {
+                    known.Files.Add(new HistoryFile { Origin = HistoryFileOrigin.Replaced, Url = same.Url, UrlHash = same.UrlHash, CreatedAt = same.CreatedAt });
+                }
+            }
+
+            known.Files.Add(file);
+        }
     }
 
     private static string HashUrl(string url)

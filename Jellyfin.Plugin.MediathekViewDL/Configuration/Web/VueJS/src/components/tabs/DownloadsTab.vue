@@ -109,7 +109,7 @@ function showProgressBar(status) {
 }
 
 function toggleGroup(group) {
-  const key = getGroupKey(group)
+  const key = group.Id
   if (expandedGroups.value.has(key)) {
     expandedGroups.value.delete(key)
   } else {
@@ -123,10 +123,6 @@ function toggleActive(id) {
   } else {
     expandedActive.value.add(id)
   }
-}
-
-function getGroupKey(group) {
-  return (group.SubscriptionId || 'manual') + '_' + (group.ItemId || group.Title)
 }
 
 function getFileIcon(path) {
@@ -261,11 +257,11 @@ onUnmounted(() => {
         Kein Download-Verlauf vorhanden.
       </div>
       <div v-else class="list-container">
-        <div v-for="group in groupedHistory" :key="getGroupKey(group)" class="item-container">
+        <div v-for="group in groupedHistory" :key="group.Id" class="item-container">
           <div class="item-header" @click="toggleGroup(group)">
             <div class="item-info">
               <div class="item-title">
-                <span class="expand-icon">{{ expandedGroups.has(getGroupKey(group)) ? '▼' : '▶' }}</span>
+                <span class="expand-icon">{{ expandedGroups.has(group.Id) ? '▼' : '▶' }}</span>
                 {{ group.DisplayName || 'Unbekannter Titel' }}
               </div>
               <div class="item-meta">
@@ -275,7 +271,7 @@ onUnmounted(() => {
             </div>
           </div>
 
-          <div v-if="expandedGroups.has(getGroupKey(group))" class="item-details">
+          <div v-if="expandedGroups.has(group.Id)" class="item-details">
             <div v-for="entry in group.Entries" :key="entry.Id" class="detail-entry">
               <div class="entry-file">
                 <span v-if="getFileIcon(entry.DownloadPath)" class="file-type-badge">

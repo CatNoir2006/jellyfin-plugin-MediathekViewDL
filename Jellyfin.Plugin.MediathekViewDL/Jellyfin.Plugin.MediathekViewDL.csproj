@@ -29,12 +29,12 @@
 
     <!-- EntityFrameworkCore: compile-Asset erlauben, aber runtime ausschließen -->
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.11">
-      <IncludeAssets>build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
       <ExcludeAssets>$(PluginDependencyExcludeAssets)</ExcludeAssets>
     </PackageReference>
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.11">
-      <ExcludeAssets>runtime</ExcludeAssets>
+      <ExcludeAssets>$(PluginDependencyExcludeAssets)</ExcludeAssets>
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
 

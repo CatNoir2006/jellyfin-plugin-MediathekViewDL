@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using Jellyfin.Plugin.MediathekViewDL.Configuration;
 using Jellyfin.Plugin.MediathekViewDL.Data;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Models;
+using Jellyfin.Plugin.MediathekViewDL.Services.History;
 using Jellyfin.Plugin.MediathekViewDL.Services.Metadata;
 using MediaBrowser.Controller.Library;
 using Microsoft.Extensions.Logging;
@@ -78,23 +79,7 @@ public class DownloadFinisher : IDownloadFinisher
         }
 
         // Only now: what is in the history is never tried again.
-        foreach (var (itemId, videoUrl) in job.ReplacedItems)
-        {
-            // Without a path: there is no file of its own.
-            await _historyRepository.AddAsync(videoUrl, itemId, subscriptionId ?? Guid.Empty, string.Empty, job.Title, job.ItemInfo.Language).ConfigureAwait(false);
-        }
-
-        foreach (var item in job.DownloadItems)
-        {
-            await _historyRepository.AddAsync(
-                item.SourceUrl,
-                job.ItemId,
-                subscriptionId ?? Guid.Empty,
-                item.DestinationPath,
-                job.Title,
-                job.ItemInfo.Language).ConfigureAwait(false);
-        }
-
+        await _historyRepository.AddAsync(HistoryEpisodeFactory.OfDownload(job, subscriptionId)).ConfigureAwait(false);
         return new FinishResult(true);
     }
 

@@ -27,9 +27,8 @@ public class DownloadFinisherTests
     {
         _nfoMock.Setup(x => x.CreateNfo(It.IsAny<NfoDTO>())).Callback(() => _steps.Add("nfo")).Returns(true);
         _historyMock
-            .Setup(x => x.AddAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<Guid>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string?>()))
-            .Callback((string url, string id, Guid subscription, string path, string title, string? language) =>
-                _steps.Add($"history {url} {id} {(subscription == _subscriptionId ? "subscription" : subscription)} {path} {title} {language}"))
+            .Setup(x => x.AddAsync(It.IsAny<HistoryEpisode>()))
+            .Callback((HistoryEpisode episode) => _steps.Add($"history {(episode.SubscriptionId == _subscriptionId ? "subscription" : episode.SubscriptionId ?? (object)"by hand")}: {string.Join(", ", episode.Describe())}"))
             .Returns(Task.CompletedTask);
         _libraryMock.Setup(x => x.QueueLibraryScan()).Callback(() => _steps.Add("scan"));
 
@@ -50,8 +49,7 @@ public class DownloadFinisherTests
         Assert.Equal(
             [
                 "nfo",
-                "history https://ard.de/film.mp4 id subscription /missing/Film.mkv Film eng",
-                "history https://ard.de/film.vtt id subscription /missing/Film.vtt Film eng",
+                "history subscription: Downloaded https://ard.de/film.mp4 id /missing/Film.mkv Film eng, Downloaded https://ard.de/film.vtt id /missing/Film.vtt Film eng",
                 "scan"
             ],
             _steps);
@@ -66,15 +64,15 @@ public class DownloadFinisherTests
         // Act
         await _finisher.FinishAsync(job, CreateResult("new", "new"), _subscriptionId);
 
-        // Assert: the ones with a file come last, they are what a search by path finds
-        Assert.Equal("history https://arte.tv/other.mp4 other subscription  Film eng", _steps[1]);
-        Assert.Equal(["nfo", "history", "history", "history"], _steps.Select(step => step.Split(' ')[0]));
+        // Assert
+        Assert.Equal(["nfo", "history"], _steps.Select(step => step.Split(' ')[0]));
+        Assert.EndsWith(", Replaced https://arte.tv/other.mp4 other - Film eng", _steps[1], StringComparison.Ordinal);
     }
 
     [Theory]
     [InlineData("new", "failed", false, "nfo, scan")]
     [InlineData("there", "failed", false, "nfo, scan")] // the NFO file is new
-    [InlineData("there", "new", true, "nfo, history, history, scan")]
+    [InlineData("there", "new", true, "nfo, history, scan")]
     [InlineData("failed", "new", false, "scan")] // no NFO file without its main file
     [InlineData("failed", "there", false, "")]
     [InlineData("failed", "failed", false, "")]
@@ -119,8 +117,7 @@ public class DownloadFinisherTests
 
         // Assert: a manual download has no subscription, and there is nothing new
         Assert.True(finished.IsComplete);
-        Assert.Equal(2, _steps.Count);
-        Assert.All(_steps, step => Assert.Contains(Guid.Empty.ToString(), step, StringComparison.Ordinal));
+        Assert.StartsWith("history by hand: ", Assert.Single(_steps), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -128,7 +125,7 @@ public class DownloadFinisherTests
     {
         // Arrange
         _historyMock
-            .Setup(x => x.AddAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<Guid>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string?>()))
+            .Setup(x => x.AddAsync(It.IsAny<HistoryEpisode>()))
             .ThrowsAsync(new InvalidOperationException("database is locked"));
 
         // Act

@@ -114,9 +114,9 @@ public sealed class MediathekSubtitleProvider : ISubtitleProvider, IDisposable
         var language = string.IsNullOrWhiteSpace(request.Language) ? DefaultLanguage : request.Language;
 
         // 1. ID from the download history → ask MediathekViewWeb.
-        var historyEntry = await _historyRepository.GetByDownloadPathAsync(request.MediaPath).ConfigureAwait(false);
-        var entry = await GetEntryAsync(historyEntry?.ItemId, cancellationToken).ConfigureAwait(false);
-        _logger.LogDebug("Subtitle search for {Path}: history ID {Id}, API entry found: {Found}", request.MediaPath, historyEntry?.ItemId, entry is not null);
+        var historyId = await _historyRepository.GetItemIdByPathAsync(request.MediaPath).ConfigureAwait(false);
+        var entry = await GetEntryAsync(historyId, cancellationToken).ConfigureAwait(false);
+        _logger.LogDebug("Subtitle search for {Path}: history ID {Id}, API entry found: {Found}", request.MediaPath, historyId, entry is not null);
         if (GetWebVttUrl(entry?.SubtitleUrls) is { } historyUrl)
         {
             return [CreateInfo(historyUrl, entry!.Topic, entry.Title, entry.Channel, entry.Timestamp, language, true)];

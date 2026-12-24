@@ -14,4 +14,9 @@ public enum GroupKeyOrigin
     /// It is the ID MediathekView gave the group.
     /// </summary>
     MediathekView,
+
+    /// <summary>
+    /// It is the number arte gave the programme. All languages share it.
+    /// </summary>
+    Arte,
 }

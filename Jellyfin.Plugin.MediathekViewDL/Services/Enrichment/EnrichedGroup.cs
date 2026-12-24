@@ -35,12 +35,12 @@ public sealed record EnrichedGroup
     public string? ArteProgramme => Versions.Select(version => ArteEpisodeUrl.GetProgramme(version.Entry.WebsiteUrl)).FirstOrDefault(programme => programme is not null);
 
     /// <summary>
-    /// Gets the key of the group. Without a group ID of MediathekView it is the ID of the first version,
-    /// until the plugin recognizes episodes itself (#241).
+    /// Gets the key of the group: the ID MediathekView gave it, arte's number of the programme, or otherwise the ID of the first
+    /// version.
     /// </summary>
-    public GroupKey Key => string.IsNullOrWhiteSpace(GroupId)
-        ? new GroupKey(Versions[0].Entry.Id, GroupKeyOrigin.Derived, Episode.Role)
-        : new GroupKey(GroupId, GroupKeyOrigin.MediathekView, Episode.Role);
+    public GroupKey Key => !string.IsNullOrWhiteSpace(GroupId) ? new GroupKey(GroupId, GroupKeyOrigin.MediathekView, Episode.Role)
+        : ArteProgramme is { } programme ? new GroupKey(programme, GroupKeyOrigin.Arte, Episode.Role)
+        : new GroupKey(Versions[0].Entry.Id, GroupKeyOrigin.Derived, Episode.Role);
 
     /// <summary>
     /// Gets the entry whose title and time a version is saved under. Those of arte have to go by the same name in all

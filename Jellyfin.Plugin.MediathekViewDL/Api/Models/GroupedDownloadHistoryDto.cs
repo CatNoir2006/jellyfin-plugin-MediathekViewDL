@@ -1,41 +1,45 @@
 using System;
 using System.Collections.Generic;
-using Jellyfin.Plugin.MediathekViewDL.Data;
 
 namespace Jellyfin.Plugin.MediathekViewDL.Api.Models;
 
 /// <summary>
-/// Represents a grouped download history entry.
+/// Represents an episode or film in the download history, with the files of all its versions.
 /// </summary>
 public class GroupedDownloadHistoryDto
 {
     /// <summary>
-    /// Gets or sets the subscription identifier.
+    /// Gets the unique identifier.
     /// </summary>
-    public Guid SubscriptionId { get; set; }
+    public int Id { get; init; }
 
     /// <summary>
-    /// Gets or sets the title of the group.
+    /// Gets the subscription identifier.
     /// </summary>
-    public string Title { get; set; } = string.Empty;
+    public Guid SubscriptionId { get; init; }
 
     /// <summary>
-    /// Gets or sets the display name for the group.
+    /// Gets the title of the group.
     /// </summary>
-    public string DisplayName { get; set; } = string.Empty;
+    public string Title { get; init; } = string.Empty;
 
     /// <summary>
-    /// Gets or sets the provider item identifier.
+    /// Gets the display name for the group.
     /// </summary>
-    public string ItemId { get; set; } = string.Empty;
+    public string DisplayName { get; init; } = string.Empty;
 
     /// <summary>
-    /// Gets or sets the latest timestamp in this group.
+    /// Gets the provider item identifier.
     /// </summary>
-    public DateTimeOffset LatestTimestamp { get; set; }
+    public string ItemId { get; init; } = string.Empty;
 
     /// <summary>
-    /// Gets the list of history entries in this group.
+    /// Gets the latest timestamp in this group.
     /// </summary>
-    public ICollection<DownloadHistoryEntry> Entries { get; } = new List<DownloadHistoryEntry>();
+    public DateTimeOffset LatestTimestamp { get; init; }
+
+    /// <summary>
+    /// Gets the files, newest first.
+    /// </summary>
+    public IReadOnlyList<DownloadHistoryEntryDto> Entries { get; init; } = [];
 }

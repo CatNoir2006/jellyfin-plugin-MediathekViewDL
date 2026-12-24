@@ -188,17 +188,17 @@ public sealed partial class MediathekMetadataResolver : IMediathekMetadataResolv
         // 1. Download history of files inside the series folder, looked up via the API.
         if (!string.IsNullOrWhiteSpace(path))
         {
-            IReadOnlyList<DownloadHistoryEntry> entries = [];
+            IReadOnlyList<string> ids = [];
             try
             {
-                entries = await _historyRepository.GetByDirectoryAsync(path, MaxHistoryEntriesForSeries).ConfigureAwait(false);
+                ids = await _historyRepository.GetItemIdsByDirectoryAsync(path, MaxHistoryEntriesForSeries).ConfigureAwait(false);
             }
             catch (Exception ex)
             {
                 _logger.LogWarning(ex, "Could not read the download history for {Path}", path);
             }
 
-            foreach (var id in entries.Select(e => e.ItemId).Distinct(StringComparer.Ordinal))
+            foreach (var id in ids)
             {
                 var entry = await GetEntryAsync(id, cancellationToken).ConfigureAwait(false);
                 if (entry is not null && !string.IsNullOrWhiteSpace(entry.Topic))
@@ -455,7 +455,7 @@ public sealed partial class MediathekMetadataResolver : IMediathekMetadataResolv
 
         try
         {
-            return NullIfEmpty((await _historyRepository.GetByDownloadPathAsync(lookup.Path).ConfigureAwait(false))?.ItemId);
+            return await _historyRepository.GetItemIdByPathAsync(lookup.Path).ConfigureAwait(false);
         }
         catch (Exception ex)
         {

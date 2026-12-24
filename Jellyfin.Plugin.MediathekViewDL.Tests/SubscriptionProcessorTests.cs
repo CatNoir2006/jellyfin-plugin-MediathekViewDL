@@ -259,7 +259,7 @@ namespace Jellyfin.Plugin.MediathekViewDL.Tests
                 .ReturnsAsync(resultChannels.ToDto(false));
             _videoParserMock.Setup(x => x.ParseVideoInfo(It.IsAny<string>(), It.IsAny<string>()))
                 .Returns(new VideoInfo { Title = "TestTitle", Language = "deu" });
-            _downloadHistoryRepositoryMock.Setup(x => x.ExistsByItemIdAndSubscriptionIdAsync("123", subscription.Id)).ReturnsAsync(isProcessed);
+            _downloadHistoryRepositoryMock.Setup(x => x.ContainsAsync(subscription.Id, "123", It.IsAny<IEnumerable<string>>())).ReturnsAsync(isProcessed);
 
             // Act
             var eligible = await _processor.GetEligibleItemsAsync(subscription, CancellationToken.None).ToListAsync();
@@ -652,10 +652,7 @@ namespace Jellyfin.Plugin.MediathekViewDL.Tests
                 .Returns(new DownloadPaths { DirectoryPath = "/tmp", MainFilePath = "/tmp/video.mp4" });
 
             _downloadHistoryRepositoryMock
-                .Setup(x => x.ExistsByItemIdAndSubscriptionIdAsync("new-id", subscription.Id))
-                .ReturnsAsync(false);
-            _downloadHistoryRepositoryMock
-                .Setup(x => x.ExistsByAnyUrlAndSubscriptionIdAsync(It.IsAny<IEnumerable<string>>(), subscription.Id))
+                .Setup(x => x.ContainsAsync(subscription.Id, "new-id", It.Is<IEnumerable<string>>(urls => urls.Any())))
                 .ReturnsAsync(true);
 
             var config = new PluginConfiguration();

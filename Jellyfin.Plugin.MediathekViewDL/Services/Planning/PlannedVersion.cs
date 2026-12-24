@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Jellyfin.Plugin.MediathekViewDL.Services.Grouping;
 using MediathekView.Api.Models;
 
 namespace Jellyfin.Plugin.MediathekViewDL.Services.Planning;
@@ -10,6 +11,11 @@ namespace Jellyfin.Plugin.MediathekViewDL.Services.Planning;
 /// <param name="Plan">The plan.</param>
 public sealed record PlannedVersion(ResultItemDto Entry, DownloadPlan Plan)
 {
+    /// <summary>
+    /// Gets the key of the group the version belongs to, or null for a download by hand.
+    /// </summary>
+    public GroupKey? Group { get; init; }
+
     /// <summary>
     /// Gets other entries with the same soundtrack, best first. They step in if this one has no video that fits the settings.
     /// </summary>

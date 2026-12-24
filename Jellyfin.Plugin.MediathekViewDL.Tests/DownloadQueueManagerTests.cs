@@ -271,10 +271,10 @@ public class DownloadQueueManagerTests : IDisposable
         var jobs = SetupBlockingJobs();
         var historyOfAWritten = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         _historyRepositoryMock
-            .Setup(r => r.AddAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<Guid>(), "A.mkv", It.IsAny<string>(), It.IsAny<string?>()))
+            .Setup(r => r.AddAsync(It.Is<HistoryEpisode>(episode => episode.Title == "A")))
             .Returns(historyOfAWritten.Task);
         _historyRepositoryMock
-            .Setup(r => r.AddAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<Guid>(), "B.mkv", It.IsAny<string>(), It.IsAny<string?>()))
+            .Setup(r => r.AddAsync(It.Is<HistoryEpisode>(episode => episode.Title == "B")))
             .Returns(Task.CompletedTask);
 
         var jobA = CreateJob("A");
