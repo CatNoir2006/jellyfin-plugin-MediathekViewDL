@@ -146,6 +146,20 @@ public class DownloadScheduledTaskTests
     }
 
     [Fact]
+    public async Task ExecuteAsync_ShouldNotRestoreTheLastDownload_WhenNothingNewWasFound()
+    {
+        // Arrange: "Tatort" finds nothing, then the user saves the settings and resets its history
+        _configuration.Subscriptions[0].LastDownloadedTimestamp = _earlier;
+        During("Zerrissen", () => SaveSettings(settings => settings.Subscriptions[0].LastDownloadedTimestamp = null));
+
+        // Act
+        await _task.ExecuteAsync(new Progress<double>(), CancellationToken.None);
+
+        // Assert
+        Assert.Null(_configuration.Subscriptions[0].LastDownloadedTimestamp);
+    }
+
+    [Fact]
     public async Task ExecuteAsync_ShouldKeepANewerDownload_WhenASubscriptionIsAlsoStartedByHand()
     {
         // Arrange
