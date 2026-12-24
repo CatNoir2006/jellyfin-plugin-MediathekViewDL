@@ -33,7 +33,7 @@ public class FFmpegServiceTests
         Assert.Equal(
             [
                 "-protocol_whitelist", "file,http,https,tcp,tls", "-readrate", "1", .. FFmpegTransfer.ReconnectArguments(url), "-i", url,
-                "-metadata", $"{MediaMetadataKeys.MetadataKey}={MediaMetadataKeys.Serialize(metadata)}", "-sn", "-c", "copy", "-f", "matroska", "-y", "/tmp/video.mkv",
+                "-metadata", $"{MediaMetadataKeys.MetadataKey}={MediaMetadataKeys.Serialize(metadata)}", "-disposition:a:0", "+default", "-sn", "-c", "copy", "-f", "matroska", "-y", "/tmp/video.mkv",
             ],
             args);
     }
@@ -48,7 +48,7 @@ public class FFmpegServiceTests
         var args = FFmpegService.CreateDownloadArguments(Url, "/tmp/video.mkv", 0, null);
 
         // Assert
-        Assert.Equal([.. FFmpegTransfer.ReconnectArguments(Url), "-i", Url, "-sn", "-c", "copy", "-f", "matroska", "-y", "/tmp/video.mkv"], args);
+        Assert.Equal([.. FFmpegTransfer.ReconnectArguments(Url), "-i", Url, "-disposition:a:0", "+default", "-sn", "-c", "copy", "-f", "matroska", "-y", "/tmp/video.mkv"], args);
     }
 
     [Theory]
