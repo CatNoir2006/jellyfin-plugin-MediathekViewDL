@@ -309,7 +309,7 @@ public class SubscriptionProcessor : ISubscriptionProcessor
     {
         var currentPage = 0;
         var hasMoreResults = true;
-        var pageSize = _configurationProvider.Configuration.Search.PageSize;
+        var pageSize = Math.Min(_configurationProvider.Configuration.Search.PageSize, ApiQueryDto.MaxSize);
         var maxPages = _configurationProvider.Configuration.Search.MaxPages;
 
         while (hasMoreResults && currentPage < maxPages)
@@ -319,6 +319,7 @@ public class SubscriptionProcessor : ISubscriptionProcessor
                 Queries = subscription.Search.Criteria,
                 Size = pageSize,
                 Offset = currentPage * pageSize,
+                FillPage = false,
                 MinDuration = subscription.Search.MinDurationMinutes * 60,
                 MaxDuration = subscription.Search.MaxDurationMinutes * 60,
                 MinBroadcastDate = subscription.Search.MinBroadcastDate,

@@ -133,7 +133,7 @@ Hier konfigurieren Sie das globale Verhalten des Plugins. Die Einstellungen sind
 | **Temporärer Download-Pfad** | Ein optionaler Ordner zum Zwischenspeichern von Downloads (schont SSDs). |
 | **Abo-Standardwerte** | Legen Sie fest, mit welchen Einstellungen neue Abonnements initial erstellt werden. |
 | **Wartung** | Aktiviert die automatische Bereinigung ungültiger `.strm`-Dateien (Link-Check). |
-| **Suchtiefe & Seitengröße** | Konfigurieren Sie, wie viele Ergebnisse pro API-Anfrage geladen werden und wie viele Seiten maximal durchsucht werden sollen (optimiert die Geschwindigkeit vs. Vollständigkeit). |
+| **Suchtiefe & Seitengröße** | Konfigurieren Sie, wie viele Ergebnisse pro API-Anfrage geladen werden und wie viele Seiten maximal durchsucht werden sollen (optimiert die Geschwindigkeit vs. Vollständigkeit). Standard: 500 Ergebnisse auf höchstens 10 Seiten. |
 | **Untertitel herunterladen** | Aktiviert den automatischen Untertitel-Download. |
 | **Minimaler freier Speicherplatz** | So viel Platz bleibt immer frei: Ein Download startet nur, wenn das Video noch hineinpasst, und wird abgebrochen, wenn der Platz unterwegs knapp wird. |
 | **Maximale Bandbreite** | Begrenzung in MBit/s (0 = unbegrenzt). |
@@ -182,9 +182,9 @@ Das Herzstück des Plugins. Hier definieren Sie, was regelmäßig gesucht wird.
 | ↳ **Interviews speichern** | Speichert Interviews. |
 | ↳ **Generische Extras speichern** | Speichert sonstige Extras. |
 | ↳ **Extras als Stream (.strm)** | Speichert Extras nur als Verknüpfung (spart Speicher). |
-| **Audiodeskription erlauben** | Lädt auch Versionen mit Bildbeschreibung herunter. |
+| **Audiodeskription erlauben** | Lädt auch Versionen mit Bildbeschreibung herunter, als zusätzliche Tonspur (`Titel.[AD].deu.mka`, in Jellyfin als „Audiodeskription (Deutsch)“ benannt). Sie startet nie von allein statt des normalen Tons. |
 | **Gebärdensprache erlauben** | Lädt auch Versionen mit Gebärdensprache herunter. |
-| **Klare Sprache erlauben** | Lädt auch Fassungen in klarer Sprache, wie die Audiodeskription als zusätzliche Tonspur (`Titel [KS].deu.mka`, in Jellyfin als „Klare Sprache“ benannt). Standardmäßig aus – bisher wurden solche Fassungen immer geladen, bei bestehenden Abos also bei Bedarf einschalten. |
+| **Klare Sprache erlauben** | Lädt auch Fassungen in klarer Sprache, wie die Audiodeskription als zusätzliche Tonspur (`Titel.[KS].deu.mka`, in Jellyfin als „Klare Sprache (Deutsch)“ benannt). Standardmäßig aus – bisher wurden solche Fassungen immer geladen, bei bestehenden Abos also bei Bedarf einschalten. |
 | **Erweiterte Duplikaterkennung** | Scannt das Zielverzeichnis physisch nach vorhandenen Dateien (SxxExx), um Doppelte zu vermeiden. Jede Fassung zählt für sich: andere Sprachen (`.eng.mka`), Audiodeskription (`[AD]`), Gebärdensprache (`[DGS]`) und klare Sprache (`[KS]`) ersetzen die normale Folge nicht und umgekehrt. Dateien ohne Kennzeichen gelten als normale deutsche Fassung. Bei Dateien mit absoluter Nummer (`005 - Titel.mkv`) muss auch der Titel passen, weil solche Nummern mehrfach vorkommen. Die Hälften geteilter Folgen werden einzeln geprüft; eine Datei ohne `part1`/`part2` im Namen zählt als ganze Folge. |
 | **Bevorzugte Reihenfolge** | Legt fest, welche Auflösung bevorzugt wird: *Höchste zuerst* (Standard) oder *Niedrigste zuerst* (spart Speicherplatz). |
 | **Min. / Max. Auflösung** | Legt den zulässigen Auflösungsbereich fest (2160p/4K bis 144p). Streams außerhalb des Bereichs werden übersprungen. Für jeden Stream wird die reale Auflösung per ffmpeg ermittelt (verlangsamt den Scan leicht; prüft automatisch, ob die URL noch gültig ist). |

@@ -1,7 +1,7 @@
 namespace Jellyfin.Plugin.MediathekViewDL.Services.Media;
 
 /// <summary>
-/// The title an extracted audio track gets, so Jellyfin tells an audio description or a
+/// What the title of an extracted audio track says it is, so Jellyfin tells an audio description or a
 /// clear-language track apart from the normal one in the same language.
 /// </summary>
 public static class AudioTrackTitle

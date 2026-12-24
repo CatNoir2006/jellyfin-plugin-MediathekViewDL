@@ -58,7 +58,7 @@
   number:   season -, episode -, absolute 1
   language: deu
   flags:    show, audio description
-  AudioExtraction: /abo/serien/H2O - Plötzlich Meerjungfrau/001 - Eine folgenschwere Bootstour [AD].deu.mka
+  AudioExtraction: /abo/serien/H2O - Plötzlich Meerjungfrau/001 - Eine folgenschwere Bootstour.[AD].deu.mka
     from url_video_hd (https)
   SubtitleDownload: /abo/serien/H2O - Plötzlich Meerjungfrau/001 - Eine folgenschwere Bootstour.deu.ttml
     from url_subtitle
@@ -84,7 +84,7 @@
   number:   season 1, episode 1, absolute -
   language: deu
   flags:    show, audio description
-  AudioExtraction: /abo/serien/H2O - Plötzlich Meerjungfrau/Staffel 1/S01E01 - Eine folgenschwere Bootstour [AD].deu.mka
+  AudioExtraction: /abo/serien/H2O - Plötzlich Meerjungfrau/Staffel 1/S01E01 - Eine folgenschwere Bootstour.[AD].deu.mka
     from url_video_hd
   metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title='Eine folgenschwere Bootstour', seriesName=<topic>, kind='Episode', partNumber=-, language='deu', hasAudiodescription='true', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='1', episodeNumber='1', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2007-10-14T03:45:00+00:00', duration=<duration>, websiteUrl=<url_website>
 

@@ -36,8 +36,8 @@ Der Body der Anfrage ist ein JSON-Objekt, das die Suche steuert.
 - `sortBy` (String): Das Feld für die Sortierung. Empfohlen: `timestamp`.
 - `sortOrder` (String): Sortierrichtung. `desc` (absteigend, neuste zuerst) oder `asc` (aufsteigend).
 - `future` (Boolean): `true`, um auch zukünftige Sendungen zu finden.
-- `offset` (Integer): Startpunkt für die Paginierung (z.B. für Seite 2 bei `size: 10` wäre `offset: 10`).
-- `size` (Integer): Anzahl der Ergebnisse, die zurückgegeben werden sollen.
+- `offset` (Integer): Startpunkt für die Paginierung (z.B. für Seite 2 bei `size: 10` wäre `offset: 10`). `offset + size` darf höchstens 10.000 sein, sonst antwortet die API mit HTTP 500.
+- `size` (Integer): Anzahl der Ergebnisse, die zurückgegeben werden sollen. Es kommen höchstens 1000, auch wenn mehr verlangt sind.
 - `duration_min` (Integer, Optional): Mindestdauer in Sekunden.
 - `duration_max` (Integer, Optional): Maximaldauer in Sekunden.
 

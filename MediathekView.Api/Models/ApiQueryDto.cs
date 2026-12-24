@@ -10,6 +10,16 @@ namespace MediathekView.Api.Models;
 public record ApiQueryDto
 {
     /// <summary>
+    /// The most entries the API sends at once. It ignores a larger <see cref="Size"/> without an error.
+    /// </summary>
+    public const int MaxSize = 1000;
+
+    /// <summary>
+    /// The number of entries that can be reached at all. The API fails when <see cref="Offset"/> and <see cref="Size"/> go beyond.
+    /// </summary>
+    public const int MaxResults = 10000;
+
+    /// <summary>
     /// Gets the list of queries to filter the search.
     /// </summary>
     public Collection<QueryFieldsDto> Queries { get; init; } = new();
@@ -38,6 +48,12 @@ public record ApiQueryDto
     /// Gets or sets the number of results to return.
     /// </summary>
     public int Size { get; set; } = 25;
+
+    /// <summary>
+    /// Gets or sets a value indicating whether to go on with the following pages, when criteria the API does not
+    /// know leave fewer than <see cref="Size"/> results. Off for callers that go through the pages themselves.
+    /// </summary>
+    public bool FillPage { get; set; } = true;
 
     /// <summary>
     /// Gets or sets the minimum duration in seconds for search results.

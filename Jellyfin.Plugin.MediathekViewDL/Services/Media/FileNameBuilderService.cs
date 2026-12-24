@@ -143,20 +143,22 @@ public class FileNameBuilderService : IFileNameBuilderService
 
         if (targetType != FileType.Subtitle)
         {
+            // Jellyfin only takes a soundtrack for a video if its name is that of the video, followed by a dot.
+            var separator = targetType == FileType.Audio ? "." : " ";
             if (plan.HasAudiodescription)
             {
-                fileName += " [AD]";
+                fileName += separator + "[AD]";
             }
 
             if (plan.HasSignLanguage)
             {
-                fileName += " [DGS]";
+                fileName += separator + "[DGS]";
             }
 
             // Without a marker, a plain-language version got the same name as the regular one.
             if (plan.HasClearLanguage)
             {
-                fileName += " [KS]";
+                fileName += separator + "[KS]";
             }
         }
 

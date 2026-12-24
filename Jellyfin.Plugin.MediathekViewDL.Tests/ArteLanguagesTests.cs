@@ -119,7 +119,7 @@ public class ArteLanguagesTests
     [Theory]
     [InlineData("VF-STF fr;VA-STA de;VO-STF fr", "", ".mkv .deu.vtt; .fra.mka .fra.vtt; .und.mka .und.fra.vtt")]
     [InlineData("VF-STF fr;VO-STF fr", "", ".mkv .fra.vtt; .und.mka .und.fra.vtt")] // no German version, so the French video is the main one
-    [InlineData("VO-STA de;VF fr;VFAUD fr", "", ".mkv .deu.vtt; .fra.mka;  [AD].fra.mka")]
+    [InlineData("VO-STA de;VF fr;VFAUD fr", "", ".mkv .deu.vtt; .fra.mka; .[AD].fra.mka")]
     [InlineData("VOA-STA de;VF fr", "fra,und", ".mkv; .deu.mka .deu.vtt")]
     public async Task GetJobsForSubscriptionAsync_ShouldNameEverythingAfterTheVideo(string listed, string languages, string expected)
     {

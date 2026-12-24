@@ -19,10 +19,10 @@ public record SearchOptions
     /// <summary>
     /// Gets the number of items per page for API queries.
     /// </summary>
-    public int PageSize { get; init; } = 50;
+    public int PageSize { get; init; } = 500;
 
     /// <summary>
     /// Gets the maximum number of pages to retrieve in a single query.
     /// </summary>
-    public int MaxPages { get; init; } = 5;
+    public int MaxPages { get; init; } = 10;
 }

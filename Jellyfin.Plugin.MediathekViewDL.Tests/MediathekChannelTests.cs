@@ -128,6 +128,29 @@ public sealed class MediathekChannelTests : IDisposable
         Assert.Equal(expected, mediaSource.RequiredHttpHeaders["User-Agent"]);
     }
 
+    [Fact]
+    public async Task GetChannelItemMediaInfo_ShouldFindEveryListedItem_WithTheDefaultSearchSettings()
+    {
+        // Arrange
+        var search = new SearchOptions();
+        var plan = DownloadPlanner.CreatePlan(new VideoInfo { Title = "Sport im Westen" }, PlanSettings.Of(_subscription));
+        var versions = Enumerable.Range(0, search.PageSize * search.MaxPages).Select(number => new PlannedVersion(CreateItem(TimeSpan.Zero) with { Id = $"{number}" }, plan)).ToList();
+        _processorMock.Setup(x => x.GetChannelItemsAsync(_subscription, It.IsAny<CancellationToken>())).Returns(versions.ToAsyncEnumerable());
+        _processorMock.Setup(x => x.GetStreamUrlAsync(_subscription, It.IsAny<ResultItemDto>(), It.IsAny<CancellationToken>())).ReturnsAsync("https://example.org/video.mp4");
+        var query = new InternalChannelItemQuery { FolderId = "vsub:" + _subscription.Id.ToString("N") };
+        var listed = (await _channel.GetChannelItems(query, CancellationToken.None)).Items;
+
+        // Act
+        var playable = 0;
+        foreach (var item in listed)
+        {
+            playable += (await _channel.GetChannelItemMediaInfo(item.Id, CancellationToken.None)).Count();
+        }
+
+        // Assert
+        Assert.Equal((5000, 5000), (listed.Count, playable));
+    }
+
     private void SetPlan(ResultItemDto item, VideoInfo videoInfo) => _processorMock
         .Setup(x => x.GetChannelItemsAsync(_subscription, It.IsAny<CancellationToken>()))
         .Returns(new[] { new PlannedVersion(item, DownloadPlanner.CreatePlan(videoInfo, PlanSettings.Of(_subscription))) }.ToAsyncEnumerable());

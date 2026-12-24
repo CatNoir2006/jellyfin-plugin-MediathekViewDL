@@ -148,9 +148,9 @@
   number:   season 1, episode 3, absolute -
   language: deu
   flags:    show, audio description
-  AudioExtraction: /abo/serien/Ashes to Ashes/Staffel 1/S01E03 - Hungry - (3_6) - Crush [AD].deu.mka
+  AudioExtraction: /abo/serien/Ashes to Ashes/Staffel 1/S01E03 - Hungry - (3_6) - Crush.[AD].deu.mka
     from url_video
-  nfo:      /abo/serien/Ashes to Ashes/Staffel 1/S01E03 - Hungry - (3_6) - Crush [AD].deu.nfo
+  nfo:      /abo/serien/Ashes to Ashes/Staffel 1/S01E03 - Hungry - (3_6) - Crush.[AD].deu.nfo
     Title='Hungry - (3/6) - Crush', Description=<description>, Show='Ashes to Ashes', Season='1', Episode='3', IsEpisode='true', Studio=<channel>, Id=<id>, IdSource='MediathekView', AirDate='2026-09-14T13:22:18', RunTime=<duration>, Set=''
   metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title='Hungry - (3/6) - Crush', seriesName='Ashes to Ashes', kind='Episode', partNumber=-, language='deu', hasAudiodescription='true', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='1', episodeNumber='3', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-09-14T13:22:18+00:00', duration=<duration>, websiteUrl=<url_website>
 
@@ -223,7 +223,7 @@
   number:   season 1, episode 3, absolute -
   language: deu
   flags:    show, audio description
-  AudioExtraction: /abo/serien/Hungry/Hungry - Staffel 1 (3_6) - Crush [AD].deu.mka
+  AudioExtraction: /abo/serien/Hungry/Hungry - Staffel 1 (3_6) - Crush.[AD].deu.mka
     from url_video
   metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title='Hungry - Staffel 1 (3/6) - Crush', seriesName='Hungry', kind='Episode', partNumber=-, language='deu', hasAudiodescription='true', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='1', episodeNumber='3', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-09-14T13:22:18+00:00', duration=<duration>, websiteUrl=<url_website>
 

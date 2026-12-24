@@ -22,9 +22,9 @@
   number:   season 2026, episode 28, absolute -
   language: deu
   flags:    show, audio description
-  AudioExtraction: /abo/serien/heute-show/Staffel 2026/S2026E028 - Haushalt beschlossen, Klimagipfel geschwänzt - heute-show [AD].deu.mka
+  AudioExtraction: /abo/serien/heute-show/Staffel 2026/S2026E028 - Haushalt beschlossen, Klimagipfel geschwänzt - heute-show.[AD].deu.mka
     from url_video_hd
-  nfo:      /abo/serien/heute-show/Staffel 2026/S2026E028 - Haushalt beschlossen, Klimagipfel geschwänzt - heute-show [AD].deu.nfo
+  nfo:      /abo/serien/heute-show/Staffel 2026/S2026E028 - Haushalt beschlossen, Klimagipfel geschwänzt - heute-show.[AD].deu.nfo
     Title='Haushalt beschlossen, Klimagipfel geschwänzt', Description=<description>, Show=<topic>, Season='2026', Episode='28', IsEpisode='true', Studio=<channel>, Id=<id>, IdSource='MediathekView', AirDate='2026-11-13T20:30:00', RunTime=<duration>, Set=''
   metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title='Haushalt beschlossen, Klimagipfel geschwänzt', seriesName=<topic>, kind='Episode', partNumber=-, language='deu', hasAudiodescription='true', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='2026', episodeNumber='28', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-11-13T20:30:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
@@ -63,9 +63,9 @@
   number:   season -, episode -, absolute -
   language: deu
   flags:    audio description
-  AudioExtraction: /abo/filme/Welkes Black Friday - heute-show/Welkes Black Friday - heute-show [AD].deu.mka
+  AudioExtraction: /abo/filme/Welkes Black Friday - heute-show/Welkes Black Friday - heute-show.[AD].deu.mka
     from url_video_hd
-  nfo:      /abo/filme/Welkes Black Friday - heute-show/Welkes Black Friday - heute-show [AD].deu.nfo
+  nfo:      /abo/filme/Welkes Black Friday - heute-show/Welkes Black Friday - heute-show.[AD].deu.nfo
     Title='Welkes Black Friday', Description=<description>, Show='', Season=-, Episode=-, IsEpisode='false', Studio=<channel>, Id=<id>, IdSource='MediathekView', AirDate='2026-11-27T21:30:00', RunTime=<duration>, Set=''
   metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title='Welkes Black Friday', seriesName='heute-show', kind='Movie', partNumber=-, language='deu', hasAudiodescription='true', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-11-27T21:30:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
@@ -187,9 +187,9 @@
   number:   season 2026, episode 28, absolute -
   language: deu
   flags:    show, audio description
-  AudioExtraction: /abo/serien/heute-show/Haushalt beschlossen, Klimagipfel geschwänzt - heute-show (S2026_E28) (Audiodeskription) [AD].deu.mka
+  AudioExtraction: /abo/serien/heute-show/Haushalt beschlossen, Klimagipfel geschwänzt - heute-show (S2026_E28) (Audiodeskription).[AD].deu.mka
     from url_video_hd
-  nfo:      /abo/serien/heute-show/Haushalt beschlossen, Klimagipfel geschwänzt - heute-show (S2026_E28) (Audiodeskription) [AD].deu.nfo
+  nfo:      /abo/serien/heute-show/Haushalt beschlossen, Klimagipfel geschwänzt - heute-show (S2026_E28) (Audiodeskription).[AD].deu.nfo
     Title=<title>, Description=<description>, Show=<topic>, Season='2026', Episode='28', IsEpisode='true', Studio=<channel>, Id=<id>, IdSource='MediathekView', AirDate='2026-11-13T20:30:00', RunTime=<duration>, Set=''
   metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title=<title>, seriesName=<topic>, kind='Episode', partNumber=-, language='deu', hasAudiodescription='true', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='2026', episodeNumber='28', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-11-13T20:30:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
@@ -228,9 +228,9 @@
   number:   season -, episode -, absolute -
   language: deu
   flags:    audio description
-  AudioExtraction: /abo/filme/Welkes Black Friday - heute-show (Audiodeskription)/Welkes Black Friday - heute-show (Audiodeskription) [AD].deu.mka
+  AudioExtraction: /abo/filme/Welkes Black Friday - heute-show (Audiodeskription)/Welkes Black Friday - heute-show (Audiodeskription).[AD].deu.mka
     from url_video_hd
-  nfo:      /abo/filme/Welkes Black Friday - heute-show (Audiodeskription)/Welkes Black Friday - heute-show (Audiodeskription) [AD].deu.nfo
+  nfo:      /abo/filme/Welkes Black Friday - heute-show (Audiodeskription)/Welkes Black Friday - heute-show (Audiodeskription).[AD].deu.nfo
     Title=<title>, Description=<description>, Show='', Season=-, Episode=-, IsEpisode='false', Studio=<channel>, Id=<id>, IdSource='MediathekView', AirDate='2026-11-27T21:30:00', RunTime=<duration>, Set=''
   metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title=<title>, seriesName='heute-show', kind='Movie', partNumber=-, language='deu', hasAudiodescription='true', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-11-27T21:30:00+00:00', duration=<duration>, websiteUrl=<url_website>
 

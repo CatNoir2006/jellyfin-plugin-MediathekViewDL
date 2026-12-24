@@ -170,4 +170,62 @@ describe('SettingsTab', () => {
         expect(saved.SubscriptionDefaults.AccessibilitySettings.AllowClearLanguage).toBe(true)
         wrapper.unmount()
     })
+
+    it('SearchDepth_ShouldShowTheDefaults_AndAcceptThem', async () => {
+        // Arrange
+        const wrapper = mount(SettingsTab, { attachTo: document.body })
+
+        // Act
+        await flushPromises()
+
+        // Assert
+        const { input: pageSize } = findPathRow(wrapper, 'Seitengröße')
+        const { input: maxPages } = findPathRow(wrapper, 'Maximale Seitenanzahl')
+        expect(pageSize.element.value).toBe('500')
+        expect(maxPages.element.value).toBe('10')
+        expect(pageSize.element.checkValidity()).toBe(true)
+        expect(pageSize.element.max).toBe('1000')
+        expect(wrapper.text()).toContain('Bis zu 5000 Medien')
+        wrapper.unmount()
+    })
+
+    it('SearchDepth_ShouldNotCountMoreThan1000PerPage_BeforeItIsSaved', async () => {
+        // Arrange
+        const wrapper = mount(SettingsTab, { attachTo: document.body })
+        await flushPromises()
+
+        // Act
+        await findPathRow(wrapper, 'Seitengröße').input.setValue('2000')
+        await findPathRow(wrapper, 'Maximale Seitenanzahl').input.setValue('3')
+
+        // Assert
+        expect(wrapper.text()).toContain('Bis zu 3000 Medien')
+        wrapper.unmount()
+    })
+
+    it.each([
+        ['', '', 500, 10, 5000],
+        ['200', '3', 200, 3, 600],
+        ['1000', '100', 1000, 100, 10000],
+        ['2000', '200', 1000, 100, 10000],
+        ['-5', '0', 1, 10, 10]
+    ])('SearchDepth_ShouldStayWithinWhatMediathekViewAccepts_For %s x %s', async (pageSize, maxPages, savedSize, savedPages, shown) => {
+        // Arrange
+        const wrapper = mount(SettingsTab, { attachTo: document.body })
+        await flushPromises()
+        await findPathRow(wrapper, 'Seitengröße').input.setValue(pageSize)
+        await findPathRow(wrapper, 'Maximale Seitenanzahl').input.setValue(maxPages)
+
+        // Act
+        await wrapper.vm.save()
+        await flushPromises()
+
+        // Assert
+        const saved = ApiService.updatePluginConfig.mock.calls[0][1]
+        expect([saved.Search.PageSize, saved.Search.MaxPages]).toEqual([savedSize, savedPages])
+        expect(findPathRow(wrapper, 'Seitengröße').input.element.value).toBe(`${savedSize}`)
+        expect(findPathRow(wrapper, 'Maximale Seitenanzahl').input.element.value).toBe(`${savedPages}`)
+        expect(wrapper.text()).toContain(`Bis zu ${shown} Medien`)
+        wrapper.unmount()
+    })
 })

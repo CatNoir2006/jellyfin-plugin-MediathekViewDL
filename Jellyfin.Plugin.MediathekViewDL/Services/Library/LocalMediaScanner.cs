@@ -59,7 +59,7 @@ public partial class LocalMediaScanner : ILocalMediaScanner
 
     /// <summary>
     /// Parses a file name, including the markers the plugin writes for versions of an episode:
-    /// "S01E01 - Titel [AD].deu.mka".
+    /// "S01E01 - Titel.[AD].deu.mka".
     /// </summary>
     private VideoInfo? ParseFileName(string seriesName, string fileName, out string? absoluteTitle)
     {

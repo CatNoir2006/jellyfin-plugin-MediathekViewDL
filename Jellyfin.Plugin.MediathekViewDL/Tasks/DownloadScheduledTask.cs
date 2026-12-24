@@ -79,6 +79,7 @@ public class DownloadScheduledTask : IScheduledTask
 
         var newLastRun = DateTime.UtcNow;
         var failures = new List<(string Name, Exception Error)>();
+        var downloads = new Dictionary<Guid, Subscription>();
         var subscriptions = config.Subscriptions.ToList();
         var subscriptionProgressShare = subscriptions.Count > 0 ? 100.0 / subscriptions.Count : 0;
 
@@ -97,6 +98,7 @@ public class DownloadScheduledTask : IScheduledTask
             progress.Report(baseProgressForSubscription);
 
             _logger.LogInformation("Processing subscription: {SubscriptionName}", subscription.Name);
+            var lastDownload = subscription.LastDownloadedTimestamp;
 
             try
             {
@@ -109,12 +111,15 @@ public class DownloadScheduledTask : IScheduledTask
                 failures.Add((subscription.Name, ex));
             }
 
+            if (subscription.LastDownloadedTimestamp != lastDownload)
+            {
+                downloads[subscription.Id] = subscription;
+            }
+
             progress.Report(baseProgressForSubscription + subscriptionProgressShare);
         }
 
-        // Save the new timestamp
-        config.LastRun = newLastRun;
-        _configurationProvider.TryUpdate(config);
+        SaveTimestamps(newLastRun, downloads);
 
         if (failures.Count > 0)
         {
@@ -124,5 +129,33 @@ public class DownloadScheduledTask : IScheduledTask
 
         progress.Report(100);
         _logger.LogInformation("Mediathek subscription discovery task finished. Jobs are in the download queue.");
+    }
+
+    /// <summary>
+    /// Saves when the run started and which subscriptions found something new.
+    /// </summary>
+    /// <remarks>
+    /// A run takes minutes. Saving the settings meanwhile replaces the whole configuration, so the one the run
+    /// started with is out of date by now: only the timestamps may be taken from it.
+    /// </remarks>
+    private void SaveTimestamps(DateTime lastRun, Dictionary<Guid, Subscription> downloads)
+    {
+        var current = _configurationProvider.ConfigurationOrNull;
+        if (current is null)
+        {
+            return;
+        }
+
+        foreach (var subscription in current.Subscriptions.ToList())
+        {
+            // A newer time is from a run the user started by hand.
+            if (downloads.TryGetValue(subscription.Id, out var processed) && processed.LastDownloadedTimestamp is { } time && !(subscription.LastDownloadedTimestamp > time))
+            {
+                subscription.LastDownloadedTimestamp = time;
+            }
+        }
+
+        current.LastRun = lastRun;
+        _configurationProvider.TryUpdate(current);
     }
 }

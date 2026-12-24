@@ -1,3 +1,4 @@
+using System.Xml.Serialization;
 using Jellyfin.Plugin.MediathekViewDL.Configuration;
 using Jellyfin.Plugin.MediathekViewDL.Services.Subscriptions;
 using Jellyfin.Plugin.MediathekViewDL.Tasks;
@@ -8,7 +9,9 @@ namespace Jellyfin.Plugin.MediathekViewDL.Tests;
 
 public class DownloadScheduledTaskTests
 {
-    private readonly PluginConfiguration _configuration = new();
+    private static readonly DateTime _earlier = new(2026, 12, 1, 20, 15, 0, DateTimeKind.Utc);
+    private static readonly DateTime _now = new(2026, 12, 23, 20, 15, 0, DateTimeKind.Utc);
+    private PluginConfiguration _configuration = new();
     private readonly Mock<IConfigurationProvider> _configurationMock = new();
     private readonly Mock<ISubscriptionProcessor> _processorMock = new();
     private readonly List<string> _processed = [];
@@ -21,7 +24,8 @@ public class DownloadScheduledTaskTests
             _configuration.Subscriptions.Add(new Subscription { Id = Guid.NewGuid(), Name = name, IsEnabled = true });
         }
 
-        _configurationMock.Setup(x => x.ConfigurationOrNull).Returns(_configuration);
+        _configurationMock.Setup(x => x.ConfigurationOrNull).Returns(() => _configuration);
+        _configurationMock.Setup(x => x.TryUpdate(It.IsAny<PluginConfiguration>())).Callback((PluginConfiguration saved) => _configuration = saved).Returns(true);
         _processorMock
             .Setup(x => x.ProcessSubscriptionAsync(It.IsAny<Subscription>(), It.IsAny<CancellationToken>()))
             .Callback((Subscription subscription, CancellationToken _) => _processed.Add(subscription.Name))
@@ -72,6 +76,139 @@ public class DownloadScheduledTaskTests
         Assert.Equal(["Tatort", "Zerrissen"], _processed);
         VerifyLastRunSaved(Times.Never());
     }
+
+    [Fact]
+    public async Task ExecuteAsync_ShouldKeepSettingsSavedMeanwhile()
+    {
+        // Arrange: the user changes the user agent, renames one subscription, adds one and deletes one
+        During("Tatort", () => SaveSettings(settings =>
+        {
+            settings.Network.UserAgent = "Neu/1";
+            settings.Subscriptions[1].Name = "Umbenannt";
+            settings.Subscriptions.RemoveAt(2);
+            settings.Subscriptions.Add(new Subscription { Id = Guid.NewGuid(), Name = "Neu" });
+        }));
+
+        // Act
+        await _task.ExecuteAsync(new Progress<double>(), CancellationToken.None);
+
+        // Assert
+        Assert.Equal("Neu/1", _configuration.Network.UserAgent);
+        Assert.Equal(["Tatort", "Umbenannt", "Neu"], _configuration.Subscriptions.Select(subscription => subscription.Name));
+        VerifyLastRunSaved(Times.Once());
+    }
+
+    [Fact]
+    public async Task ExecuteAsync_ShouldSaveTheLastDownload_WhenSettingsWereSavedMeanwhile()
+    {
+        // Arrange: "Tatort" finds something before the user saves, "Trailer.AT" afterwards, "Zerrissen" nothing
+        During("Tatort", subscription => subscription.LastDownloadedTimestamp = _now);
+        During("Zerrissen", () => SaveSettings(settings =>
+        {
+            settings.Subscriptions[0].LastDownloadedTimestamp = null;
+            settings.Subscriptions[1].LastDownloadedTimestamp = _earlier;
+        }));
+        During("Trailer.AT", subscription => subscription.LastDownloadedTimestamp = _now);
+
+        // Act
+        await _task.ExecuteAsync(new Progress<double>(), CancellationToken.None);
+
+        // Assert
+        Assert.Equal([_now, _earlier, _now], _configuration.Subscriptions.Select(subscription => subscription.LastDownloadedTimestamp));
+    }
+
+    [Fact]
+    public async Task ExecuteAsync_ShouldSaveTheLastDownload_WhenAnotherSubscriptionFails()
+    {
+        // Arrange
+        During("Tatort", subscription => subscription.LastDownloadedTimestamp = _now);
+        Fail("Zerrissen", new InvalidOperationException("broken"));
+
+        // Act
+        await Assert.ThrowsAsync<AggregateException>(() => _task.ExecuteAsync(new Progress<double>(), CancellationToken.None));
+
+        // Assert
+        Assert.Equal([_now, null, null], _configuration.Subscriptions.Select(subscription => subscription.LastDownloadedTimestamp));
+    }
+
+    [Fact]
+    public async Task ExecuteAsync_ShouldNotRestoreTheLastDownload_WhenTheUserResetsTheHistory()
+    {
+        // Arrange
+        During("Tatort", subscription => subscription.LastDownloadedTimestamp = _now);
+        During("Zerrissen", () => _configuration.Subscriptions[0].LastDownloadedTimestamp = null);
+
+        // Act
+        await _task.ExecuteAsync(new Progress<double>(), CancellationToken.None);
+
+        // Assert
+        Assert.Null(_configuration.Subscriptions[0].LastDownloadedTimestamp);
+    }
+
+    [Fact]
+    public async Task ExecuteAsync_ShouldNotRestoreTheLastDownload_WhenNothingNewWasFound()
+    {
+        // Arrange: "Tatort" finds nothing, then the user saves the settings and resets its history
+        _configuration.Subscriptions[0].LastDownloadedTimestamp = _earlier;
+        During("Zerrissen", () => SaveSettings(settings => settings.Subscriptions[0].LastDownloadedTimestamp = null));
+
+        // Act
+        await _task.ExecuteAsync(new Progress<double>(), CancellationToken.None);
+
+        // Assert
+        Assert.Null(_configuration.Subscriptions[0].LastDownloadedTimestamp);
+    }
+
+    [Fact]
+    public async Task ExecuteAsync_ShouldKeepANewerDownload_WhenASubscriptionIsAlsoStartedByHand()
+    {
+        // Arrange
+        During("Tatort", subscription => subscription.LastDownloadedTimestamp = _earlier);
+        During("Zerrissen", () => SaveSettings(settings => settings.Subscriptions[0].LastDownloadedTimestamp = _now));
+
+        // Act
+        await _task.ExecuteAsync(new Progress<double>(), CancellationToken.None);
+
+        // Assert
+        Assert.Equal(_now, _configuration.Subscriptions[0].LastDownloadedTimestamp);
+    }
+
+    [Fact]
+    public async Task ExecuteAsync_ShouldKeepANewerDownload_AfterTheUserResetTheHistory()
+    {
+        // Arrange: reset the history, save the settings, start the subscription by hand
+        During("Tatort", subscription => subscription.LastDownloadedTimestamp = _earlier);
+        During("Zerrissen", () =>
+        {
+            _configuration.Subscriptions[0].LastDownloadedTimestamp = null;
+            SaveSettings(settings => settings.Subscriptions[0].LastDownloadedTimestamp = _now);
+        });
+
+        // Act
+        await _task.ExecuteAsync(new Progress<double>(), CancellationToken.None);
+
+        // Assert
+        Assert.Equal(_now, _configuration.Subscriptions[0].LastDownloadedTimestamp);
+    }
+
+    // Jellyfin replaces the whole configuration by what the settings page sends, all objects are new.
+    private void SaveSettings(Action<PluginConfiguration> change)
+    {
+        var serializer = new XmlSerializer(typeof(PluginConfiguration));
+        using var stream = new MemoryStream();
+        serializer.Serialize(stream, _configuration);
+        stream.Position = 0;
+        var fromSettingsPage = (PluginConfiguration)serializer.Deserialize(stream)!;
+        change(fromSettingsPage);
+        _configuration = fromSettingsPage;
+    }
+
+    private void During(string name, Action action) => During(name, _ => action());
+
+    private void During(string name, Action<Subscription> action) => _processorMock
+        .Setup(x => x.ProcessSubscriptionAsync(It.Is<Subscription>(subscription => subscription.Name == name), It.IsAny<CancellationToken>()))
+        .Callback((Subscription subscription, CancellationToken _) => action(subscription))
+        .ReturnsAsync(1);
 
     private void Fail(string name, Exception error, Action? before = null) => _processorMock
         .Setup(x => x.ProcessSubscriptionAsync(It.Is<Subscription>(subscription => subscription.Name == name), It.IsAny<CancellationToken>()))
