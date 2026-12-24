@@ -165,7 +165,7 @@ public class MediathekViewApiClient : IMediathekViewApiClient
         CancellationToken cancellationToken)
     {
         var pageSize = apiQueryDto.Size;
-        var maxPages = _optionsMonitor.CurrentValue.MaxSearchPages;
+        var maxPages = apiQueryDto.FillPage ? _optionsMonitor.CurrentValue.MaxSearchPages : 1;
         var allGroups = new List<ResultGroupDto>();
         QueryInfoDto? lastQueryInfo = null;
         var currentOffset = apiQueryDto.Offset;

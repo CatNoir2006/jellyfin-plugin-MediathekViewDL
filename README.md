@@ -133,7 +133,7 @@ Hier konfigurieren Sie das globale Verhalten des Plugins. Die Einstellungen sind
 | **Temporärer Download-Pfad** | Ein optionaler Ordner zum Zwischenspeichern von Downloads (schont SSDs). |
 | **Abo-Standardwerte** | Legen Sie fest, mit welchen Einstellungen neue Abonnements initial erstellt werden. |
 | **Wartung** | Aktiviert die automatische Bereinigung ungültiger `.strm`-Dateien (Link-Check). |
-| **Suchtiefe & Seitengröße** | Konfigurieren Sie, wie viele Ergebnisse pro API-Anfrage geladen werden und wie viele Seiten maximal durchsucht werden sollen (optimiert die Geschwindigkeit vs. Vollständigkeit). |
+| **Suchtiefe & Seitengröße** | Konfigurieren Sie, wie viele Ergebnisse pro API-Anfrage geladen werden und wie viele Seiten maximal durchsucht werden sollen (optimiert die Geschwindigkeit vs. Vollständigkeit). Standard: 500 Ergebnisse auf höchstens 10 Seiten. |
 | **Untertitel herunterladen** | Aktiviert den automatischen Untertitel-Download. |
 | **Minimaler freier Speicherplatz** | So viel Platz bleibt immer frei: Ein Download startet nur, wenn das Video noch hineinpasst, und wird abgebrochen, wenn der Platz unterwegs knapp wird. |
 | **Maximale Bandbreite** | Begrenzung in MBit/s (0 = unbegrenzt). |

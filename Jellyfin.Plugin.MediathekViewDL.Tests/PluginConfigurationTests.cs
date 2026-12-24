@@ -55,6 +55,16 @@ namespace Jellyfin.Plugin.MediathekViewDL.Tests
         }
 
         [Fact]
+        public void Constructor_ShouldSearchDeepEnoughForLongSeriesByDefault()
+        {
+            // Arrange / Act
+            var search = new PluginConfiguration().Search;
+
+            // Assert: the settings page shows the same defaults
+            Assert.Equal((500, 10), (search.PageSize, search.MaxPages));
+        }
+
+        [Fact]
         public void Deserialize_ShouldIgnoreSettingsThatNoLongerExist()
         {
             // Arrange: Jellyfin stores the configuration as XML, here from before the setting was removed

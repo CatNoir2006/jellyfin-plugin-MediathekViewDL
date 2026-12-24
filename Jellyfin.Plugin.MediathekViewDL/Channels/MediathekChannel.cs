@@ -35,7 +35,9 @@ public class MediathekChannel : IChannel, IRequiresMediaInfoCallback, IDisposabl
 {
     private const string FolderPrefix = "vsub:";
     private const string ItemPrefix = "vitem:";
-    private const int MaxCacheEntries = 512;
+
+    // Only cached items can be played. By default, a subscription finds up to 5000.
+    private const int MaxCacheEntries = 20_000;
 
     // Setup caching Settings
     private static readonly TimeSpan _cacheEntryLifetime = TimeSpan.FromMinutes(30);

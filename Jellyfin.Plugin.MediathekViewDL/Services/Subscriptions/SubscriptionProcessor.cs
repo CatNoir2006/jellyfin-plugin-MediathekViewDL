@@ -304,6 +304,7 @@ public class SubscriptionProcessor : ISubscriptionProcessor
                 Queries = subscription.Search.Criteria,
                 Size = pageSize,
                 Offset = currentPage * pageSize,
+                FillPage = false,
                 MinDuration = subscription.Search.MinDurationMinutes * 60,
                 MaxDuration = subscription.Search.MaxDurationMinutes * 60,
                 MinBroadcastDate = subscription.Search.MinBroadcastDate,
