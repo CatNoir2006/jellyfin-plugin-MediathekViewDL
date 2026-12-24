@@ -18,6 +18,17 @@ public sealed record VersionFacts
     public Fact<string>? Language { get; init; }
 
     /// <summary>
+    /// Gets the 3-letter ISO code of the language of the subtitles, "und" if it is unknown. Null means that no source said
+    /// anything.
+    /// </summary>
+    public Fact<string>? SubtitleLanguage { get; init; }
+
+    /// <summary>
+    /// Gets a value indicating whether it is the original version, not a dubbed one.
+    /// </summary>
+    public Fact<bool>? IsOriginal { get; init; }
+
+    /// <summary>
     /// Gets a value indicating whether the version has an audio description.
     /// </summary>
     public Fact<bool>? HasAudiodescription { get; init; }
@@ -44,6 +55,8 @@ public sealed record VersionFacts
         return new VersionFacts
         {
             Language = FactMerger.Merge(Language, other.Language),
+            SubtitleLanguage = FactMerger.Merge(SubtitleLanguage, other.SubtitleLanguage),
+            IsOriginal = FactMerger.Merge(IsOriginal, other.IsOriginal),
             HasAudiodescription = FactMerger.Merge(HasAudiodescription, other.HasAudiodescription),
             HasSignLanguage = FactMerger.Merge(HasSignLanguage, other.HasSignLanguage),
             HasClearLanguage = FactMerger.Merge(HasClearLanguage, other.HasClearLanguage),

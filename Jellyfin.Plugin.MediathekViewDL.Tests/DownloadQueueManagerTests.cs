@@ -493,6 +493,37 @@ public class DownloadQueueManagerTests : IDisposable
         Assert.Equal(2, Volatile.Read(ref jobs.CurrentCount));
     }
 
+    [Theory]
+    [InlineData("fra", "/filme/Die Otter.mkv", 1)] // the main video has no language in its name: it would count as downloaded
+    [InlineData("deu", "/filme/Die Otter.mkv", 2)] // the same version once more, as always
+    [InlineData("fra", "/filme/Die Otter.fra.mkv", 2)]
+    public async Task QueueJob_ShouldLetAnotherLanguageWait_WhenItHasTheSameFileName(string language, string path, int expected)
+    {
+        // Arrange
+        var manager = CreateManager(maxParallelDownloads: 1);
+        var jobs = SetupBlockingJobs();
+        DownloadJob Create(string id, string lang, string video) => new()
+        {
+            ItemId = id,
+            Title = "A",
+            ItemInfo = new VideoInfo { Title = "A", Language = lang },
+            DownloadItems =
+            {
+                new DownloadItem { SourceUrl = "https://arte.tv/a.m3u8", DestinationPath = video, JobType = DownloadType.FFmpegDownload },
+                new DownloadItem { SourceUrl = "https://arte.tv/a.vtt", DestinationPath = "/filme/Die Otter.deu.vtt", JobType = DownloadType.SubtitleDownload },
+            },
+        };
+        manager.QueueJob(Create("1", "deu", "/filme/Die Otter.mkv"));
+        await jobs.StartedA.Task.WaitAsync(TimeSpan.FromSeconds(10));
+
+        // Act
+        manager.QueueJob(Create("2", language, path));
+
+        // Assert
+        Assert.Equal(expected, manager.GetActiveDownloads().Count());
+        jobs.FinishA.SetResult();
+    }
+
     [Fact]
     public async Task QueueJob_ShouldNotQueueTheSameJobTwice_WhileItIsStillPending()
     {

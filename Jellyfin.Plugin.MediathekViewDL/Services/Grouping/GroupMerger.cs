@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Jellyfin.Plugin.MediathekViewDL.Services.Enrichment;
+using Jellyfin.Plugin.MediathekViewDL.Services.Media;
 using Microsoft.Extensions.Logging;
 
 namespace Jellyfin.Plugin.MediathekViewDL.Services.Grouping;
@@ -33,13 +34,14 @@ public class GroupMerger : IGroupMerger
         var links = Enumerable.Range(0, groups.Count).ToArray();
         foreach (var rule in _rules)
         {
-            var known = new Dictionary<(string Key, VideoRole Role), int>();
+            var known = new Dictionary<(string Key, VideoRole? Role), int>();
             for (var i = 0; i < groups.Count; i++)
             {
                 // A trailer has the same key as its episode, but is no version of it.
-                if (rule.GetKey(groups[i]) is { } key && !known.TryAdd((key, groups[i].Episode.Role), i))
+                var role = rule.SharesKeyWithExtras ? groups[i].Episode.Role : null;
+                if (rule.GetKey(groups[i]) is { } key && !known.TryAdd((key, role), i))
                 {
-                    links[FollowLinks(links, i)] = FollowLinks(links, known[(key, groups[i].Episode.Role)]);
+                    links[FollowLinks(links, i)] = FollowLinks(links, known[(key, role)]);
                 }
             }
         }
@@ -67,7 +69,12 @@ public class GroupMerger : IGroupMerger
             return parts[0];
         }
 
-        var merged = parts.Aggregate((first, second) => first.MergeWith(second));
+        // The first part names the episode: the German page of arte, if there is one, and there the shortest title. The
+        // others are the same with "(mit Untertitel)" or "(Originalversion)" at the end.
+        var merged = parts
+            .OrderBy(part => ArteEpisodeUrl.GetPageRank(part.Versions[0].Entry.WebsiteUrl), StringComparer.Ordinal)
+            .ThenBy(part => part.ArteProgramme is null ? 0 : part.Versions[0].Entry.Title.Length)
+            .Aggregate((first, second) => first.MergeWith(second));
         _logger.LogDebug("Merged {Count} groups into '{Title}' ({Key}).", parts.Count, merged.Episode.Title?.Value, merged.Key);
         return merged;
     }

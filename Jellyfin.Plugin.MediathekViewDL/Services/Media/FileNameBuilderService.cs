@@ -162,10 +162,7 @@ public class FileNameBuilderService : IFileNameBuilderService
             }
         }
 
-        if (plan.Language != "deu" || targetType != FileType.Video)
-        {
-            fileName += $".{plan.Language}";
-        }
+        fileName += targetType == FileType.Subtitle ? GetSubtitleLanguage(plan) : targetType == FileType.Video && plan.IsMainVideo ? string.Empty : $".{plan.Language}";
 
         switch (targetType)
         {
@@ -188,6 +185,16 @@ public class FileNameBuilderService : IFileNameBuilderService
 
         return SanitizeFileName(fileName);
     }
+
+    // Jellyfin takes the last code for the language. The one before keeps the subtitles of several versions apart:
+    // "Folge.und.deu.vtt" are German ones for the original.
+    private static string GetSubtitleLanguage(DownloadPlan plan) => plan switch
+    {
+        { SubtitleLanguage: null } => $".{plan.Language}",
+        { FileType: FileType.Video, IsMainVideo: true } => $".{plan.SubtitleLanguage}",
+        { FileType: not FileType.Video } when plan.SubtitleLanguage == plan.Language => $".{plan.Language}",
+        _ => $".{plan.Language}.{plan.SubtitleLanguage}",
+    };
 
     /// <summary>
     /// Builds the target directory name.

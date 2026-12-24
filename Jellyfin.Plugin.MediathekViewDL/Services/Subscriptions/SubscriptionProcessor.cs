@@ -174,9 +174,7 @@ public class SubscriptionProcessor : ISubscriptionProcessor
             groups.AddRange(await _enrichmentService.EnrichAsync(group, subscription.Name, cancellationToken).ConfigureAwait(false));
         }
 
-        var burnedInDuplicates = BurnedInSubtitleVariants.FindDuplicates(groups.SelectMany(group => group.Versions).Select(version => version.Entry).ToList());
-
-        foreach (var group in _groupMerger.Merge(groups))
+        foreach (var group in _groupMerger.Merge(LeaveOutBurnedInDuplicates(groups)))
         {
             var plan = DownloadPlanner.Plan(group, subscription);
             foreach (var skipped in plan.Skipped)
@@ -184,13 +182,7 @@ public class SubscriptionProcessor : ISubscriptionProcessor
                 _logger.LogDebug("Skipping '{Title}' (ID: {Id}) for subscription '{SubscriptionName}': {Reason}.", skipped.Entry.Title, skipped.Entry.Id, subscription.Name, skipped.Text);
             }
 
-            var versions = plan.Versions.ToLookup(version => burnedInDuplicates.Contains(version.Entry));
-            foreach (var version in versions[true])
-            {
-                _logger.LogDebug("Skipping '{Title}' (ID: {Id}): the same version without burned-in subtitles is listed too.", version.Entry.Title, version.Entry.Id);
-            }
-
-            var check = await _duplicateFinder.FindAsync(plan with { Versions = versions[false].ToList() }, subscription, library, honorHistory).ConfigureAwait(false);
+            var check = await _duplicateFinder.FindAsync(plan, subscription, library, honorHistory).ConfigureAwait(false);
             foreach (var existing in check.Existing)
             {
                 var entry = existing.Version.Entry;
@@ -205,6 +197,24 @@ public class SubscriptionProcessor : ISubscriptionProcessor
 
             yield return check;
         }
+    }
+
+    /// <summary>
+    /// Leaves out the versions that only repeat another one with subtitles in the picture. This has to happen before the
+    /// groups are merged, so that none of them is named after "Title (mit Untertitel)".
+    /// </summary>
+    private List<EnrichedGroup> LeaveOutBurnedInDuplicates(List<EnrichedGroup> groups)
+    {
+        var duplicates = BurnedInSubtitleVariants.FindDuplicates(groups.SelectMany(group => group.Versions).Select(version => version.Entry).ToList());
+        foreach (var duplicate in duplicates)
+        {
+            _logger.LogDebug("Skipping '{Title}' (ID: {Id}): the same version without burned-in subtitles is listed too.", duplicate.Title, duplicate.Id);
+        }
+
+        return groups
+            .Select(group => group with { Versions = group.Versions.Where(version => !duplicates.Contains(version.Entry)).ToList() })
+            .Where(group => group.Versions.Count > 0)
+            .ToList();
     }
 
     /// <summary>
@@ -243,6 +253,11 @@ public class SubscriptionProcessor : ISubscriptionProcessor
         await foreach (var version in versions.ConfigureAwait(false))
         {
             var result = await _jobFactory.CreateAsync(version, settings, cancellationToken).ConfigureAwait(false);
+            for (var i = 0; result.Job is null && i < version.Alternatives.Count; i++)
+            {
+                result = await _jobFactory.CreateAsync(version.Alternatives[i], settings, cancellationToken).ConfigureAwait(false);
+            }
+
             if (result.Job is null)
             {
                 _logger.LogWarning("Cannot download '{Title}' (ID: {Id}) for subscription '{SubscriptionName}': {Reason}.", version.Entry.Title, version.Entry.Id, subscription.Name, result.Text);

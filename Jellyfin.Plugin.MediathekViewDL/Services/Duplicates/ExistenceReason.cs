@@ -14,4 +14,9 @@ public enum ExistenceReason
     /// A file in the library has it.
     /// </summary>
     Library,
+
+    /// <summary>
+    /// Another entry has the same soundtrack, it only differs in the subtitles.
+    /// </summary>
+    SameSoundtrack,
 }

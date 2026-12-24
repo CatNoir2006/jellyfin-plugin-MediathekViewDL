@@ -8,6 +8,7 @@ using Jellyfin.Plugin.MediathekViewDL.Services.Enrichment;
 using Jellyfin.Plugin.MediathekViewDL.Services.Grouping;
 using Jellyfin.Plugin.MediathekViewDL.Services.Library;
 using Jellyfin.Plugin.MediathekViewDL.Services.Media;
+using Jellyfin.Plugin.MediathekViewDL.Services.Metadata;
 using Jellyfin.Plugin.MediathekViewDL.Services.Planning;
 using Jellyfin.Plugin.MediathekViewDL.Services.Subscriptions;
 using MediathekView.Api.External;
@@ -47,7 +48,7 @@ public class DuplicateFinderTests
         configurationMock.Setup(x => x.Configuration).Returns(new PluginConfiguration());
         configurationMock.Setup(x => x.ConfigurationOrNull).Returns(new PluginConfiguration());
         var fileNameBuilder = new FileNameBuilderService(Mock.Of<ILogger<FileNameBuilderService>>(), configurationMock.Object, Mock.Of<MediaBrowser.Controller.Library.ILibraryManager>());
-        _finder = new DuplicateFinder(_historyMock.Object, _scannerMock.Object, fileNameBuilder);
+        _finder = new DuplicateFinder(_historyMock.Object, _scannerMock.Object, fileNameBuilder, Mock.Of<IEmbeddedMetadataReader>());
 
         var apiClientMock = new Mock<IMediathekViewApiClient>();
         apiClientMock

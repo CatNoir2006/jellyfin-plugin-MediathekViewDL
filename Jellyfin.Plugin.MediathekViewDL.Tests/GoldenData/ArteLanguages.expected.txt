@@ -1,0 +1,628 @@
+# arte lists every language of a programme on its own, with its own title and topic. The number in the address of the page is the same, and the address of the video names the languages.
+
+== Subscription 'Beforeigners': Defaults
+
+[ARTE.FR] Beforeigners - Saison 2 (6/6) (Originalversion mit Untertitel)
+  title:    Mörderische Zeiten
+  number:   season 2, episode 6, absolute -
+  language: und
+  flags:    show
+  AudioExtraction: /abo/serien/Beforeigners/Staffel 2/S02E06 - Mörderische Zeiten.und.mka
+    from url_video
+  SubtitleDownload: /abo/serien/Beforeigners/Staffel 2/S02E06 - Mörderische Zeiten.und.fra.vtt
+    from url_subtitle
+  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=<url_subtitle>, originalTitle=<title>, originalTopic=<topic>, title='Mörderische Zeiten', seriesName='Beforeigners', kind='Episode', partNumber=-, language='und', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='2', episodeNumber='6', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-09-21T09:49:07+00:00', duration=<duration>, websiteUrl=<url_website>
+
+[ARTE.FR] Beforeigners - Saison 2 (6/6)
+  title:    Mörderische Zeiten
+  number:   season 2, episode 6, absolute -
+  language: fra
+  flags:    show
+  AudioExtraction: /abo/serien/Beforeigners/Staffel 2/S02E06 - Mörderische Zeiten.fra.mka
+    from url_video
+  SubtitleDownload: /abo/serien/Beforeigners/Staffel 2/S02E06 - Mörderische Zeiten.fra.vtt
+    from url_subtitle
+  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=<url_subtitle>, originalTitle=<title>, originalTopic=<topic>, title='Mörderische Zeiten', seriesName='Beforeigners', kind='Episode', partNumber=-, language='fra', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='2', episodeNumber='6', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-09-21T09:49:07+00:00', duration=<duration>, websiteUrl=<url_website>
+
+[ARTE.PL] Przybysze (6/6) - Sezon 2 (Originalversion mit Untertitel)
+  skipped
+
+[ARTE.ES] Beforeigners - Temporada 2 (6/6) (Originalversion mit Untertitel)
+  skipped
+
+[ARTE.DE] Beforeigners - Mörderische Zeiten - Staffel 2 (6/6)
+  title:    Mörderische Zeiten
+  number:   season 2, episode 6, absolute -
+  language: deu
+  flags:    show
+  FFmpegDownload: /abo/serien/Beforeigners/Staffel 2/S02E06 - Mörderische Zeiten.mkv
+    from url_video
+  SubtitleDownload: /abo/serien/Beforeigners/Staffel 2/S02E06 - Mörderische Zeiten.deu.vtt
+    from url_subtitle
+  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=<url_subtitle>, originalTitle=<title>, originalTopic=<topic>, title='Mörderische Zeiten', seriesName='Beforeigners', kind='Episode', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='2', episodeNumber='6', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-09-21T09:49:07+00:00', duration=<duration>, websiteUrl=<url_website>
+
+[ARTE.IT] Beforeigners - Stagione 2 (6/6) (Originalversion mit Untertitel)
+  skipped
+
+[ARTE.FR] Karambolage España - les croquettes
+  title:    Karambolage España - die Kroketten
+  number:   season -, episode -, absolute -
+  language: fra
+  flags:    -
+  AudioExtraction: /abo/filme/Karambolage España - die Kroketten/Karambolage España - die Kroketten.fra.mka
+    from url_video_hd
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title='Karambolage España - die Kroketten', seriesName='Beforeigners', kind='Movie', partNumber=-, language='fra', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-02-10T10:36:29+00:00', duration=<duration>, websiteUrl=<url_website>
+
+[ARTE.ES] Karambolage España: las croquetas
+  title:    Karambolage España - die Kroketten
+  number:   season -, episode -, absolute -
+  language: spa
+  flags:    -
+  AudioExtraction: /abo/filme/Karambolage España - die Kroketten/Karambolage España - die Kroketten.spa.mka
+    from url_video_hd
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title='Karambolage España - die Kroketten', seriesName='Beforeigners', kind='Movie', partNumber=-, language='spa', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-02-10T10:36:29+00:00', duration=<duration>, websiteUrl=<url_website>
+
+[ARTE.DE] Karambolage España - die Kroketten
+  title:    Karambolage España - die Kroketten
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    -
+  FFmpegDownload: /abo/filme/Karambolage España - die Kroketten/Karambolage España - die Kroketten.mkv
+    from url_video_hd
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title=<title>, seriesName='Beforeigners', kind='Movie', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-02-10T10:36:29+00:00', duration=<duration>, websiteUrl=<url_website>
+
+[ARTE.FR] Please Like Me - Saison 2 (1/10) (Originalversion mit Untertitel)
+  skipped
+
+[ARTE.PL] Please Like Me (1/10) - Sezon 2 (Originalversion mit Untertitel)
+  skipped
+
+[ARTE.ES] Please Like Me (1/10) - Temporada 2 (Originalversion mit Untertitel)
+  skipped
+
+[ARTE.DE] Please Like Me - Staffel 2 (1/10) (Originalversion mit Untertitel)
+  title:    Please Like Me
+  number:   season 2, episode 1, absolute -
+  language: und
+  flags:    show
+  FFmpegDownload: /abo/serien/Beforeigners/Staffel 2/S02E01 - Please Like Me.mkv
+    from url_video_hd
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title='Please Like Me', seriesName='Beforeigners', kind='Episode', partNumber=-, language='und', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='2', episodeNumber='1', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-05-21T13:11:24+00:00', duration=<duration>, websiteUrl=<url_website>
+
+[ARTE.FR] Clair de femme
+  skipped
+
+[ARTE.DE] Die Liebe einer Frau (Originalversion mit Untertitel)
+  title:    Die Liebe einer Frau
+  number:   season -, episode -, absolute -
+  language: fra
+  flags:    -
+  FFmpegDownload: /abo/filme/Die Liebe einer Frau/Die Liebe einer Frau.mkv
+    from url_video_hd
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title='Die Liebe einer Frau', seriesName='Beforeigners', kind='Movie', partNumber=-, language='fra', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-08-28T06:49:44+00:00', duration=<duration>, websiteUrl=<url_website>
+
+== Subscription 'Beforeigners': German, French and the original in Norwegian
+
+[ARTE.FR] Beforeigners - Saison 2 (6/6) (Originalversion mit Untertitel)
+  title:    Mörderische Zeiten
+  number:   season 2, episode 6, absolute -
+  language: nor
+  flags:    show
+  AudioExtraction: /abo/serien/Beforeigners/Staffel 2/S02E06 - Mörderische Zeiten.nor.mka
+    from url_video
+  SubtitleDownload: /abo/serien/Beforeigners/Staffel 2/S02E06 - Mörderische Zeiten.nor.fra.vtt
+    from url_subtitle
+  nfo:      /abo/serien/Beforeigners/Staffel 2/S02E06 - Mörderische Zeiten.nor.nfo
+    Title='Mörderische Zeiten', Description=<description>, Show='Beforeigners', Season='2', Episode='6', IsEpisode='true', Studio=<channel>, Id=<id>, IdSource='MediathekView', AirDate='2026-09-21T09:49:07', RunTime=<duration>, Set=''
+  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=<url_subtitle>, originalTitle=<title>, originalTopic=<topic>, title='Mörderische Zeiten', seriesName='Beforeigners', kind='Episode', partNumber=-, language='nor', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='2', episodeNumber='6', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-09-21T09:49:07+00:00', duration=<duration>, websiteUrl=<url_website>
+
+[ARTE.FR] Beforeigners - Saison 2 (6/6)
+  title:    Mörderische Zeiten
+  number:   season 2, episode 6, absolute -
+  language: fra
+  flags:    show
+  AudioExtraction: /abo/serien/Beforeigners/Staffel 2/S02E06 - Mörderische Zeiten.fra.mka
+    from url_video
+  SubtitleDownload: /abo/serien/Beforeigners/Staffel 2/S02E06 - Mörderische Zeiten.fra.vtt
+    from url_subtitle
+  nfo:      /abo/serien/Beforeigners/Staffel 2/S02E06 - Mörderische Zeiten.fra.nfo
+    Title='Mörderische Zeiten', Description=<description>, Show='Beforeigners', Season='2', Episode='6', IsEpisode='true', Studio=<channel>, Id=<id>, IdSource='MediathekView', AirDate='2026-09-21T09:49:07', RunTime=<duration>, Set=''
+  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=<url_subtitle>, originalTitle=<title>, originalTopic=<topic>, title='Mörderische Zeiten', seriesName='Beforeigners', kind='Episode', partNumber=-, language='fra', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='2', episodeNumber='6', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-09-21T09:49:07+00:00', duration=<duration>, websiteUrl=<url_website>
+
+[ARTE.PL] Przybysze (6/6) - Sezon 2 (Originalversion mit Untertitel)
+  skipped
+
+[ARTE.ES] Beforeigners - Temporada 2 (6/6) (Originalversion mit Untertitel)
+  skipped
+
+[ARTE.DE] Beforeigners - Mörderische Zeiten - Staffel 2 (6/6)
+  title:    Mörderische Zeiten
+  number:   season 2, episode 6, absolute -
+  language: deu
+  flags:    show
+  FFmpegDownload: /abo/serien/Beforeigners/Staffel 2/S02E06 - Mörderische Zeiten.mkv
+    from url_video
+  SubtitleDownload: /abo/serien/Beforeigners/Staffel 2/S02E06 - Mörderische Zeiten.deu.vtt
+    from url_subtitle
+  nfo:      /abo/serien/Beforeigners/Staffel 2/S02E06 - Mörderische Zeiten.nfo
+    Title='Mörderische Zeiten', Description=<description>, Show='Beforeigners', Season='2', Episode='6', IsEpisode='true', Studio=<channel>, Id=<id>, IdSource='MediathekView', AirDate='2026-09-21T09:49:07', RunTime=<duration>, Set=''
+  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=<url_subtitle>, originalTitle=<title>, originalTopic=<topic>, title='Mörderische Zeiten', seriesName='Beforeigners', kind='Episode', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='2', episodeNumber='6', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-09-21T09:49:07+00:00', duration=<duration>, websiteUrl=<url_website>
+
+[ARTE.IT] Beforeigners - Stagione 2 (6/6) (Originalversion mit Untertitel)
+  skipped
+
+[ARTE.FR] Karambolage España - les croquettes
+  title:    Karambolage España - die Kroketten
+  number:   season -, episode -, absolute -
+  language: fra
+  flags:    -
+  AudioExtraction: /abo/filme/Karambolage España - die Kroketten/Karambolage España - die Kroketten.fra.mka
+    from url_video_hd
+  nfo:      /abo/filme/Karambolage España - die Kroketten/Karambolage España - die Kroketten.fra.nfo
+    Title='Karambolage España - die Kroketten', Description=<description>, Show='', Season=-, Episode=-, IsEpisode='false', Studio=<channel>, Id=<id>, IdSource='MediathekView', AirDate='2026-02-10T10:36:29', RunTime=<duration>, Set=''
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title='Karambolage España - die Kroketten', seriesName='Beforeigners', kind='Movie', partNumber=-, language='fra', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-02-10T10:36:29+00:00', duration=<duration>, websiteUrl=<url_website>
+
+[ARTE.ES] Karambolage España: las croquetas
+  skipped
+
+[ARTE.DE] Karambolage España - die Kroketten
+  title:    Karambolage España - die Kroketten
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    -
+  FFmpegDownload: /abo/filme/Karambolage España - die Kroketten/Karambolage España - die Kroketten.mkv
+    from url_video_hd
+  nfo:      /abo/filme/Karambolage España - die Kroketten/Karambolage España - die Kroketten.nfo
+    Title=<title>, Description=<description>, Show='', Season=-, Episode=-, IsEpisode='false', Studio=<channel>, Id=<id>, IdSource='MediathekView', AirDate='2026-02-10T10:36:29', RunTime=<duration>, Set=''
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title=<title>, seriesName='Beforeigners', kind='Movie', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-02-10T10:36:29+00:00', duration=<duration>, websiteUrl=<url_website>
+
+[ARTE.FR] Please Like Me - Saison 2 (1/10) (Originalversion mit Untertitel)
+  skipped
+
+[ARTE.PL] Please Like Me (1/10) - Sezon 2 (Originalversion mit Untertitel)
+  skipped
+
+[ARTE.ES] Please Like Me (1/10) - Temporada 2 (Originalversion mit Untertitel)
+  skipped
+
+[ARTE.DE] Please Like Me - Staffel 2 (1/10) (Originalversion mit Untertitel)
+  title:    Please Like Me
+  number:   season 2, episode 1, absolute -
+  language: nor
+  flags:    show
+  FFmpegDownload: /abo/serien/Beforeigners/Staffel 2/S02E01 - Please Like Me.mkv
+    from url_video_hd
+  nfo:      /abo/serien/Beforeigners/Staffel 2/S02E01 - Please Like Me.nfo
+    Title='Please Like Me', Description=<description>, Show='Beforeigners', Season='2', Episode='1', IsEpisode='true', Studio=<channel>, Id=<id>, IdSource='MediathekView', AirDate='2026-05-21T13:11:24', RunTime=<duration>, Set=''
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title='Please Like Me', seriesName='Beforeigners', kind='Episode', partNumber=-, language='nor', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='2', episodeNumber='1', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-05-21T13:11:24+00:00', duration=<duration>, websiteUrl=<url_website>
+
+[ARTE.FR] Clair de femme
+  skipped
+
+[ARTE.DE] Die Liebe einer Frau (Originalversion mit Untertitel)
+  title:    Die Liebe einer Frau
+  number:   season -, episode -, absolute -
+  language: fra
+  flags:    -
+  FFmpegDownload: /abo/filme/Die Liebe einer Frau/Die Liebe einer Frau.mkv
+    from url_video_hd
+  nfo:      /abo/filme/Die Liebe einer Frau/Die Liebe einer Frau.nfo
+    Title='Die Liebe einer Frau', Description=<description>, Show='', Season=-, Episode=-, IsEpisode='false', Studio=<channel>, Id=<id>, IdSource='MediathekView', AirDate='2026-08-28T06:49:44', RunTime=<duration>, Set=''
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title='Die Liebe einer Frau', seriesName='Beforeigners', kind='Movie', partNumber=-, language='fra', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-08-28T06:49:44+00:00', duration=<duration>, websiteUrl=<url_website>
+
+== Subscription 'Beforeigners': French only
+
+[ARTE.FR] Beforeigners - Saison 2 (6/6) (Originalversion mit Untertitel)
+  skipped
+
+[ARTE.FR] Beforeigners - Saison 2 (6/6)
+  title:    Mörderische Zeiten
+  number:   season 2, episode 6, absolute -
+  language: fra
+  flags:    show
+  FFmpegDownload: /abo/serien/Beforeigners/Staffel 2/S02E06 - Mörderische Zeiten.mkv
+    from url_video
+  SubtitleDownload: /abo/serien/Beforeigners/Staffel 2/S02E06 - Mörderische Zeiten.fra.vtt
+    from url_subtitle
+  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=<url_subtitle>, originalTitle=<title>, originalTopic=<topic>, title='Mörderische Zeiten', seriesName='Beforeigners', kind='Episode', partNumber=-, language='fra', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='2', episodeNumber='6', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-09-21T09:49:07+00:00', duration=<duration>, websiteUrl=<url_website>
+
+[ARTE.PL] Przybysze (6/6) - Sezon 2 (Originalversion mit Untertitel)
+  skipped
+
+[ARTE.ES] Beforeigners - Temporada 2 (6/6) (Originalversion mit Untertitel)
+  skipped
+
+[ARTE.DE] Beforeigners - Mörderische Zeiten - Staffel 2 (6/6)
+  skipped
+
+[ARTE.IT] Beforeigners - Stagione 2 (6/6) (Originalversion mit Untertitel)
+  skipped
+
+[ARTE.FR] Karambolage España - les croquettes
+  title:    Karambolage España - die Kroketten
+  number:   season -, episode -, absolute -
+  language: fra
+  flags:    -
+  FFmpegDownload: /abo/filme/Karambolage España - die Kroketten/Karambolage España - die Kroketten.mkv
+    from url_video_hd
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title='Karambolage España - die Kroketten', seriesName='Beforeigners', kind='Movie', partNumber=-, language='fra', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-02-10T10:36:29+00:00', duration=<duration>, websiteUrl=<url_website>
+
+[ARTE.ES] Karambolage España: las croquetas
+  skipped
+
+[ARTE.DE] Karambolage España - die Kroketten
+  skipped
+
+[ARTE.FR] Please Like Me - Saison 2 (1/10) (Originalversion mit Untertitel)
+  skipped
+
+[ARTE.PL] Please Like Me (1/10) - Sezon 2 (Originalversion mit Untertitel)
+  skipped
+
+[ARTE.ES] Please Like Me (1/10) - Temporada 2 (Originalversion mit Untertitel)
+  skipped
+
+[ARTE.DE] Please Like Me - Staffel 2 (1/10) (Originalversion mit Untertitel)
+  skipped
+
+[ARTE.FR] Clair de femme
+  title:    Die Liebe einer Frau
+  number:   season -, episode -, absolute -
+  language: fra
+  flags:    -
+  FFmpegDownload: /abo/filme/Die Liebe einer Frau/Die Liebe einer Frau.mkv
+    from url_video_hd
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title='Die Liebe einer Frau', seriesName='Beforeigners', kind='Movie', partNumber=-, language='fra', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-08-28T06:49:44+00:00', duration=<duration>, websiteUrl=<url_website>
+
+[ARTE.DE] Die Liebe einer Frau (Originalversion mit Untertitel)
+  skipped
+
+== Subscription 'Beforeigners': Videos in every language
+
+[ARTE.FR] Beforeigners - Saison 2 (6/6) (Originalversion mit Untertitel)
+  title:    Mörderische Zeiten
+  number:   season 2, episode 6, absolute -
+  language: und
+  flags:    show
+  FFmpegDownload: /abo/serien/Beforeigners/Staffel 2/S02E06 - Mörderische Zeiten.und.mkv
+    from url_video
+  SubtitleDownload: /abo/serien/Beforeigners/Staffel 2/S02E06 - Mörderische Zeiten.und.fra.vtt
+    from url_subtitle
+  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=<url_subtitle>, originalTitle=<title>, originalTopic=<topic>, title='Mörderische Zeiten', seriesName='Beforeigners', kind='Episode', partNumber=-, language='und', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='2', episodeNumber='6', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-09-21T09:49:07+00:00', duration=<duration>, websiteUrl=<url_website>
+
+[ARTE.FR] Beforeigners - Saison 2 (6/6)
+  title:    Mörderische Zeiten
+  number:   season 2, episode 6, absolute -
+  language: fra
+  flags:    show
+  FFmpegDownload: /abo/serien/Beforeigners/Staffel 2/S02E06 - Mörderische Zeiten.fra.mkv
+    from url_video
+  SubtitleDownload: /abo/serien/Beforeigners/Staffel 2/S02E06 - Mörderische Zeiten.fra.fra.vtt
+    from url_subtitle
+  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=<url_subtitle>, originalTitle=<title>, originalTopic=<topic>, title='Mörderische Zeiten', seriesName='Beforeigners', kind='Episode', partNumber=-, language='fra', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='2', episodeNumber='6', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-09-21T09:49:07+00:00', duration=<duration>, websiteUrl=<url_website>
+
+[ARTE.PL] Przybysze (6/6) - Sezon 2 (Originalversion mit Untertitel)
+  skipped
+
+[ARTE.ES] Beforeigners - Temporada 2 (6/6) (Originalversion mit Untertitel)
+  skipped
+
+[ARTE.DE] Beforeigners - Mörderische Zeiten - Staffel 2 (6/6)
+  title:    Mörderische Zeiten
+  number:   season 2, episode 6, absolute -
+  language: deu
+  flags:    show
+  FFmpegDownload: /abo/serien/Beforeigners/Staffel 2/S02E06 - Mörderische Zeiten.mkv
+    from url_video
+  SubtitleDownload: /abo/serien/Beforeigners/Staffel 2/S02E06 - Mörderische Zeiten.deu.vtt
+    from url_subtitle
+  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=<url_subtitle>, originalTitle=<title>, originalTopic=<topic>, title='Mörderische Zeiten', seriesName='Beforeigners', kind='Episode', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='2', episodeNumber='6', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-09-21T09:49:07+00:00', duration=<duration>, websiteUrl=<url_website>
+
+[ARTE.IT] Beforeigners - Stagione 2 (6/6) (Originalversion mit Untertitel)
+  skipped
+
+[ARTE.FR] Karambolage España - les croquettes
+  title:    Karambolage España - die Kroketten
+  number:   season -, episode -, absolute -
+  language: fra
+  flags:    -
+  FFmpegDownload: /abo/filme/Karambolage España - die Kroketten/Karambolage España - die Kroketten.fra.mkv
+    from url_video_hd
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title='Karambolage España - die Kroketten', seriesName='Beforeigners', kind='Movie', partNumber=-, language='fra', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-02-10T10:36:29+00:00', duration=<duration>, websiteUrl=<url_website>
+
+[ARTE.ES] Karambolage España: las croquetas
+  title:    Karambolage España - die Kroketten
+  number:   season -, episode -, absolute -
+  language: spa
+  flags:    -
+  FFmpegDownload: /abo/filme/Karambolage España - die Kroketten/Karambolage España - die Kroketten.spa.mkv
+    from url_video_hd
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title='Karambolage España - die Kroketten', seriesName='Beforeigners', kind='Movie', partNumber=-, language='spa', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-02-10T10:36:29+00:00', duration=<duration>, websiteUrl=<url_website>
+
+[ARTE.DE] Karambolage España - die Kroketten
+  title:    Karambolage España - die Kroketten
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    -
+  FFmpegDownload: /abo/filme/Karambolage España - die Kroketten/Karambolage España - die Kroketten.mkv
+    from url_video_hd
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title=<title>, seriesName='Beforeigners', kind='Movie', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-02-10T10:36:29+00:00', duration=<duration>, websiteUrl=<url_website>
+
+[ARTE.FR] Please Like Me - Saison 2 (1/10) (Originalversion mit Untertitel)
+  skipped
+
+[ARTE.PL] Please Like Me (1/10) - Sezon 2 (Originalversion mit Untertitel)
+  skipped
+
+[ARTE.ES] Please Like Me (1/10) - Temporada 2 (Originalversion mit Untertitel)
+  skipped
+
+[ARTE.DE] Please Like Me - Staffel 2 (1/10) (Originalversion mit Untertitel)
+  title:    Please Like Me
+  number:   season 2, episode 1, absolute -
+  language: und
+  flags:    show
+  FFmpegDownload: /abo/serien/Beforeigners/Staffel 2/S02E01 - Please Like Me.und.mkv
+    from url_video_hd
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title='Please Like Me', seriesName='Beforeigners', kind='Episode', partNumber=-, language='und', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='2', episodeNumber='1', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-05-21T13:11:24+00:00', duration=<duration>, websiteUrl=<url_website>
+
+[ARTE.FR] Clair de femme
+  skipped
+
+[ARTE.DE] Die Liebe einer Frau (Originalversion mit Untertitel)
+  title:    Die Liebe einer Frau
+  number:   season -, episode -, absolute -
+  language: fra
+  flags:    -
+  FFmpegDownload: /abo/filme/Die Liebe einer Frau/Die Liebe einer Frau.fra.mkv
+    from url_video_hd
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title='Die Liebe einer Frau', seriesName='Beforeigners', kind='Movie', partNumber=-, language='fra', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-08-28T06:49:44+00:00', duration=<duration>, websiteUrl=<url_website>
+
+== Manual download
+
+[ARTE.FR] Beforeigners - Saison 2 (6/6) (Originalversion mit Untertitel)
+  title:    Beforeigners
+  number:   season 2, episode 6, absolute -
+  language: und
+  flags:    show
+  job:      Beforeigners - Saison 2 (6/6) (Originalversion mit Untertitel)
+  FFmpegDownload: /manuell/serien/Beforeigners/Staffel 2/S02E06 - Beforeigners.und.mkv
+    from url_video
+  SubtitleDownload: /manuell/serien/Beforeigners/Staffel 2/S02E06 - Beforeigners.und.fra.vtt
+    from url_subtitle
+  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=<url_subtitle>, originalTitle=<title>, originalTopic=<topic>, title='Beforeigners', seriesName='Beforeigners', kind='Episode', partNumber=-, language='und', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='2', episodeNumber='6', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-09-21T09:49:07+00:00', duration=<duration>, websiteUrl=<url_website>
+
+[ARTE.FR] Beforeigners - Saison 2 (6/6)
+  title:    Beforeigners
+  number:   season 2, episode 6, absolute -
+  language: fra
+  flags:    show
+  job:      Beforeigners - Saison 2 (6/6)
+  FFmpegDownload: /manuell/serien/Beforeigners/Staffel 2/S02E06 - Beforeigners.fra.mkv
+    from url_video
+  SubtitleDownload: /manuell/serien/Beforeigners/Staffel 2/S02E06 - Beforeigners.fra.fra.vtt
+    from url_subtitle
+  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=<url_subtitle>, originalTitle=<title>, originalTopic=<topic>, title='Beforeigners', seriesName='Beforeigners', kind='Episode', partNumber=-, language='fra', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='2', episodeNumber='6', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-09-21T09:49:07+00:00', duration=<duration>, websiteUrl=<url_website>
+
+[ARTE.PL] Przybysze (6/6) - Sezon 2 (Originalversion mit Untertitel)
+  title:    Przybysze
+  number:   season 2, episode 6, absolute -
+  language: und
+  flags:    show
+  job:      Przybysze (6/6) - Sezon 2 (Originalversion mit Untertitel)
+  FFmpegDownload: /manuell/serien/Przybysze/Staffel 2/S02E06 - Przybysze.und.mkv
+    from url_video
+  SubtitleDownload: /manuell/serien/Przybysze/Staffel 2/S02E06 - Przybysze.und.pol.vtt
+    from url_subtitle
+  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=<url_subtitle>, originalTitle=<title>, originalTopic=<topic>, title='Przybysze', seriesName='Przybysze', kind='Episode', partNumber=-, language='und', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='2', episodeNumber='6', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-11-02T15:34:44+00:00', duration=<duration>, websiteUrl=<url_website>
+
+[ARTE.ES] Beforeigners - Temporada 2 (6/6) (Originalversion mit Untertitel)
+  title:    Beforeigners
+  number:   season 2, episode 6, absolute -
+  language: und
+  flags:    show
+  job:      Beforeigners - Temporada 2 (6/6) (Originalversion mit Untertitel)
+  FFmpegDownload: /manuell/serien/Beforeigners/Staffel 2/S02E06 - Beforeigners.und.mkv
+    from url_video
+  SubtitleDownload: /manuell/serien/Beforeigners/Staffel 2/S02E06 - Beforeigners.und.spa.vtt
+    from url_subtitle
+  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=<url_subtitle>, originalTitle=<title>, originalTopic=<topic>, title='Beforeigners', seriesName='Beforeigners', kind='Episode', partNumber=-, language='und', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='2', episodeNumber='6', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-11-17T11:58:44+00:00', duration=<duration>, websiteUrl=<url_website>
+
+[ARTE.DE] Beforeigners - Mörderische Zeiten - Staffel 2 (6/6)
+  title:    Beforeigners - Mörderische Zeiten
+  number:   season 2, episode 6, absolute -
+  language: deu
+  flags:    show
+  job:      Beforeigners - Mörderische Zeiten - Staffel 2 (6/6)
+  FFmpegDownload: /manuell/serien/Beforeigners - Mörderische Zeiten/Staffel 2/S02E06 - Beforeigners - Mörderische Zeiten.mkv
+    from url_video
+  SubtitleDownload: /manuell/serien/Beforeigners - Mörderische Zeiten/Staffel 2/S02E06 - Beforeigners - Mörderische Zeiten.deu.vtt
+    from url_subtitle
+  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=<url_subtitle>, originalTitle=<title>, originalTopic=<topic>, title='Beforeigners - Mörderische Zeiten', seriesName='Beforeigners - Mörderische Zeiten', kind='Episode', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='2', episodeNumber='6', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-09-21T09:49:07+00:00', duration=<duration>, websiteUrl=<url_website>
+
+[ARTE.IT] Beforeigners - Stagione 2 (6/6) (Originalversion mit Untertitel)
+  title:    Beforeigners
+  number:   season 2, episode 6, absolute -
+  language: und
+  flags:    show
+  job:      Beforeigners - Stagione 2 (6/6) (Originalversion mit Untertitel)
+  FFmpegDownload: /manuell/serien/Beforeigners/Staffel 2/S02E06 - Beforeigners.und.mkv
+    from url_video
+  SubtitleDownload: /manuell/serien/Beforeigners/Staffel 2/S02E06 - Beforeigners.und.ita.vtt
+    from url_subtitle
+  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=<url_subtitle>, originalTitle=<title>, originalTopic=<topic>, title='Beforeigners', seriesName='Beforeigners', kind='Episode', partNumber=-, language='und', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='2', episodeNumber='6', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-11-18T19:15:14+00:00', duration=<duration>, websiteUrl=<url_website>
+
+[ARTE.FR] Karambolage España - les croquettes
+  title:    Karambolage España - les croquettes
+  number:   season -, episode -, absolute -
+  language: fra
+  flags:    -
+  FFmpegDownload: /manuell/filme/Karambolage España - les croquettes/Karambolage España - les croquettes.fra.mkv
+    from url_video_hd
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title=<title>, seriesName=<topic>, kind='Movie', partNumber=-, language='fra', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-02-10T10:36:29+00:00', duration=<duration>, websiteUrl=<url_website>
+
+[ARTE.ES] Karambolage España: las croquetas
+  title:    Karambolage España: las croquetas
+  number:   season -, episode -, absolute -
+  language: spa
+  flags:    -
+  FFmpegDownload: /manuell/filme/Karambolage España_ las croquetas/Karambolage España_ las croquetas.spa.mkv
+    from url_video_hd
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title=<title>, seriesName=<topic>, kind='Movie', partNumber=-, language='spa', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-02-10T10:36:29+00:00', duration=<duration>, websiteUrl=<url_website>
+
+[ARTE.DE] Karambolage España - die Kroketten
+  title:    Karambolage España - die Kroketten
+  number:   season -, episode -, absolute -
+  language: deu
+  flags:    -
+  FFmpegDownload: /manuell/filme/Karambolage España - die Kroketten/Karambolage España - die Kroketten.mkv
+    from url_video_hd
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title=<title>, seriesName=<topic>, kind='Movie', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-02-10T10:36:29+00:00', duration=<duration>, websiteUrl=<url_website>
+
+[ARTE.FR] Please Like Me - Saison 2 (1/10) (Originalversion mit Untertitel)
+  title:    Please Like Me
+  number:   season 2, episode 1, absolute -
+  language: und
+  flags:    show
+  job:      Please Like Me - Saison 2 (1/10) (Originalversion mit Untertitel)
+  FFmpegDownload: /manuell/serien/Please Like Me/Staffel 2/S02E01 - Please Like Me.und.mkv
+    from url_video_hd
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title='Please Like Me', seriesName='Please Like Me', kind='Episode', partNumber=-, language='und', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='2', episodeNumber='1', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-05-21T13:11:24+00:00', duration=<duration>, websiteUrl=<url_website>
+
+[ARTE.PL] Please Like Me (1/10) - Sezon 2 (Originalversion mit Untertitel)
+  title:    Please Like Me
+  number:   season 2, episode 1, absolute -
+  language: und
+  flags:    show
+  job:      Please Like Me (1/10) - Sezon 2 (Originalversion mit Untertitel)
+  FFmpegDownload: /manuell/serien/Please Like Me/Staffel 2/S02E01 - Please Like Me.und.mkv
+    from url_video_hd
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title='Please Like Me', seriesName='Please Like Me', kind='Episode', partNumber=-, language='und', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='2', episodeNumber='1', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-07-07T09:57:15+00:00', duration=<duration>, websiteUrl=<url_website>
+
+[ARTE.ES] Please Like Me (1/10) - Temporada 2 (Originalversion mit Untertitel)
+  title:    Please Like Me
+  number:   season 2, episode 1, absolute -
+  language: und
+  flags:    show
+  job:      Please Like Me (1/10) - Temporada 2 (Originalversion mit Untertitel)
+  FFmpegDownload: /manuell/serien/Please Like Me/Staffel 2/S02E01 - Please Like Me.und.mkv
+    from url_video_hd
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title='Please Like Me', seriesName='Please Like Me', kind='Episode', partNumber=-, language='und', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='2', episodeNumber='1', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-07-11T18:00:59+00:00', duration=<duration>, websiteUrl=<url_website>
+
+[ARTE.DE] Please Like Me - Staffel 2 (1/10) (Originalversion mit Untertitel)
+  title:    Please Like Me
+  number:   season 2, episode 1, absolute -
+  language: und
+  flags:    show
+  job:      Please Like Me - Staffel 2 (1/10) (Originalversion mit Untertitel)
+  FFmpegDownload: /manuell/serien/Please Like Me/Staffel 2/S02E01 - Please Like Me.und.mkv
+    from url_video_hd
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title='Please Like Me', seriesName='Please Like Me', kind='Episode', partNumber=-, language='und', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='2', episodeNumber='1', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-05-21T13:11:24+00:00', duration=<duration>, websiteUrl=<url_website>
+
+[ARTE.FR] Clair de femme
+  title:    Clair de femme
+  number:   season -, episode -, absolute -
+  language: fra
+  flags:    -
+  FFmpegDownload: /manuell/filme/Clair de femme/Clair de femme.fra.mkv
+    from url_video_hd
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title=<title>, seriesName=<topic>, kind='Movie', partNumber=-, language='fra', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-08-28T06:49:44+00:00', duration=<duration>, websiteUrl=<url_website>
+
+[ARTE.DE] Die Liebe einer Frau (Originalversion mit Untertitel)
+  title:    Die Liebe einer Frau
+  number:   season -, episode -, absolute -
+  language: fra
+  flags:    -
+  job:      Die Liebe einer Frau (Originalversion mit Untertitel)
+  FFmpegDownload: /manuell/filme/Die Liebe einer Frau/Die Liebe einer Frau.fra.mkv
+    from url_video_hd
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title='Die Liebe einer Frau', seriesName=<topic>, kind='Movie', partNumber=-, language='fra', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-08-28T06:49:44+00:00', duration=<duration>, websiteUrl=<url_website>
+
+== Advanced download
+
+[ARTE.FR] Beforeigners - Saison 2 (6/6) (Originalversion mit Untertitel)
+  FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
+    from url_video
+  SubtitleDownload: /manuell/serien/Eigener Ordner/S02E06 - Beforeigners.und.fra.vtt
+    from url_subtitle
+  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=<url_subtitle>, originalTitle=<title>, originalTopic=<topic>, title='Beforeigners', seriesName='Beforeigners', kind='Episode', partNumber=-, language='und', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='2', episodeNumber='6', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-09-21T09:49:07+00:00', duration=<duration>, websiteUrl=<url_website>
+
+[ARTE.FR] Beforeigners - Saison 2 (6/6)
+  FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
+    from url_video
+  SubtitleDownload: /manuell/serien/Eigener Ordner/S02E06 - Beforeigners.fra.fra.vtt
+    from url_subtitle
+  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=<url_subtitle>, originalTitle=<title>, originalTopic=<topic>, title='Beforeigners', seriesName='Beforeigners', kind='Episode', partNumber=-, language='fra', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='2', episodeNumber='6', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-09-21T09:49:07+00:00', duration=<duration>, websiteUrl=<url_website>
+
+[ARTE.PL] Przybysze (6/6) - Sezon 2 (Originalversion mit Untertitel)
+  FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
+    from url_video
+  SubtitleDownload: /manuell/serien/Eigener Ordner/S02E06 - Przybysze.und.pol.vtt
+    from url_subtitle
+  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=<url_subtitle>, originalTitle=<title>, originalTopic=<topic>, title='Przybysze', seriesName='Przybysze', kind='Episode', partNumber=-, language='und', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='2', episodeNumber='6', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-11-02T15:34:44+00:00', duration=<duration>, websiteUrl=<url_website>
+
+[ARTE.ES] Beforeigners - Temporada 2 (6/6) (Originalversion mit Untertitel)
+  FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
+    from url_video
+  SubtitleDownload: /manuell/serien/Eigener Ordner/S02E06 - Beforeigners.und.spa.vtt
+    from url_subtitle
+  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=<url_subtitle>, originalTitle=<title>, originalTopic=<topic>, title='Beforeigners', seriesName='Beforeigners', kind='Episode', partNumber=-, language='und', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='2', episodeNumber='6', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-11-17T11:58:44+00:00', duration=<duration>, websiteUrl=<url_website>
+
+[ARTE.DE] Beforeigners - Mörderische Zeiten - Staffel 2 (6/6)
+  FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
+    from url_video
+  SubtitleDownload: /manuell/serien/Eigener Ordner/S02E06 - Beforeigners - Mörderische Zeiten.deu.vtt
+    from url_subtitle
+  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=<url_subtitle>, originalTitle=<title>, originalTopic=<topic>, title='Beforeigners - Mörderische Zeiten', seriesName='Beforeigners - Mörderische Zeiten', kind='Episode', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='2', episodeNumber='6', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-09-21T09:49:07+00:00', duration=<duration>, websiteUrl=<url_website>
+
+[ARTE.IT] Beforeigners - Stagione 2 (6/6) (Originalversion mit Untertitel)
+  FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
+    from url_video
+  SubtitleDownload: /manuell/serien/Eigener Ordner/S02E06 - Beforeigners.und.ita.vtt
+    from url_subtitle
+  metadata: id=<id>, downloadUrl=<url_video>, videoUrls=[<url_video>], subtitleUrl=<url_subtitle>, originalTitle=<title>, originalTopic=<topic>, title='Beforeigners', seriesName='Beforeigners', kind='Episode', partNumber=-, language='und', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='2', episodeNumber='6', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-11-18T19:15:14+00:00', duration=<duration>, websiteUrl=<url_website>
+
+[ARTE.FR] Karambolage España - les croquettes
+  FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
+    from url_video_hd
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title=<title>, seriesName=<topic>, kind='Movie', partNumber=-, language='fra', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-02-10T10:36:29+00:00', duration=<duration>, websiteUrl=<url_website>
+
+[ARTE.ES] Karambolage España: las croquetas
+  FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
+    from url_video_hd
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title=<title>, seriesName=<topic>, kind='Movie', partNumber=-, language='spa', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-02-10T10:36:29+00:00', duration=<duration>, websiteUrl=<url_website>
+
+[ARTE.DE] Karambolage España - die Kroketten
+  FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
+    from url_video_hd
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title=<title>, seriesName=<topic>, kind='Movie', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-02-10T10:36:29+00:00', duration=<duration>, websiteUrl=<url_website>
+
+[ARTE.FR] Please Like Me - Saison 2 (1/10) (Originalversion mit Untertitel)
+  FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
+    from url_video_hd
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title='Please Like Me', seriesName='Please Like Me', kind='Episode', partNumber=-, language='und', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='2', episodeNumber='1', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-05-21T13:11:24+00:00', duration=<duration>, websiteUrl=<url_website>
+
+[ARTE.PL] Please Like Me (1/10) - Sezon 2 (Originalversion mit Untertitel)
+  FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
+    from url_video_hd
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title='Please Like Me', seriesName='Please Like Me', kind='Episode', partNumber=-, language='und', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='2', episodeNumber='1', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-07-07T09:57:15+00:00', duration=<duration>, websiteUrl=<url_website>
+
+[ARTE.ES] Please Like Me (1/10) - Temporada 2 (Originalversion mit Untertitel)
+  FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
+    from url_video_hd
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title='Please Like Me', seriesName='Please Like Me', kind='Episode', partNumber=-, language='und', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='2', episodeNumber='1', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-07-11T18:00:59+00:00', duration=<duration>, websiteUrl=<url_website>
+
+[ARTE.DE] Please Like Me - Staffel 2 (1/10) (Originalversion mit Untertitel)
+  FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
+    from url_video_hd
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title='Please Like Me', seriesName='Please Like Me', kind='Episode', partNumber=-, language='und', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='2', episodeNumber='1', absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-05-21T13:11:24+00:00', duration=<duration>, websiteUrl=<url_website>
+
+[ARTE.FR] Clair de femme
+  FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
+    from url_video_hd
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title=<title>, seriesName=<topic>, kind='Movie', partNumber=-, language='fra', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-08-28T06:49:44+00:00', duration=<duration>, websiteUrl=<url_website>
+
+[ARTE.DE] Die Liebe einer Frau (Originalversion mit Untertitel)
+  FFmpegDownload: /manuell/serien/Eigener Ordner/Eigener Name.mkv
+    from url_video_hd
+  metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title='Die Liebe einer Frau', seriesName=<topic>, kind='Movie', partNumber=-, language='fra', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-08-28T06:49:44+00:00', duration=<duration>, websiteUrl=<url_website>

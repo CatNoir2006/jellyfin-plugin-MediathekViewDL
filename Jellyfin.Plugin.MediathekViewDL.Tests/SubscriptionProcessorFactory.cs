@@ -6,6 +6,7 @@ using Jellyfin.Plugin.MediathekViewDL.Services.Duplicates;
 using Jellyfin.Plugin.MediathekViewDL.Services.Jobs;
 using Jellyfin.Plugin.MediathekViewDL.Services.Library;
 using Jellyfin.Plugin.MediathekViewDL.Services.Media;
+using Jellyfin.Plugin.MediathekViewDL.Services.Metadata;
 using Jellyfin.Plugin.MediathekViewDL.Services.Subscriptions;
 using MediaBrowser.Controller.Library;
 using MediathekView.Api.External;
@@ -28,10 +29,12 @@ internal static class SubscriptionProcessorFactory
         IFileNameBuilderService? fileNameBuilder = null,
         IDownloadHistoryRepository? history = null,
         IDownloadQueueManager? queue = null,
-        IVideoQualitySelector? qualitySelector = null)
+        IVideoQualitySelector? qualitySelector = null,
+        IEmbeddedMetadataReader? metadataReader = null)
     {
         history ??= Mock.Of<IDownloadHistoryRepository>();
         qualitySelector ??= CreateQualitySelector();
+        metadataReader ??= Mock.Of<IEmbeddedMetadataReader>();
         fileNameBuilder ??= new FileNameBuilderService(Mock.Of<ILogger<FileNameBuilderService>>(), configurationProvider, Mock.Of<ILibraryManager>());
 
         return new SubscriptionProcessor(
@@ -39,13 +42,13 @@ internal static class SubscriptionProcessorFactory
             apiClient,
             EnrichmentTestHelper.CreateService(videoParser),
             EnrichmentTestHelper.CreateMerger(),
-            new DuplicateFinder(history, localMediaScanner ?? Mock.Of<ILocalMediaScanner>(), fileNameBuilder),
+            new DuplicateFinder(history, localMediaScanner ?? Mock.Of<ILocalMediaScanner>(), fileNameBuilder, metadataReader),
             fileNameBuilder,
             history,
             configurationProvider,
             queue ?? Mock.Of<IDownloadQueueManager>(),
             qualitySelector,
-            new DownloadJobFactory(fileNameBuilder, qualitySelector));
+            new DownloadJobFactory(fileNameBuilder, qualitySelector, metadataReader));
     }
 
     /// <summary>

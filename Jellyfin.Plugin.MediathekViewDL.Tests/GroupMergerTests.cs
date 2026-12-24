@@ -68,6 +68,27 @@ public class GroupMergerTests
     }
 
     [Fact]
+    public void Merge_ShouldNotMergeATrailerOfArte_WithItsEpisode()
+    {
+        // Arrange: MediathekView may put them in one group, but each has a number of its own
+        var trailer = new EpisodeFacts { IsTrailer = new Fact<bool>(true, FactSource.Title) };
+        var groups = new[]
+        {
+            AtArte(CreateGroup("1", "a"), "129848-012-A"),
+            AtArte(CreateGroup("2", "a") with { Episode = trailer }, "129848-912-A"),
+            AtArte(CreateGroup("3", "a") with { Episode = trailer }, "129848-012-A"), // same number, only the title differs
+        };
+
+        // Act
+        var merged = EnrichmentTestHelper.CreateMerger().Merge(groups[..2]);
+        var sameNumber = EnrichmentTestHelper.CreateMerger().Merge([groups[0], groups[2]]);
+
+        // Assert
+        Assert.Equal(["1", "2"], merged.Select(GetIds));
+        Assert.Equal(["1,3"], sameNumber.Select(GetIds));
+    }
+
+    [Fact]
     public void Merge_ShouldChainTheRules()
     {
         // Arrange: 1 and 4 have nothing in common, but both belong to 3
@@ -126,6 +147,11 @@ public class GroupMergerTests
         Assert.Equal(rules.OrderBy(type => type.Name), provider.GetServices<IGroupingRule>().Select(rule => rule.GetType()).OrderBy(type => type.Name));
         Assert.IsType<GroupMerger>(provider.GetRequiredService<IGroupMerger>());
     }
+
+    private static EnrichedGroup AtArte(EnrichedGroup group, string programme) => group with
+    {
+        Versions = group.Versions.Select(version => version with { Entry = version.Entry with { WebsiteUrl = $"https://www.arte.tv/de/videos/{programme}/zerrissen/" } }).ToList(),
+    };
 
     private static string GetIds(EnrichedGroup group) => string.Join(',', group.Versions.Select(version => version.Entry.Id));
 

@@ -1,5 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Clients;
+using Jellyfin.Plugin.MediathekViewDL.Services.Media;
 using MediathekView.Api.Models;
 
 namespace Jellyfin.Plugin.MediathekViewDL.Services.Subscriptions;
@@ -43,7 +46,7 @@ public static class BurnedInSubtitleVariants
             keys.Add(Key(result, result.Title));
         }
 
-        foreach (var result in results)
+        foreach (var result in results.Where(result => !HasSubtitleTrack(result)))
         {
             foreach (var (suffix, counterpartSuffix) in _variants)
             {
@@ -64,6 +67,10 @@ public static class BurnedInSubtitleVariants
 
         return duplicates;
     }
+
+    // Newer entries have a playlist, where the subtitles are a track of their own and the picture is clean.
+    private static bool HasSubtitleTrack(ResultItemDto result) =>
+        result.VideoUrls.Any(video => ArteVersion.ReadCode(video.Url) is not null && HlsLiveStreamDetector.IsHlsUrl(video.Url));
 
     private static string Key(ResultItemDto result, string title) => result.Channel + "\u001f" + result.Topic + "\u001f" + title.Trim();
 }

@@ -60,6 +60,24 @@ public sealed class TempFileDeletionTests : IDisposable
         await unlocking;
     }
 
+    [Theory]
+    [InlineData("fra", null, true)] // not known: every other language counts as the original
+    [InlineData("deu", null, false)]
+    [InlineData("fra", false, false)] // dubbed
+    [InlineData("fra", true, true)]
+    public async Task ExecuteAsync_ShouldMarkTheOriginal(string language, bool? isOriginal, bool expected)
+    {
+        // Arrange
+        var item = new DownloadItem { SourceUrl = "https://arte.tv/video.m3u8", DestinationPath = Path.Combine(_folder.FullName, "Film.mka"), JobType = DownloadType.AudioExtraction };
+        var job = new DownloadJob { ItemId = "film", Title = "Film", ItemInfo = new VideoInfo { Title = "Film", Language = language, IsOriginal = isOriginal } };
+
+        // Act
+        await CreateHandler(DownloadType.AudioExtraction).ExecuteAsync(item, job, new Progress<double>(), CancellationToken.None);
+
+        // Assert
+        _ffmpegMock.Verify(x => x.ExtractAudioFromWebAsync(item.SourceUrl, It.IsAny<string>(), language, expected, false, null, It.IsAny<IProgress<double>>(), It.IsAny<CancellationToken>()), Times.Once);
+    }
+
     [NotAsRootFact]
     public async Task DeleteAsync_ShouldGiveUpWithOneWarning_WhenTheFileStaysLocked()
     {

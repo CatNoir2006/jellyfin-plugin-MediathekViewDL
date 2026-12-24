@@ -53,6 +53,23 @@ public class BurnedInSubtitleVariantsTests
         Assert.Empty(duplicates);
     }
 
+    [Theory]
+    [InlineData("https://arteptweb-a.akamaihd.net/am/129848-012-A_EQ_0_VA-STMA_1_AMM.mp4", true)]
+    [InlineData("https://manifest-arte.akamaized.net/api/manifest/v1/Generate/b4e381c5/VA-STMA/129848-012-A.m3u8", false)] // a track of its own
+    [InlineData("https://zdf-hls.akamaized.net/i/film/master.m3u8", true)] // only arte names its versions
+    public void FindDuplicates_ShouldKeepPlaylistsOfArte_BecauseTheirSubtitlesAreNotInThePicture(string url, bool expected)
+    {
+        // Arrange
+        var plain = Result(Episode);
+        var withSubs = Result(Episode + " (mit Untertitel)") with { VideoUrls = [new VideoUrlDto { Url = url, Quality = 3 }] };
+
+        // Act
+        var duplicates = BurnedInSubtitleVariants.FindDuplicates([plain, withSubs]);
+
+        // Assert
+        Assert.Equal(expected, duplicates.Contains(withSubs));
+    }
+
     [Fact]
     public void FindDuplicates_ShouldNotMatchAcrossChannels()
     {

@@ -67,7 +67,7 @@ public class AudioExtractionHandler : IDownloadHandler
                 item.SourceUrl,
                 tempPath,
                 kind is null ? itemInfo.Language : UncodedLanguage,
-                kind is null && itemInfo.Language != "deu",
+                kind is null && (itemInfo.IsOriginal ?? itemInfo.Language != "deu"),
                 itemInfo.HasAudiodescription,
                 kind is null ? null : $"{kind} ({LanguageName.Get(itemInfo.Language)})",
                 progress,

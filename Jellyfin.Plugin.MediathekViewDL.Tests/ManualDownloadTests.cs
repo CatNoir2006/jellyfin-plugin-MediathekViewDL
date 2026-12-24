@@ -10,6 +10,7 @@ using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Models;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Queue;
 using Jellyfin.Plugin.MediathekViewDL.Services.Jobs;
 using Jellyfin.Plugin.MediathekViewDL.Services.Media;
+using Jellyfin.Plugin.MediathekViewDL.Services.Metadata;
 using Jellyfin.Plugin.MediathekViewDL.Services.Subscriptions;
 using MediaBrowser.Controller.Library;
 using MediathekView.Api.Models;
@@ -61,7 +62,7 @@ public class ManualDownloadTests
             configurationMock.Object,
             EnrichmentTestHelper.CreateService(videoParser),
             fileNameBuilder,
-            new DownloadJobFactory(fileNameBuilder, SubscriptionProcessorFactory.CreateQualitySelector()),
+            new DownloadJobFactory(fileNameBuilder, SubscriptionProcessorFactory.CreateQualitySelector(), Mock.Of<IEmbeddedMetadataReader>()),
             Mock.Of<ILogger<DownloadsController>>());
         _itemsController = new ItemsController(EnrichmentTestHelper.CreateService(videoParser), fileNameBuilder, Mock.Of<ILogger<ItemsController>>());
     }

@@ -307,13 +307,13 @@ function updateDate(target, field, value) {
                             <label>
                                 <input v-model="editedSub.Download.DownloadFullVideoForSecondaryAudio" type="checkbox"> Vollständiges Video für sekundäre Audiosprachen herunterladen
                             </label>
-                            <p class="field-desc">Wenn aktiviert, wird das vollständige Video heruntergeladen, auch wenn es eine andere Audiosprache als Deutsch enthält. Andernfalls wird nur die Audiospur dieser Sprache extrahiert.</p>
+                            <p class="field-desc">Wenn aktiviert, wird das vollständige Video heruntergeladen, auch wenn es eine andere Audiosprache als Deutsch enthält. Andernfalls wird nur die Audiospur dieser Sprache extrahiert. Bei arte kommt das ganze Video auch ohne diese Einstellung, wenn keine deutsche Fassung geladen wird oder eine Sprache einen eigenen Schnitt hat.</p>
                         </div>
                     </div>
                     <div class="field">
                         <label>Nur diese Sprachen laden</label>
                         <input v-model="audioLanguagesText" type="text" class="field-input" placeholder="z.B. deu, eng">
-                        <p class="field-desc">ISO-Codes mit Komma getrennt (<code>deu</code>, <code>eng</code>, <code>fra</code> …; <code>de</code>/<code>en</code> gehen auch). Fassungen in anderen Sprachen werden übersprungen – auch deutsche, wenn <code>deu</code> fehlt. Originalfassungen ohne bekannte Sprache haben den Code <code>und</code>. Leer: alle Sprachen.</p>
+                        <p class="field-desc">ISO-Codes mit Komma getrennt (<code>deu</code>, <code>eng</code>, <code>fra</code> …; <code>de</code>/<code>en</code> gehen auch). Fassungen in anderen Sprachen werden übersprungen – auch deutsche, wenn <code>deu</code> fehlt. Originalfassungen ohne bekannte Sprache haben den Code <code>und</code>, bei arte steht er für das Original in jeder Sprache. Leer: alle Sprachen.</p>
                     </div>
                     <div class="checkbox-field">
                         <label>

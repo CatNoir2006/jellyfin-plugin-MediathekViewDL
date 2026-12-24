@@ -10,6 +10,7 @@ using System.Threading.Tasks;
 using Jellyfin.Plugin.MediathekViewDL.Configuration;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Clients;
 using Jellyfin.Plugin.MediathekViewDL.Services.Library;
+using Jellyfin.Plugin.MediathekViewDL.Services.Media;
 using Jellyfin.Plugin.MediathekViewDL.Services.Planning;
 using Jellyfin.Plugin.MediathekViewDL.Services.Subscriptions;
 using MediaBrowser.Common;
@@ -188,6 +189,11 @@ public class MediathekChannel : IChannel, IRequiresMediaInfoCallback, IDisposabl
         }
 
         var url = await _subscriptionProcessor.GetStreamUrlAsync(entry.Subscription, entry.Item, cancellationToken).ConfigureAwait(false);
+        for (var i = 0; string.IsNullOrWhiteSpace(url) && i < entry.Alternatives.Count; i++)
+        {
+            url = await _subscriptionProcessor.GetStreamUrlAsync(entry.Subscription, entry.Alternatives[i], cancellationToken).ConfigureAwait(false);
+        }
+
         if (string.IsNullOrWhiteSpace(url))
         {
             _logger.LogWarning("Could not resolve a stream URL for channel item '{Id}'.", id);
@@ -259,16 +265,17 @@ public class MediathekChannel : IChannel, IRequiresMediaInfoCallback, IDisposabl
     {
         var items = new List<ChannelItemInfo>();
 
-        await foreach (var (item, plan) in _subscriptionProcessor.GetChannelItemsAsync(subscription, cancellationToken).ConfigureAwait(false))
+        await foreach (var version in _subscriptionProcessor.GetChannelItemsAsync(subscription, cancellationToken).ConfigureAwait(false))
         {
+            var (item, plan) = version;
             var itemId = ItemPrefix + subscription.Id.ToString("N", System.Globalization.CultureInfo.InvariantCulture) + "-" + item.Id;
-            _memoryCache.Set(itemId, new ApiResultCacheEntry(subscription, item, DateTimeOffset.UtcNow), _defaultCacheOptions);
+            _memoryCache.Set(itemId, new ApiResultCacheEntry(subscription, item, version.Alternatives.Select(other => other.Entry).ToList(), DateTimeOffset.UtcNow), _defaultCacheOptions);
 
             var isEpisode = plan.Kind == PlanKind.Episode;
             var channelItem = new ChannelItemInfo
             {
                 Id = itemId,
-                Name = plan.Title,
+                Name = VersionLabel.AddTo(plan),
                 Overview = item.Description,
                 Type = ChannelItemType.Media,
                 MediaType = ChannelMediaType.Video,
@@ -370,5 +377,9 @@ public class MediathekChannel : IChannel, IRequiresMediaInfoCallback, IDisposabl
         _disposed = true;
     }
 
-    private readonly record struct ApiResultCacheEntry(Subscription Subscription, MediathekView.Api.Models.ResultItemDto Item, DateTimeOffset CachedAt);
+    private readonly record struct ApiResultCacheEntry(
+        Subscription Subscription,
+        MediathekView.Api.Models.ResultItemDto Item,
+        IReadOnlyList<MediathekView.Api.Models.ResultItemDto> Alternatives,
+        DateTimeOffset CachedAt);
 }
