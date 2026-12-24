@@ -40,6 +40,12 @@ public record ApiQueryDto
     public int Size { get; set; } = 25;
 
     /// <summary>
+    /// Gets or sets a value indicating whether to go on with the following pages, when criteria the API does not
+    /// know leave fewer than <see cref="Size"/> results. Off for callers that go through the pages themselves.
+    /// </summary>
+    public bool FillPage { get; set; } = true;
+
+    /// <summary>
     /// Gets or sets the minimum duration in seconds for search results.
     /// </summary>
     public int? MinDuration { get; set; }
