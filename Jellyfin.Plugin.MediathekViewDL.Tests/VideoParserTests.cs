@@ -379,4 +379,22 @@ public class VideoParserTests
         Assert.True(result.IsShow);
         Assert.Equal(17, result.AbsoluteEpisodeNumber);
     }
+
+    [Theory]
+    [InlineData("Folge 4 (S01/E04)", "Folge 4 (S01/E04)")]
+    [InlineData("Folge 4 (S01/E04) (Audiodeskription)", "Folge 4 (S01/E04)")]
+    [InlineData("Folge 4 (S01/E04) (Originalversion)", "Folge 4 (S01/E04)")]
+    [InlineData("Folge 4 (S01/E04) (Gebärdensprache)", "Folge 4 (S01/E04)")]
+    [InlineData("(Audiodeskription)", "(Audiodeskription)")]
+    public void ParseVideoInfo_ShouldGiveAllVersionsTheSameTitle_WhenThereIsNothingButANumber(string title, string expected)
+    {
+        // Arrange
+        var parser = new VideoParser(_mockLogger.Object, new LanguageDetectionService());
+
+        // Act
+        var result = parser.ParseVideoInfo("Das Licht", title);
+
+        // Assert
+        Assert.Equal(expected, result?.Title);
+    }
 }

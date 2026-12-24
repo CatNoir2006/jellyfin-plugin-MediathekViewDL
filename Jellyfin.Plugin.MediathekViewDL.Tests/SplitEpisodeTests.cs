@@ -83,6 +83,7 @@ public sealed class SplitEpisodeTests : IDisposable
     [Theory]
     [InlineData("S16E08 - Der Weg zurück - part2.mkv")]
     [InlineData("S16E08 - Der Weg zurück - part2 [AD].deu.mka")]
+    [InlineData("S16E08 - Der Weg zurück - part2.[AD].deu.mka")]
     [InlineData("S16E08 - Der Weg zurück - part2.eng.mka")]
     public async Task GetJobsForSubscriptionAsync_ShouldNotSkipAPart_WhenOnlyTheOtherOneExists(string otherPart)
     {

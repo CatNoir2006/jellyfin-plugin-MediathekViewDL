@@ -82,13 +82,13 @@
   number:   season 5, episode 1, absolute 1
   language: deu
   flags:    show, audio description
-  AudioExtraction: /abo/serien/Babylon Berlin/Staffel 5/S05E01 - Staffel 5 _ Babylon Berlin [AD].deu.mka
+  AudioExtraction: /abo/serien/Babylon Berlin/Staffel 5/S05E01 - Staffel 5 _ Babylon Berlin.[AD].deu.mka
     from url_video_hd
   SubtitleDownload: /abo/serien/Babylon Berlin/Staffel 5/S05E01 - Staffel 5 _ Babylon Berlin.deu.ttml
     from url_subtitle
   SubtitleDownload: /abo/serien/Babylon Berlin/Staffel 5/S05E01 - Staffel 5 _ Babylon Berlin.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:247e3ec385bbdb63.vtt
-  nfo:      /abo/serien/Babylon Berlin/Staffel 5/S05E01 - Staffel 5 _ Babylon Berlin [AD].deu.nfo
+  nfo:      /abo/serien/Babylon Berlin/Staffel 5/S05E01 - Staffel 5 _ Babylon Berlin.[AD].deu.nfo
     Title='Staffel 5 | Babylon Berlin', Description=<description>, Show=<topic>, Season='5', Episode='1', IsEpisode='true', Studio=<channel>, Id=<id>, IdSource='MediathekView', AirDate='2026-09-19T18:15:00', RunTime=<duration>, Set=''
   metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:247e3ec385bbdb63.vtt, originalTitle=<title>, originalTopic=<topic>, title='Staffel 5 | Babylon Berlin', seriesName=<topic>, kind='Episode', partNumber=-, language='deu', hasAudiodescription='true', hasSignLanguage='false', hasClearLanguage='false', seasonNumber='5', episodeNumber='1', absoluteEpisodeNumber='1', description=<description>, channel=<channel>, timestamp='2026-09-19T18:15:00+00:00', duration=<duration>, websiteUrl=<url_website>
 

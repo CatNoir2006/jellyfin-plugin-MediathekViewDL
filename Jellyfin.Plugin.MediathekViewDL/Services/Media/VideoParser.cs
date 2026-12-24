@@ -83,6 +83,13 @@ public partial class VideoParser : IVideoParser
         CheckFlag(ctx, Trailer(), v => v.IsTrailer = true, updateTitle: false);
         CheckFlag(ctx, Interview(), v => v.IsInterview = true, updateTitle: false);
 
+        // What is left if the title is nothing but "Folge 4 (S01/E04)". It must be the same for all versions: Jellyfin only finds a
+        // soundtrack whose name begins with that of the video.
+        if (!string.IsNullOrWhiteSpace(ctx.CurrentTitle))
+        {
+            ctx.Result.Title = ctx.CurrentTitle.Trim();
+        }
+
         if (ctx.Result.IsTrailer)
         {
             ReadTrailerSeason(ctx);

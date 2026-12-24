@@ -127,7 +127,7 @@ namespace Jellyfin.Plugin.MediathekViewDL.Tests
             Assert.Equal(expectedName + ".mkv", Path.GetFileName(paths.MainFilePath));
             Assert.Equal(expectedName + ".nfo", Path.GetFileName(paths.NfoFilePath));
             Assert.StartsWith(expectedName + ".deu.", Path.GetFileName(paths.SubtitleFilePath), StringComparison.Ordinal);
-            Assert.Equal(expectedName + " [AD].deu.mka", Path.GetFileName(audioDescription.MainFilePath));
+            Assert.Equal(expectedName + ".[AD].deu.mka", Path.GetFileName(audioDescription.MainFilePath));
         }
 
         [Fact]
@@ -181,7 +181,7 @@ namespace Jellyfin.Plugin.MediathekViewDL.Tests
 
             // Assert
             Assert.Equal(FileType.Audio, paths.MainType);
-            Assert.Equal("S2026E05 - Folge [KS].deu.mka", Path.GetFileName(paths.MainFilePath));
+            Assert.Equal("S2026E05 - Folge.[KS].deu.mka", Path.GetFileName(paths.MainFilePath));
         }
 
         [Fact]

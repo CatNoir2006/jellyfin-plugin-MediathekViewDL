@@ -83,13 +83,13 @@
   number:   season -, episode -, absolute -
   language: deu
   flags:    audio description
-  AudioExtraction: /abo/filme/Tatort/Stille Nacht/Stille Nacht [AD].deu.mka
+  AudioExtraction: /abo/filme/Tatort/Stille Nacht/Stille Nacht.[AD].deu.mka
     from url_video_hd
   SubtitleDownload: /abo/filme/Tatort/Stille Nacht/Stille Nacht.deu.ttml
     from url_subtitle
   SubtitleDownload: /abo/filme/Tatort/Stille Nacht/Stille Nacht.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:5fabfb5794141fc5.vtt
-  nfo:      /abo/filme/Tatort/Stille Nacht/Stille Nacht [AD].deu.nfo
+  nfo:      /abo/filme/Tatort/Stille Nacht/Stille Nacht.[AD].deu.nfo
     Title='Stille Nacht', Description=<description>, Show='', Season=-, Episode=-, IsEpisode='false', Studio=<channel>, Id=<id>, IdSource='MediathekView', AirDate='2026-12-20T20:45:00', RunTime=<duration>, Set=''
   metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:5fabfb5794141fc5.vtt, originalTitle=<title>, originalTopic=<topic>, title='Stille Nacht', seriesName=<topic>, kind='Movie', partNumber=-, language='deu', hasAudiodescription='true', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-12-20T20:45:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
@@ -113,13 +113,13 @@
   number:   season -, episode -, absolute 2024
   language: deu
   flags:    show, clear language
-  AudioExtraction: /abo/serien/Tatort/2024 - Siebte Etage [KS].deu.mka
+  AudioExtraction: /abo/serien/Tatort/2024 - Siebte Etage.[KS].deu.mka
     from url_video_hd
   SubtitleDownload: /abo/serien/Tatort/2024 - Siebte Etage.deu.ttml
     from url_subtitle
   SubtitleDownload: /abo/serien/Tatort/2024 - Siebte Etage.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:c2869878a366392c.vtt
-  nfo:      /abo/serien/Tatort/2024 - Siebte Etage [KS].deu.nfo
+  nfo:      /abo/serien/Tatort/2024 - Siebte Etage.[KS].deu.nfo
     Title='Siebte Etage', Description=<description>, Show='', Season=-, Episode=-, IsEpisode='false', Studio=<channel>, Id=<id>, IdSource='MediathekView', AirDate='2026-06-26T19:45:00', RunTime=<duration>, Set=''
   metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:c2869878a366392c.vtt, originalTitle=<title>, originalTopic=<topic>, title='Siebte Etage', seriesName=<topic>, kind='Episode', partNumber=-, language='deu', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='true', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber='2024', description=<description>, channel=<channel>, timestamp='2026-06-26T19:45:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
@@ -143,13 +143,13 @@
   number:   season -, episode -, absolute -
   language: deu
   flags:    audio description
-  AudioExtraction: /abo/filme/Tatort/Die ewige Welle/Die ewige Welle [AD].deu.mka
+  AudioExtraction: /abo/filme/Tatort/Die ewige Welle/Die ewige Welle.[AD].deu.mka
     from url_video_hd
   SubtitleDownload: /abo/filme/Tatort/Die ewige Welle/Die ewige Welle.deu.ttml
     from url_subtitle
   SubtitleDownload: /abo/filme/Tatort/Die ewige Welle/Die ewige Welle.deu.vtt
     from https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:c8cbeefc602eb327.vtt
-  nfo:      /abo/filme/Tatort/Die ewige Welle/Die ewige Welle [AD].deu.nfo
+  nfo:      /abo/filme/Tatort/Die ewige Welle/Die ewige Welle.[AD].deu.nfo
     Title='Die ewige Welle', Description=<description>, Show='', Season=-, Episode=-, IsEpisode='false', Studio=<channel>, Id=<id>, IdSource='MediathekView', AirDate='2023-06-28T20:00:00', RunTime=<duration>, Set=''
   metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:c8cbeefc602eb327.vtt, originalTitle=<title>, originalTopic=<topic>, title='Die ewige Welle', seriesName=<topic>, kind='Movie', partNumber=-, language='deu', hasAudiodescription='true', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2023-06-28T20:00:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
@@ -158,9 +158,9 @@
   number:   season -, episode -, absolute -
   language: deu
   flags:    audio description
-  AudioExtraction: /abo/filme/Tatort/Die ewige Welle/Die ewige Welle [AD].deu.mka
+  AudioExtraction: /abo/filme/Tatort/Die ewige Welle/Die ewige Welle.[AD].deu.mka
     from url_video_hd
-  nfo:      /abo/filme/Tatort/Die ewige Welle/Die ewige Welle [AD].deu.nfo
+  nfo:      /abo/filme/Tatort/Die ewige Welle/Die ewige Welle.[AD].deu.nfo
     Title='Die ewige Welle', Description=<description>, Show='', Season=-, Episode=-, IsEpisode='false', Studio=<channel>, Id=<id>, IdSource='MediathekView', AirDate='2026-07-21T18:15:00', RunTime=<duration>, Set=''
   metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title='Die ewige Welle', seriesName=<topic>, kind='Movie', partNumber=-, language='deu', hasAudiodescription='true', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2026-07-21T18:15:00+00:00', duration=<duration>, websiteUrl=<url_website>
 

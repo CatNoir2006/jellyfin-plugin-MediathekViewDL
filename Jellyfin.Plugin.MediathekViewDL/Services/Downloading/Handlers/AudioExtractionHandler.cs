@@ -17,6 +17,13 @@ namespace Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Handlers;
 /// </summary>
 public class AudioExtractionHandler : IDownloadHandler
 {
+    /// <summary>
+    /// The code for "a language without a code". Jellyfin takes the first soundtrack in the language the user prefers, and those
+    /// next to the video come first: with "deu", the audio description would play instead of the normal sound. The same goes for
+    /// the mark of the original. Its title still tells the language.
+    /// </summary>
+    private const string UncodedLanguage = "mis";
+
     private readonly ILogger<AudioExtractionHandler> _logger;
     private readonly IFFmpegService _ffmpegService;
     private readonly IConfigurationProvider _configProvider;
@@ -55,13 +62,14 @@ public class AudioExtractionHandler : IDownloadHandler
         try
         {
             var itemInfo = job.ItemInfo;
+            var kind = AudioTrackTitle.For(itemInfo);
             var res = await _ffmpegService.ExtractAudioFromWebAsync(
                 item.SourceUrl,
                 tempPath,
-                itemInfo.Language,
-                itemInfo.Language != "deu",
+                kind is null ? itemInfo.Language : UncodedLanguage,
+                kind is null && itemInfo.Language != "deu",
                 itemInfo.HasAudiodescription,
-                AudioTrackTitle.For(itemInfo),
+                kind is null ? null : $"{kind} ({LanguageName.Get(itemInfo.Language)})",
                 progress,
                 cancellationToken).ConfigureAwait(false);
 
