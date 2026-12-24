@@ -13,6 +13,7 @@ namespace Jellyfin.Plugin.MediathekViewDL.Services.Enrichment;
 public sealed record EnrichedGroup
 {
     private const string DefaultLanguage = "deu";
+    private const string Unknown = "und";
 
     /// <summary>
     /// Gets the ID MediathekView gave the group, or null if it did not group the entry.
@@ -33,6 +34,16 @@ public sealed record EnrichedGroup
     /// Gets arte's number of the programme, which all languages share, or null if the group is not from arte.
     /// </summary>
     public string? ArteProgramme => Versions.Select(version => ArteEpisodeUrl.GetProgramme(version.Entry.WebsiteUrl)).FirstOrDefault(programme => programme is not null);
+
+    /// <summary>
+    /// Gets the language of the original, if arte named it for one of the versions. The address of another one only says that it is
+    /// the original ("VO"), and the same soundtrack would come under two languages.
+    /// </summary>
+    private string? OriginalLanguage => Versions
+        .Select(version => version.Facts)
+        .Where(facts => facts is { IsOriginal.Value: true, Language: { Source: FactSource.ExternalApi, Value: not Unknown } })
+        .Select(facts => facts.Language!.Value)
+        .FirstOrDefault();
 
     /// <summary>
     /// Gets the key of the group: the ID MediathekView gave it, arte's number of the programme, or otherwise the ID of the first
@@ -92,7 +103,7 @@ public sealed record EnrichedGroup
             IsShow = Episode.IsEpisode?.Value ?? false,
             IsTrailer = Episode.IsTrailer?.Value ?? false,
             IsInterview = Episode.IsInterview?.Value ?? false,
-            Language = version.Language?.Value ?? DefaultLanguage,
+            Language = version.Language?.Value is Unknown ? OriginalLanguage ?? Unknown : version.Language?.Value ?? DefaultLanguage,
             SubtitleLanguage = version.SubtitleLanguage?.Value,
             IsOriginal = version.IsOriginal?.Value,
             HasAudiodescription = version.HasAudiodescription?.Value ?? false,

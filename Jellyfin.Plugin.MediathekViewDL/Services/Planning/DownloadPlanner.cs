@@ -38,7 +38,7 @@ public static class DownloadPlanner
             {
                 skipped.Add(new SkippedVersion(entry, SkipReason.NoTitle, "the title could not be read"));
             }
-            else if (FindSkipReason(videoInfo, group.GetNamingEntry(entry), subscription) is { } skip)
+            else if (FindSkipReason(videoInfo, group, entry, subscription) is { } skip)
             {
                 skipped.Add(new SkippedVersion(entry, skip.Reason, skip.Text) { Language = videoInfo.Language });
             }
@@ -232,9 +232,9 @@ public static class DownloadPlanner
         return parts.Count == 0 ? title : $"{title} - {string.Join(' ', parts)}";
     }
 
-    private static (SkipReason Reason, string Text)? FindSkipReason(VideoInfo videoInfo, ResultItemDto entry, Subscription subscription)
+    private static (SkipReason Reason, string Text)? FindSkipReason(VideoInfo videoInfo, EnrichedGroup group, ResultItemDto entry, Subscription subscription)
     {
-        if (!IsOnSelectedWeekday(entry, subscription.Search.BroadcastWeekdays))
+        if (!IsOnSelectedWeekday(group.GetNamingEntry(entry), subscription.Search.BroadcastWeekdays))
         {
             return (SkipReason.Weekday, "it was not broadcast on one of the selected weekdays");
         }
@@ -256,8 +256,10 @@ public static class DownloadPlanner
         }
 
         // "und" in the list means the original, whatever its language is. For arte it is often known.
+        // If a broadcaster did not answer, it can be any: a download waits with it, but the channel and the test show it.
         var languages = subscription.Download.SelectedAudioLanguages;
-        if (!AudioLanguageList.Allows(languages, videoInfo.Language) && !(videoInfo.IsOriginal == true && AudioLanguageList.Allows(languages, "und")))
+        var isUnanswered = group.Versions.First(version => ReferenceEquals(version.Entry, entry)).Facts.CanBeAskedAgain?.Value == true;
+        if (!isUnanswered && !AudioLanguageList.Allows(languages, videoInfo.Language) && !(videoInfo.IsOriginal == true && AudioLanguageList.Allows(languages, "und")))
         {
             return (SkipReason.Language, $"its language '{videoInfo.Language}' is not one the subscription keeps");
         }

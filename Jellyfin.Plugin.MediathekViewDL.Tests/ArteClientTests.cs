@@ -309,6 +309,90 @@ public class ArteClientTests
         Assert.Null(subtitles);
     }
 
+    [Theory]
+    [InlineData("", "deu dubbed")] // as it is
+    [InlineData("Französisch (Klare Sprache)", "fra dubbed")] // whichever is marked, not the first one
+    [InlineData("LANGUAGE=\"ru\",NAME=\"Russisch (Original)\",DEFAULT=YES,CHARACTERISTICS=\"tv.arte.audio.version.vo-rus\"", "rus original")]
+    [InlineData("LANGUAGE=\"fr\",NAME=\"Französisch\",DEFAULT=YES,CHARACTERISTICS=\"tv.arte.audio.version.vof-fra\"", "fra original")]
+    [InlineData("LANGUAGE=\"de\",NAME=\"Deutsch\",DEFAULT=YES,CHARACTERISTICS=\"tv.arte.audio.version.voa-deu\"", "deu original")]
+    [InlineData("LANGUAGE=\"und\",NAME=\"Mandarin (Original)\",DEFAULT=YES,CHARACTERISTICS=\"tv.arte.audio.version.vo-und\"", "und original")]
+    [InlineData("LANGUAGE=\"mul\",NAME=\"Mehrsprachig (Original)\",DEFAULT=YES,CHARACTERISTICS=\"tv.arte.audio.version.vo-mul\"", "und original")]
+    [InlineData("LANGUAGE=\"de\",NAME=\"Deutsch (Audiodeskription)\",DEFAULT=YES,CHARACTERISTICS=\"tv.arte.audio.version.vaaud-deu,public.accessibility.describes-video\"", "deu dubbed description")]
+    [InlineData("LANGUAGE=\"it\",NAME=\"Italienisch\",AUTOSELECT=YES", "ita dubbed")] // the only one, without a mark and arte's own words
+    [InlineData("-", "und dubbed")] // no soundtrack named at all
+    public async Task GetFirstSoundtrackAsync_ShouldReadTheOneThatStarts(string track, string expected)
+    {
+        // Arrange
+        _arte.Answers[new Uri(PagePlaylist).AbsolutePath] = "beforeigners-page.m3u8";
+        _arte.Change = playlist =>
+        {
+            var lines = playlist.Split('\n').ToList();
+            if (track == "Französisch (Klare Sprache)")
+            {
+                return string.Join('\n', lines.Select(line => line.Contains($"NAME=\"{track}\"", StringComparison.Ordinal) ? line.Replace("DEFAULT=NO", "DEFAULT=YES", StringComparison.Ordinal) : line.Replace("DEFAULT=YES", "DEFAULT=NO", StringComparison.Ordinal)));
+            }
+
+            if (track.Length > 0)
+            {
+                lines.RemoveAll(line => line.Contains("TYPE=AUDIO", StringComparison.Ordinal));
+                lines.Add(track == "-" ? string.Empty : $"#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID=\"audio_0\",{track},URI=\"https://example.org/a.m3u8\"");
+            }
+
+            return string.Join('\n', lines);
+        };
+
+        // Act
+        var sound = (await _client.GetFirstSoundtrackAsync(PagePlaylist, CancellationToken.None))!.Soundtrack;
+
+        // Assert
+        Assert.Equal(expected, $"{sound!.Language} {(sound.IsOriginal ? "original" : "dubbed")}{(sound.HasAudioDescription ? " description" : string.Empty)}");
+    }
+
+    [Theory]
+    [InlineData(HttpStatusCode.NotFound, true)] // asking again would not help
+    [InlineData(HttpStatusCode.Gone, true)]
+    [InlineData(HttpStatusCode.ServiceUnavailable, false)]
+    [InlineData(HttpStatusCode.OK, false)] // an error page
+    [InlineData(null, false)]
+    public async Task GetFirstSoundtrackAsync_ShouldTellWhetherAskingAgainCanHelp(HttpStatusCode? status, bool isGone)
+    {
+        // Arrange
+        _arte.Failure = () => status is { } code ? new HttpResponseMessage(code) { Content = new StringContent("<html>") } : throw new HttpRequestException("no route to host");
+
+        // Act
+        var answer = await _client.GetFirstSoundtrackAsync(PagePlaylist, CancellationToken.None);
+
+        // Assert
+        Assert.Equal(isGone, answer is { Soundtrack: null });
+        Assert.Equal(!isGone, answer is null);
+    }
+
+    [Fact]
+    public async Task GetFirstSoundtrackAsync_ShouldReturnNull_WhenTheEncodingIsUnknown()
+    {
+        // Arrange
+        _arte.Failure = () =>
+        {
+            var content = new StringContent("#EXTM3U");
+            content.Headers.ContentType!.CharSet = "klingon";
+            return new HttpResponseMessage(HttpStatusCode.OK) { Content = content };
+        };
+
+        // Act & Assert
+        Assert.Null(await _client.GetFirstSoundtrackAsync(PagePlaylist, CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task GetFirstSoundtrackAsync_ShouldReturnNull_WhenItTakesTooLong()
+    {
+        // Arrange
+        _arte.Hangs = true;
+        var client = new ArteClient(new HttpClient(_arte), Mock.Of<ILogger<ArteClient>>()) { RequestTimeout = TimeSpan.FromMilliseconds(50) };
+
+        // Act & Assert
+        Assert.Null(await client.GetFirstSoundtrackAsync(PagePlaylist, CancellationToken.None).WaitAsync(TimeSpan.FromSeconds(10)));
+    }
+
     /// <summary>
     /// Answers with files from <c>TestData/Arte</c>, and with 404 to everything else.
     /// </summary>

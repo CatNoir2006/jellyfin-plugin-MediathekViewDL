@@ -231,7 +231,7 @@ public class SubscriptionProcessor : ISubscriptionProcessor
             run.Report(RunStage.Asking, i + 1, results.Count);
         }
 
-        var episodes = _groupMerger.Merge(LeaveOutBurnedInDuplicates(groups, run));
+        var episodes = _groupMerger.Merge(LeaveOutBurnedInDuplicates(keepUnanswered ? groups : await LeaveOutUnansweredAsync(groups, subscription, run).ConfigureAwait(false), run));
         for (var i = 0; i < episodes.Count; i++)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -260,6 +260,39 @@ public class SubscriptionProcessor : ISubscriptionProcessor
 
             yield return check;
         }
+    }
+
+    /// <summary>
+    /// Leaves out the programmes whose languages are not known yet. Which version brings the picture depends on all of them.
+    /// </summary>
+    private async Task<List<EnrichedGroup>> LeaveOutUnansweredAsync(List<EnrichedGroup> groups, Subscription subscription, SubscriptionRun run)
+    {
+        var waiting = groups
+            .Where(group => group.Versions.Any(version => version.Facts.CanBeAskedAgain?.Value == true))
+            .Select(group => group.ArteProgramme)
+            .ToHashSet();
+        var kept = new List<EnrichedGroup>();
+        foreach (var group in groups)
+        {
+            // An entry whose video is gone must not take the place of one that can be downloaded.
+            var isWaiting = group.ArteProgramme is not null && waiting.Contains(group.ArteProgramme);
+            var versions = group.Versions.Where(version => !isWaiting && version.Facts.CanBeAskedAgain is null).ToList();
+            foreach (var version in group.Versions.Except(versions))
+            {
+                // What was downloaded before needs no answer any more.
+                var (outcome, text) = !subscription.IgnoreHistory && await _duplicateFinder.IsInHistoryAsync(version.Entry, subscription.Id).ConfigureAwait(false) ? (RunOutcome.Existing, RunTexts.InHistory)
+                    : isWaiting ? (RunOutcome.Waiting, RunTexts.NoAnswerFromArte)
+                    : (RunOutcome.Failed, RunTexts.GoneFromArte);
+                run.Note(outcome, version.Entry, text);
+            }
+
+            if (versions.Count > 0)
+            {
+                kept.Add(group with { Versions = versions });
+            }
+        }
+
+        return kept;
     }
 
     /// <summary>

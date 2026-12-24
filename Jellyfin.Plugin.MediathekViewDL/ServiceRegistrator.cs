@@ -75,6 +75,7 @@ namespace Jellyfin.Plugin.MediathekViewDL
             // Sources of facts about an entry; which one wins is decided by their FactSource, not by the order here
             serviceCollection.AddSingleton<IEnricher, TitleEnricher>();
             serviceCollection.AddSingleton<IEnricher, ArteUrlEnricher>();
+            serviceCollection.AddSingleton<IEnricher, ArtePlaylistEnricher>();
             serviceCollection.AddSingleton<IEnricher, MediathekViewEnricher>();
             serviceCollection.AddSingleton<IEnrichmentService, EnrichmentService>();
 
