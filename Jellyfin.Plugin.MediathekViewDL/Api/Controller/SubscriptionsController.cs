@@ -244,14 +244,15 @@ public class SubscriptionsController : ControllerBase
     /// Gets a run with its decisions.
     /// </summary>
     /// <param name="runId">The ID of the run.</param>
+    /// <param name="from">How many decisions to leave out, because they are known already. A run only adds new ones to the end.</param>
     /// <returns>The run.</returns>
     [HttpGet("Runs/{runId}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public ActionResult<SubscriptionRunDto> GetRun(Guid runId)
+    public ActionResult<SubscriptionRunDto> GetRun(Guid runId, [FromQuery] int from = 0)
     {
         var run = _subscriptionRunner.GetRuns().FirstOrDefault(known => known.Id == runId);
-        return run is null ? NotFound("Run not found") : Ok(SubscriptionRunDto.Of(run, withLog: true));
+        return run is null ? NotFound("Run not found") : Ok(SubscriptionRunDto.Of(run, from));
     }
 
     /// <summary>
@@ -323,6 +324,6 @@ public class SubscriptionsController : ControllerBase
         var run = new SubscriptionRun(subscription.Id, subscription.Name);
         var items = await _subscriptionProcessor.TestSubscriptionAsync(subscription, run, cancellationToken).ToListAsync(cancellationToken).ConfigureAwait(false);
         run.End(RunStatus.Finished);
-        return Ok(new SubscriptionTestDto(items, SubscriptionRunDto.Of(run, withLog: true)));
+        return Ok(new SubscriptionTestDto(items, SubscriptionRunDto.Of(run, logFrom: 0)));
     }
 }

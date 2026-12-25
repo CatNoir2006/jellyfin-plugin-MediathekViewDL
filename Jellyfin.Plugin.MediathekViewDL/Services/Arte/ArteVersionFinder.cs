@@ -78,12 +78,12 @@ public partial class ArteVersionFinder : IArteVersionFinder
     }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<ResultGroupDto>> CompleteAsync(IReadOnlyList<ResultGroupDto> groups, bool keepUnanswered, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<ResultGroupDto>> CompleteAsync(IReadOnlyList<ResultGroupDto> groups, bool keepUnanswered, CancellationToken cancellationToken, Action<int, int>? report = null)
     {
         ArgumentNullException.ThrowIfNull(groups);
 
         var listed = groups.SelectMany(group => group.Versions).ToLookup(entry => ArteEpisodeUrl.GetProgramme(entry.WebsiteUrl));
-        var answers = await GetAnswersAsync(listed.Select(entries => entries.Key).OfType<string>().ToList(), cancellationToken).ConfigureAwait(false);
+        var answers = await GetAnswersAsync(listed.Select(entries => entries.Key).OfType<string>().ToList(), report, cancellationToken).ConfigureAwait(false);
         var completed = new List<ResultGroupDto>();
         var done = new HashSet<string>();
         var waiting = new HashSet<string>();
@@ -253,7 +253,7 @@ public partial class ArteVersionFinder : IArteVersionFinder
     /// <summary>
     /// Gets what arte answered for the programmes. Those it could not be asked about are missing, at most for a day.
     /// </summary>
-    private async Task<Dictionary<string, Answer>> GetAnswersAsync(List<string> programmes, CancellationToken cancellationToken)
+    private async Task<Dictionary<string, Answer>> GetAnswersAsync(List<string> programmes, Action<int, int>? report, CancellationToken cancellationToken)
     {
         var now = _timeProvider.GetUtcNow();
         var known = programmes.ToDictionary(programme => programme, programme => _cache.Get<Answer>(GetKey(programme)));
@@ -265,12 +265,29 @@ public partial class ArteVersionFinder : IArteVersionFinder
             .OrderBy(pair => _cache.TryGetValue(GetFailureKey(pair.Key), out _))
             .ThenBy(pair => pair.Value?.Time)
             .Select(pair => pair.Key)
-            .Take(MaxRequestedProgrammes);
+            .Take(MaxRequestedProgrammes)
+            .ToList();
 
-        var failures = 0;
+        var (failures, done) = (0, 0);
+        var reporting = new Lock();
         var answers = new ConcurrentDictionary<string, Answer>();
         var options = new ParallelOptions { MaxDegreeOfParallelism = ParallelRequests, CancellationToken = cancellationToken };
         await Parallel.ForEachAsync(outdated, options, async (programme, token) =>
+        {
+            await AskAsync(programme, token).ConfigureAwait(false);
+            lock (reporting)
+            {
+                report?.Invoke(++done, outdated.Count);
+            }
+        }).ConfigureAwait(false);
+
+        var nothing = new Answer(now, []);
+        return known
+            .Select(pair => (pair.Key, Value: answers.GetValueOrDefault(pair.Key) ?? pair.Value ?? (HasWaitedLongEnough(pair.Key, now) ? nothing : null)))
+            .Where(pair => pair.Value is not null)
+            .ToDictionary(pair => pair.Key, pair => pair.Value!);
+
+        async Task AskAsync(string programme, CancellationToken token)
         {
             if (Volatile.Read(ref failures) >= MaxFailures)
             {
@@ -290,13 +307,7 @@ public partial class ArteVersionFinder : IArteVersionFinder
             _cache.Remove(GetFailureKey(programme));
             _cache.Remove(GetFailureKey(Everything));
             answers[programme] = _cache.Set(GetKey(programme), new Answer(now, versions), _maxLifetime);
-        }).ConfigureAwait(false);
-
-        var nothing = new Answer(now, []);
-        return known
-            .Select(pair => (pair.Key, Value: answers.GetValueOrDefault(pair.Key) ?? pair.Value ?? (HasWaitedLongEnough(pair.Key, now) ? nothing : null)))
-            .Where(pair => pair.Value is not null)
-            .ToDictionary(pair => pair.Key, pair => pair.Value!);
+        }
     }
 
     private static string GetKey(string programme) => $"MediathekViewDL.{IdPrefix}{programme}";

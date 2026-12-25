@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -18,8 +19,9 @@ public interface IArteVersionFinder
     /// <param name="keepUnanswered">Whether to keep the entries of programmes arte could not be asked about. For a download they
     /// have to wait: MediathekView has other titles and languages, and the same episode would come once more with the next answer.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
+    /// <param name="report">Gets how many programmes arte was asked about, and how many there are.</param>
     /// <returns>The groups.</returns>
-    Task<IReadOnlyList<ResultGroupDto>> CompleteAsync(IReadOnlyList<ResultGroupDto> groups, bool keepUnanswered, CancellationToken cancellationToken);
+    Task<IReadOnlyList<ResultGroupDto>> CompleteAsync(IReadOnlyList<ResultGroupDto> groups, bool keepUnanswered, CancellationToken cancellationToken, Action<int, int>? report = null);
 
     /// <summary>
     /// Adds the subtitles to a version of <see cref="CompleteAsync"/>. Only for those that are downloaded, as it takes

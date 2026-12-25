@@ -356,6 +356,7 @@ public sealed class SubscriptionRunLogTests
         var started = Assert.IsType<SubscriptionRunDto>(Assert.IsType<AcceptedResult>(controller.StartRun(_subscription.Id).Result).Value);
         var listed = Assert.Single(Assert.IsAssignableFrom<IEnumerable<SubscriptionRunDto>>(Assert.IsType<OkObjectResult>(controller.GetRuns().Result).Value));
         var shown = Assert.IsType<SubscriptionRunDto>(Assert.IsType<OkObjectResult>(controller.GetRun(run.Id).Result).Value);
+        var rest = Assert.IsType<SubscriptionRunDto>(Assert.IsType<OkObjectResult>(controller.GetRun(run.Id, from: 1).Result).Value);
 
         // Assert
         Assert.Equal((run.Id, RunStatus.Running, RunStage.Checking, 65d), (started.Id, started.Status, started.Stage, started.Progress));
@@ -363,6 +364,7 @@ public sealed class SubscriptionRunLogTests
         Assert.Null(listed.Log);
         Assert.Null(listed.EndedAt);
         Assert.Equal(["Das Brot", "Das Rad"], shown.Log!.Select(entry => entry.Title));
+        Assert.Equal("Das Rad", Assert.Single(rest.Log!).Title);
         Assert.IsType<NoContentResult>(controller.CancelRun(run.Id));
         Assert.IsType<NotFoundObjectResult>(controller.StartRun(Guid.NewGuid()).Result);
         Assert.IsType<NotFoundObjectResult>(controller.GetRun(Guid.NewGuid()).Result);

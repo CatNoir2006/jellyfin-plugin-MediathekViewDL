@@ -250,6 +250,11 @@ defineExpose({ refresh: fetchSubscriptions })
 .sub-run.status-failed { color: #f87171; }
 .sub-run.status-hint { color: #fbbf24; }
 .sub-actions { display: flex; gap: 15px; }
+@media (max-width: 600px) {
+  .subscription-item { flex-wrap: wrap; gap: 10px; }
+  .sub-left { flex: 1 1 100%; }
+  .sub-actions { margin-left: auto; }
+}
 .btn-icon { background: none; border: none; cursor: pointer; font-size: 1.4rem; padding: 5px; border-radius: 4px; filter: grayscale(1); color: white; }
 .btn-icon:hover { background: #3f3f46; filter: none; }
 .btn-delete:hover { color: #ef4444; }

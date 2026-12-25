@@ -24,7 +24,10 @@ let timer = null
 let lastRequest = 0
 let lastDetailsRequest = 0
 
-// One card for each subscription with its latest run. What is running comes first.
+const RANKS = { Running: 0, Queued: 1 }
+const getRank = run => RANKS[run.Status] ?? 2
+
+// One card for each subscription with its latest run. What is running comes first, then what is waiting in the order of its turn.
 const subscriptions = computed(() => {
   const known = new Map()
   for (const run of runs.value) {
@@ -32,8 +35,8 @@ const subscriptions = computed(() => {
     known.get(run.SubscriptionId).push(run)
   }
   return [...known.values()]
-    .map(all => ({ id: all[0].SubscriptionId, latest: all[0], runs: all }))
-    .sort((a, b) => isActive(b.latest) - isActive(a.latest))
+    .map((all, index) => ({ id: all[0].SubscriptionId, latest: all[0], runs: all, index }))
+    .sort((a, b) => getRank(a.latest) - getRank(b.latest) || (a.latest.Status === 'Queued' ? b.index - a.index : 0))
 })
 
 const activeCount = computed(() => runs.value.filter(isActive).length)
@@ -69,9 +72,14 @@ async function refreshDetails() {
   const run = getChosen(subscription)
   if (details.value?.Id === run.Id && !isActive(details.value)) return
   const request = ++lastDetailsRequest
+
+  // Only what is new, there can be thousands.
+  const known = details.value?.Id === run.Id ? details.value.Log ?? [] : []
   try {
-    const loaded = await ApiService.getSubscriptionRun(run.Id)
-    if (request === lastDetailsRequest && openId.value === subscription.id && getChosen(subscription).Id === run.Id) details.value = loaded
+    const loaded = await ApiService.getSubscriptionRun(run.Id, known.length)
+    if (request === lastDetailsRequest && openId.value === subscription.id && getChosen(subscription).Id === run.Id) {
+      details.value = { ...loaded, Log: [...known, ...(loaded.Log ?? [])] }
+    }
   } catch (e) {
     // It can be forgotten by now, the next refresh takes it out of the list.
     console.error('Failed to fetch the subscription run', e)

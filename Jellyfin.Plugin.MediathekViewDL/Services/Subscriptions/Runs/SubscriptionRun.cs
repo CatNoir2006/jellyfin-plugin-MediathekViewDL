@@ -114,12 +114,13 @@ public sealed class SubscriptionRun
     /// <summary>
     /// Gets the decisions in the order they were made.
     /// </summary>
+    /// <param name="from">How many of them to leave out, because they are known already.</param>
     /// <returns>A copy.</returns>
-    public IReadOnlyList<RunLogEntry> GetLog()
+    public IReadOnlyList<RunLogEntry> GetLog(int from = 0)
     {
         lock (_lock)
         {
-            return _log.ToList();
+            return _log.Skip(from).ToList();
         }
     }
 
