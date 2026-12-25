@@ -30,6 +30,8 @@ public sealed class DownloadQueueManager : IDownloadQueueManager, IDisposable
 
     // Guards the status of all downloads.
     private readonly object _statusLock = new();
+    private int _scanHolders;
+    private bool _isScanDue;
     private DynamicSemaphore? _semaphore;
 
     /// <summary>
@@ -75,7 +77,7 @@ public sealed class DownloadQueueManager : IDownloadQueueManager, IDisposable
     }
 
     /// <inheritdoc />
-    public void QueueJob(DownloadJob job, Guid? subscriptionId = null)
+    public QueueResult QueueJob(DownloadJob job, Guid? subscriptionId = null)
     {
         CleanupOldDownloads();
 
@@ -92,7 +94,7 @@ public sealed class DownloadQueueManager : IDownloadQueueManager, IDisposable
             if (pending is not null)
             {
                 _logger.LogInformation("Not queueing '{Title}' again: it is still in the queue (ID: {Id}).", job.Title, pending.Id);
-                return;
+                return QueueResult.AlreadyQueued;
             }
 
             // Two subscriptions can want the same film in different languages, and the main video has no language in its name.
@@ -104,7 +106,7 @@ public sealed class DownloadQueueManager : IDownloadQueueManager, IDisposable
             if (sameName is not null)
             {
                 _logger.LogInformation("'{Title}' waits for the next run: the queue has a version in another language with the same file name (ID: {Id}).", job.Title, sameName.Id);
-                return;
+                return QueueResult.NameTaken;
             }
 
             var activeDownload = new ActiveDownload { Job = job, Status = DownloadStatus.Queued, SubscriptionId = subscriptionId };
@@ -122,6 +124,8 @@ public sealed class DownloadQueueManager : IDownloadQueueManager, IDisposable
                     activeDownload.ErrorMessage = "Internal error: Queue full or closed.";
                 }
             }
+
+            return QueueResult.Queued;
         }
     }
 
@@ -360,6 +364,31 @@ public sealed class DownloadQueueManager : IDownloadQueueManager, IDisposable
         }
     }
 
+    /// <inheritdoc />
+    public IDisposable HoldLibraryScan()
+    {
+        lock (_statusLock)
+        {
+            _scanHolders++;
+        }
+
+        return new ScanHolder(this);
+    }
+
+    private void ReleaseLibraryScan()
+    {
+        lock (_statusLock)
+        {
+            _scanHolders--;
+            if (!_isScanDue)
+            {
+                return;
+            }
+        }
+
+        QueueLibraryScanIfDone();
+    }
+
     /// <summary>
     /// Asks for a library scan once no download is queued or running any more. How the last download ended does
     /// not matter: when it failed, the files of the others were never scanned.
@@ -372,6 +401,14 @@ public sealed class DownloadQueueManager : IDownloadQueueManager, IDisposable
             {
                 return;
             }
+
+            if (_scanHolders > 0)
+            {
+                _isScanDue = true;
+                return;
+            }
+
+            _isScanDue = false;
         }
 
         try
@@ -459,6 +496,19 @@ public sealed class DownloadQueueManager : IDownloadQueueManager, IDisposable
                     download.Status = DownloadStatus.Failed;
                     download.ErrorMessage = ex.Message;
                 }
+            }
+        }
+    }
+
+    private sealed class ScanHolder(DownloadQueueManager queue) : IDisposable
+    {
+        private int _isDisposed;
+
+        public void Dispose()
+        {
+            if (Interlocked.Exchange(ref _isDisposed, 1) == 0)
+            {
+                queue.ReleaseLibraryScan();
             }
         }
     }

@@ -14,7 +14,15 @@ public interface IDownloadQueueManager
     /// </summary>
     /// <param name="job">The job to queue.</param>
     /// <param name="subscriptionId">The optional subscription ID if triggered by an automation.</param>
-    void QueueJob(DownloadJob job, Guid? subscriptionId = null);
+    /// <returns>Whether it was queued, or why not.</returns>
+    QueueResult QueueJob(DownloadJob job, Guid? subscriptionId = null);
+
+    /// <summary>
+    /// Holds back the library scan that follows the last download. For whoever queues one job after another: the queue can be empty
+    /// in between.
+    /// </summary>
+    /// <returns>Ends it when it is disposed. A scan that was due by then follows.</returns>
+    IDisposable HoldLibraryScan();
 
     /// <summary>
     /// Cancels a specific download job.

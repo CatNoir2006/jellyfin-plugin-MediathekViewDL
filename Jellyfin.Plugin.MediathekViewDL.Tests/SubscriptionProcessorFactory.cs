@@ -9,9 +9,11 @@ using Jellyfin.Plugin.MediathekViewDL.Services.Library;
 using Jellyfin.Plugin.MediathekViewDL.Services.Media;
 using Jellyfin.Plugin.MediathekViewDL.Services.Metadata;
 using Jellyfin.Plugin.MediathekViewDL.Services.Subscriptions;
+using Jellyfin.Plugin.MediathekViewDL.Services.Subscriptions.Runs;
 using MediaBrowser.Controller.Library;
 using MediathekView.Api.External;
 using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Moq;
 
@@ -54,6 +56,20 @@ internal static class SubscriptionProcessorFactory
             new DownloadJobFactory(fileNameBuilder, qualitySelector, metadataReader),
             new ArteVersionFinder(arteClient ?? Mock.Of<IArteClient>(), new MemoryCache(new MemoryCacheOptions()), Mock.Of<ILogger<ArteVersionFinder>>()));
     }
+
+    /// <summary>
+    /// Processes a subscription without looking at the decisions.
+    /// </summary>
+    public static Task<int> ProcessSubscriptionAsync(this ISubscriptionProcessor processor, Subscription subscription, CancellationToken cancellationToken) =>
+        processor.ProcessSubscriptionAsync(subscription, new SubscriptionRun(subscription.Id, subscription.Name), cancellationToken);
+
+    /// <summary>
+    /// Creates a runner that uses the given processor.
+    /// </summary>
+    public static SubscriptionRunner CreateRunner(ISubscriptionProcessor processor, IConfigurationProvider configurationProvider, ILogger<SubscriptionRunner>? logger = null) => new(
+        new ServiceCollection().AddSingleton(processor).BuildServiceProvider().GetRequiredService<IServiceScopeFactory>(),
+        configurationProvider,
+        logger ?? Mock.Of<ILogger<SubscriptionRunner>>());
 
     /// <summary>
     /// Creates a selector that takes the quality the entry names, without looking into the streams.

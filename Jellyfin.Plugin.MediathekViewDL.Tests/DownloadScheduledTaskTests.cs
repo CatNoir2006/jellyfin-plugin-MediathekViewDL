@@ -1,6 +1,7 @@
 using System.Xml.Serialization;
 using Jellyfin.Plugin.MediathekViewDL.Configuration;
 using Jellyfin.Plugin.MediathekViewDL.Services.Subscriptions;
+using Jellyfin.Plugin.MediathekViewDL.Services.Subscriptions.Runs;
 using Jellyfin.Plugin.MediathekViewDL.Tasks;
 using Microsoft.Extensions.Logging;
 using Moq;
@@ -27,10 +28,10 @@ public class DownloadScheduledTaskTests
         _configurationMock.Setup(x => x.ConfigurationOrNull).Returns(() => _configuration);
         _configurationMock.Setup(x => x.TryUpdate(It.IsAny<PluginConfiguration>())).Callback((PluginConfiguration saved) => _configuration = saved).Returns(true);
         _processorMock
-            .Setup(x => x.ProcessSubscriptionAsync(It.IsAny<Subscription>(), It.IsAny<CancellationToken>()))
-            .Callback((Subscription subscription, CancellationToken _) => _processed.Add(subscription.Name))
+            .Setup(x => x.ProcessSubscriptionAsync(It.IsAny<Subscription>(), It.IsAny<SubscriptionRun>(), It.IsAny<CancellationToken>()))
+            .Callback((Subscription subscription, SubscriptionRun _, CancellationToken _) => _processed.Add(subscription.Name))
             .ReturnsAsync(0);
-        _task = new DownloadScheduledTask(Mock.Of<ILogger<DownloadScheduledTask>>(), _processorMock.Object, _configurationMock.Object);
+        _task = new DownloadScheduledTask(Mock.Of<ILogger<DownloadScheduledTask>>(), SubscriptionProcessorFactory.CreateRunner(_processorMock.Object, _configurationMock.Object), _configurationMock.Object);
     }
 
     [Fact]
@@ -59,6 +60,40 @@ public class DownloadScheduledTaskTests
         // Assert
         Assert.Equal(["Tatort", "Zerrissen", "Trailer.AT"], _processed);
         VerifyLastRunSaved(Times.Once());
+    }
+
+    [Fact]
+    public async Task ExecuteAsync_ShouldOnlyRunWhatIsDownloaded()
+    {
+        // Arrange
+        _configuration.Subscriptions[0].IsEnabled = false;
+        _configuration.Subscriptions[1].IsVirtual = true;
+
+        // Act
+        await _task.ExecuteAsync(new Progress<double>(), CancellationToken.None);
+
+        // Assert
+        Assert.Equal(["Trailer.AT"], _processed);
+    }
+
+    [Fact]
+    public async Task ExecuteAsync_ShouldShowHowFarTheSubscriptionIs()
+    {
+        // Arrange
+        _configuration.Subscriptions.RemoveAt(2);
+        var progress = new Mock<IProgress<double>>();
+        var reported = new List<double>();
+        progress.Setup(x => x.Report(It.IsAny<double>())).Callback((double value) => reported.Add(value));
+        _processorMock
+            .Setup(x => x.ProcessSubscriptionAsync(It.IsAny<Subscription>(), It.IsAny<SubscriptionRun>(), It.IsAny<CancellationToken>()))
+            .Callback((Subscription _, SubscriptionRun run, CancellationToken _) => run.Report(RunStage.Asking, 1, 2))
+            .ReturnsAsync(0);
+
+        // Act
+        await _task.ExecuteAsync(progress.Object, CancellationToken.None);
+
+        // Assert: half of the task for each of the two
+        Assert.Equal([0, 0, 10, 50, 50, 60, 100, 100], reported);
     }
 
     [Fact]
@@ -206,12 +241,12 @@ public class DownloadScheduledTaskTests
     private void During(string name, Action action) => During(name, _ => action());
 
     private void During(string name, Action<Subscription> action) => _processorMock
-        .Setup(x => x.ProcessSubscriptionAsync(It.Is<Subscription>(subscription => subscription.Name == name), It.IsAny<CancellationToken>()))
-        .Callback((Subscription subscription, CancellationToken _) => action(subscription))
+        .Setup(x => x.ProcessSubscriptionAsync(It.Is<Subscription>(subscription => subscription.Name == name), It.IsAny<SubscriptionRun>(), It.IsAny<CancellationToken>()))
+        .Callback((Subscription subscription, SubscriptionRun _, CancellationToken _) => action(subscription))
         .ReturnsAsync(1);
 
     private void Fail(string name, Exception error, Action? before = null) => _processorMock
-        .Setup(x => x.ProcessSubscriptionAsync(It.Is<Subscription>(subscription => subscription.Name == name), It.IsAny<CancellationToken>()))
+        .Setup(x => x.ProcessSubscriptionAsync(It.Is<Subscription>(subscription => subscription.Name == name), It.IsAny<SubscriptionRun>(), It.IsAny<CancellationToken>()))
         .Callback(() =>
         {
             _processed.Add(name);

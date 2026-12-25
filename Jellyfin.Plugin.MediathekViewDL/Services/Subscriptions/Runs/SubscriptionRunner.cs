@@ -1,0 +1,278 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using Jellyfin.Plugin.MediathekViewDL.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+
+namespace Jellyfin.Plugin.MediathekViewDL.Services.Subscriptions.Runs;
+
+/// <inheritdoc cref="ISubscriptionRunner" />
+public sealed class SubscriptionRunner : ISubscriptionRunner, IDisposable
+{
+    /// <summary>
+    /// How many runs of a subscription are kept.
+    /// </summary>
+    internal const int MaxRunsPerSubscription = 5;
+
+    private readonly IServiceScopeFactory _scopeFactory;
+    private readonly IConfigurationProvider _configurationProvider;
+    private readonly ILogger<SubscriptionRunner> _logger;
+
+#pragma warning disable CA2213 // A run can still start or end after the service was disposed, and none of the two has a handle to free
+    // Two runs at once would search and look into videos at the same time, and could plan the same file.
+    private readonly SemaphoreSlim _turn = new(1, 1);
+    private readonly CancellationTokenSource _shutdown = new();
+#pragma warning restore CA2213
+
+    private readonly Lock _lock = new();
+    private readonly List<ActiveRun> _runs = [];
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="SubscriptionRunner"/> class.
+    /// </summary>
+    /// <param name="scopeFactory">Creates the services of a run.</param>
+    /// <param name="configurationProvider">The configuration provider.</param>
+    /// <param name="logger">The logger.</param>
+    public SubscriptionRunner(IServiceScopeFactory scopeFactory, IConfigurationProvider configurationProvider, ILogger<SubscriptionRunner> logger)
+    {
+        _scopeFactory = scopeFactory;
+        _configurationProvider = configurationProvider;
+        _logger = logger;
+    }
+
+    /// <inheritdoc />
+    public async Task<SubscriptionRun> RunAsync(Subscription subscription, IProgress<double>? progress, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(subscription);
+
+        while (true)
+        {
+            ActiveRun? other;
+            ActiveRun own;
+            lock (_lock)
+            {
+                other = FindActive(subscription.Id);
+                own = other ?? Begin(subscription, progress, run => ExecuteAsync(run, () => subscription));
+            }
+
+            if (other is null)
+            {
+                using (cancellationToken.Register(own.Abandon))
+                {
+                    await own.Task.ConfigureAwait(false);
+                }
+
+                cancellationToken.ThrowIfCancellationRequested();
+                return own.Run;
+            }
+
+            // Somebody else started it. Whoever does not want to wait any more does not end it.
+            await other.Task.WaitAsync(cancellationToken).ConfigureAwait(false);
+            if (!other.IsAbandoned)
+            {
+                return other.Run;
+            }
+        }
+    }
+
+    /// <inheritdoc />
+    public SubscriptionRun Start(Subscription subscription)
+    {
+        ArgumentNullException.ThrowIfNull(subscription);
+
+        lock (_lock)
+        {
+            return (FindActive(subscription.Id) ?? Begin(subscription, null, ExecuteInBackgroundAsync)).Run;
+        }
+    }
+
+    /// <inheritdoc />
+    public IReadOnlyList<SubscriptionRun> GetRuns()
+    {
+        lock (_lock)
+        {
+            return _runs.Select(known => known.Run).Reverse().ToList();
+        }
+    }
+
+    /// <inheritdoc />
+    public bool Cancel(Guid id)
+    {
+        lock (_lock)
+        {
+            if (_runs.Find(known => known.Run.Id == id && known.Run.IsActive) is not { } found)
+            {
+                return false;
+            }
+
+            found.Cancel();
+            return true;
+        }
+    }
+
+    /// <inheritdoc />
+    public void Dispose() => _shutdown.Cancel();
+
+    private ActiveRun? FindActive(Guid subscriptionId) => _runs.Find(known => known.Run.SubscriptionId == subscriptionId && known.Run.IsActive);
+
+    // Only while the lock is held.
+    private ActiveRun Begin(Subscription subscription, IProgress<double>? progress, Func<ActiveRun, Task> execute)
+    {
+        var added = new ActiveRun(new SubscriptionRun(subscription.Id, subscription.Name) { Listener = progress }, CancellationTokenSource.CreateLinkedTokenSource(_shutdown.Token));
+        _runs.Add(added);
+        added.Task = Task.Run(() => execute(added));
+        return added;
+    }
+
+    /// <summary>
+    /// Waits for its turn and processes the subscription. Never throws: whoever started it looks at the run.
+    /// </summary>
+    /// <param name="known">The run.</param>
+    /// <param name="getSubscription">Gets the subscription, or null if there is none any more.</param>
+    /// <returns>The subscription, or null if it was not processed.</returns>
+    private async Task<Subscription?> ExecuteAsync(ActiveRun known, Func<Subscription?> getSubscription)
+    {
+        var (run, cancellationToken) = (known.Run, known.Cancellation.Token);
+        try
+        {
+            await _turn.WaitAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException)
+        {
+            run.End(RunStatus.Cancelled);
+            Forget(known);
+            return null;
+        }
+
+        Subscription? subscription = null;
+        try
+        {
+            subscription = getSubscription();
+            if (subscription is null)
+            {
+                run.End(RunStatus.Cancelled);
+                Forget(known);
+                return null;
+            }
+
+            run.Start();
+            _logger.LogInformation("Processing subscription: {SubscriptionName}", subscription.Name);
+            var scope = _scopeFactory.CreateAsyncScope();
+            await using (scope.ConfigureAwait(false))
+            {
+                var processor = scope.ServiceProvider.GetRequiredService<ISubscriptionProcessor>();
+                await processor.ProcessSubscriptionAsync(subscription, run, cancellationToken).ConfigureAwait(false);
+            }
+
+            run.End(RunStatus.Finished);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            _logger.LogInformation("Processing subscription '{SubscriptionName}' was cancelled.", run.SubscriptionName);
+            run.End(RunStatus.Cancelled);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Processing subscription '{SubscriptionName}' failed.", run.SubscriptionName);
+            run.End(RunStatus.Failed, ex);
+        }
+        finally
+        {
+            _turn.Release();
+            ForgetOldRuns(run.SubscriptionId);
+        }
+
+        // Also if it ended early: it can have found something by then.
+        return subscription;
+    }
+
+    /// <summary>
+    /// Runs a subscription nobody waits for, and saves when it found something new.
+    /// </summary>
+    /// <remarks>
+    /// It can take minutes until it has its turn, and then again until it ends. Saving the settings meanwhile replaces the whole
+    /// configuration, so both times the subscription is the one of now.
+    /// </remarks>
+    private async Task ExecuteInBackgroundAsync(ActiveRun known)
+    {
+        var id = known.Run.SubscriptionId;
+        var processed = await ExecuteAsync(known, () => Find(_configurationProvider.ConfigurationOrNull)).ConfigureAwait(false);
+        if (processed is null || known.Run.Count(RunOutcome.New) == 0)
+        {
+            return;
+        }
+
+        try
+        {
+            var configuration = _configurationProvider.ConfigurationOrNull;
+            if (Find(configuration) is { } current)
+            {
+                current.LastDownloadedTimestamp = processed.LastDownloadedTimestamp;
+                _configurationProvider.TryUpdate(configuration!);
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Could not save the time of the last download of subscription '{SubscriptionName}'.", processed.Name);
+        }
+
+        Subscription? Find(PluginConfiguration? configuration) => configuration?.Subscriptions.ToList().Find(subscription => subscription.Id == id);
+    }
+
+    // One that never had its turn has nothing to show.
+    private void Forget(ActiveRun known)
+    {
+        lock (_lock)
+        {
+            _runs.Remove(known);
+            known.Cancellation.Dispose();
+        }
+    }
+
+    private void ForgetOldRuns(Guid subscriptionId)
+    {
+        lock (_lock)
+        {
+            var ended = _runs.Where(known => known.Run.SubscriptionId == subscriptionId && !known.Run.IsActive).Reverse().ToList();
+
+            // One the user ended early does not tell what became of all entries.
+            var complete = ended.Find(known => known.Run.Status != RunStatus.Cancelled);
+            foreach (var known in ended.Skip(1).Where(known => known != complete))
+            {
+                known.Run.Shorten();
+            }
+
+            foreach (var old in ended.Skip(MaxRunsPerSubscription))
+            {
+                _runs.Remove(old);
+                old.Cancellation.Dispose();
+            }
+        }
+    }
+
+    private sealed class ActiveRun(SubscriptionRun run, CancellationTokenSource cancellation)
+    {
+        public SubscriptionRun Run { get; } = run;
+
+        public CancellationTokenSource Cancellation { get; } = cancellation;
+
+        public Task Task { get; set; } = Task.CompletedTask;
+
+        public bool IsAbandoned { get; private set; }
+
+        // In the background: whoever waits for the token would otherwise go on right here, with the lock.
+        public void Cancel() => _ = Cancellation.CancelAsync();
+
+        /// <summary>
+        /// Ends it because the one who waits for it has gone, not because nobody wants it.
+        /// </summary>
+        public void Abandon()
+        {
+            IsAbandoned = true;
+            Cancel();
+        }
+    }
+}

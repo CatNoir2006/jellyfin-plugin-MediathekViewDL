@@ -1,0 +1,127 @@
+using System;
+using System.IO;
+using System.Net;
+using Jellyfin.Plugin.MediathekViewDL.Services.Duplicates;
+using Jellyfin.Plugin.MediathekViewDL.Services.Jobs;
+using Jellyfin.Plugin.MediathekViewDL.Services.Media;
+using Jellyfin.Plugin.MediathekViewDL.Services.Planning;
+using MediathekView.Api.Exceptions;
+
+namespace Jellyfin.Plugin.MediathekViewDL.Services.Subscriptions.Runs;
+
+/// <summary>
+/// The reasons of a run in German, for the user. The log of the server has them in English.
+/// </summary>
+public static class RunTexts
+{
+    /// <summary>
+    /// A version that only repeats another one.
+    /// </summary>
+    public const string BurnedInSubtitles = "Dieselbe Fassung gibt es auch ohne eingebrannte Untertitel";
+
+    /// <summary>
+    /// A programme arte was not asked about, or did not answer.
+    /// </summary>
+    public const string NoAnswerFromArte = "arte hat noch nicht geantwortet, der nächste Lauf versucht es wieder";
+
+    /// <summary>
+    /// An entry of MediathekView that arte's own versions were put in place of.
+    /// </summary>
+    public const string ReplacedByArte = "Stattdessen zählen die Fassungen, die arte selbst nennt";
+
+    /// <summary>
+    /// A version whose subtitles could not be read.
+    /// </summary>
+    public const string NoSubtitlesFromArte = "Die Untertitel von arte lassen sich gerade nicht lesen, der nächste Lauf versucht es wieder";
+
+    /// <summary>
+    /// A file that is in the download queue from an earlier run.
+    /// </summary>
+    public const string Loading = "Ist schon in der Download-Warteschlange";
+
+    /// <summary>
+    /// A video whose file name is needed for another language that still loads.
+    /// </summary>
+    public const string NameTaken = "Unter demselben Namen lädt noch eine andere Sprache, der nächste Lauf versucht es wieder";
+
+    /// <summary>
+    /// Tells why the subscription does not want a version.
+    /// </summary>
+    /// <param name="skipped">The version.</param>
+    /// <returns>The reason.</returns>
+    public static string Of(SkippedVersion skipped)
+    {
+        ArgumentNullException.ThrowIfNull(skipped);
+
+        return skipped.Reason switch
+        {
+            SkipReason.NoTitle => "Der Titel lässt sich nicht lesen",
+            SkipReason.Weekday => "Lief an einem Wochentag, der im Abo nicht ausgewählt ist",
+            SkipReason.AudioDescription => "Fassung mit Audiodeskription, im Abo ausgeschaltet",
+            SkipReason.SignLanguage => "Fassung mit Gebärdensprache, im Abo ausgeschaltet",
+            SkipReason.ClearLanguage => "Fassung mit klarer Sprache, im Abo ausgeschaltet",
+            SkipReason.Language => $"Sprache ist im Abo nicht ausgewählt: {LanguageName.Get(skipped.Language ?? "und")}",
+            SkipReason.NoEpisode => "Keine Folge, das Abo lädt nur Serien",
+            SkipReason.Trailer => "Trailer, im Abo ausgeschaltet",
+            SkipReason.Interview => "Interview, im Abo ausgeschaltet",
+            SkipReason.Extra => "Extra, im Abo ausgeschaltet",
+            _ => skipped.Text,
+        };
+    }
+
+    /// <summary>
+    /// Tells where a version already exists.
+    /// </summary>
+    /// <param name="existing">The version.</param>
+    /// <returns>The reason.</returns>
+    public static string Of(ExistingVersion existing)
+    {
+        ArgumentNullException.ThrowIfNull(existing);
+
+        return existing.Reason switch
+        {
+            ExistenceReason.History => "Steht schon im Download-Verlauf",
+            ExistenceReason.Library => $"Datei ist schon da: {Path.GetFileName(existing.FilePath)}",
+            ExistenceReason.SameSoundtrack => "Ein anderer Eintrag hat dieselbe Tonspur",
+            _ => existing.Text,
+        };
+    }
+
+    /// <summary>
+    /// Tells what went wrong.
+    /// </summary>
+    /// <param name="error">The error.</param>
+    /// <returns>The error in German, as far as it is an expected one.</returns>
+    public static string Of(Exception error)
+    {
+        ArgumentNullException.ThrowIfNull(error);
+
+        return error switch
+        {
+            // Without an answer of the server, the code is 500, too.
+            MediathekApiException { StatusCode: not HttpStatusCode.InternalServerError } answer => $"MediathekView antwortet mit Fehler {(int)answer.StatusCode}",
+            MediathekException { InnerException: OperationCanceledException or TimeoutException } => "MediathekView antwortet nicht",
+            MediathekConnectionException => "MediathekView ist nicht erreichbar",
+            MediathekParsingException => "Die Antwort von MediathekView ist nicht lesbar",
+            MediathekException => "Die Anfrage an MediathekView ist fehlgeschlagen, Näheres steht im Server-Log",
+            _ => $"Unerwarteter Fehler, Näheres steht im Server-Log: {error.Message}",
+        };
+    }
+
+    /// <summary>
+    /// Tells why there is no job.
+    /// </summary>
+    /// <param name="result">The result without a job.</param>
+    /// <returns>The reason.</returns>
+    public static string Of(JobResult result)
+    {
+        ArgumentNullException.ThrowIfNull(result);
+
+        return result.Failure switch
+        {
+            JobFailure.NoPath => "Dafür ist kein Ordner eingestellt",
+            JobFailure.NoVideoUrl => "Keine Videoadresse passt zu den Qualitätseinstellungen",
+            _ => result.Text ?? "Unbekannter Fehler",
+        };
+    }
+}

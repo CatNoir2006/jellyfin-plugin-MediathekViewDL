@@ -4,9 +4,11 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Jellyfin.Extensions;
+using Jellyfin.Plugin.MediathekViewDL.Api.Models;
 using Jellyfin.Plugin.MediathekViewDL.Configuration;
 using Jellyfin.Plugin.MediathekViewDL.Data;
 using Jellyfin.Plugin.MediathekViewDL.Services.Subscriptions;
+using Jellyfin.Plugin.MediathekViewDL.Services.Subscriptions.Runs;
 using MediaBrowser.Common.Api;
 using MediathekView.Api.Models;
 using Microsoft.AspNetCore.Authorization;
@@ -26,18 +28,21 @@ public class SubscriptionsController : ControllerBase
     private readonly IConfigurationProvider _configurationProvider;
     private readonly IDownloadHistoryRepository _downloadHistoryRepository;
     private readonly ISubscriptionProcessor _subscriptionProcessor;
+    private readonly ISubscriptionRunner _subscriptionRunner;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="SubscriptionsController"/> class.
     /// </summary>
     /// <param name="configurationProvider">The subscription service.</param>
     /// <param name="downloadHistoryRepository">The download history repository.</param>
-    /// <param name="subscriptionProcessor">The subscription processor.</param>
-    public SubscriptionsController(IConfigurationProvider configurationProvider, IDownloadHistoryRepository downloadHistoryRepository, ISubscriptionProcessor subscriptionProcessor)
+    /// <param name="subscriptionProcessor">Tests the subscriptions.</param>
+    /// <param name="subscriptionRunner">Runs the subscriptions.</param>
+    public SubscriptionsController(IConfigurationProvider configurationProvider, IDownloadHistoryRepository downloadHistoryRepository, ISubscriptionProcessor subscriptionProcessor, ISubscriptionRunner subscriptionRunner)
     {
         _configurationProvider = configurationProvider;
         _downloadHistoryRepository = downloadHistoryRepository;
         _subscriptionProcessor = subscriptionProcessor;
+        _subscriptionRunner = subscriptionRunner;
     }
 
     /// <summary>
@@ -208,11 +213,56 @@ public class SubscriptionsController : ControllerBase
             return NotFound("Subscription not found");
         }
 
-        var count = await _subscriptionProcessor.ProcessSubscriptionAsync(subscription, cancellationToken).ConfigureAwait(false);
+        var run = await _subscriptionRunner.RunAsync(subscription, null, cancellationToken).ConfigureAwait(false);
         _configurationProvider.TrySave();
-
-        return Ok(count);
+        return run.Status == RunStatus.Failed ? StatusCode(StatusCodes.Status500InternalServerError, run.ErrorMessage) : Ok(run.Count(RunOutcome.New));
     }
+
+    /// <summary>
+    /// Runs a subscription in the background.
+    /// </summary>
+    /// <param name="id">The ID of the Subscription.</param>
+    /// <returns>The new run, or the one that has not ended yet.</returns>
+    [HttpPost("{id}/Runs")]
+    [ProducesResponseType(typeof(SubscriptionRunDto), StatusCodes.Status202Accepted)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public ActionResult<SubscriptionRunDto> StartRun(Guid id)
+    {
+        var subscription = _configurationProvider.Configuration.Subscriptions.FirstOrDefault(s => id == s.Id);
+        return subscription is null ? NotFound("Subscription not found") : Accepted(SubscriptionRunDto.Of(_subscriptionRunner.Start(subscription)));
+    }
+
+    /// <summary>
+    /// Gets the latest runs of all subscriptions, without their decisions. They are only kept until the server ends.
+    /// </summary>
+    /// <returns>The runs, newest first.</returns>
+    [HttpGet("Runs")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    public ActionResult<IEnumerable<SubscriptionRunDto>> GetRuns() => Ok(_subscriptionRunner.GetRuns().Select(run => SubscriptionRunDto.Of(run)));
+
+    /// <summary>
+    /// Gets a run with its decisions.
+    /// </summary>
+    /// <param name="runId">The ID of the run.</param>
+    /// <returns>The run.</returns>
+    [HttpGet("Runs/{runId}")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public ActionResult<SubscriptionRunDto> GetRun(Guid runId)
+    {
+        var run = _subscriptionRunner.GetRuns().FirstOrDefault(known => known.Id == runId);
+        return run is null ? NotFound("Run not found") : Ok(SubscriptionRunDto.Of(run, withLog: true));
+    }
+
+    /// <summary>
+    /// Ends a run. What it already put into the download queue stays there.
+    /// </summary>
+    /// <param name="runId">The ID of the run.</param>
+    /// <returns>Nothing.</returns>
+    [HttpDelete("Runs/{runId}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public ActionResult CancelRun(Guid runId) => _subscriptionRunner.Cancel(runId) ? NoContent() : NotFound("Run not found or already ended");
 
     /// <summary>
     /// Sets the active state of a subscription.

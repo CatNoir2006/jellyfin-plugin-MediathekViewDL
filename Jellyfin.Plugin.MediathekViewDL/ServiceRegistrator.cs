@@ -21,6 +21,7 @@ using Jellyfin.Plugin.MediathekViewDL.Services.Library;
 using Jellyfin.Plugin.MediathekViewDL.Services.Media;
 using Jellyfin.Plugin.MediathekViewDL.Services.Metadata;
 using Jellyfin.Plugin.MediathekViewDL.Services.Subscriptions;
+using Jellyfin.Plugin.MediathekViewDL.Services.Subscriptions.Runs;
 using MediaBrowser.Common.Net;
 using MediaBrowser.Controller;
 using MediaBrowser.Controller.Channels;
@@ -95,6 +96,9 @@ namespace Jellyfin.Plugin.MediathekViewDL
             serviceCollection.AddTransient<IDuplicateFinder, DuplicateFinder>();
             serviceCollection.AddTransient<IDownloadJobFactory, DownloadJobFactory>();
             serviceCollection.AddTransient<ISubscriptionProcessor, SubscriptionProcessor>();
+
+            // A single instance: it runs one subscription after another and knows the latest runs.
+            serviceCollection.AddSingleton<ISubscriptionRunner, SubscriptionRunner>();
 
             // Live TV
             serviceCollection.AddSingleton<ITunerHost, LiveTv.ZappTunerHost>();

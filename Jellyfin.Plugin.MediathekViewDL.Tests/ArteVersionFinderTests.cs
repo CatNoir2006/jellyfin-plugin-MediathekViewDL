@@ -6,6 +6,7 @@ using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Models;
 using Jellyfin.Plugin.MediathekViewDL.Services.Grouping;
 using Jellyfin.Plugin.MediathekViewDL.Services.Media;
 using Jellyfin.Plugin.MediathekViewDL.Services.Subscriptions;
+using Jellyfin.Plugin.MediathekViewDL.Services.Subscriptions.Runs;
 using MediathekView.Api.External;
 using MediathekView.Api.Models;
 using MediathekView.Api.Models.ResourceItem;
@@ -30,6 +31,7 @@ public sealed class ArteVersionFinderTests : IDisposable
     private readonly ArteVersionFinder _finder;
     private readonly Mock<IDownloadHistoryRepository> _historyMock = new();
     private readonly Subscription _subscription = new() { Id = Guid.NewGuid(), Name = "Beforeigners", Download = new DownloadSettings { SearchArteLanguages = true } };
+    private bool _downloadSubtitles;
     private readonly ResultItemDto _german = CreateEntry("de", "VA-STA", "Beforeigners - Mörderische Zeiten - Staffel 2 (6/6)", "beforeigners-moerderische-zeiten-staffel-2-6-6");
     private readonly ResultItemDto _polish = CreateEntry("pl", "VO-STE[POL]", "Przybysze (6/6) - Sezon 2 (Originalversion mit Untertitel)", "przybysze-6-6");
 
@@ -548,6 +550,40 @@ public sealed class ArteVersionFinderTests : IDisposable
         Assert.Equal(6, jobs.Count);
     }
 
+    [Fact]
+    public async Task Run_ShouldExplainEveryEntry_AlsoThoseArteReplacedOrAdded()
+    {
+        // Arrange
+        var other = _german with { Id = "other", WebsiteUrl = "https://www.zdf.de/serien/tatort-100.html", Title = "Etwas anderes", VideoUrls = [new VideoUrlDto { Url = "https://zdf.de/a.mp4", Quality = 3 }] };
+        var run = new SubscriptionRun(_subscription.Id, "Abo");
+
+        // Act
+        await CreateProcessor([_german, _polish, other]).ProcessSubscriptionAsync(_subscription, run, CancellationToken.None);
+
+        // Assert
+        var log = run.GetLog();
+        Assert.Equal([_german.Title, _polish.Title], log.Where(entry => entry is { Outcome: RunOutcome.Skipped, Text: RunTexts.ReplacedByArte }).Select(entry => entry.Title));
+        Assert.Contains(log, entry => entry is { Outcome: RunOutcome.New, Title: "Etwas anderes" });
+        Assert.True(log.Count > 3);
+        Assert.Equal(run.Total, log.Count);
+    }
+
+    [Fact]
+    public async Task Run_ShouldTellWhichProgrammesWait_ForTheirSubtitles()
+    {
+        // Arrange
+        _downloadSubtitles = true;
+        _arte.Broken.UnionWith([new Uri(Stream + "de/XQ+KS+CHEV1/129848-012-A.m3u8").AbsolutePath, new Uri(Stream + "fr/XQ+KS+CHEV1/129848-012-A.m3u8").AbsolutePath]);
+        var run = new SubscriptionRun(_subscription.Id, "Abo");
+
+        // Act
+        await CreateProcessor([_german]).ProcessSubscriptionAsync(_subscription, run, CancellationToken.None);
+
+        // Assert
+        Assert.Contains(run.GetLog(), entry => entry is { Outcome: RunOutcome.Waiting, Text: RunTexts.NoSubtitlesFromArte });
+        Assert.Equal(run.Total, run.GetLog().Count);
+    }
+
     [Theory]
     [InlineData(23, 0)]
     [InlineData(24, 50)] // then the entries of MediathekView are better than nothing
@@ -733,7 +769,7 @@ public sealed class ArteVersionFinderTests : IDisposable
         search
             .Setup(x => x.SearchAsync(It.IsAny<ApiQueryDto>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new QueryResultDto { QueryInfo = new QueryInfoDto { TotalResults = 1 }, Groups = groups });
-        var configuration = new PluginConfiguration { Paths = { DefaultSubscriptionShowPath = "/serien", DefaultSubscriptionMoviePath = "/filme" } };
+        var configuration = new PluginConfiguration { Paths = { DefaultSubscriptionShowPath = "/serien", DefaultSubscriptionMoviePath = "/filme" }, Download = new() { DownloadSubtitles = _downloadSubtitles } };
         return SubscriptionProcessorFactory.Create(
             search.Object,
             new VideoParser(Mock.Of<ILogger<VideoParser>>(), new LanguageDetectionService()),

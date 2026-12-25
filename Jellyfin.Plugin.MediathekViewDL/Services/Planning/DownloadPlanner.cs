@@ -43,7 +43,7 @@ public static class DownloadPlanner
             }
             else if (FindSkipReason(videoInfo, group.GetNamingEntry(entry), subscription) is { } skip)
             {
-                skipped.Add(new SkippedVersion(entry, skip.Reason, skip.Text));
+                skipped.Add(new SkippedVersion(entry, skip.Reason, skip.Text) { Language = videoInfo.Language });
             }
             else
             {

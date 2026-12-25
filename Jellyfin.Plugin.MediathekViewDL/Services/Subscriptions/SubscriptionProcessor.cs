@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Threading;
@@ -17,6 +18,7 @@ using Jellyfin.Plugin.MediathekViewDL.Services.History;
 using Jellyfin.Plugin.MediathekViewDL.Services.Jobs;
 using Jellyfin.Plugin.MediathekViewDL.Services.Media;
 using Jellyfin.Plugin.MediathekViewDL.Services.Planning;
+using Jellyfin.Plugin.MediathekViewDL.Services.Subscriptions.Runs;
 using MediathekView.Api.Exceptions;
 using MediathekView.Api.External;
 using MediathekView.Api.Models;
@@ -91,12 +93,15 @@ public class SubscriptionProcessor : ISubscriptionProcessor
     }
 
     /// <inheritdoc/>
-    public async Task<int> ProcessSubscriptionAsync(Subscription subscription, CancellationToken cancellationToken)
+    public async Task<int> ProcessSubscriptionAsync(Subscription subscription, SubscriptionRun run, CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(run);
+
         // Virtual subscriptions are not downloaded; their items are served through the channel.
         if (subscription.IsVirtual)
         {
             _logger.LogDebug("Skipping download for virtual subscription '{SubscriptionName}'.", subscription.Name);
+            run.Warn("Ein virtuelles Abo lädt nichts herunter, seine Sendungen stehen im Kanal.");
             return 0;
         }
 
@@ -106,35 +111,50 @@ public class SubscriptionProcessor : ISubscriptionProcessor
             return 0;
         }
 
-        var checks = await CheckVersionsAsync(subscription, honorHistory: true, keepUnanswered: false, cancellationToken).ToListAsync(cancellationToken).ConfigureAwait(false);
-        await RememberLibraryAsync(checks.SelectMany(check => check.Existing), subscription).ConfigureAwait(false);
-        await RememberReplacedAsync(checks.SelectMany(check => check.Existing), subscription).ConfigureAwait(false);
-
-        var jobs = await CreateJobsAsync(
-            checks.ToAsyncEnumerable(),
-            subscription,
-            config.Download.DownloadSubtitles,
-            cancellationToken).ConfigureAwait(false);
-
-        _logger.LogInformation("Found {Count} new items for '{SubscriptionName}'.", jobs.Count, subscription.Name);
-
-        foreach (var job in jobs)
+        // Each one is queued as soon as it is known, looking into the videos can take minutes.
+        // The library is scanned once at the end, not after every download that is faster than the run.
+        using var scanLater = _downloadQueueManager.HoldLibraryScan();
+        var count = 0;
+        var checks = RememberAsync(CheckVersionsAsync(subscription, honorHistory: true, keepUnanswered: false, run, cancellationToken), subscription);
+        await foreach (var (job, version) in CreateJobsAsync(checks, subscription, config.Download.DownloadSubtitles, run, cancellationToken).ConfigureAwait(false))
         {
-            _downloadQueueManager.QueueJob(job, subscription.Id);
+            cancellationToken.ThrowIfCancellationRequested();
+            var result = _downloadQueueManager.QueueJob(job, subscription.Id);
+            var (outcome, text) = result switch
+            {
+                QueueResult.AlreadyQueued => (RunOutcome.Existing, RunTexts.Loading),
+                QueueResult.NameTaken => (RunOutcome.Waiting, RunTexts.NameTaken),
+                _ => (RunOutcome.New, Path.GetFileName(job.DownloadItems.First().DestinationPath)),
+            };
+            run.Note(outcome, version.Entry, text, VersionLabel.AddTo(version.Plan));
+            if (result == QueueResult.Queued)
+            {
+                subscription.LastDownloadedTimestamp = DateTime.UtcNow;
+                count++;
+            }
         }
 
-        if (jobs.Count > 0)
-        {
-            subscription.LastDownloadedTimestamp = DateTime.UtcNow;
-        }
+        _logger.LogInformation("Found {Count} new items for '{SubscriptionName}'.", count, subscription.Name);
+        return count;
+    }
 
-        return jobs.Count;
+    /// <summary>
+    /// Notes in the history what already exists.
+    /// </summary>
+    private async IAsyncEnumerable<DuplicateCheck> RememberAsync(IAsyncEnumerable<DuplicateCheck> checks, Subscription subscription)
+    {
+        await foreach (var check in checks.ConfigureAwait(false))
+        {
+            await RememberLibraryAsync(check.Existing, subscription).ConfigureAwait(false);
+            await RememberReplacedAsync(check.Existing, subscription).ConfigureAwait(false);
+            yield return check;
+        }
     }
 
     /// <inheritdoc/>
     public IAsyncEnumerable<PlannedVersion> GetEligibleItemsAsync(Subscription subscription, CancellationToken cancellationToken)
     {
-        return CheckVersionsAsync(subscription, honorHistory: true, keepUnanswered: true, cancellationToken).SelectMany(check => check.Missing);
+        return CheckVersionsAsync(subscription, honorHistory: true, keepUnanswered: true, new SubscriptionRun(subscription.Id, subscription.Name), cancellationToken).SelectMany(check => check.Missing);
     }
 
     /// <summary>
@@ -147,7 +167,7 @@ public class SubscriptionProcessor : ISubscriptionProcessor
     /// <returns>The matching items.</returns>
     public IAsyncEnumerable<PlannedVersion> GetChannelItemsAsync(Subscription subscription, CancellationToken cancellationToken)
     {
-        return CheckVersionsAsync(subscription, honorHistory: false, keepUnanswered: true, cancellationToken).SelectMany(check => check.Missing);
+        return CheckVersionsAsync(subscription, honorHistory: false, keepUnanswered: true, new SubscriptionRun(subscription.Id, subscription.Name), cancellationToken).SelectMany(check => check.Missing);
     }
 
     /// <summary>
@@ -171,36 +191,48 @@ public class SubscriptionProcessor : ISubscriptionProcessor
     /// <param name="subscription">The subscription.</param>
     /// <param name="honorHistory">Whether to skip items already present in the download history.</param>
     /// <param name="keepUnanswered">Whether to show the entries of arte that a download has to wait with.</param>
+    /// <param name="run">Gets the progress and every decision.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The missing and the existing versions of every episode or film.</returns>
     private async IAsyncEnumerable<DuplicateCheck> CheckVersionsAsync(
         Subscription subscription,
         bool honorHistory,
         bool keepUnanswered,
+        SubscriptionRun run,
         [EnumeratorCancellation] CancellationToken cancellationToken)
     {
         var library = _duplicateFinder.ScanLibrary(subscription);
 
         // Collected up front: which groups belong together and whether an item is a burned-in duplicate
         // depends on the other results.
-        IReadOnlyList<ResultGroupDto> results = await QueryApiAsync(subscription, cancellationToken: cancellationToken).ToListAsync(cancellationToken).ConfigureAwait(false);
+        IReadOnlyList<ResultGroupDto> results = await QueryApiAsync(subscription, run, cancellationToken).ToListAsync(cancellationToken).ConfigureAwait(false);
+        run.SetTotal(results.Sum(group => group.Versions.Count));
+        run.Report(RunStage.Asking, 0, 1);
         if (subscription.Download.SearchArteLanguages == true)
         {
-            results = await _arteVersionFinder.CompleteAsync(results, keepUnanswered, cancellationToken).ConfigureAwait(false);
+            var completed = await _arteVersionFinder.CompleteAsync(results, keepUnanswered, cancellationToken).ConfigureAwait(false);
+            NoteReplaced(results, completed, run);
+            results = completed;
         }
 
         var groups = new List<EnrichedGroup>();
-        foreach (var group in results)
+        for (var i = 0; i < results.Count; i++)
         {
-            groups.AddRange(await _enrichmentService.EnrichAsync(group, subscription.Name, cancellationToken).ConfigureAwait(false));
+            groups.AddRange(await _enrichmentService.EnrichAsync(results[i], subscription.Name, cancellationToken).ConfigureAwait(false));
+            run.Report(RunStage.Asking, i + 1, results.Count);
         }
 
-        foreach (var group in _groupMerger.Merge(LeaveOutBurnedInDuplicates(groups)))
+        var episodes = _groupMerger.Merge(LeaveOutBurnedInDuplicates(groups, run));
+        for (var i = 0; i < episodes.Count; i++)
         {
+            cancellationToken.ThrowIfCancellationRequested();
+            run.Report(RunStage.Checking, i, episodes.Count);
+            var group = episodes[i];
             var plan = DownloadPlanner.Plan(group, subscription);
             foreach (var skipped in plan.Skipped)
             {
                 _logger.LogDebug("Skipping '{Title}' (ID: {Id}) for subscription '{SubscriptionName}': {Reason}.", skipped.Entry.Title, skipped.Entry.Id, subscription.Name, skipped.Text);
+                run.Note(RunOutcome.Skipped, skipped.Entry, RunTexts.Of(skipped));
             }
 
             var check = await _duplicateFinder.FindAsync(plan, subscription, library, honorHistory).ConfigureAwait(false);
@@ -214,6 +246,7 @@ public class SubscriptionProcessor : ISubscriptionProcessor
                     entry.Id,
                     subscription.Name,
                     existing.Text);
+                run.Note(existing.Reason == ExistenceReason.SameSoundtrack ? RunOutcome.Skipped : RunOutcome.Existing, entry, RunTexts.Of(existing), VersionLabel.AddTo(existing.Version.Plan));
             }
 
             yield return check;
@@ -224,12 +257,13 @@ public class SubscriptionProcessor : ISubscriptionProcessor
     /// Leaves out the versions that only repeat another one with subtitles in the picture. This has to happen before the
     /// groups are merged, so that none of them is named after "Title (mit Untertitel)".
     /// </summary>
-    private List<EnrichedGroup> LeaveOutBurnedInDuplicates(List<EnrichedGroup> groups)
+    private List<EnrichedGroup> LeaveOutBurnedInDuplicates(List<EnrichedGroup> groups, SubscriptionRun run)
     {
         var duplicates = BurnedInSubtitleVariants.FindDuplicates(groups.SelectMany(group => group.Versions).Select(version => version.Entry).ToList());
         foreach (var duplicate in duplicates)
         {
             _logger.LogDebug("Skipping '{Title}' (ID: {Id}): the same version without burned-in subtitles is listed too.", duplicate.Title, duplicate.Id);
+            run.Note(RunOutcome.Skipped, duplicate, RunTexts.BurnedInSubtitles);
         }
 
         return groups
@@ -253,13 +287,40 @@ public class SubscriptionProcessor : ISubscriptionProcessor
         }
     }
 
+    /// <summary>
+    /// Notes the entries that are not looked at any more after arte was asked: its own versions took their place, or it did not
+    /// answer and the programme has to wait.
+    /// </summary>
+    private static void NoteReplaced(IReadOnlyList<ResultGroupDto> listed, IReadOnlyList<ResultGroupDto> completed, SubscriptionRun run)
+    {
+        // Not by value: a version of arte can look like the entry it was made from.
+        var remaining = completed.SelectMany(group => group.Versions).ToHashSet<ResultItemDto>(ReferenceEqualityComparer.Instance);
+        var answered = remaining.Select(entry => ArteEpisodeUrl.GetProgramme(entry.WebsiteUrl)).ToHashSet();
+        foreach (var entry in listed.SelectMany(group => group.Versions))
+        {
+            if (remaining.Remove(entry))
+            {
+                continue;
+            }
+
+            var isAnswered = answered.Contains(ArteEpisodeUrl.GetProgramme(entry.WebsiteUrl));
+            run.Note(isAnswered ? RunOutcome.Skipped : RunOutcome.Waiting, entry, isAnswered ? RunTexts.ReplacedByArte : RunTexts.NoAnswerFromArte);
+        }
+
+        run.SetTotal(run.Total + remaining.Count);
+    }
+
     /// <inheritdoc/>
     public Task<List<DownloadJob>> GetJobsForSubscriptionAsync(
         Subscription subscription,
         bool downloadSubtitles,
         CancellationToken cancellationToken)
     {
-        return CreateJobsAsync(CheckVersionsAsync(subscription, honorHistory: true, keepUnanswered: false, cancellationToken), subscription, downloadSubtitles, cancellationToken);
+        var run = new SubscriptionRun(subscription.Id, subscription.Name);
+        return CreateJobsAsync(CheckVersionsAsync(subscription, honorHistory: true, keepUnanswered: false, run, cancellationToken), subscription, downloadSubtitles, run, cancellationToken)
+            .Select(created => created.Job)
+            .ToListAsync(cancellationToken)
+            .AsTask();
     }
 
     /// <summary>
@@ -280,17 +341,19 @@ public class SubscriptionProcessor : ISubscriptionProcessor
         }
     }
 
-    private async Task<List<DownloadJob>> CreateJobsAsync(
+    private async IAsyncEnumerable<(DownloadJob Job, PlannedVersion Version)> CreateJobsAsync(
         IAsyncEnumerable<DuplicateCheck> checks,
         Subscription subscription,
         bool downloadSubtitles,
-        CancellationToken cancellationToken)
+        SubscriptionRun run,
+        [EnumeratorCancellation] CancellationToken cancellationToken)
     {
         var settings = JobSettings.ForSubscription(subscription, downloadSubtitles);
-        var jobs = new List<DownloadJob>();
         var failures = 0;
         await foreach (var check in checks.ConfigureAwait(false))
         {
+            var jobs = new List<(DownloadJob Job, PlannedVersion Version)>();
+
             // Every video needs subtitles that go by its name. If only soundtracks are missing, the video is already there and
             // one of them brings the subtitles along.
             var isVideoThere = check.Missing.All(version => version.Plan.FileType == FileType.Audio);
@@ -310,6 +373,7 @@ public class SubscriptionProcessor : ISubscriptionProcessor
                         // Once the video is in the history, nothing would look for them again.
                         failures++;
                         _logger.LogInformation("'{Title}' (ID: {Id}) for subscription '{SubscriptionName}' waits for the next run, because arte's subtitles could not be read.", version.Entry.Title, version.Entry.Id, subscription.Name);
+                        run.Note(RunOutcome.Waiting, version.Entry, RunTexts.NoSubtitlesFromArte, VersionLabel.AddTo(version.Plan));
                         continue;
                     }
 
@@ -317,10 +381,10 @@ public class SubscriptionProcessor : ISubscriptionProcessor
                     version = completed;
                 }
 
-                var job = await CreateJobAsync(version, settings, subscription, cancellationToken).ConfigureAwait(false);
+                var job = await CreateJobAsync(version, settings, subscription, run, cancellationToken).ConfigureAwait(false);
                 if (job is not null)
                 {
-                    jobs.Add(job);
+                    jobs.Add((job, version));
                 }
 
                 if (IsMainVideo(version.Plan))
@@ -328,12 +392,16 @@ public class SubscriptionProcessor : ISubscriptionProcessor
                     needsVideo = job is null;
                 }
             }
-        }
 
-        return jobs;
+            // Only now: how the versions of an episode are saved can depend on whether its video is in the queue.
+            foreach (var job in jobs)
+            {
+                yield return job;
+            }
+        }
     }
 
-    private async Task<DownloadJob?> CreateJobAsync(PlannedVersion version, JobSettings settings, Subscription subscription, CancellationToken cancellationToken)
+    private async Task<DownloadJob?> CreateJobAsync(PlannedVersion version, JobSettings settings, Subscription subscription, SubscriptionRun run, CancellationToken cancellationToken)
     {
         var result = await _jobFactory.CreateAsync(version, settings, cancellationToken).ConfigureAwait(false);
         for (var i = 0; result.Job is null && i < version.Alternatives.Count; i++)
@@ -343,7 +411,9 @@ public class SubscriptionProcessor : ISubscriptionProcessor
 
         if (result.Job is null)
         {
+            run.Note(RunOutcome.Failed, version.Entry, RunTexts.Of(result), VersionLabel.AddTo(version.Plan));
             _logger.LogWarning("Cannot download '{Title}' (ID: {Id}) for subscription '{SubscriptionName}': {Reason}.", version.Entry.Title, version.Entry.Id, subscription.Name, result.Text);
+            return null;
         }
 
         return result.Job;
@@ -423,9 +493,10 @@ public class SubscriptionProcessor : ISubscriptionProcessor
     /// Queries the MediathekView API for results matching the subscription.
     /// </summary>
     /// <param name="subscription">The subscription to query for.</param>
+    /// <param name="run">Gets the progress.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The groups retrieved from the API.</returns>
-    private async IAsyncEnumerable<ResultGroupDto> QueryApiAsync(Subscription subscription, [EnumeratorCancellation] CancellationToken cancellationToken = default)
+    private async IAsyncEnumerable<ResultGroupDto> QueryApiAsync(Subscription subscription, SubscriptionRun run, [EnumeratorCancellation] CancellationToken cancellationToken)
     {
         var currentPage = 0;
         var hasMoreResults = true;
@@ -454,10 +525,14 @@ public class SubscriptionProcessor : ISubscriptionProcessor
             }
             catch (MediathekException ex)
             {
+                // The client calls it an error, too, if the user ends the run.
+                cancellationToken.ThrowIfCancellationRequested();
                 _logger.LogWarning(ex, "Could not retrieve search results for subscription '{SubscriptionName}' due to an API error.", subscription.Name);
+                run.Warn($"Die Suche ist fehlgeschlagen: {RunTexts.Of(ex)}");
                 yield break;
             }
 
+            run.Report(RunStage.Searching, currentPage + 1, Math.Min(maxPages, (int)Math.Ceiling((double)result.QueryInfo.TotalResults / pageSize)));
             if (result.QueryInfo.TotalResults > (currentPage + 1) * pageSize)
             {
                 hasMoreResults = true;
