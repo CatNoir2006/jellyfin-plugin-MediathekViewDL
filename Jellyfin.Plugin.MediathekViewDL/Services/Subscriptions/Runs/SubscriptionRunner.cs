@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Jellyfin.Plugin.MediathekViewDL.Configuration;
+using Jellyfin.Plugin.MediathekViewDL.Data;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
@@ -12,13 +13,9 @@ namespace Jellyfin.Plugin.MediathekViewDL.Services.Subscriptions.Runs;
 /// <inheritdoc cref="ISubscriptionRunner" />
 public sealed class SubscriptionRunner : ISubscriptionRunner, IDisposable
 {
-    /// <summary>
-    /// How many runs of a subscription are kept.
-    /// </summary>
-    internal const int MaxRunsPerSubscription = 5;
-
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly IConfigurationProvider _configurationProvider;
+    private readonly ISubscriptionRunRepository _repository;
     private readonly ILogger<SubscriptionRunner> _logger;
 
 #pragma warning disable CA2213 // A run can still start or end after the service was disposed, and none of the two has a handle to free
@@ -35,11 +32,13 @@ public sealed class SubscriptionRunner : ISubscriptionRunner, IDisposable
     /// </summary>
     /// <param name="scopeFactory">Creates the services of a run.</param>
     /// <param name="configurationProvider">The configuration provider.</param>
+    /// <param name="repository">Keeps the runs that have ended.</param>
     /// <param name="logger">The logger.</param>
-    public SubscriptionRunner(IServiceScopeFactory scopeFactory, IConfigurationProvider configurationProvider, ILogger<SubscriptionRunner> logger)
+    public SubscriptionRunner(IServiceScopeFactory scopeFactory, IConfigurationProvider configurationProvider, ISubscriptionRunRepository repository, ILogger<SubscriptionRunner> logger)
     {
         _scopeFactory = scopeFactory;
         _configurationProvider = configurationProvider;
+        _repository = repository;
         _logger = logger;
     }
 
@@ -151,6 +150,7 @@ public sealed class SubscriptionRunner : ISubscriptionRunner, IDisposable
         }
 
         Subscription? subscription = null;
+        var hasStarted = false;
         try
         {
             // It can have had its turn at once and still have been ended before it got here.
@@ -162,6 +162,7 @@ public sealed class SubscriptionRunner : ISubscriptionRunner, IDisposable
                 return null;
             }
 
+            hasStarted = true;
             run.Start();
             _logger.LogInformation("Processing subscription: {SubscriptionName}", subscription.Name);
             var scope = _scopeFactory.CreateAsyncScope();
@@ -186,7 +187,10 @@ public sealed class SubscriptionRunner : ISubscriptionRunner, IDisposable
         finally
         {
             _turn.Release();
-            ForgetOldRuns(run.SubscriptionId);
+            if (hasStarted)
+            {
+                await SaveAsync(known).ConfigureAwait(false);
+            }
         }
 
         // Also if it ended early: it can have found something by then.
@@ -226,34 +230,30 @@ public sealed class SubscriptionRunner : ISubscriptionRunner, IDisposable
         Subscription? Find(PluginConfiguration? configuration) => configuration?.Subscriptions.ToList().Find(subscription => subscription.Id == id);
     }
 
-    // One that never had its turn has nothing to show.
+    /// <summary>
+    /// Moves a run that has ended to the database. Until then it is still listed here.
+    /// </summary>
+    private async Task SaveAsync(ActiveRun known)
+    {
+        try
+        {
+            await _repository.AddAsync(known.Run).ConfigureAwait(false);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Could not save the run of subscription '{SubscriptionName}'. It is missing in the list of runs.", known.Run.SubscriptionName);
+        }
+
+        Forget(known);
+    }
+
+    // One that never had its turn has nothing to show, and is not saved either.
     private void Forget(ActiveRun known)
     {
         lock (_lock)
         {
             _runs.Remove(known);
             known.Release();
-        }
-    }
-
-    private void ForgetOldRuns(Guid subscriptionId)
-    {
-        lock (_lock)
-        {
-            var ended = _runs.Where(known => known.Run.SubscriptionId == subscriptionId && !known.Run.IsActive).Reverse().ToList();
-
-            // One the user ended early does not tell what became of all entries.
-            var complete = ended.Find(known => known.Run.Status != RunStatus.Cancelled);
-            foreach (var known in ended.Skip(1).Where(known => known != complete))
-            {
-                known.Run.Shorten();
-            }
-
-            foreach (var old in ended.Skip(MaxRunsPerSubscription))
-            {
-                _runs.Remove(old);
-                old.Release();
-            }
         }
     }
 

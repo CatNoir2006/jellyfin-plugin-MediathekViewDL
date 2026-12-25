@@ -3,11 +3,12 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using Jellyfin.Plugin.MediathekViewDL.Configuration;
+using Jellyfin.Plugin.MediathekViewDL.Data;
 
 namespace Jellyfin.Plugin.MediathekViewDL.Services.Subscriptions.Runs;
 
 /// <summary>
-/// Runs subscriptions, one after another, and remembers the latest runs until the server ends.
+/// Runs subscriptions, one after another. The runs that have ended are in the database, see <see cref="ISubscriptionRunRepository"/>.
 /// </summary>
 public interface ISubscriptionRunner
 {
@@ -30,7 +31,7 @@ public interface ISubscriptionRunner
     SubscriptionRun Start(Subscription subscription);
 
     /// <summary>
-    /// Gets the latest runs.
+    /// Gets the runs that wait, go on or are not saved yet.
     /// </summary>
     /// <returns>The runs, newest first.</returns>
     IReadOnlyList<SubscriptionRun> GetRuns();

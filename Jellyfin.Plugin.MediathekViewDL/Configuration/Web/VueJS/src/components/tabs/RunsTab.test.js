@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 
 vi.mock('../../utils/ApiService.js', () => ({
-    default: { getSubscriptionRuns: vi.fn(), getSubscriptionRun: vi.fn(), cancelSubscriptionRun: vi.fn() }
+    default: { getSubscriptionRuns: vi.fn(), getRunsOfSubscription: vi.fn(), getSubscriptionRun: vi.fn(), cancelSubscriptionRun: vi.fn() }
 }))
 
 const confirm = vi.hoisted(() => {
@@ -33,6 +33,7 @@ describe('RunsTab', () => {
         vi.useFakeTimers()
         vi.clearAllMocks()
         ApiService.getSubscriptionRun.mockImplementation(async id => run(id, 'a', { New: 1, Log: log(`Folge aus ${id}`) }))
+        ApiService.getRunsOfSubscription.mockResolvedValue([])
     })
 
     afterEach(() => vi.useRealTimers())
@@ -71,27 +72,65 @@ describe('RunsTab', () => {
     it('List_ShouldSayWhyItIsEmpty', async () => {
         const wrapper = await open([])
 
-        expect(wrapper.text()).toContain('Seit dem Start von Jellyfin ist noch kein Abo gelaufen.')
+        expect(wrapper.text()).toContain('Es ist noch kein Abo gelaufen.')
         wrapper.unmount()
     })
 
     it('Card_ShouldShowTheLog_AndThatOfOlderRuns', async () => {
         // Arrange
-        const wrapper = await open([run('2', 'a', { New: 1 }), run('1', 'a', { New: 1 })])
+        ApiService.getRunsOfSubscription.mockResolvedValue([run('2', 'a', { New: 1 }), run('1', 'a', { New: 3 }), run('0', 'a')])
+        const wrapper = await open([run('2', 'a', { New: 1 })])
 
         // Act
         await wrapper.find('.run-toggle').trigger('click')
         await flushPromises()
         const latest = wrapper.find('.log-title').text()
-        await wrapper.findAll('.run-choice .btn')[1].trigger('click')
+        const choice = wrapper.findAll('.run-choice option').map(option => option.text().replace(/^.*\(/, '('))
+        await wrapper.find('.run-choice select').setValue('1')
         await flushPromises()
 
         // Assert
+        expect(ApiService.getRunsOfSubscription).toHaveBeenCalledExactlyOnceWith('a')
+        expect(choice).toEqual(['(1 neu)', '(3 neu)', '(nichts Neues)'])
         expect(latest).toBe('Folge aus 2')
         expect(wrapper.find('.log-title').text()).toBe('Folge aus 1')
         expect(wrapper.find('.run-facts').text()).toBe('1 von 5 Sendungen geprüft, Dauer 1 min 23 s')
         await wrapper.find('.run-toggle').trigger('click')
         expect(wrapper.find('.run-details').exists()).toBe(false)
+        wrapper.unmount()
+    })
+
+    it('Card_ShouldKnowTheRunThatHasJustEnded', async () => {
+        // Arrange: the runs that have ended are only loaded again if there is another one
+        ApiService.getRunsOfSubscription.mockResolvedValue([run('1', 'a')])
+        const wrapper = await open([run('2', 'a', { Status: 'Running' }), run('1', 'a')], { open: 'a' })
+        await vi.advanceTimersByTimeAsync(6000)
+        const whileRunning = ApiService.getRunsOfSubscription.mock.calls.length
+
+        // Act
+        ApiService.getRunsOfSubscription.mockResolvedValue([run('2', 'a', { New: 4 }), run('1', 'a')])
+        ApiService.getSubscriptionRuns.mockResolvedValue([run('2', 'a', { New: 4 })])
+        await vi.advanceTimersByTimeAsync(9000)
+
+        // Assert
+        expect([whileRunning, ApiService.getRunsOfSubscription.mock.calls.length]).toEqual([1, 2])
+        expect(wrapper.findAll('.run-choice option').map(option => option.element.value)).toEqual(['2', '1'])
+        wrapper.unmount()
+    })
+
+    it('Card_ShouldLoadTheOlderRuns_AfterAFailure', async () => {
+        // Arrange
+        vi.spyOn(console, 'error').mockImplementation(() => {})
+        ApiService.getRunsOfSubscription.mockRejectedValueOnce(new Error('500')).mockResolvedValue([run('2', 'a'), run('1', 'a')])
+        const wrapper = await open([run('2', 'a')], { open: 'a' })
+        const before = wrapper.find('.run-choice').exists()
+
+        // Act
+        await vi.advanceTimersByTimeAsync(3000)
+
+        // Assert
+        expect([before, wrapper.findAll('.run-choice option').length]).toEqual([false, 2])
+        console.error.mockRestore()
         wrapper.unmount()
     })
 
@@ -168,7 +207,7 @@ describe('RunsTab', () => {
     it('Log_ShouldNotBeLoadedAgain_ForAnOlderRun', async () => {
         // Arrange
         const wrapper = await open([run('2', 'a'), run('1', 'a')], { open: 'a' })
-        await wrapper.findAll('.run-choice .btn')[1].trigger('click')
+        await wrapper.find('.run-choice select').setValue('1')
         await flushPromises()
         ApiService.getSubscriptionRun.mockClear()
 
@@ -177,7 +216,7 @@ describe('RunsTab', () => {
 
         // Assert
         expect(ApiService.getSubscriptionRun).not.toHaveBeenCalled()
-        expect(wrapper.findAll('.run-choice .btn').map(button => button.attributes('aria-pressed'))).toEqual(['false', 'true'])
+        expect(wrapper.find('.run-choice select').element.value).toBe('1')
         wrapper.unmount()
     })
 

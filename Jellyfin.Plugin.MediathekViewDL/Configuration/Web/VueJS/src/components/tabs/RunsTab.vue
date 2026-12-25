@@ -2,7 +2,7 @@
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import ApiService from '../../utils/ApiService'
 import RunLog from '../RunLog.vue'
-import { getDuration, getStage, getStatus, getSummary, getTotal, formatTime, isActive } from '../../utils/RunFormat'
+import { getDuration, getShortSummary, getStage, getStatus, getSummary, getTotal, formatTime, isActive } from '../../utils/RunFormat'
 
 const props = defineProps({
   // The subscription to open, if the user comes from there
@@ -16,13 +16,20 @@ const runs = ref([])
 const loading = ref(true)
 const error = ref(null)
 const openId = ref(props.open)
-const chosen = ref({})
+
+// The run of the open subscription the user wants to see, or null for the latest one
+const chosen = ref(null)
 const details = ref(null)
+
+// The runs of the open subscription that have ended, and which one was the latest when they were loaded
+const ended = ref([])
+let endedAsOf = null
 let timer = null
 
 // An answer can be overtaken by that of a later request, for example after the user ended a run.
 let lastRequest = 0
 let lastDetailsRequest = 0
+let lastEndedRequest = 0
 
 const RANKS = { Running: 0, Queued: 1 }
 const getRank = run => RANKS[run.Status] ?? 2
@@ -41,8 +48,13 @@ const subscriptions = computed(() => {
 
 const activeCount = computed(() => runs.value.filter(isActive).length)
 
+function getRuns(subscription) {
+  const listed = subscription.runs
+  return subscription.id === openId.value ? [...listed, ...ended.value.filter(run => !listed.some(other => other.Id === run.Id))] : listed
+}
+
 function getChosen(subscription) {
-  return subscription.runs.find(run => run.Id === chosen.value[subscription.id]) ?? subscription.latest
+  return getRuns(subscription).find(run => run.Id === chosen.value) ?? subscription.latest
 }
 
 async function refresh() {
@@ -52,6 +64,7 @@ async function refresh() {
     if (request !== lastRequest) return
     runs.value = answer
     error.value = null
+    await refreshEnded()
     await refreshDetails()
   } catch (e) {
     console.error('Failed to fetch subscription runs', e)
@@ -61,8 +74,29 @@ async function refresh() {
   }
 }
 
+const getOpen = () => subscriptions.value.find(known => known.id === openId.value)
+
+async function refreshEnded() {
+  const subscription = getOpen()
+  if (!subscription) return
+
+  // Nothing changes as long as there is no other run.
+  const asOf = `${subscription.latest.Id} ${subscription.latest.Status}`
+  if (asOf === endedAsOf) return
+  const request = ++lastEndedRequest
+  try {
+    const answer = await ApiService.getRunsOfSubscription(subscription.id)
+    if (request !== lastEndedRequest) return
+    ended.value = answer
+    endedAsOf = asOf
+  } catch (e) {
+    // The latest one is there nevertheless, and the next refresh tries it again.
+    console.error('Failed to fetch the runs of the subscription', e)
+  }
+}
+
 async function refreshDetails() {
-  const subscription = subscriptions.value.find(known => known.id === openId.value)
+  const subscription = getOpen()
   if (!subscription) {
     details.value = null
     return
@@ -88,12 +122,16 @@ async function refreshDetails() {
 
 async function toggle(subscription) {
   openId.value = openId.value === subscription.id ? null : subscription.id
+  chosen.value = null
   details.value = null
-  await refreshDetails()
+  ended.value = []
+  endedAsOf = null
+  lastEndedRequest++
+  await Promise.all([refreshDetails(), refreshEnded()])
 }
 
-async function choose(subscription, run) {
-  chosen.value = { ...chosen.value, [subscription.id]: run.Id }
+async function choose(id) {
+  chosen.value = id
   details.value = null
   await refreshDetails()
 }
@@ -132,8 +170,8 @@ onUnmounted(() => {
   <section class="card runs-tab" data-tour="runs-card">
     <h2>Abo-Läufe</h2>
     <p class="field-desc">
-      Was die Abos bei ihren letzten Läufen gefunden haben und warum etwas nicht geladen wurde.
-      Die Liste beginnt mit jedem Start von Jellyfin neu.
+      Was die Abos bei ihren Läufen gefunden haben und warum etwas nicht geladen wurde.
+      Die Läufe bleiben 90 Tage stehen.
     </p>
 
     <div v-if="loading" class="state-msg">
@@ -142,7 +180,7 @@ onUnmounted(() => {
     </div>
     <div v-else-if="error" class="error-container">{{ error }}</div>
     <div v-else-if="subscriptions.length === 0" class="no-data">
-      Seit dem Start von Jellyfin ist noch kein Abo gelaufen.
+      Es ist noch kein Abo gelaufen.
     </div>
 
     <div v-if="subscriptions.length > 0" class="run-list">
@@ -170,18 +208,12 @@ onUnmounted(() => {
         <div v-if="subscription.latest.ErrorMessage" :class="['run-error', { hint: subscription.latest.Status !== 'Failed' }]">{{ subscription.latest.ErrorMessage }}</div>
 
         <div v-if="openId === subscription.id" class="run-details">
-          <div v-if="subscription.runs.length > 1" class="run-choice">
-            <button
-              v-for="run in subscription.runs"
-              :key="run.Id"
-              type="button"
-              :class="['btn', 'btn-sm', getChosen(subscription).Id === run.Id ? 'btn-primary' : 'btn-secondary']"
-              :aria-pressed="getChosen(subscription).Id === run.Id"
-              @click="choose(subscription, run)"
-            >
-              {{ formatTime(run.StartedAt) }} ({{ run.New }} neu)
-            </button>
-          </div>
+          <label v-if="getRuns(subscription).length > 1" class="run-choice">
+            Lauf vom
+            <select class="field-select" :value="getChosen(subscription).Id" @change="choose($event.target.value)">
+              <option v-for="run in getRuns(subscription)" :key="run.Id" :value="run.Id">{{ formatTime(run.StartedAt) }} ({{ getShortSummary({ ...run, ErrorMessage: null }) }})</option>
+            </select>
+          </label>
           <div v-if="!details" class="state-msg">Lade Protokoll...</div>
           <template v-else>
             <p class="run-facts">
@@ -222,7 +254,8 @@ onUnmounted(() => {
 .run-error.hint { color: #fbbf24; }
 .run-details { padding: 12px 15px 15px 37px; border-top: 1px solid rgba(255, 255, 255, 0.05); display: flex; flex-direction: column; gap: 12px; }
 .run-details .run-error { padding: 0; }
-.run-choice { display: flex; flex-wrap: wrap; gap: 8px; }
+.run-choice { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 0.85rem; color: #a1a1aa; }
+.run-choice .field-select { width: auto; max-width: 100%; margin: 0; }
 .run-facts { margin: 0; font-size: 0.85rem; color: #a1a1aa; }
 .no-data, .state-msg { text-align: center; color: #a1a1aa; padding: 30px; }
 @media (max-width: 600px) {

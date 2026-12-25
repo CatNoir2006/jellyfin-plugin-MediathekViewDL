@@ -32,6 +32,7 @@ public sealed class SubscriptionRun
     private readonly Dictionary<string, string> _episodesOfEntries = [];
     private readonly Dictionary<string, List<RunLogEntry>> _replaced = [];
     private int _unimportant;
+    private bool _isSearchIncomplete;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="SubscriptionRun"/> class.
@@ -112,6 +113,11 @@ public sealed class SubscriptionRun
     /// Gets the error it ended with.
     /// </summary>
     public Exception? Error { get; private set; }
+
+    /// <summary>
+    /// Gets a value indicating whether it looked at everything there is, so that the log is the one of all entries.
+    /// </summary>
+    public bool IsComplete => Status == RunStatus.Finished && !_isSearchIncomplete;
 
     /// <summary>
     /// Gets a value indicating whether it still has something to do.
@@ -212,7 +218,12 @@ public sealed class SubscriptionRun
     /// Notes that something is missing, although the run goes on.
     /// </summary>
     /// <param name="message">What went wrong, in German for the user.</param>
-    internal void Warn(string message) => ErrorMessage ??= message;
+    /// <param name="isSearchIncomplete">Whether entries can be missing altogether.</param>
+    internal void Warn(string message, bool isSearchIncomplete = false)
+    {
+        ErrorMessage ??= message;
+        _isSearchIncomplete |= isSearchIncomplete;
+    }
 
     /// <summary>
     /// Notes how far a stage is.
@@ -237,9 +248,10 @@ public sealed class SubscriptionRun
     /// <summary>
     /// Notes that it starts now.
     /// </summary>
-    internal void Start()
+    /// <param name="time">The time, null for now.</param>
+    internal void Start(DateTimeOffset? time = null)
     {
-        StartedAt = DateTimeOffset.UtcNow;
+        StartedAt = time ?? DateTimeOffset.UtcNow;
         Status = RunStatus.Running;
     }
 
@@ -267,18 +279,6 @@ public sealed class SubscriptionRun
 
         // Last: whoever sees the status, sees everything else, too.
         Status = status;
-    }
-
-    /// <summary>
-    /// Forgets the entries that needed nothing, once there is a newer run. The numbers stay.
-    /// </summary>
-    internal void Shorten()
-    {
-        lock (_lock)
-        {
-            _log.RemoveAll(entry => IsUnimportant(entry.Outcome));
-            _log.TrimExcess();
-        }
     }
 
     private void Add(RunLogEntry entry)

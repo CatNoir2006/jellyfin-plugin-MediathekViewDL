@@ -29,6 +29,7 @@ public class SubscriptionsController : ControllerBase
     private readonly IDownloadHistoryRepository _downloadHistoryRepository;
     private readonly ISubscriptionProcessor _subscriptionProcessor;
     private readonly ISubscriptionRunner _subscriptionRunner;
+    private readonly ISubscriptionRunRepository _runRepository;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="SubscriptionsController"/> class.
@@ -37,12 +38,14 @@ public class SubscriptionsController : ControllerBase
     /// <param name="downloadHistoryRepository">The download history repository.</param>
     /// <param name="subscriptionProcessor">Tests the subscriptions.</param>
     /// <param name="subscriptionRunner">Runs the subscriptions.</param>
-    public SubscriptionsController(IConfigurationProvider configurationProvider, IDownloadHistoryRepository downloadHistoryRepository, ISubscriptionProcessor subscriptionProcessor, ISubscriptionRunner subscriptionRunner)
+    /// <param name="runRepository">Has the runs that have ended.</param>
+    public SubscriptionsController(IConfigurationProvider configurationProvider, IDownloadHistoryRepository downloadHistoryRepository, ISubscriptionProcessor subscriptionProcessor, ISubscriptionRunner subscriptionRunner, ISubscriptionRunRepository runRepository)
     {
         _configurationProvider = configurationProvider;
         _downloadHistoryRepository = downloadHistoryRepository;
         _subscriptionProcessor = subscriptionProcessor;
         _subscriptionRunner = subscriptionRunner;
+        _runRepository = runRepository;
     }
 
     /// <summary>
@@ -233,12 +236,31 @@ public class SubscriptionsController : ControllerBase
     }
 
     /// <summary>
-    /// Gets the latest runs of all subscriptions, without their decisions. They are only kept until the server ends.
+    /// Gets the last run of each subscription and those that have not ended yet, without their decisions.
     /// </summary>
     /// <returns>The runs, newest first.</returns>
     [HttpGet("Runs")]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    public ActionResult<IEnumerable<SubscriptionRunDto>> GetRuns() => Ok(_subscriptionRunner.GetRuns().Select(run => SubscriptionRunDto.Of(run)));
+    public async Task<ActionResult<IEnumerable<SubscriptionRunDto>>> GetRuns()
+    {
+        // In this order: a run is only forgotten once it is in the database.
+        var active = _subscriptionRunner.GetRuns();
+        var ended = await _runRepository.GetLatestAsync().ConfigureAwait(false);
+        var existing = _configurationProvider.Configuration.Subscriptions.Select(subscription => subscription.Id).ToHashSet();
+        return Ok(active.Select(run => SubscriptionRunDto.Of(run))
+            .Concat(ended.Where(run => existing.Contains(run.SubscriptionId)).Select(run => SubscriptionRunDto.Of(run)))
+            .DistinctBy(run => run.Id));
+    }
+
+    /// <summary>
+    /// Gets the runs of a subscription that have ended, without their decisions.
+    /// </summary>
+    /// <param name="id">The ID of the Subscription.</param>
+    /// <returns>The runs of the last 90 days, newest first.</returns>
+    [HttpGet("{id}/Runs")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    public async Task<ActionResult<IEnumerable<SubscriptionRunDto>>> GetRunsOf(Guid id) =>
+        Ok((await _runRepository.GetAllAsync(id).ConfigureAwait(false)).Select(run => SubscriptionRunDto.Of(run)));
 
     /// <summary>
     /// Gets a run with its decisions.
@@ -249,10 +271,14 @@ public class SubscriptionsController : ControllerBase
     [HttpGet("Runs/{runId}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public ActionResult<SubscriptionRunDto> GetRun(Guid runId, [FromQuery] int from = 0)
+    public async Task<ActionResult<SubscriptionRunDto>> GetRun(Guid runId, [FromQuery] int from = 0)
     {
-        var run = _subscriptionRunner.GetRuns().FirstOrDefault(known => known.Id == runId);
-        return run is null ? NotFound("Run not found") : Ok(SubscriptionRunDto.Of(run, from));
+        if (_subscriptionRunner.GetRuns().FirstOrDefault(known => known.Id == runId) is { } active)
+        {
+            return Ok(SubscriptionRunDto.Of(active, from));
+        }
+
+        return await _runRepository.FindAsync(runId).ConfigureAwait(false) is { } ended ? Ok(SubscriptionRunDto.Of(ended, from)) : NotFound("Run not found");
     }
 
     /// <summary>

@@ -93,9 +93,10 @@ internal static class SubscriptionProcessorFactory
     /// <summary>
     /// Creates a runner that uses the given processor.
     /// </summary>
-    public static SubscriptionRunner CreateRunner(ISubscriptionProcessor processor, IConfigurationProvider configurationProvider, ILogger<SubscriptionRunner>? logger = null) => new(
+    public static SubscriptionRunner CreateRunner(ISubscriptionProcessor processor, IConfigurationProvider configurationProvider, ILogger<SubscriptionRunner>? logger = null, ISubscriptionRunRepository? repository = null) => new(
         new ServiceCollection().AddSingleton(processor).BuildServiceProvider().GetRequiredService<IServiceScopeFactory>(),
         configurationProvider,
+        repository ?? Mock.Of<ISubscriptionRunRepository>(),
         logger ?? Mock.Of<ILogger<SubscriptionRunner>>());
 
     /// <summary>

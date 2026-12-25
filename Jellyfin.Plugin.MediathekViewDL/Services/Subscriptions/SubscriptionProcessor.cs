@@ -626,7 +626,7 @@ public class SubscriptionProcessor : ISubscriptionProcessor
                 // The client calls it an error, too, if the user ends the run.
                 cancellationToken.ThrowIfCancellationRequested();
                 _logger.LogWarning(ex, "Could not retrieve search results for subscription '{SubscriptionName}' due to an API error.", subscription.Name);
-                run.Warn($"Die Suche ist fehlgeschlagen: {RunTexts.Of(ex)}");
+                run.Warn($"Die Suche ist fehlgeschlagen: {RunTexts.Of(ex)}", isSearchIncomplete: true);
                 yield break;
             }
 

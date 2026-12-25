@@ -66,6 +66,7 @@ namespace Jellyfin.Plugin.MediathekViewDL
 
             // A single instance: it lets only one version at a time look for its episode.
             serviceCollection.AddSingleton<IDownloadHistoryRepository, DbDownloadHistoryRepository>();
+            serviceCollection.AddSingleton<ISubscriptionRunRepository, DbSubscriptionRunRepository>();
 
             serviceCollection.AddSingleton<IConfigurationProvider, PluginConfigurationProvider>();
             serviceCollection.AddSingleton<IQueryParser, QueryParser>();
