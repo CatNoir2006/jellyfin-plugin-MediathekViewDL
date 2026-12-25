@@ -40,6 +40,9 @@ public class DownloadHistoryApiTests
                     Id = 11,
                     SubscriptionId = _subscriptionId,
                     Title = "Ente",
+                    SeriesName = "Karambolage",
+                    SeasonNumber = 2,
+                    EpisodeNumber = 5,
                     Versions =
                     [
                         new HistoryVersion { ItemId = "fra", Language = "fra", Files = [CreateFile(1, "/Ente.mkv", 0), CreateFile(2, "/Ente.vtt", 0)] },
@@ -62,7 +65,7 @@ public class DownloadHistoryApiTests
         // Assert: a file once, although two entries led to it, and the empty ID for a download by hand
         _historyMock.Verify(x => x.GetRecentAsync(7), Times.Once);
         Assert.Equal(
-            [(11, _subscriptionId, "Ente", "Ente", "deu", _time.AddMinutes(5)), (12, Guid.Empty, string.Empty, "Film.mp4", string.Empty, _time.AddMinutes(4))],
+            [(11, _subscriptionId, "Ente", "Karambolage - S02E05 - Ente", "deu", _time.AddMinutes(5)), (12, Guid.Empty, string.Empty, "Film.mp4", string.Empty, _time.AddMinutes(4))],
             groups.Select(group => (group.Id, group.SubscriptionId, group.Title, group.DisplayName, group.ItemId, group.LatestTimestamp.UtcDateTime)));
         Assert.Equal(["/Ente.deu.default.mka deu", "/Ente.mkv ", "/Ente.vtt fra"], groups[0].Entries.Select(entry => $"{entry.DownloadPath} {entry.Language}"));
     }

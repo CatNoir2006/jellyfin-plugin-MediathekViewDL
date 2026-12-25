@@ -126,7 +126,7 @@ public class SubscriptionProcessor : ISubscriptionProcessor
                 QueueResult.NameTaken => (RunOutcome.Waiting, RunTexts.NameTaken),
                 _ => (RunOutcome.New, Path.GetFileName(job.DownloadItems.First().DestinationPath)),
             };
-            run.Note(outcome, version.Entry, text, VersionLabel.AddTo(version.Plan));
+            run.Note(outcome, version.Entry, text, RunTexts.TitleOf(version.Plan));
             if (result == QueueResult.Queued)
             {
                 subscription.LastDownloadedTimestamp = DateTime.UtcNow;
@@ -246,7 +246,7 @@ public class SubscriptionProcessor : ISubscriptionProcessor
                     entry.Id,
                     subscription.Name,
                     existing.Text);
-                run.Note(RunTexts.GetOutcome(existing.Reason), entry, RunTexts.Of(existing), VersionLabel.AddTo(existing.Version.Plan));
+                run.Note(RunTexts.GetOutcome(existing.Reason), entry, RunTexts.Of(existing), RunTexts.TitleOf(existing.Version.Plan));
             }
 
             yield return check;
@@ -355,7 +355,7 @@ public class SubscriptionProcessor : ISubscriptionProcessor
             if (await PlaceAsync(check.Missing, settings, cancellationToken).ConfigureAwait(false) is not { } missing)
             {
                 _logger.LogInformation("'{Title}' for subscription '{SubscriptionName}' waits for the next run, because its video is still loading or cannot be read now.", check.Missing[0].Entry.Title, subscription.Name);
-                run.Note(RunOutcome.Waiting, check.Missing[0].Entry, RunTexts.VideoNotReady, VersionLabel.AddTo(check.Missing[0].Plan));
+                run.Note(RunOutcome.Waiting, check.Missing[0].Entry, RunTexts.VideoNotReady, RunTexts.TitleOf(check.Missing[0].Plan));
                 continue;
             }
 
@@ -380,7 +380,7 @@ public class SubscriptionProcessor : ISubscriptionProcessor
                         // Once the video is in the history, nothing would look for them again.
                         failures++;
                         _logger.LogInformation("'{Title}' (ID: {Id}) for subscription '{SubscriptionName}' waits for the next run, because arte's subtitles could not be read.", version.Entry.Title, version.Entry.Id, subscription.Name);
-                        run.Note(RunOutcome.Waiting, version.Entry, RunTexts.NoSubtitlesFromArte, VersionLabel.AddTo(version.Plan));
+                        run.Note(RunOutcome.Waiting, version.Entry, RunTexts.NoSubtitlesFromArte, RunTexts.TitleOf(version.Plan));
                         continue;
                     }
 
@@ -437,7 +437,7 @@ public class SubscriptionProcessor : ISubscriptionProcessor
 
         if (result.Job is null)
         {
-            run.Note(result.Failure == JobFailure.VideoNotReady ? RunOutcome.Waiting : RunOutcome.Failed, version.Entry, RunTexts.Of(result), VersionLabel.AddTo(version.Plan));
+            run.Note(result.Failure == JobFailure.VideoNotReady ? RunOutcome.Waiting : RunOutcome.Failed, version.Entry, RunTexts.Of(result), RunTexts.TitleOf(version.Plan));
             _logger.LogWarning("Cannot download '{Title}' (ID: {Id}) for subscription '{SubscriptionName}': {Reason}.", version.Entry.Title, version.Entry.Id, subscription.Name, result.Text);
             return null;
         }
