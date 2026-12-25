@@ -35,6 +35,10 @@ Requires `EnableEfDesign` env var (excludes EF Core design-time tools from produ
 ```bash
 EnableEfDesign=true dotnet tool run dotnet-ef migrations add <Name> --project Jellyfin.Plugin.MediathekViewDL
 ```
+The variable alone is not enough: with the project file as it is, the command stops with "doesn't reference Microsoft.EntityFrameworkCore.Design". Change two lines in `Jellyfin.Plugin.MediathekViewDL.csproj` for the command and **undo them afterwards, never commit them** (the EF Core packages must stay excluded, otherwise there are problems in Jellyfin at runtime):
+- `Microsoft.EntityFrameworkCore.Design`: add `runtime;` to `IncludeAssets`
+- `Microsoft.EntityFrameworkCore.Sqlite`: remove `<ExcludeAssets>runtime</ExcludeAssets>`
+
 `dotnet-ef` is a local tool (`.config/dotnet-tools.json`). Existing migrations are in `Data/Migrations/`.
 
 ## Architecture
