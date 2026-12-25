@@ -6,10 +6,13 @@ vi.mock('../../utils/ApiService.js', () => ({
 }))
 
 import ApiService from '../../utils/ApiService.js'
+import { formatTime } from '../../utils/RunFormat'
 import SubscriptionsTab from './SubscriptionsTab.vue'
 
+const STARTED_AT = '2026-12-25T00:10:00Z'
+
 const run = (SubscriptionId, extra = {}) => ({
-    Id: 'r', SubscriptionId, Status: 'Finished', Stage: 'Checking', Progress: 100, StartedAt: '2026-12-25T00:10:00Z', ErrorMessage: null,
+    Id: 'r', SubscriptionId, Status: 'Finished', Stage: 'Checking', Progress: 100, StartedAt: STARTED_AT, ErrorMessage: null,
     New: 0, Failed: 0, Waiting: 0, Skipped: 0, Existing: 0, ...extra
 })
 
@@ -33,7 +36,7 @@ describe('SubscriptionsTab', () => {
         [{ New: 3, Failed: 1, Existing: 412 }, '3 neu, 1 fehlgeschlagen'],
         [{ Waiting: 2 }, '2 warten auf den nächsten Lauf'],
         [{ Existing: 412 }, 'nichts Neues'],
-        [{ ErrorMessage: 'Die Suche ist fehlgeschlagen' }, ':10:00, Die Suche ist fehlgeschlagen'],
+        [{ ErrorMessage: 'Die Suche ist fehlgeschlagen' }, `Letzter Lauf: ${formatTime(STARTED_AT)}, Die Suche ist fehlgeschlagen`],
         [{ ErrorMessage: 'Die Suche ist fehlgeschlagen', New: 2 }, '2 neu, Die Suche ist fehlgeschlagen'],
         [{ ErrorMessage: 'Die Suche ist fehlgeschlagen', Failed: 1 }, '1 fehlgeschlagen, Die Suche ist fehlgeschlagen'],
         [{ Status: 'Failed', ErrorMessage: 'kaputt' }, 'fehlgeschlagen: kaputt'],
