@@ -1,6 +1,7 @@
 <script setup>
 import { ref, onMounted, onUnmounted, computed } from 'vue'
 import ApiService from '../../utils/ApiService'
+import { getVersionName, groupDownloads, isCancellable } from '../../utils/DownloadFormat'
 
 const Dashboard = window.Dashboard ?? null
 
@@ -20,6 +21,8 @@ const statusMap = {
   'Failed': { label: 'Fehlgeschlagen', class: 'status-failed' },
   'Cancelled': { label: 'Abgebrochen', class: 'status-cancelled' }
 }
+
+const episodes = computed(() => groupDownloads(activeDownloads.value))
 
 const hasCancellableJobs = computed(() => {
   return activeDownloads.value.some(dl => isCancellable(dl.Status))
@@ -48,17 +51,20 @@ async function fetchHistory() {
   }
 }
 
-async function cancelDownload(id) {
+function cancelDownloads(versions) {
   if (!Dashboard) return
-  Dashboard.confirm('Soll dieser Download wirklich abgebrochen werden?', 'Download abbrechen', async (result) => {
-    if (result) {
-      try {
-        await ApiService.cancelDownload(id)
-        await fetchActiveDownloads()
-      } catch (e) {
-        console.error('Cancel failed', e)
-        Dashboard.alert('Fehler beim Abbrechen des Downloads.')
-      }
+  const active = versions.filter(version => isCancellable(version.Status))
+  const question = active.length === 1 ? 'Soll dieser Download wirklich abgebrochen werden?' : `Sollen alle ${active.length} Fassungen abgebrochen werden?`
+  Dashboard.confirm(question, 'Download abbrechen', async (result) => {
+    if (!result) return
+    const answers = await Promise.allSettled(active.map(version => ApiService.cancelDownload(version.Id)))
+    await fetchActiveDownloads()
+
+    // What ended in the meantime cannot be cancelled, and that is fine.
+    const failed = active.filter((version, i) => answers[i].status === 'rejected')
+    if (activeDownloads.value.some(dl => isCancellable(dl.Status) && failed.some(version => version.Id === dl.Id))) {
+      console.error('Cancel failed', answers)
+      Dashboard.alert('Fehler beim Abbrechen des Downloads.')
     }
   })
 }
@@ -100,10 +106,6 @@ function getStatusClass(status) {
   return statusMap[status]?.class || ''
 }
 
-function isCancellable(status) {
-  return ['Queued', 'Downloading', 'Processing'].includes(status)
-}
-
 function showProgressBar(status) {
   return ['Downloading', 'Processing'].includes(status)
 }
@@ -131,6 +133,7 @@ function getFileIcon(path) {
   if (ext === 'vtt' || ext === 'ttml') return 'Subtitle'
   if (ext === 'nfo') return 'Metadata'
   if (ext === 'strm') return 'Stream'
+  if (ext === 'mka') return 'Audio'
   if (['mp4', 'mkv', 'webm', 'ts'].includes(ext)) return 'Video'
   return ''
 }
@@ -183,35 +186,36 @@ onUnmounted(() => {
         Keine aktiven Downloads.
       </div>
       <div v-else class="list-container">
-        <div v-for="dl in activeDownloads" :key="dl.Id" class="item-container">
-          <div class="item-header" @click="toggleActive(dl.Id)">
+        <div v-for="episode in episodes" :key="episode.key" class="item-container active-item">
+          <div class="item-header" @click="toggleActive(episode.key)">
             <div class="item-info">
               <div class="item-title">
-                <span class="expand-icon">{{ expandedActive.has(dl.Id) ? '▼' : '▶' }}</span>
-                {{ dl.Job.Title }}
+                <span class="expand-icon">{{ expandedActive.has(episode.key) ? '▼' : '▶' }}</span>
+                {{ episode.title }}
               </div>
               <div class="item-meta">
-                <span :class="['status-badge', getStatusClass(dl.Status)]">
-                  {{ getStatusLabel(dl.Status) }}
+                <span :class="['status-badge', getStatusClass(episode.status)]">
+                  {{ getStatusLabel(episode.status) }}
                 </span>
-                <span v-if="dl.Status === 'Downloading'" class="progress-text">{{ Math.round(dl.Progress) }}%</span>
+                <span v-if="episode.status === 'Downloading'" class="progress-text">{{ Math.round(episode.progress) }}%</span>
+                <span class="version-names">{{ episode.versions.map(version => getVersionName(version.Job)).join(' · ') }}</span>
               </div>
             </div>
 
-            <div class="item-progress" v-if="showProgressBar(dl.Status)">
+            <div class="item-progress" v-if="showProgressBar(episode.status)">
               <div class="progress-bar-bg">
-                <div class="progress-bar-fill" :style="{ width: dl.Progress + '%' }"></div>
+                <div class="progress-bar-fill" :style="{ width: episode.progress + '%' }"></div>
               </div>
             </div>
 
-            <div v-if="dl.ErrorMessage" class="error-msg-small">
-              {{ dl.ErrorMessage }}
+            <div v-for="message in episode.errors" :key="message" class="error-msg-small">
+              {{ message }}
             </div>
 
             <div class="item-actions">
               <button
-                v-if="isCancellable(dl.Status)"
-                @click.stop="cancelDownload(dl.Id)"
+                v-if="isCancellable(episode.status)"
+                @click.stop="cancelDownloads(episode.versions)"
                 class="btn-icon btn-cancel"
                 title="Abbrechen"
               >
@@ -221,21 +225,29 @@ onUnmounted(() => {
           </div>
 
           <!-- Active Details -->
-          <div v-if="expandedActive.has(dl.Id)" class="item-details">
-            <div v-for="(item, idx) in dl.Job.DownloadItems" :key="idx" class="detail-entry">
-              <div class="entry-file">
-                <span v-if="getFileIcon(item.DestinationPath)" class="file-type-badge">
-                  {{ getFileIcon(item.DestinationPath) }}
-                </span>
-                <span class="file-name">{{ getFileName(item.DestinationPath) }}</span>
-                <template v-if="getItemResult(dl, item.DestinationPath)">
-                  <span v-if="getItemResult(dl, item.DestinationPath).Success" class="item-status item-success">✓</span>
-                  <span v-else class="item-status item-failed">✗</span>
-                </template>
+          <div v-if="expandedActive.has(episode.key)" class="item-details">
+            <div v-for="dl in episode.versions" :key="dl.Id" class="version">
+              <div v-if="episode.versions.length > 1" class="version-header">
+                <span class="version-name">{{ getVersionName(dl.Job) }}</span>
+                <span :class="['status-badge', getStatusClass(dl.Status)]">{{ getStatusLabel(dl.Status) }}</span>
+                <span v-if="dl.Status === 'Downloading'" class="progress-text">{{ Math.round(dl.Progress) }}%</span>
+                <button v-if="isCancellable(dl.Status)" class="btn-icon btn-cancel" :title="`${getVersionName(dl.Job)} abbrechen`" @click="cancelDownloads([dl])">✕</button>
               </div>
-              <div class="entry-path">{{ item.DestinationPath }}</div>
-              <div v-if="getItemResult(dl, item.DestinationPath) && !getItemResult(dl, item.DestinationPath).Success && getItemResult(dl, item.DestinationPath).ErrorMessage" class="item-error-msg">
-                {{ getItemResult(dl, item.DestinationPath).ErrorMessage }}
+              <div v-for="(item, idx) in dl.Job.DownloadItems" :key="idx" class="detail-entry">
+                <div class="entry-file">
+                  <span v-if="getFileIcon(item.DestinationPath)" class="file-type-badge">
+                    {{ getFileIcon(item.DestinationPath) }}
+                  </span>
+                  <span class="file-name">{{ getFileName(item.DestinationPath) }}</span>
+                  <template v-if="getItemResult(dl, item.DestinationPath)">
+                    <span v-if="getItemResult(dl, item.DestinationPath).Success" class="item-status item-success">✓</span>
+                    <span v-else class="item-status item-failed">✗</span>
+                  </template>
+                </div>
+                <div class="entry-path">{{ item.DestinationPath }}</div>
+                <div v-if="getItemResult(dl, item.DestinationPath) && !getItemResult(dl, item.DestinationPath).Success && getItemResult(dl, item.DestinationPath).ErrorMessage" class="item-error-msg">
+                  {{ getItemResult(dl, item.DestinationPath).ErrorMessage }}
+                </div>
               </div>
             </div>
           </div>
@@ -315,7 +327,7 @@ onUnmounted(() => {
 
 .item-info { display: flex; flex-direction: column; gap: 5px; }
 .item-title { font-weight: bold; font-size: 1rem; display: flex; align-items: center; gap: 8px; }
-.item-meta { display: flex; align-items: center; gap: 10px; font-size: 0.85rem; }
+.item-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 0.85rem; }
 
 .expand-icon { font-size: 0.7rem; color: #71717a; width: 12px; text-align: center; }
 
@@ -346,6 +358,12 @@ onUnmounted(() => {
   border-top: 1px solid rgba(255, 255, 255, 0.05);
   padding-top: 10px;
 }
+
+.version { display: flex; flex-direction: column; gap: 8px; }
+.version + .version { border-top: 1px solid rgba(255, 255, 255, 0.05); padding-top: 10px; }
+.version-header { display: flex; align-items: center; gap: 10px; font-size: 0.85rem; }
+.version-name { font-weight: 600; }
+.version-names { color: #a1a1aa; }
 
 .detail-entry { display: flex; flex-direction: column; gap: 2px; }
 .entry-file { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; font-weight: 500; }

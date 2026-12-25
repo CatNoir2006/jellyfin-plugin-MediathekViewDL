@@ -125,7 +125,9 @@ public class DownloadsController : ControllerBase
                 Id = episode.Id,
                 SubscriptionId = episode.SubscriptionId ?? Guid.Empty,
                 Title = episode.Title ?? string.Empty,
-                DisplayName = string.IsNullOrWhiteSpace(episode.Title) ? Path.GetFileName(files[0].DownloadPath) : episode.Title,
+                DisplayName = string.IsNullOrWhiteSpace(episode.Title)
+                    ? Path.GetFileName(files[0].DownloadPath)
+                    : EpisodeLabel.AddTo(episode.Title, episode.SeasonNumber, episode.EpisodeNumber, episode.AbsoluteEpisodeNumber, episode.PartNumber, episode.SeriesName),
                 ItemId = files[0].ItemId,
                 LatestTimestamp = files[0].Timestamp,
                 Entries = files,

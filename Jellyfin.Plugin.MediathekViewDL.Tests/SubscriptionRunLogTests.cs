@@ -69,14 +69,14 @@ public sealed class SubscriptionRunLogTests
         // Assert
         Assert.Equal(
             [
-                "New Das Brot: S01E01 - Das Brot.mkv",
-                "Existing Das Rad: Steht schon im Download-Verlauf",
-                "Existing Die Mütze: Datei ist schon da: S01E03 - Die Mütze.mkv",
+                "New S01E01 - Das Brot: S01E01 - Das Brot.mkv",
+                "Existing S01E02 - Das Rad: Steht schon im Download-Verlauf",
+                "Existing S01E03 - Die Mütze: Datei ist schon da: S01E03 - Die Mütze.mkv",
                 "Skipped Das Brot (S01/E01) (Audiodeskription): Fassung mit Audiodeskription, im Abo ausgeschaltet",
                 "Skipped Das Brot (S01/E01) (Originalversion): Sprache ist im Abo nicht ausgewählt: Originalversion",
-                "Existing Der Hut: Ist schon in der Download-Warteschlange",
-                "Waiting Der Schal: Unter demselben Namen lädt noch eine andere Sprache, der nächste Lauf versucht es wieder",
-                "Failed Die Ente: Keine Videoadresse passt zu den Qualitätseinstellungen",
+                "Existing S01E05 - Der Hut: Ist schon in der Download-Warteschlange",
+                "Waiting S01E06 - Der Schal: Unter demselben Namen lädt noch eine andere Sprache, der nächste Lauf versucht es wieder",
+                "Failed S01E04 - Die Ente: Keine Videoadresse passt zu den Qualitätseinstellungen",
             ],
             run.GetLog().Select(entry => $"{entry.Outcome} {entry.Title}: {entry.Text}"));
         Assert.Equal((1, 8, null), (count, run.Total, run.ErrorMessage));
@@ -279,7 +279,7 @@ public sealed class SubscriptionRunLogTests
                 "Skipped Das Brot (S01/E01) (mit Untertitel): Dieselbe Fassung gibt es auch ohne eingebrannte Untertitel",
                 "Skipped Das Brot (Französisch): Ein anderer Eintrag hat dieselbe Tonspur",
                 "New Das Brot (Französisch): Das Brot.mkv",
-                "New Das Brot: S01E01 - Das Brot.mkv",
+                "New S01E01 - Das Brot: S01E01 - Das Brot.mkv",
             ],
             run.GetLog().Select(entry => $"{entry.Outcome} {entry.Title}: {entry.Text}"));
     }
