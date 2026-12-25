@@ -1,0 +1,64 @@
+{
+  "data": {
+    "id": "122685-001-A_de",
+    "type": "ConfigPlayer",
+    "attributes": {
+      "provider": "arte",
+      "metadata": {
+        "providerId": "122685-001-A_CLIP",
+        "language": "de",
+        "title": "Tierisch glücklich",
+        "subtitle": "Mit Liebe leben",
+        "description": "Liebe geben und empfangen macht glücklicher – und in der afrikanischen Savanne gibt es dafür überraschende Beispiele.",
+        "link": {
+          "url": "https://www.arte.tv/de/videos/122685-001-A/tierisch-gluecklich/",
+          "deeplink": "arte://program/122685-001-A",
+          "videoOnDemand": null,
+          "replayUrl": null
+        },
+        "duration": {
+          "seconds": 162
+        }
+      },
+      "live": false,
+      "rights": {
+        "begin": "2026-12-15T16:44:02+00:00",
+        "end": "2027-01-12T16:44:02+00:00"
+      },
+      "streams": [
+        {
+          "url": "https://manifest-arte.akamaized.net/api/manifest/v1/Generate/c8c124cf-d26b-4e29-9592-607a95184058/de/XQ+KS+CHEV1/122685-001-A.m3u8",
+          "versions": [
+            {
+              "code": "VA-STA",
+              "label": "Deutsch",
+              "shortLabel": "DE",
+              "eStat": {
+                "ml5": "VA-STA"
+              },
+              "audioLanguage": "de",
+              "subtitleLanguage": "und",
+              "closedCaptioning": false,
+              "audioDescription": false
+            }
+          ],
+          "mainQuality": {
+            "code": "XQ",
+            "label": "720p"
+          },
+          "slot": 1,
+          "protocol": "API_HLS_NG_MA",
+          "segments": [],
+          "externalId": null
+        }
+      ],
+      "stickers": [
+        {
+          "code": "CLIP",
+          "label": "AUSSCHNITT"
+        }
+      ],
+      "error": null
+    }
+  }
+}

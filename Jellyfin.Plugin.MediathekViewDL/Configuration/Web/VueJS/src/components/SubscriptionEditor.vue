@@ -80,6 +80,8 @@ watch(() => props.subscription, (newVal) => {
         copy.Download.SkipVideoQualityProbing = copy.Download.SkipVideoQualityProbing ?? true
         copy.Download.SelectedAudioLanguages = splitLanguageCodes(joinLanguageCodes(copy.Download.SelectedAudioLanguages))
         audioLanguagesText.value = joinLanguageCodes(copy.Download.SelectedAudioLanguages)
+        copy.Download.SearchArteLanguages = copy.Download.SearchArteLanguages ?? false
+        copy.Download.SubtitleLanguages = copy.Download.SubtitleLanguages || 'GermanAndAudio'
         copy.Accessibility.AllowClearLanguage = copy.Accessibility.AllowClearLanguage ?? false
         copy.Search.BroadcastWeekdays = copy.Search.BroadcastWeekdays ?? []
         copy.Metadata.TitleRemovals = copy.Metadata.TitleRemovals ?? ''
@@ -314,6 +316,21 @@ function updateDate(target, field, value) {
                         <label>Nur diese Sprachen laden</label>
                         <input v-model="audioLanguagesText" type="text" class="field-input" placeholder="z.B. deu, eng">
                         <p class="field-desc">ISO-Codes mit Komma getrennt (<code>deu</code>, <code>eng</code>, <code>fra</code> …; <code>de</code>/<code>en</code> gehen auch). Fassungen in anderen Sprachen werden übersprungen – auch deutsche, wenn <code>deu</code> fehlt. Originalfassungen ohne bekannte Sprache haben den Code <code>und</code>, bei arte steht er für das Original in jeder Sprache. Leer: alle Sprachen.</p>
+                    </div>
+                    <div class="checkbox-field">
+                        <label>
+                            <input v-model="editedSub.Download.SearchArteLanguages" type="checkbox"> Sprachen bei arte abfragen
+                        </label>
+                        <p class="field-desc">Fragt bei Sendungen von arte direkt dort nach allen Fassungen. Eine Suche auf <code>ARTE.DE</code> reicht dann für alle Sprachen, das Bild hat keine eingebrannten Untertitel, und Originalfassungen bekommen ihre echte Sprache, z. B. <code>nor</code>. Welche Sprachen geladen werden, steht im Feld darüber. Antwortet arte gerade nicht, warten die Sendungen auf den nächsten Lauf. Bei einem Abo, das bisher fremdsprachige Seiten von arte durchsucht hat, heißen neue Dateien danach wie auf der deutschen Seite und passen nicht mehr zu den schon geladenen Videos.</p>
+                    </div>
+                    <div v-if="editedSub.Download.SearchArteLanguages" class="field">
+                        <label>Untertitel von arte</label>
+                        <select v-model="editedSub.Download.SubtitleLanguages" class="field-select">
+                            <option value="GermanAndAudio">Deutsch und die Sprachen der Tonspuren</option>
+                            <option value="German">Nur Deutsch</option>
+                            <option value="All">Alle Sprachen</option>
+                        </select>
+                        <p class="field-desc">Lädt normale Untertitel, die für Hörgeschädigte (<code>.sdh</code>) und die für fremdsprachige Stellen (<code>.forced</code>), wenn in den Einstellungen „Untertitel herunterladen“ an ist. Manche Sendungen haben über 20 Sprachen.</p>
                     </div>
                     <div class="checkbox-field">
                         <label>

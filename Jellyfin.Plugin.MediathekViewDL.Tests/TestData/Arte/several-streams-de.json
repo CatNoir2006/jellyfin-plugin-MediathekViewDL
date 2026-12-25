@@ -1,0 +1,178 @@
+{
+  "data": {
+    "id": "127515-003-A_de",
+    "type": "ConfigPlayer",
+    "attributes": {
+      "provider": "arte",
+      "metadata": {
+        "providerId": "127515-003-A",
+        "language": "de",
+        "title": "Die Barockerinnen (3/3)",
+        "subtitle": "Auf Europas Wegen",
+        "description": "Während Männer wie Monteverdi oder Vivaldi gefeiert wurden, kämpften komponierende Frauen um Anerkennung, Veröffentlichung und sogar das Recht, überhaupt ein Instrument zu berühren. Doch ihre Musik war revolutionär: Sie schrieben Opern, Sonaten und Kantaten voller Leidenschaft und Innovation.",
+        "link": {
+          "url": "https://www.arte.tv/de/videos/127515-003-A/die-barockerinnen-3-3/",
+          "deeplink": "arte://program/127515-003-A",
+          "videoOnDemand": null,
+          "replayUrl": null
+        },
+        "duration": {
+          "seconds": 887
+        }
+      },
+      "live": false,
+      "rights": {
+        "begin": "2026-06-08T03:00:00+00:00",
+        "end": "2029-05-19T03:00:00+00:00"
+      },
+      "streams": [
+        {
+          "url": "https://manifest-arte.akamaized.net/api/manifest/v1/Generate/dfeefd0b-1bf4-41e2-b561-4da99f7f0432/de/XQ+KS+CHEV1/127515-003-A.m3u8",
+          "versions": [
+            {
+              "code": "VA",
+              "label": "Deutsch",
+              "shortLabel": "DE",
+              "eStat": {
+                "ml5": "VA"
+              },
+              "audioLanguage": "de",
+              "subtitleLanguage": "und",
+              "closedCaptioning": false,
+              "audioDescription": false
+            }
+          ],
+          "mainQuality": {
+            "code": "XQ",
+            "label": "720p"
+          },
+          "slot": 1,
+          "protocol": "API_HLS_NG_MA",
+          "externalId": null
+        },
+        {
+          "url": "https://manifest-arte.akamaized.net/api/manifest/v1/Generate/fab5d271-0c79-43ee-8ba8-ebbbdc5c11e7/de/XQ+KS+CHEV1/127515-003-A.m3u8",
+          "versions": [
+            {
+              "code": "VOF",
+              "label": "Französisch",
+              "shortLabel": "FR",
+              "eStat": {
+                "ml5": "VOF"
+              },
+              "audioLanguage": "fr",
+              "subtitleLanguage": "und",
+              "closedCaptioning": false,
+              "audioDescription": false
+            }
+          ],
+          "mainQuality": {
+            "code": "XQ",
+            "label": "720p"
+          },
+          "slot": 2,
+          "protocol": "API_HLS_NG_MA",
+          "externalId": null
+        },
+        {
+          "url": "https://manifest-arte.akamaized.net/api/manifest/v1/Generate/1802a9d5-5905-47ef-b411-285ed5749665/de/XQ+KS+CHEV1/127515-003-A.m3u8",
+          "versions": [
+            {
+              "code": "VOF-STE[ANG]",
+              "label": "Französisch - UT Englisch",
+              "shortLabel": "OmU-ANG",
+              "eStat": {
+                "ml5": "VOF-STE[ANG]"
+              },
+              "audioLanguage": "fr",
+              "subtitleLanguage": "en",
+              "closedCaptioning": false,
+              "audioDescription": false
+            }
+          ],
+          "mainQuality": {
+            "code": "XQ",
+            "label": "720p"
+          },
+          "slot": 3,
+          "protocol": "API_HLS_NG_MA",
+          "externalId": null
+        },
+        {
+          "url": "https://manifest-arte.akamaized.net/api/manifest/v1/Generate/1ede27ed-b618-4807-9be3-db37f024cc2c/de/XQ+KS+CHEV1/127515-003-A.m3u8",
+          "versions": [
+            {
+              "code": "VOF-STE[ESP]",
+              "label": "Französisch - UT Spanisch",
+              "shortLabel": "OmU-ESP",
+              "eStat": {
+                "ml5": "VOF-STE[ESP]"
+              },
+              "audioLanguage": "fr",
+              "subtitleLanguage": "es",
+              "closedCaptioning": false,
+              "audioDescription": false
+            }
+          ],
+          "mainQuality": {
+            "code": "XQ",
+            "label": "720p"
+          },
+          "slot": 4,
+          "protocol": "API_HLS_NG_MA",
+          "externalId": null
+        },
+        {
+          "url": "https://manifest-arte.akamaized.net/api/manifest/v1/Generate/057cd1b7-d420-4aef-8822-f7214cd123ce/de/XQ+KS+CHEV1/127515-003-A.m3u8",
+          "versions": [
+            {
+              "code": "VOF-STE[POL]",
+              "label": "Französisch - UT Polnisch",
+              "shortLabel": "OmU-POL",
+              "eStat": {
+                "ml5": "VOF-STE[POL]"
+              },
+              "audioLanguage": "fr",
+              "subtitleLanguage": "pl",
+              "closedCaptioning": false,
+              "audioDescription": false
+            }
+          ],
+          "mainQuality": {
+            "code": "XQ",
+            "label": "720p"
+          },
+          "slot": 5,
+          "protocol": "API_HLS_NG_MA",
+          "externalId": null
+        },
+        {
+          "url": "https://manifest-arte.akamaized.net/api/manifest/v1/Generate/a996e6ba-b4e7-437d-8711-f49a0a620fea/de/XQ+KS+CHEV1/127515-003-A.m3u8",
+          "versions": [
+            {
+              "code": "VOF-STE[ITA]",
+              "label": "Französisch - UT Italienisch",
+              "shortLabel": "OmU-ITA",
+              "eStat": {
+                "ml5": "VOF-STE[ITA]"
+              },
+              "audioLanguage": "fr",
+              "subtitleLanguage": "it",
+              "closedCaptioning": false,
+              "audioDescription": false
+            }
+          ],
+          "mainQuality": {
+            "code": "XQ",
+            "label": "720p"
+          },
+          "slot": 6,
+          "protocol": "API_HLS_NG_MA",
+          "externalId": null
+        }
+      ],
+      "stickers": [],
+      "error": null
+    }
+  }
+}

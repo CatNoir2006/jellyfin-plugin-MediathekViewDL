@@ -8,6 +8,7 @@ using Jellyfin.Plugin.MediathekViewDL.Services.Planning;
 using MediaBrowser.Controller.Library;
 using MediaBrowser.Model.Entities;
 using MediathekView.Api.Models;
+using MediathekView.Api.Models.ResourceItem;
 using Microsoft.Extensions.Logging;
 
 namespace Jellyfin.Plugin.MediathekViewDL.Services.Media;
@@ -60,6 +61,25 @@ public class FileNameBuilderService : IFileNameBuilderService
         paths.NfoFilePath = Path.ChangeExtension(paths.MainFilePath, ".nfo");
 
         return paths;
+    }
+
+    /// <inheritdoc />
+    public string GetSubtitlePath(DownloadPlan plan, DownloadPaths paths, SubtitleUrlDto subtitle)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        ArgumentNullException.ThrowIfNull(paths);
+        ArgumentNullException.ThrowIfNull(subtitle);
+
+        // Jellyfin takes a subtitle for a video if its name begins with that of the video. A soundtrack belongs to the main
+        // video, which has no language in its name.
+        var name = plan.FileType == FileType.Audio ? SanitizeFileName(BuildBaseName(plan)) : Path.GetFileNameWithoutExtension(paths.MainFilePath);
+        var kind = subtitle.Kind switch
+        {
+            SubtitleKind.Forced => ".forced",
+            SubtitleKind.HearingImpaired => ".sdh",
+            _ => string.Empty,
+        };
+        return Path.Combine(paths.DirectoryPath, $"{name}.{subtitle.Language}{kind}.vtt");
     }
 
     /// <inheritdoc />
@@ -131,16 +151,7 @@ public class FileNameBuilderService : IFileNameBuilderService
     /// <returns>The sanitized file name.</returns>
     private string BuildFileName(DownloadPlan plan, FileType targetType)
     {
-        string fileName = plan.FileNumber is null ? plan.FileTitle : $"{plan.FileNumber} - {plan.FileTitle}";
-
-        // Without the part, both halves of a split episode got the same name and only one ever arrived.
-        // "part2" at the end is what Jellyfin looks for to play them as one episode. A title that
-        // still has the number (original title kept) needs nothing added.
-        if (plan.PartNumber is { } part && !plan.FileTitle.Contains($"({part})", StringComparison.Ordinal))
-        {
-            fileName += $" - part{part}";
-        }
-
+        var fileName = BuildBaseName(plan);
         if (targetType != FileType.Subtitle)
         {
             // Jellyfin only takes a soundtrack for a video if its name is that of the video, followed by a dot.
@@ -195,6 +206,22 @@ public class FileNameBuilderService : IFileNameBuilderService
         { FileType: not FileType.Video } when plan.SubtitleLanguage == plan.Language => $".{plan.Language}",
         _ => $".{plan.Language}.{plan.SubtitleLanguage}",
     };
+
+    // Number and title, without what tells the versions apart
+    private static string BuildBaseName(DownloadPlan plan)
+    {
+        var name = plan.FileNumber is null ? plan.FileTitle : $"{plan.FileNumber} - {plan.FileTitle}";
+
+        // Without the part, both halves of a split episode got the same name and only one ever arrived.
+        // "part2" at the end is what Jellyfin looks for to play them as one episode. A title that
+        // still has the number (original title kept) needs nothing added.
+        if (plan.PartNumber is { } part && !plan.FileTitle.Contains($"({part})", StringComparison.Ordinal))
+        {
+            name += $" - part{part}";
+        }
+
+        return name;
+    }
 
     /// <summary>
     /// Builds the target directory name.

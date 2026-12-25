@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Jellyfin.Plugin.MediathekViewDL.Configuration;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Models;
 using Jellyfin.Plugin.MediathekViewDL.Services.Planning;
+using MediathekView.Api.Models.ResourceItem;
 
 namespace Jellyfin.Plugin.MediathekViewDL.Services.Media;
 
@@ -17,6 +18,15 @@ public interface IFileNameBuilderService
     /// <param name="context">The download context.</param>
     /// <returns>A <see cref="DownloadPaths"/> object containing all generated paths.</returns>
     DownloadPaths GenerateDownloadPaths(DownloadPlan plan, DownloadContext context);
+
+    /// <summary>
+    /// Gets the path of a subtitle whose language and purpose are known.
+    /// </summary>
+    /// <param name="plan">The plan of the version it is downloaded with.</param>
+    /// <param name="paths">The paths of the version.</param>
+    /// <param name="subtitle">The subtitle.</param>
+    /// <returns>The path, e.g. "S02E06 - Title.deu.forced.vtt".</returns>
+    string GetSubtitlePath(DownloadPlan plan, DownloadPaths paths, SubtitleUrlDto subtitle);
 
     /// <summary>
     /// Sanitizes a string to be used as a file name.

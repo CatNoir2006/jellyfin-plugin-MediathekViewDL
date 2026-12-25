@@ -6,6 +6,7 @@ using Jellyfin.Plugin.MediathekViewDL.Configuration;
 using Jellyfin.Plugin.MediathekViewDL.Data;
 using Jellyfin.Plugin.MediathekViewDL.Providers;
 using Jellyfin.Plugin.MediathekViewDL.Services;
+using Jellyfin.Plugin.MediathekViewDL.Services.Arte;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Clients;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Handlers;
@@ -46,7 +47,7 @@ namespace Jellyfin.Plugin.MediathekViewDL
             // client, which tries IPv6 and IPv4 in parallel: otherwise broken IPv6 blocks the request for minutes. Several
             // addresses of the same kind are still tried one after the other. A typed client goes by the name of its type.
             serviceCollection.AddTransient<UserAgentHandler>();
-            foreach (var clientName in new[] { FileDownloader.HttpClientName, nameof(IHlsLiveStreamDetector), nameof(IDownloadSizeEstimator) })
+            foreach (var clientName in new[] { FileDownloader.HttpClientName, nameof(IHlsLiveStreamDetector), nameof(IDownloadSizeEstimator), nameof(IArteClient) })
             {
                 serviceCollection.AddHttpClient(clientName)
                     .ConfigurePrimaryHttpMessageHandler(services => services.GetRequiredService<IHttpMessageHandlerFactory>().CreateHandler(NamedClient.Default))
@@ -84,6 +85,10 @@ namespace Jellyfin.Plugin.MediathekViewDL
             serviceCollection.AddSingleton<IEnricher, ArteUrlEnricher>();
             serviceCollection.AddSingleton<IEnricher, MediathekViewEnricher>();
             serviceCollection.AddSingleton<IEnrichmentService, EnrichmentService>();
+
+            // Finds the languages of arte programmes that MediathekView has under other titles
+            serviceCollection.AddHttpClient<IArteClient, ArteClient>();
+            serviceCollection.AddTransient<IArteVersionFinder, ArteVersionFinder>();
 
             // Rules for which groups are the same episode
             serviceCollection.AddSingleton<IGroupingRule, MediathekViewGroupingRule>();

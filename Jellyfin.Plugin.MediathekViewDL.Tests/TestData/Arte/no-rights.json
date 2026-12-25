@@ -1,0 +1,34 @@
+{
+  "data": {
+    "id": "120415-017-A_en",
+    "type": "ConfigPlayer",
+    "attributes": {
+      "provider": "arte",
+      "metadata": {
+        "providerId": "120415-017-A",
+        "language": "en",
+        "title": "Karambolage Espagne - Saison 3 (17/29)",
+        "subtitle": null,
+        "description": null,
+        "link": {
+          "url": "https://www.arte.tv/en/videos/120415-017-A/karambolage-espagne-saison-3-17-29/",
+          "deeplink": "arte://program/120415-017-A",
+          "videoOnDemand": null,
+          "replayUrl": null
+        },
+        "duration": {
+          "seconds": 315
+        }
+      },
+      "live": false,
+      "rights": null,
+      "streams": [],
+      "stickers": [],
+      "error": {
+        "code": "ERROR_NO_RIGHTS",
+        "title": "This video is no longer available.",
+        "message": ""
+      }
+    }
+  }
+}

@@ -155,6 +155,30 @@ describe('SettingsTab', () => {
         wrapper.unmount()
     })
 
+    it.each([
+        [undefined, undefined, true, 'GermanAndAudio'],
+        [false, 'All', false, 'All'],
+        [true, 'German', true, 'German']
+    ])('Save_ShouldKeepTheDefaultsForArte %s %s', async (searchArte, subtitles, expectedSearchArte, expectedSubtitles) => {
+        // Arrange
+        const config = await ApiService.getPluginConfig()
+        ApiService.getPluginConfig.mockResolvedValueOnce({
+            ...config,
+            SubscriptionDefaults: { DownloadSettings: { SearchArteLanguages: searchArte, SubtitleLanguages: subtitles } }
+        })
+        const wrapper = mount(SettingsTab, { attachTo: document.body })
+        await flushPromises()
+
+        // Act
+        await wrapper.vm.save()
+
+        // Assert
+        const saved = ApiService.updatePluginConfig.mock.calls[0][1].SubscriptionDefaults.DownloadSettings
+        expect(saved.SearchArteLanguages).toBe(expectedSearchArte)
+        expect(saved.SubtitleLanguages).toBe(expectedSubtitles)
+        wrapper.unmount()
+    })
+
     it('Save_ShouldStoreTheClearLanguageDefault_WhenTicked', async () => {
         // Arrange
         const wrapper = mount(SettingsTab, { attachTo: document.body })

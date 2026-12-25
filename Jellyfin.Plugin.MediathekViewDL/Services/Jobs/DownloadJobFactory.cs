@@ -67,12 +67,15 @@ public class DownloadJobFactory : IDownloadJobFactory
         {
             ItemId = entry.Id,
 
+            // Also the one whose ID the job has, if its address is another one: the IDs of MediathekView change.
+            ReplacedItems = version.Replaced.Select(replaced => (replaced.Id, VideoUrl: replaced.GetAddress())).Where(replaced => replaced != (entry.Id, videoUrl)).Distinct().ToList(),
+
             // By hand, the user picked this very entry.
             Title = settings.Context == DownloadContext.Manual ? entry.Title : plan.Title,
             ItemInfo = plan.ToVideoInfo(),
 
             // The subtitle is noted even if it is not downloaded, so that the subtitle provider can offer it later.
-            MediaMetadata = MediaMetadataFactory.Create(entry, videoUrl, entry.GetSubtitle()?.Url, plan),
+            MediaMetadata = MediaMetadataFactory.Create(entry, videoUrl, GetGermanSubtitle(entry)?.Url, plan),
             NfoMetadata = CreateNfo(entry, plan, paths.NfoFilePath),
         };
 
@@ -80,7 +83,8 @@ public class DownloadJobFactory : IDownloadJobFactory
         foreach (var subtitle in GetSubtitles(entry, settings))
         {
             // Formats next to each other only differ in the extension.
-            var path = settings.AllSubtitleFormats && subtitle.Type == SubtitleType.WEBVTT ? Path.ChangeExtension(paths.SubtitleFilePath, ".vtt") : paths.SubtitleFilePath;
+            var path = subtitle.Language is not null ? _fileNameBuilder.GetSubtitlePath(plan, paths, subtitle)
+                : settings.AllSubtitleFormats && subtitle.Type == SubtitleType.WEBVTT ? Path.ChangeExtension(paths.SubtitleFilePath, ".vtt") : paths.SubtitleFilePath;
             job.DownloadItems.Add(new DownloadItem { SourceUrl = subtitle.Url, DestinationPath = path, JobType = DownloadType.SubtitleDownload });
         }
 
@@ -94,6 +98,13 @@ public class DownloadJobFactory : IDownloadJobFactory
         FileType.Strm => DownloadType.StreamingUrl,
         _ => throw new ArgumentOutOfRangeException(nameof(fileType), fileType, "Not the main file of a download."),
     };
+
+    // The subtitle provider only offers German ones. MediathekView does not name the language, there it is German.
+    private static SubtitleUrlDto? GetGermanSubtitle(ResultItemDto entry)
+    {
+        var subtitle = entry.GetSubtitle();
+        return subtitle?.Language is null or "deu" ? subtitle : null;
+    }
 
     private static IEnumerable<SubtitleUrlDto> GetSubtitles(ResultItemDto entry, JobSettings settings)
     {

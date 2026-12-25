@@ -86,9 +86,25 @@ public record ResultItemDto
     public required IReadOnlyList<SubtitleUrlDto> SubtitleUrls { get; init; }
 
     /// <summary>
+    /// Gets the entries of MediathekView this one was put in place of. What was downloaded from them is this version, too.
+    /// </summary>
+    public IReadOnlyList<ResultItemDto> Replaces { get; init; } = [];
+
+    /// <summary>
+    /// Gets the playlists that name the subtitles of this version, if its broadcaster was asked for it.
+    /// </summary>
+    public IReadOnlyList<string> SubtitlePlaylists { get; init; } = [];
+
+    /// <summary>
     /// Gets the list of external IDs.
     /// </summary>
     public required IReadOnlyList<ExternalId> ExternalIds { get; init; }
+
+    /// <summary>
+    /// Gets an address that identifies the entry even if its ID changes.
+    /// </summary>
+    /// <returns>The address of the first video, empty if there is none.</returns>
+    public string GetAddress() => VideoUrls.Select(video => video.Url).FirstOrDefault() ?? string.Empty;
 
     /// <summary>
     /// Retrieves the preferred subtitle URL based on type priority.

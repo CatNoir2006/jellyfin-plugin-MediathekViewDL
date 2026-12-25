@@ -10,6 +10,7 @@ using Jellyfin.Plugin.MediathekViewDL.Services.Library;
 using Jellyfin.Plugin.MediathekViewDL.Services.Media;
 using Jellyfin.Plugin.MediathekViewDL.Services.Metadata;
 using Jellyfin.Plugin.MediathekViewDL.Services.Planning;
+using Jellyfin.Plugin.MediathekViewDL.Services.Subscriptions;
 using MediathekView.Api.Models;
 
 namespace Jellyfin.Plugin.MediathekViewDL.Services.Duplicates;
@@ -86,13 +87,22 @@ public class DuplicateFinder : IDuplicateFinder
             {
                 // The others would be saved as the same file.
                 var best = versions[0];
+                var replaced = versions.SelectMany(version => version.Entry.Replaces).ToList();
+                var burnedIn = BurnedInSubtitleVariants.FindDuplicates(replaced);
+
+                // The entries of MediathekView come last. They have lower resolutions, arte's versions only have the highest one.
                 chosen.Add(best with
                 {
-                    Alternatives = versions.Skip(1).Select(version => TakePlace(version, best.Plan)).ToList(),
+                    Replaced = replaced,
+                    Alternatives = versions.Skip(1)
+                        .Select(version => TakePlace(version, best.Plan))
+                        .Concat(replaced.Where(entry => !burnedIn.Contains(entry)).Select(entry => best with { Entry = entry }))
+                        .Select(version => version with { Replaced = replaced })
+                        .ToList(),
                 });
             }
 
-            existing.AddRange(versions.Skip(isKnown ? 0 : 1).Select(version => new ExistingVersion(version, ExistenceReason.SameSoundtrack, "another entry has the same soundtrack")));
+            existing.AddRange(versions.Skip(isKnown ? 0 : 1).Select(version => new ExistingVersion(version, ExistenceReason.SameSoundtrack, "another entry has the same soundtrack") { IsProcessed = isKnown }));
         }
 
         return new DuplicateCheck(plan.Key, chosen, existing);
@@ -117,6 +127,14 @@ public class DuplicateFinder : IDuplicateFinder
     public async Task<bool> IsInHistoryAsync(ResultItemDto entry, Guid subscriptionId)
     {
         ArgumentNullException.ThrowIfNull(entry);
+
+        foreach (var replaced in entry.Replaces)
+        {
+            if (await IsInHistoryAsync(replaced, subscriptionId).ConfigureAwait(false))
+            {
+                return true;
+            }
+        }
 
         // Primary check by the (possibly unstable) API item ID.
         if (await _historyRepository.ExistsByItemIdAndSubscriptionIdAsync(entry.Id, subscriptionId).ConfigureAwait(false))
