@@ -55,7 +55,7 @@ public sealed record SubscriptionRunDto
     public string? ErrorMessage { get; init; }
 
     /// <summary>
-    /// Gets how many entries there are to decide about, the sum of the following numbers once the run has ended.
+    /// Gets how many episodes and films there are to decide about, the sum of the following numbers once the run has ended.
     /// </summary>
     public required int Total { get; init; }
 

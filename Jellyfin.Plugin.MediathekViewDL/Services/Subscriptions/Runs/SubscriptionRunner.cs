@@ -204,7 +204,7 @@ public sealed class SubscriptionRunner : ISubscriptionRunner, IDisposable
     {
         var id = known.Run.SubscriptionId;
         var processed = await ExecuteAsync(known, () => Find(_configurationProvider.ConfigurationOrNull)).ConfigureAwait(false);
-        if (processed is null || known.Run.Count(RunOutcome.New) == 0)
+        if (processed is null || !known.Run.HasNews)
         {
             return;
         }

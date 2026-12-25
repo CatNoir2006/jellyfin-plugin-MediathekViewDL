@@ -89,7 +89,7 @@ describe('RunsTab', () => {
         // Assert
         expect(latest).toBe('Folge aus 2')
         expect(wrapper.find('.log-title').text()).toBe('Folge aus 1')
-        expect(wrapper.find('.run-facts').text()).toBe('1 von 5 Einträgen geprüft, Dauer 1 min 23 s')
+        expect(wrapper.find('.run-facts').text()).toBe('1 von 5 Sendungen geprüft, Dauer 1 min 23 s')
         await wrapper.find('.run-toggle').trigger('click')
         expect(wrapper.find('.run-details').exists()).toBe(false)
         wrapper.unmount()
@@ -152,10 +152,10 @@ describe('RunsTab', () => {
     })
 
     it.each([
-        [{ Total: 500, New: 3 }, '3 von 500 Einträgen geprüft'],
-        [{ Total: 1, New: 0 }, '0 von 1 Eintrag geprüft'],
-        [{ Total: 1, New: 1 }, '1 Eintrag geprüft'],
-        [{ Total: 5, New: 1, Existing: 4 }, '5 Einträge geprüft']
+        [{ Total: 500, New: 3 }, '3 von 500 Sendungen geprüft'],
+        [{ Total: 1, New: 0 }, '0 von 1 Sendung geprüft'],
+        [{ Total: 1, New: 1 }, '1 Sendung geprüft'],
+        [{ Total: 5, New: 1, Existing: 4 }, '5 Sendungen geprüft']
     ])('Facts_ShouldTellHowFarItGot %o', async (numbers, expected) => {
         ApiService.getSubscriptionRun.mockResolvedValue(run('1', 'a', { ...numbers, EndedAt: null, Log: [] }))
 

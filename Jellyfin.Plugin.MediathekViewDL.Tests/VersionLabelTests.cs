@@ -32,6 +32,22 @@ public class VersionLabelTests
     }
 
     [Theory]
+    [InlineData("deu", false, false, "Deutsch")]
+    [InlineData("fra", true, false, "Französisch, Audiodeskription")]
+    [InlineData("deu", false, true, "Deutsch, Gebärdensprache")]
+    public void Get_ShouldNameTheVersion(string language, bool audioDescription, bool signLanguage, string expected)
+    {
+        // Arrange
+        var plan = DownloadPlanner.CreatePlan(new VideoInfo { Title = "Tatort (Audiodeskription)", Language = language, HasAudiodescription = audioDescription, HasSignLanguage = signLanguage }, PlanSettings.Default("Tatort"));
+
+        // Act
+        var label = VersionLabel.Get(plan);
+
+        // Assert
+        Assert.Equal(expected, label);
+    }
+
+    [Theory]
     [InlineData("Nieto (Englisch)", "eng", false, "Nieto (Englisch)")]
     [InlineData("Tatort (Audiodeskription)", "deu", true, "Tatort (Audiodeskription)")]
     [InlineData("Tatort (Audiodeskription)", "fra", true, "Tatort (Audiodeskription) (Französisch)")]

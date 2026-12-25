@@ -79,7 +79,13 @@ public sealed class SubscriptionRunLogTests
                 "Failed S01E04 - Die Ente: Keine Videoadresse passt zu den Qualitätseinstellungen",
             ],
             run.GetLog().Select(entry => $"{entry.Outcome} {entry.Title}: {entry.Text}"));
-        Assert.Equal((1, 8, null), (count, run.Total, run.ErrorMessage));
+        Assert.Equal((1, null), (count, run.ErrorMessage));
+
+        // Assert: the audio description and the original belong to the first episode, and nobody wants to know more than that it is new
+        Assert.Equal(
+            (6, 1, 3, 0, 1, 1),
+            (run.Total, run.Count(RunOutcome.New), run.Count(RunOutcome.Existing), run.Count(RunOutcome.Skipped), run.Count(RunOutcome.Waiting), run.Count(RunOutcome.Failed)));
+        Assert.Equal(3, run.GetLog().GroupBy(entry => entry.Episode).Max(episode => episode.Count()));
         Assert.All(run.GetLog(), entry => Assert.Equal(("ARD", "https://www.ard.de/karambolage/"), (entry.Channel, entry.WebsiteUrl)));
         Assert.NotNull(_subscription.LastDownloadedTimestamp);
     }
@@ -277,11 +283,27 @@ public sealed class SubscriptionRunLogTests
         Assert.Equal(
             [
                 "Skipped Das Brot (S01/E01) (mit Untertitel): Dieselbe Fassung gibt es auch ohne eingebrannte Untertitel",
-                "Skipped Das Brot (Französisch): Ein anderer Eintrag hat dieselbe Tonspur",
-                "New Das Brot (Französisch): Das Brot.mkv",
-                "New S01E01 - Das Brot: S01E01 - Das Brot.mkv",
+                "Skipped Das Brot [Französisch]: Ein anderer Eintrag hat dieselbe Tonspur",
+                "New Das Brot [Französisch]: Das Brot.mkv",
+                "New S01E01 - Das Brot [Deutsch]: S01E01 - Das Brot.mkv",
             ],
-            run.GetLog().Select(entry => $"{entry.Outcome} {entry.Title}: {entry.Text}"));
+            run.GetLog().Select(entry => $"{entry.Outcome} {entry.Title}{(entry.Version is null ? string.Empty : $" [{entry.Version}]")}: {entry.Text}"));
+    }
+
+    [Theory]
+    [InlineData("Das Brot (Audiodeskription)", 0, 1)]
+    [InlineData("Das Brot (Audiodeskription)", 7, 2)] // called like its series, and broadcast a week later
+    [InlineData("Das Rad", 0, 2)]
+    [InlineData("Das Brot (S01/E02)", 0, 2)] // a whole season, published at once
+    [InlineData("Das Brot (S01/E01) (Audiodeskription)", 0, 1)]
+    public async Task ProcessSubscriptionAsync_ShouldKnowWhatBelongsToTheSameEpisode(string title, int daysLater, int expected)
+    {
+        // Act: other broadcasters list the audio description as if it had nothing to do with the rest
+        var first = title.Contains("S01", StringComparison.Ordinal) ? "Das Brot (S01/E01)" : "Das Brot";
+        var (_, run) = await RunAsync(CreateEntry(first), CreateEntry(title) with { Timestamp = CreateEntry(title).Timestamp.AddDays(daysLater) });
+
+        // Assert
+        Assert.Equal((expected, 2, expected), (run.Total, run.GetLog().Count, run.GetLog().Select(entry => entry.Episode).Distinct().Count()));
     }
 
     [Fact]
@@ -342,7 +364,7 @@ public sealed class SubscriptionRunLogTests
         _configuration.Subscriptions.Add(_subscription);
         var run = new SubscriptionRun(_subscription.Id, "Karambolage");
         run.Start();
-        run.SetTotal(7);
+        run.AddEpisode("Die Ente", [CreateEntry("Die Ente")]);
         run.Report(RunStage.Checking, 1, 2);
         run.Note(RunOutcome.New, CreateEntry("Das Brot"), "Das Brot.mkv");
         run.Note(RunOutcome.Existing, CreateEntry("Das Rad"), "Steht schon im Download-Verlauf");
@@ -360,7 +382,7 @@ public sealed class SubscriptionRunLogTests
 
         // Assert
         Assert.Equal((run.Id, RunStatus.Running, RunStage.Checking, 65d), (started.Id, started.Status, started.Stage, started.Progress));
-        Assert.Equal((7, 1, 1, 0, 0, 0), (listed.Total, listed.New, listed.Existing, listed.Skipped, listed.Failed, listed.Waiting));
+        Assert.Equal((3, 1, 1, 0, 0, 0), (listed.Total, listed.New, listed.Existing, listed.Skipped, listed.Failed, listed.Waiting));
         Assert.Null(listed.Log);
         Assert.Null(listed.EndedAt);
         Assert.Equal(["Das Brot", "Das Rad"], shown.Log!.Select(entry => entry.Title));
@@ -385,7 +407,7 @@ public sealed class SubscriptionRunLogTests
         // Assert
         Assert.Contains("S01E01 - Das Brot.mkv", Assert.Single(tested.Items).Description, StringComparison.Ordinal);
         Assert.Equal("Fassung mit Audiodeskription, im Abo ausgeschaltet", Assert.Single(tested.Run.Log!).Text);
-        Assert.Equal((RunStatus.Finished, 2, 1), (tested.Run.Status, tested.Run.Total, tested.Run.Skipped));
+        Assert.Equal((RunStatus.Finished, 1, 1), (tested.Run.Status, tested.Run.Total, tested.Run.Skipped));
         Assert.Equal(tested.Items.Select(item => item.Id), items.Select(item => item.Id));
         _queueMock.VerifyNoOtherCalls();
     }

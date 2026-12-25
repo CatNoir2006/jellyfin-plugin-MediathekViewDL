@@ -590,7 +590,8 @@ public sealed class ArteVersionFinderTests : IDisposable
         Assert.Equal([_german.Title, _polish.Title], log.Where(entry => entry is { Outcome: RunOutcome.Skipped, Text: RunTexts.ReplacedByArte }).Select(entry => entry.Title));
         Assert.Contains(log, entry => entry is { Outcome: RunOutcome.New, Title: "Etwas anderes" });
         Assert.True(log.Count > 3);
-        Assert.Equal(run.Total, log.Count);
+        Assert.Equal((2, 2), (run.Total, run.Count(RunOutcome.New)));
+        Assert.Equal(log.Count - 1, log.Count(entry => entry.Episode == "129848-012-A"));
     }
 
     [Fact]
@@ -627,7 +628,9 @@ public sealed class ArteVersionFinderTests : IDisposable
 
         // Assert
         Assert.Contains(run.GetLog(), entry => entry is { Outcome: RunOutcome.Waiting, Text: RunTexts.NoSubtitlesFromArte });
-        Assert.Equal(run.Total, run.GetLog().Count);
+
+        // Assert: the soundtracks have no subtitles, so they do not wait
+        Assert.Equal((1, 1), (run.Total, run.Count(RunOutcome.New)));
     }
 
     [Theory]

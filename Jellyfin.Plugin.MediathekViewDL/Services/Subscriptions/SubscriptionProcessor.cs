@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Runtime.CompilerServices;
@@ -135,7 +136,7 @@ public class SubscriptionProcessor : ISubscriptionProcessor
                 QueueResult.NameTaken => (RunOutcome.Waiting, RunTexts.NameTaken),
                 _ => (RunOutcome.New, Path.GetFileName(job.DownloadItems.First().DestinationPath)),
             };
-            run.Note(outcome, version.Entry, text, RunTexts.TitleOf(version.Plan));
+            run.Note(outcome, version.Entry, text, version.Plan);
             if (result == QueueResult.Queued)
             {
                 subscription.LastDownloadedTimestamp = DateTime.UtcNow;
@@ -215,7 +216,6 @@ public class SubscriptionProcessor : ISubscriptionProcessor
         // Collected up front: which groups belong together and whether an item is a burned-in duplicate
         // depends on the other results.
         IReadOnlyList<ResultGroupDto> results = await QueryApiAsync(subscription, run, cancellationToken).ToListAsync(cancellationToken).ConfigureAwait(false);
-        run.SetTotal(results.Sum(group => group.Versions.Count));
         run.Report(RunStage.Asking, 0, 1);
 
         // Asking arte takes much longer than what comes after it.
@@ -233,6 +233,12 @@ public class SubscriptionProcessor : ISubscriptionProcessor
         {
             groups.AddRange(await _enrichmentService.EnrichAsync(results[i], subscription.Name, cancellationToken).ConfigureAwait(false));
             run.Report(RunStage.Asking, (step * results.Count) + i + 1, steps * results.Count);
+        }
+
+        // Before anything is left out, so that the user finds it at its episode.
+        foreach (var group in groups)
+        {
+            run.AddEpisode(GetKey(group), group.Versions.Select(version => version.Entry));
         }
 
         var episodes = _groupMerger.Merge(LeaveOutBurnedInDuplicates(keepUnanswered ? groups : await LeaveOutUnansweredAsync(groups, subscription, run).ConfigureAwait(false), run));
@@ -259,11 +265,29 @@ public class SubscriptionProcessor : ISubscriptionProcessor
                     entry.Id,
                     subscription.Name,
                     existing.Text);
-                run.Note(RunTexts.GetOutcome(existing.Reason), entry, RunTexts.Of(existing), RunTexts.TitleOf(existing.Version.Plan));
+                run.Note(RunTexts.GetOutcome(existing.Reason), entry, RunTexts.Of(existing), existing.Version.Plan);
             }
 
             yield return check;
         }
+    }
+
+    /// <summary>
+    /// Gets what all entries of an episode or film have in common. MediathekView does not always say that the audio description
+    /// belongs to it, but it has the same title and number, and was broadcast at the same time.
+    /// </summary>
+    private static string GetKey(EnrichedGroup group)
+    {
+        if (group.ArteProgramme is { } programme)
+        {
+            return programme;
+        }
+
+        var (key, episode, first) = (group.Key, group.Episode, group.Versions[0].Entry);
+        var common = key.Origin == GroupKeyOrigin.Derived
+            ? string.Create(CultureInfo.InvariantCulture, $"{first.Channel} {first.Timestamp.ToUnixTimeSeconds()} {episode.SeasonNumber?.Value}/{episode.EpisodeNumber?.Value}/{episode.AbsoluteEpisodeNumber?.Value} {episode.Title?.Value ?? first.Title}")
+            : key.Value;
+        return string.Create(CultureInfo.InvariantCulture, $"{key.Role.Kind}{key.Role.PartNumber} {common}");
     }
 
     /// <summary>
@@ -350,10 +374,8 @@ public class SubscriptionProcessor : ISubscriptionProcessor
             }
 
             var isAnswered = answered.Contains(ArteEpisodeUrl.GetProgramme(entry.WebsiteUrl));
-            run.Note(isAnswered ? RunOutcome.Skipped : RunOutcome.Waiting, entry, isAnswered ? RunTexts.ReplacedByArte : RunTexts.NoAnswerFromArte);
+            run.Note(isAnswered ? RunOutcome.Skipped : RunOutcome.Waiting, entry, isAnswered ? RunTexts.ReplacedByArte : RunTexts.NoAnswerFromArte, counts: !isAnswered);
         }
-
-        run.SetTotal(run.Total + remaining.Count);
     }
 
     /// <inheritdoc/>
@@ -404,7 +426,7 @@ public class SubscriptionProcessor : ISubscriptionProcessor
             if (versions is null || await PlaceAsync(versions, settings, cancellationToken).ConfigureAwait(false) is not { } missing)
             {
                 _logger.LogInformation("'{Title}' for subscription '{SubscriptionName}' waits for the next run, because its video is still loading or cannot be read now.", check.Missing[0].Entry.Title, subscription.Name);
-                run.Note(RunOutcome.Waiting, check.Missing[0].Entry, RunTexts.VideoNotReady, RunTexts.TitleOf(check.Missing[0].Plan));
+                run.Note(RunOutcome.Waiting, check.Missing[0].Entry, RunTexts.VideoNotReady, check.Missing[0].Plan);
                 continue;
             }
 
@@ -429,7 +451,7 @@ public class SubscriptionProcessor : ISubscriptionProcessor
                         // Once the video is in the history, nothing would look for them again.
                         failures++;
                         _logger.LogInformation("'{Title}' (ID: {Id}) for subscription '{SubscriptionName}' waits for the next run, because arte's subtitles could not be read.", version.Entry.Title, version.Entry.Id, subscription.Name);
-                        run.Note(RunOutcome.Waiting, version.Entry, RunTexts.NoSubtitlesFromArte, RunTexts.TitleOf(version.Plan));
+                        run.Note(RunOutcome.Waiting, version.Entry, RunTexts.NoSubtitlesFromArte, version.Plan);
                         continue;
                     }
 
@@ -490,7 +512,7 @@ public class SubscriptionProcessor : ISubscriptionProcessor
 
         if (result.Job is null)
         {
-            run.Note(result.Failure == JobFailure.VideoNotReady ? RunOutcome.Waiting : RunOutcome.Failed, version.Entry, RunTexts.Of(result), RunTexts.TitleOf(version.Plan));
+            run.Note(result.Failure == JobFailure.VideoNotReady ? RunOutcome.Waiting : RunOutcome.Failed, version.Entry, RunTexts.Of(result), version.Plan);
             _logger.LogWarning("Cannot download '{Title}' (ID: {Id}) for subscription '{SubscriptionName}': {Reason}.", version.Entry.Title, version.Entry.Id, subscription.Name, result.Text);
             return null;
         }

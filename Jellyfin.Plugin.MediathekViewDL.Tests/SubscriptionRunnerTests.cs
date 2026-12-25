@@ -505,6 +505,48 @@ public sealed class SubscriptionRunnerTests : IDisposable
         Assert.Equal("Die Suche ist fehlgeschlagen", run.ErrorMessage);
     }
 
+    [Theory]
+    [InlineData(RunOutcome.Failed, RunOutcome.New, RunOutcome.Failed)] // one language is missing
+    [InlineData(RunOutcome.New, RunOutcome.Waiting, RunOutcome.Existing, RunOutcome.New)]
+    [InlineData(RunOutcome.Waiting, RunOutcome.Existing, RunOutcome.Waiting)]
+    [InlineData(RunOutcome.Existing, RunOutcome.Skipped, RunOutcome.Existing)] // the other languages are not wanted
+    public void Count_ShouldOnlyKnowTheMostImportantDecision_OfAnEpisode(RunOutcome expected, params RunOutcome[] outcomes)
+    {
+        // Arrange
+        var run = new SubscriptionRun(Guid.NewGuid(), "Karambolage");
+        var entries = outcomes.Select((outcome, i) => (Outcome: outcome, Entry: CreateEntry($"Fassung {i}"))).ToList();
+
+        // Act
+        run.AddEpisode("Das Brot", entries.Select(entry => entry.Entry));
+        entries.ForEach(entry => run.Note(entry.Outcome, entry.Entry, string.Empty));
+        run.AddEpisode("Das Rad", [CreateEntry("Das Rad")]);
+
+        // Assert: the other episode has no decision yet
+        Assert.Equal((2, 1), (run.Total, run.Count(expected)));
+        Assert.Equal(1, Enum.GetValues<RunOutcome>().Sum(run.Count));
+        Assert.Equal((outcomes.Length, outcomes.Contains(RunOutcome.New)), (run.GetLog().Count(entry => entry.Episode == "Das Brot"), run.HasNews));
+    }
+
+    [Fact]
+    public void Log_ShouldShowReplacedEntries_WithTheDecisionAboutTheirEpisode()
+    {
+        // Arrange
+        var run = new SubscriptionRun(Guid.NewGuid(), "Karambolage");
+        var (old, other, current) = (CreateEntry("Alt"), CreateEntry("Noch nicht entschieden"), CreateEntry("Neu"));
+        run.AddEpisode("1", [old, current]);
+        run.Note(RunOutcome.Skipped, old, RunTexts.ReplacedByArte, counts: false);
+        run.Note(RunOutcome.Skipped, other, RunTexts.ReplacedByArte, counts: false);
+        var before = (run.GetLog().Count, run.Count(RunOutcome.Skipped));
+
+        // Act
+        run.Note(RunOutcome.New, current, string.Empty);
+
+        // Assert: until then the episode would look as if the subscription did not want it
+        Assert.Equal((0, 0), before);
+        Assert.Equal(["Neu", "Alt"], run.GetLog().Select(entry => entry.Title));
+        Assert.Equal((1, 0), (run.Count(RunOutcome.New), run.Count(RunOutcome.Skipped)));
+    }
+
     [Fact]
     public void Note_ShouldNotFillTheMemory_WhenASearchFindsTooMuch()
     {
@@ -514,7 +556,7 @@ public sealed class SubscriptionRunnerTests : IDisposable
         // Act
         for (var i = 0; i < SubscriptionRun.MaxUnimportantEntries + 10; i++)
         {
-            run.Note(i % 2 == 0 ? RunOutcome.Existing : RunOutcome.Skipped, CreateEntry("Alt"), string.Empty);
+            run.Note(i % 2 == 0 ? RunOutcome.Existing : RunOutcome.Skipped, CreateEntry($"Alt {i}"), string.Empty);
         }
 
         run.Note(RunOutcome.New, CreateEntry("Neu"), string.Empty);
