@@ -40,6 +40,23 @@ namespace Jellyfin.Plugin.MediathekViewDL.Tests
         }
 
         [Fact]
+        public async Task GetOrderedCandidatesAsync_ShouldNotGuess_WhenTheUserEndsTheRun()
+        {
+            // Arrange
+            using var cancellation = new CancellationTokenSource();
+            _ffmpegServiceMock
+                .Setup(x => x.GetMediaInfoAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+                .Callback(cancellation.Cancel)
+                .ThrowsAsync(new OperationCanceledException());
+
+            // Act
+            var act = () => _selector.GetOrderedCandidatesAsync([CreateStreams()[0]], new BaseDownloadSettings { SkipVideoQualityProbing = false }, cancellation.Token);
+
+            // Assert
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(act);
+        }
+
+        [Fact]
         public async Task GetOrderedCandidatesAsync_ShouldOrderByProbedHeightDescending_WithoutHeightRange()
         {
             // Arrange

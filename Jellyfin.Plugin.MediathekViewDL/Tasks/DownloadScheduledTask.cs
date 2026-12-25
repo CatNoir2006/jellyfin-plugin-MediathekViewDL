@@ -7,7 +7,7 @@ using Jellyfin.Plugin.MediathekViewDL.Configuration;
 using Jellyfin.Plugin.MediathekViewDL.Data;
 using Jellyfin.Plugin.MediathekViewDL.Services;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Queue;
-using Jellyfin.Plugin.MediathekViewDL.Services.Subscriptions;
+using Jellyfin.Plugin.MediathekViewDL.Services.Subscriptions.Runs;
 using MediaBrowser.Controller.Configuration;
 using MediaBrowser.Model.Tasks;
 using Microsoft.Extensions.Logging;
@@ -20,22 +20,22 @@ namespace Jellyfin.Plugin.MediathekViewDL.Tasks;
 public class DownloadScheduledTask : IScheduledTask
 {
     private readonly ILogger<DownloadScheduledTask> _logger;
-    private readonly ISubscriptionProcessor _subscriptionProcessor;
+    private readonly ISubscriptionRunner _subscriptionRunner;
     private readonly IConfigurationProvider _configurationProvider;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="DownloadScheduledTask"/> class.
     /// </summary>
     /// <param name="logger">The logger.</param>
-    /// <param name="subscriptionProcessor">The subscription processor.</param>
+    /// <param name="subscriptionRunner">Runs the subscriptions.</param>
     /// <param name="configurationProvider">The configuration provider.</param>
     public DownloadScheduledTask(
         ILogger<DownloadScheduledTask> logger,
-        ISubscriptionProcessor subscriptionProcessor,
+        ISubscriptionRunner subscriptionRunner,
         IConfigurationProvider configurationProvider)
     {
         _logger = logger;
-        _subscriptionProcessor = subscriptionProcessor;
+        _subscriptionRunner = subscriptionRunner;
         _configurationProvider = configurationProvider;
     }
 
@@ -87,9 +87,10 @@ public class DownloadScheduledTask : IScheduledTask
         {
             var subscription = subscriptions[i];
 
-            if (!subscription.IsEnabled)
+            // Virtual ones are not downloaded, their items are served through the channel.
+            if (!subscription.IsEnabled || subscription.IsVirtual)
             {
-                _logger.LogDebug("Skipping disabled subscription '{SubscriptionName}'.", subscription.Name);
+                _logger.LogDebug("Skipping disabled or virtual subscription '{SubscriptionName}'.", subscription.Name);
                 progress.Report((double)(i + 1) * subscriptionProgressShare);
                 continue;
             }
@@ -97,18 +98,12 @@ public class DownloadScheduledTask : IScheduledTask
             var baseProgressForSubscription = (double)i * subscriptionProgressShare;
             progress.Report(baseProgressForSubscription);
 
-            _logger.LogInformation("Processing subscription: {SubscriptionName}", subscription.Name);
+            // The others must not wait until this one is repaired.
             var lastDownload = subscription.LastDownloadedTimestamp;
-
-            try
+            var run = await _subscriptionRunner.RunAsync(subscription, new RunProgress(progress, baseProgressForSubscription, subscriptionProgressShare), cancellationToken).ConfigureAwait(false);
+            if (run.Error is not null)
             {
-                await _subscriptionProcessor.ProcessSubscriptionAsync(subscription, cancellationToken).ConfigureAwait(false);
-            }
-            catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
-            {
-                // The others must not wait until this one is repaired.
-                _logger.LogError(ex, "Processing subscription '{SubscriptionName}' failed, going on with the next one.", subscription.Name);
-                failures.Add((subscription.Name, ex));
+                failures.Add((subscription.Name, run.Error));
             }
 
             if (subscription.LastDownloadedTimestamp != lastDownload)
@@ -157,5 +152,11 @@ public class DownloadScheduledTask : IScheduledTask
 
         current.LastRun = lastRun;
         _configurationProvider.TryUpdate(current);
+    }
+
+    // Not Progress<T>: that one reports later, on another thread, and the progress would jump back.
+    private sealed class RunProgress(IProgress<double> task, double start, double share) : IProgress<double>
+    {
+        public void Report(double value) => task.Report(start + (share * value / 100));
     }
 }

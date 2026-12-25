@@ -517,10 +517,10 @@ public class DownloadQueueManagerTests : IDisposable
         await jobs.StartedA.Task.WaitAsync(TimeSpan.FromSeconds(10));
 
         // Act
-        manager.QueueJob(Create("2", language, path));
+        var result = manager.QueueJob(Create("2", language, path));
 
         // Assert
-        Assert.Equal(expected, manager.GetActiveDownloads().Count());
+        Assert.Equal((expected, expected == 2 ? QueueResult.Queued : QueueResult.NameTaken), (manager.GetActiveDownloads().Count(), result));
         jobs.FinishA.SetResult();
     }
 
@@ -534,9 +534,10 @@ public class DownloadQueueManagerTests : IDisposable
         await jobs.StartedA.Task.WaitAsync(TimeSpan.FromSeconds(10));
 
         // Act - the same subscription runs again while the job is running and finds the item again.
-        manager.QueueJob(CreateJobWithFile("A", "/media/Show/S01E01.mkv"));
+        var result = manager.QueueJob(CreateJobWithFile("A", "/media/Show/S01E01.mkv"));
 
         // Assert
+        Assert.Equal(QueueResult.AlreadyQueued, result);
         Assert.Single(manager.GetActiveDownloads());
 
         jobs.FinishA.SetResult();
@@ -604,5 +605,70 @@ public class DownloadQueueManagerTests : IDisposable
         var job = CreateJob(title);
         job.DownloadItems.Add(new DownloadItem { SourceUrl = "https://example.org/video.mp4", DestinationPath = destinationPath });
         return job;
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task HoldLibraryScan_ShouldScanOnce_WhenDownloadsAreFasterThanWhoQueuesThem(bool lastOneRunsOn)
+    {
+        // Arrange
+        var manager = CreateManager(maxParallelDownloads: 1);
+        var last = new TaskCompletionSource();
+        _downloadManagerMock
+            .Setup(x => x.ExecuteJobAsync(It.IsAny<DownloadJob>(), It.IsAny<IProgress<double>>(), It.IsAny<CancellationToken>()))
+            .Returns(async (DownloadJob job, IProgress<double> _, CancellationToken _) =>
+            {
+                if (job.Title == "3" && lastOneRunsOn)
+                {
+                    await last.Task;
+                }
+
+                return CreateResult(true);
+            });
+        bool HaveEnded(int count) => manager.GetActiveDownloads().Count(download => download.Status == DownloadStatus.Finished) == count;
+
+        // Act
+        var holder = manager.HoldLibraryScan();
+        foreach (var number in Enumerable.Range(1, 3))
+        {
+            manager.QueueJob(CreateJob($"{number}"));
+            if (number < 3 || !lastOneRunsOn)
+            {
+                await WaitForConditionAsync(() => HaveEnded(number), TimeSpan.FromSeconds(10), $"download {number}");
+            }
+        }
+
+        await Task.Delay(50);
+        _libraryManagerMock.Verify(x => x.QueueLibraryScan(), Times.Never);
+        holder.Dispose();
+        holder.Dispose();
+        last.SetResult();
+
+        // Assert
+        await WaitForConditionAsync(() => HaveEnded(3), TimeSpan.FromSeconds(10), "the last download");
+        await Task.Delay(50);
+        _libraryManagerMock.Verify(x => x.QueueLibraryScan(), Times.Once);
+
+        // The next one can still hold it back, although the first one was released twice
+        using var next = manager.HoldLibraryScan();
+        manager.QueueJob(CreateJob("4"));
+        await WaitForConditionAsync(() => HaveEnded(4), TimeSpan.FromSeconds(10), "another download");
+        await Task.Delay(50);
+        _libraryManagerMock.Verify(x => x.QueueLibraryScan(), Times.Once);
+    }
+
+    [Fact]
+    public async Task HoldLibraryScan_ShouldNotScan_WhenNothingWasDownloaded()
+    {
+        // Arrange
+        var manager = CreateManager(maxParallelDownloads: 1);
+
+        // Act
+        manager.HoldLibraryScan().Dispose();
+        await Task.Delay(20);
+
+        // Assert
+        _libraryManagerMock.Verify(x => x.QueueLibraryScan(), Times.Never);
     }
 }

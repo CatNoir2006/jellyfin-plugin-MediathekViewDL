@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using Jellyfin.Plugin.MediathekViewDL.Configuration;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Models;
 using Jellyfin.Plugin.MediathekViewDL.Services.Planning;
+using Jellyfin.Plugin.MediathekViewDL.Services.Subscriptions.Runs;
 using MediathekView.Api.Models;
 
 namespace Jellyfin.Plugin.MediathekViewDL.Services.Subscriptions;
@@ -29,10 +30,12 @@ public interface ISubscriptionProcessor
     /// Processes a single subscription completely, finding new items, queuing them and updating the subscription status.
     /// </summary>
     /// <param name="subscription">The subscription to process.</param>
+    /// <param name="run">Gets the progress and every decision.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The number of new items found and queued.</returns>
     Task<int> ProcessSubscriptionAsync(
         Subscription subscription,
+        SubscriptionRun run,
         CancellationToken cancellationToken);
 
     /// <summary>
