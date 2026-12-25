@@ -59,20 +59,11 @@ namespace Jellyfin.Plugin.MediathekViewDL
             serviceCollection.AddHttpClient<IMediathekViewApiClient, MediathekViewApiClient>();
 
             // Database
-            serviceCollection.AddDbContext<MediathekViewDlDbContext>(options =>
-            {
-                var dbPath = Path.Combine(Plugin.Instance!.DataFolderPath, "mediathek-dl.db");
-                var dbDir = Path.GetDirectoryName(dbPath);
-                if (!string.IsNullOrEmpty(dbDir) && !Directory.Exists(dbDir))
-                {
-                    Directory.CreateDirectory(dbDir);
-                }
-
-                options.UseSqlite($"Data Source={dbPath}");
-            });
-
+            serviceCollection.AddSingleton<IDbContextFactory<MediathekViewDlDbContext>, PluginDbContextFactory>();
             serviceCollection.AddSingleton<DatabaseMigrator>();
             serviceCollection.AddHostedService<MigrationHostedService>();
+
+            // A single instance: it lets only one version at a time look for its episode.
             serviceCollection.AddSingleton<IDownloadHistoryRepository, DbDownloadHistoryRepository>();
 
             serviceCollection.AddSingleton<IConfigurationProvider, PluginConfigurationProvider>();

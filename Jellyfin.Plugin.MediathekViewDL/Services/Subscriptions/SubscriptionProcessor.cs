@@ -13,6 +13,7 @@ using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Queue;
 using Jellyfin.Plugin.MediathekViewDL.Services.Duplicates;
 using Jellyfin.Plugin.MediathekViewDL.Services.Enrichment;
 using Jellyfin.Plugin.MediathekViewDL.Services.Grouping;
+using Jellyfin.Plugin.MediathekViewDL.Services.History;
 using Jellyfin.Plugin.MediathekViewDL.Services.Jobs;
 using Jellyfin.Plugin.MediathekViewDL.Services.Media;
 using Jellyfin.Plugin.MediathekViewDL.Services.Planning;
@@ -242,12 +243,12 @@ public class SubscriptionProcessor : ISubscriptionProcessor
     /// </summary>
     private async Task RememberLibraryAsync(IEnumerable<ExistingVersion> existing, Subscription subscription)
     {
-        foreach (var ((entry, plan), _, _, path) in existing)
+        foreach (var (version, _, _, path) in existing)
         {
             // A subscription that ignores the history finds the same file on every run.
-            if (path is not null && !await _duplicateFinder.IsInHistoryAsync(entry, subscription.Id).ConfigureAwait(false))
+            if (path is not null && !await _duplicateFinder.IsInHistoryAsync(version.Entry, subscription.Id).ConfigureAwait(false))
             {
-                await _downloadHistoryRepository.AddAsync(string.Empty, entry.Id, subscription.Id, path, entry.Title, plan.Language).ConfigureAwait(false);
+                await _downloadHistoryRepository.AddAsync(HistoryEpisodeFactory.OfLibrary(version, path, subscription.Id)).ConfigureAwait(false);
             }
         }
     }
@@ -267,13 +268,13 @@ public class SubscriptionProcessor : ISubscriptionProcessor
     /// </summary>
     private async Task RememberReplacedAsync(IEnumerable<ExistingVersion> existing, Subscription subscription)
     {
-        foreach (var (entry, plan) in existing.Where(other => other.IsProcessed).Select(other => other.Version))
+        foreach (var version in existing.Where(other => other.IsProcessed).Select(other => other.Version))
         {
-            foreach (var replaced in entry.Replaces)
+            foreach (var replaced in version.Entry.Replaces)
             {
                 if (!await _duplicateFinder.IsInHistoryAsync(replaced, subscription.Id).ConfigureAwait(false))
                 {
-                    await _downloadHistoryRepository.AddAsync(replaced.GetAddress(), replaced.Id, subscription.Id, string.Empty, entry.Title, plan.Language).ConfigureAwait(false);
+                    await _downloadHistoryRepository.AddAsync(HistoryEpisodeFactory.OfReplaced(version, replaced, subscription.Id)).ConfigureAwait(false);
                 }
             }
         }

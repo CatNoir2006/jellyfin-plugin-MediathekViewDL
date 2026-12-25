@@ -47,7 +47,7 @@ public static class DownloadPlanner
             }
             else
             {
-                planned.Add(new PlannedVersion(entry, CreatePlan(videoInfo, PlanSettings.Of(subscription))));
+                planned.Add(new PlannedVersion(entry, CreatePlan(videoInfo, PlanSettings.Of(subscription))) { Group = group.Key });
             }
         }
 

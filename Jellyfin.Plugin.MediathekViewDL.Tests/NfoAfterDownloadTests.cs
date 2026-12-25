@@ -197,7 +197,7 @@ public sealed class NfoAfterDownloadTests : IDisposable
         Assert.Equal((DownloadStatus.Finished, 100.0), (second.Status, second.Progress));
         Assert.True(File.Exists(nfo));
         Assert.Equal(video, File.GetLastWriteTimeUtc(Path.Combine(_folder.FullName, "Film.mkv")));
-        Assert.Equal(2, _historyMock.Invocations.Count);
+        Assert.Single(_historyMock.Invocations);
         VerifyScans(2);
     }
 
@@ -213,9 +213,14 @@ public sealed class NfoAfterDownloadTests : IDisposable
         await DownloadAsync(subscriptionId: subscriptionId);
 
         // Assert: otherwise the subscription downloads it again and again
-        _historyMock.Verify(x => x.AddAsync("https://ard.de/video.mp4", "film", subscriptionId ?? Guid.Empty, Path.Combine(_folder.FullName, "Film.mkv"), "Film", It.IsAny<string?>()), Times.Once);
-        _historyMock.Verify(x => x.AddAsync("https://ard.de/video.vtt", "film", subscriptionId ?? Guid.Empty, Path.Combine(_folder.FullName, "Film.vtt"), "Film", It.IsAny<string?>()), Times.Once);
-        _historyMock.VerifyNoOtherCalls();
+        var episode = Assert.IsType<HistoryEpisode>(Assert.Single(Assert.Single(_historyMock.Invocations).Arguments));
+        Assert.Equal(subscriptionId, episode.SubscriptionId);
+        Assert.Equal(
+            [
+                $"Downloaded https://ard.de/video.mp4 film {Path.Combine(_folder.FullName, "Film.mkv")} Film deu",
+                $"Downloaded https://ard.de/video.vtt film {Path.Combine(_folder.FullName, "Film.vtt")} Film deu"
+            ],
+            episode.Describe());
     }
 
     [Fact]
@@ -223,7 +228,7 @@ public sealed class NfoAfterDownloadTests : IDisposable
     {
         // Arrange
         _historyMock
-            .Setup(x => x.AddAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<Guid>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string?>()))
+            .Setup(x => x.AddAsync(It.IsAny<HistoryEpisode>()))
             .ThrowsAsync(new InvalidOperationException("database is locked"));
 
         // Act
@@ -242,7 +247,7 @@ public sealed class NfoAfterDownloadTests : IDisposable
         var queue = _services.GetRequiredService<IDownloadQueueManager>();
         var statusWhenSaved = new List<DownloadStatus>();
         _historyMock
-            .Setup(x => x.AddAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<Guid>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string?>()))
+            .Setup(x => x.AddAsync(It.IsAny<HistoryEpisode>()))
             .Returns(Task.CompletedTask)
             .Callback(() => statusWhenSaved.Add(Assert.Single(queue.GetActiveDownloads()).Status));
 
@@ -251,8 +256,7 @@ public sealed class NfoAfterDownloadTests : IDisposable
 
         // Assert: otherwise a subscription run in between would queue it once more
         Assert.Equal(DownloadStatus.Finished, download.Status);
-        Assert.Equal(2, statusWhenSaved.Count);
-        Assert.DoesNotContain(DownloadStatus.Finished, statusWhenSaved);
+        Assert.NotEqual(DownloadStatus.Finished, Assert.Single(statusWhenSaved));
     }
 
     private async Task<bool> SaveAsync(DownloadItem item, CancellationToken cancellationToken)

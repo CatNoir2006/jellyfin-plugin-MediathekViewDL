@@ -83,27 +83,28 @@ public class DownloadsController : ControllerBase
     }
 
     /// <summary>
-    /// Gets the download history.
+    /// Gets the files in the download history.
     /// </summary>
-    /// <param name="limit">The maximum number of entries to return.</param>
-    /// <returns>A list of download history entries.</returns>
+    /// <param name="limit">The maximum number of files to return.</param>
+    /// <returns>The files, newest first.</returns>
     [HttpGet("History")]
-    public async Task<ActionResult<IEnumerable<DownloadHistoryEntry>>> GetDownloadHistory([FromQuery] int limit = 50)
+    public async Task<ActionResult<IEnumerable<DownloadHistoryEntryDto>>> GetDownloadHistory([FromQuery] int limit = 50)
     {
         if (Plugin.Instance?.InitializationException is not null)
         {
             return StatusCode(503, new ApiErrorDto(ApiErrorId.InitializationError, Plugin.Instance.InitializationException.Message));
         }
 
-        var history = await _downloadHistoryRepository.GetRecentHistoryAsync(limit).ConfigureAwait(false);
-        return Ok(history);
+        // The newest files cannot belong to more episodes than there are files.
+        var episodes = await _downloadHistoryRepository.GetRecentAsync(limit).ConfigureAwait(false);
+        return Ok(SortByAge(episodes.SelectMany(GetFiles)).Take(limit));
     }
 
     /// <summary>
-    /// Gets the grouped download history.
+    /// Gets the download history by episode or film.
     /// </summary>
-    /// <param name="limit">The maximum number of raw entries to fetch before grouping.</param>
-    /// <returns>A list of grouped download history entries.</returns>
+    /// <param name="limit">The maximum number of episodes and films to return.</param>
+    /// <returns>The episodes and films, newest first.</returns>
     [HttpGet("History/Grouped")]
     public async Task<ActionResult<IEnumerable<GroupedDownloadHistoryDto>>> GetGroupedDownloadHistory([FromQuery] int limit = 100)
     {
@@ -112,65 +113,43 @@ public class DownloadsController : ControllerBase
             return StatusCode(503, new ApiErrorDto(ApiErrorId.InitializationError, Plugin.Instance.InitializationException.Message));
         }
 
-        var history = await _downloadHistoryRepository.GetRecentHistoryAsync(limit).ConfigureAwait(false);
-        var groups = new List<GroupedDownloadHistoryDto>();
+        var episodes = await _downloadHistoryRepository.GetRecentAsync(limit).ConfigureAwait(false);
 
-        foreach (var entry in history)
-        {
-            var entrySubId = entry.SubscriptionId;
-            var entryItemId = entry.ItemId;
-            var entryTitle = entry.Title;
-            var entryFileName = !string.IsNullOrEmpty(entry.DownloadPath) ? System.IO.Path.GetFileName(entry.DownloadPath) : string.Empty;
-            var entryDisplayName = !string.IsNullOrWhiteSpace(entryTitle) ? entryTitle : entryFileName;
-
-            var group = groups.Find(g =>
+        // Two entries can have led to the same file. And there is none if the history was reset just now.
+        return Ok(
+            from episode in episodes
+            let files = SortByAge(GetFiles(episode)).DistinctBy(file => file.DownloadPath).ToList()
+            where files.Count > 0
+            select new GroupedDownloadHistoryDto
             {
-                if (g.SubscriptionId != entrySubId)
-                {
-                    return false;
-                }
-
-                if (!string.IsNullOrEmpty(entryItemId) && !string.IsNullOrEmpty(g.ItemId) && entryItemId == g.ItemId)
-                {
-                    return true;
-                }
-
-                if (!string.IsNullOrEmpty(entryTitle) && !string.IsNullOrEmpty(g.Title) && entryTitle == g.Title)
-                {
-                    return true;
-                }
-
-                return !string.IsNullOrEmpty(entryDisplayName) && !string.IsNullOrEmpty(g.DisplayName) && entryDisplayName == g.DisplayName;
+                Id = episode.Id,
+                SubscriptionId = episode.SubscriptionId ?? Guid.Empty,
+                Title = episode.Title ?? string.Empty,
+                DisplayName = string.IsNullOrWhiteSpace(episode.Title) ? Path.GetFileName(files[0].DownloadPath) : episode.Title,
+                ItemId = files[0].ItemId,
+                LatestTimestamp = files[0].Timestamp,
+                Entries = files,
             });
-
-            if (group == null)
-            {
-                group = new GroupedDownloadHistoryDto
-                {
-                    SubscriptionId = entrySubId,
-                    Title = entryTitle,
-                    DisplayName = entryDisplayName,
-                    ItemId = entryItemId,
-                    LatestTimestamp = entry.Timestamp
-                };
-                groups.Add(group);
-            }
-
-            group.Entries.Add(entry);
-
-            if (!string.IsNullOrEmpty(entryDisplayName) && (string.IsNullOrEmpty(group.DisplayName) || entryDisplayName.Length < group.DisplayName.Length))
-            {
-                group.DisplayName = entryDisplayName;
-            }
-
-            if (entry.Timestamp > group.LatestTimestamp)
-            {
-                group.LatestTimestamp = entry.Timestamp;
-            }
-        }
-
-        return Ok(groups.OrderByDescending(g => g.LatestTimestamp));
     }
+
+    private static IEnumerable<DownloadHistoryEntryDto> GetFiles(HistoryEpisode episode) =>
+        from version in episode.Versions
+        from file in version.Files
+        where file.Path is not null
+        select new DownloadHistoryEntryDto
+        {
+            Id = file.Id,
+            SubscriptionId = episode.SubscriptionId ?? Guid.Empty,
+            VideoUrl = file.Url ?? string.Empty,
+            DownloadPath = file.Path!,
+            ItemId = version.ItemId ?? string.Empty,
+            Title = episode.Title ?? string.Empty,
+            Language = version.Language ?? string.Empty,
+            Timestamp = file.CreatedAt,
+        };
+
+    private static IOrderedEnumerable<DownloadHistoryEntryDto> SortByAge(IEnumerable<DownloadHistoryEntryDto> files) =>
+        files.OrderByDescending(file => file.Timestamp).ThenByDescending(file => file.Id);
 
     /// <summary>
     /// Cancels a specific download.

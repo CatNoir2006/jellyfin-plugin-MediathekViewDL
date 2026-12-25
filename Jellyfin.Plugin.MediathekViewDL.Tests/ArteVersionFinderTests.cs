@@ -3,6 +3,7 @@ using Jellyfin.Plugin.MediathekViewDL.Configuration.SubscriptionSettings;
 using Jellyfin.Plugin.MediathekViewDL.Data;
 using Jellyfin.Plugin.MediathekViewDL.Services.Arte;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Models;
+using Jellyfin.Plugin.MediathekViewDL.Services.Grouping;
 using Jellyfin.Plugin.MediathekViewDL.Services.Media;
 using Jellyfin.Plugin.MediathekViewDL.Services.Subscriptions;
 using MediathekView.Api.External;
@@ -73,7 +74,7 @@ public sealed class ArteVersionFinderTests : IDisposable
     {
         // Arrange: loaded before, from an entry with an MP4 file
         var entry = CreateEntry("de", code, "Beforeigners - Mörderische Zeiten - Staffel 2 (6/6)", "beforeigners") with { VideoUrls = [new VideoUrlDto { Url = string.Format(System.Globalization.CultureInfo.InvariantCulture, OldFile, code), Quality = 3 }] };
-        _historyMock.Setup(x => x.ExistsByItemIdAndSubscriptionIdAsync(entry.Id, _subscription.Id)).ReturnsAsync(true);
+        _historyMock.Setup(x => x.ContainsAsync(_subscription.Id, entry.Id, It.IsAny<IEnumerable<string>>())).ReturnsAsync(true);
 
         // Act
         var files = await GetFilesAsync(entry);
@@ -88,7 +89,7 @@ public sealed class ArteVersionFinderTests : IDisposable
         // Arrange
         var entry = _german with { Id = "new", VideoUrls = [new VideoUrlDto { Url = "https://arteptweb-a.akamaihd.net/am/129848-012-A_EQ_0_VA-STA_1_AMM.mp4", Quality = 3 }] };
         _historyMock
-            .Setup(x => x.ExistsByAnyUrlAndSubscriptionIdAsync(It.Is<IEnumerable<string>>(urls => urls.Contains(entry.VideoUrls[0].Url)), _subscription.Id))
+            .Setup(x => x.ContainsAsync(_subscription.Id, It.IsAny<string?>(), It.Is<IEnumerable<string>>(urls => urls.Contains(entry.VideoUrls[0].Url))))
             .ReturnsAsync(true);
 
         // Act
@@ -392,7 +393,7 @@ public sealed class ArteVersionFinderTests : IDisposable
         // Arrange: in MediathekView, the original is only listed with other subtitles than arte's best version has
         var jobs = await GetJobsAsync([_german, _polish]);
         var processed = jobs.SelectMany(job => job.ReplacedItems.Select(item => item.ItemId).Append(job.ItemId)).ToHashSet();
-        _historyMock.Setup(x => x.ExistsByItemIdAndSubscriptionIdAsync(It.IsIn<string>(processed), _subscription.Id)).ReturnsAsync(true);
+        _historyMock.Setup(x => x.ContainsAsync(_subscription.Id, It.IsIn<string>(processed), It.IsAny<IEnumerable<string>>())).ReturnsAsync(true);
         SetSettings(new DownloadSettings { SearchArteLanguages = false }, string.Empty);
 
         // Act
@@ -425,14 +426,15 @@ public sealed class ArteVersionFinderTests : IDisposable
     {
         // Arrange: the German version is there, the original not yet
         var burnedIn = _german with { Id = "later", Title = _german.Title + " (mit Untertitel)", VideoUrls = [new VideoUrlDto { Url = "https://arteptweb-a.akamaihd.net/am/129848-012-A_VA-STA_2_AMM.mp4", Quality = 3 }] };
-        _historyMock.Setup(x => x.ExistsByItemIdAndSubscriptionIdAsync(_german.Id, _subscription.Id)).ReturnsAsync(true);
+        _historyMock.Setup(x => x.ContainsAsync(_subscription.Id, _german.Id, It.IsAny<IEnumerable<string>>())).ReturnsAsync(true);
 
         // Act
         await CreateProcessor([_german, burnedIn, _polish]).ProcessSubscriptionAsync(_subscription, CancellationToken.None);
 
         // Assert: only once the original is downloaded, its entries are done, too
-        _historyMock.Verify(x => x.AddAsync(burnedIn.VideoUrls[0].Url, "later", _subscription.Id, string.Empty, It.IsAny<string>(), "deu"), Times.Once);
-        _historyMock.Verify(x => x.AddAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<Guid>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string?>()), Times.Once);
+        _historyMock.Verify(x => x.AddAsync(It.Is<HistoryEpisode>(episode => episode.Describe().Single() == $"Replaced {burnedIn.VideoUrls[0].Url} later - {episode.Title} deu"
+            && episode.SubscriptionId == _subscription.Id && episode.GroupKey == "129848-012-A" && episode.GroupKeyOrigin == GroupKeyOrigin.Arte)), Times.Once);
+        _historyMock.Verify(x => x.AddAsync(It.IsAny<HistoryEpisode>()), Times.Once);
     }
 
     [Theory]

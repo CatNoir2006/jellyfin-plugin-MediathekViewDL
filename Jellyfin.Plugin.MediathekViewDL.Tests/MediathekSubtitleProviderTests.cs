@@ -108,7 +108,7 @@ public sealed class MediathekSubtitleProviderTests : IDisposable
 
     private void SetupHistoryId(string id)
     {
-        _historyMock.Setup(h => h.GetByDownloadPathAsync(MediaPath)).ReturnsAsync(new DownloadHistoryEntry { ItemId = id, DownloadPath = MediaPath });
+        _historyMock.Setup(h => h.GetItemIdByPathAsync(MediaPath)).ReturnsAsync(id);
     }
 
     private void SetupEmbedded(string? id, string? subtitleUrl, string title = "Folge 5: Zerrissen", string topic = "Tatort")
@@ -371,7 +371,7 @@ public sealed class MediathekSubtitleProviderTests : IDisposable
 
         // Assert
         Assert.Empty(results);
-        _historyMock.Verify(h => h.GetByDownloadPathAsync(It.IsAny<string>()), Times.Never);
+        _historyMock.Verify(h => h.GetItemIdByPathAsync(It.IsAny<string>()), Times.Never);
     }
 
     [Fact]

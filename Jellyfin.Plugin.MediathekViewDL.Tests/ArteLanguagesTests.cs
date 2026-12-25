@@ -106,8 +106,8 @@ public class ArteLanguagesTests
     {
         // Arrange: the Italian page came two months after the French one
         SetEntries("VO-STF fr;VA-STA de;VO-STE[ITA] it");
-        _historyMock.Setup(x => x.ExistsByItemIdAndSubscriptionIdAsync("VO-STF", _subscription.Id)).ReturnsAsync(true);
-        _historyMock.Setup(x => x.ExistsByItemIdAndSubscriptionIdAsync("VA-STA", _subscription.Id)).ReturnsAsync(true);
+        _historyMock.Setup(x => x.ContainsAsync(_subscription.Id, "VO-STF", It.IsAny<IEnumerable<string>>())).ReturnsAsync(true);
+        _historyMock.Setup(x => x.ContainsAsync(_subscription.Id, "VA-STA", It.IsAny<IEnumerable<string>>())).ReturnsAsync(true);
 
         // Act
         var files = await GetFilesAsync();

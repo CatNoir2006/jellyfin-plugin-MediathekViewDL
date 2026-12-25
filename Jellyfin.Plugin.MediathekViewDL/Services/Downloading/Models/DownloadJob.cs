@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Jellyfin.Plugin.MediathekViewDL.Services.Grouping;
 using Jellyfin.Plugin.MediathekViewDL.Services.Media;
 using Jellyfin.Plugin.MediathekViewDL.Services.Metadata;
 
@@ -16,6 +17,11 @@ public class DownloadJob
     /// Used for tracking processed items.
     /// </summary>
     public string ItemId { get; init; } = string.Empty;
+
+    /// <summary>
+    /// Gets the key of the episode or film, which the history puts its versions together by. Null for a download by hand.
+    /// </summary>
+    public GroupKey? Group { get; init; }
 
     /// <summary>
     /// Gets the other entries of MediathekView that count as processed together with this one, because they have the same

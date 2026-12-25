@@ -91,7 +91,7 @@ public class DuplicateFinderTests
     public async Task FindAsync_ShouldLookIntoTheHistory_IfItCounts(bool honorHistory, bool ignoreHistory, string expectedExisting)
     {
         // Arrange
-        _historyMock.Setup(x => x.ExistsByItemIdAndSubscriptionIdAsync("eng", _subscription.Id)).ReturnsAsync(true);
+        _historyMock.Setup(x => x.ContainsAsync(_subscription.Id, "eng", It.IsAny<IEnumerable<string>>())).ReturnsAsync(true);
         _subscription.IgnoreHistory = ignoreHistory;
 
         // Act
@@ -107,7 +107,7 @@ public class DuplicateFinderTests
     {
         // Arrange: known by the address, the ID of an entry can change
         _historyMock
-            .Setup(x => x.ExistsByAnyUrlAndSubscriptionIdAsync(It.Is<IEnumerable<string>>(urls => urls.Contains("https://example.org/deu.mp4")), _subscription.Id))
+            .Setup(x => x.ContainsAsync(_subscription.Id, It.IsAny<string?>(), It.Is<IEnumerable<string>>(urls => urls.Contains("https://example.org/deu.mp4"))))
             .ReturnsAsync(true);
 
         // Act
@@ -142,9 +142,9 @@ public class DuplicateFinderTests
 
         // Assert
         Assert.Equal(1, count);
-        _queueMock.Verify(x => x.QueueJob(It.Is<DownloadJob>(job => job.ItemId == "eng"), _subscription.Id), Times.Once);
-        _historyMock.Verify(x => x.AddAsync(string.Empty, "deu", _subscription.Id, LocalFile, "Zerrissen (S02/E05)", "deu"), Times.Once);
-        _historyMock.Verify(x => x.AddAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<Guid>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string?>()), Times.Once);
+        _queueMock.Verify(x => x.QueueJob(It.Is<DownloadJob>(job => job.ItemId == "eng" && job.Group != null), _subscription.Id), Times.Once);
+        _historyMock.Verify(x => x.AddAsync(It.Is<HistoryEpisode>(episode => episode.SubscriptionId == _subscription.Id && episode.Describe().Single() == $"Library - deu {LocalFile} Zerrissen deu")), Times.Once);
+        _historyMock.Verify(x => x.AddAsync(It.IsAny<HistoryEpisode>()), Times.Once);
     }
 
     [Fact]
@@ -152,7 +152,7 @@ public class DuplicateFinderTests
     {
         // Arrange: a run before added it
         _subscription.IgnoreHistory = true;
-        _historyMock.Setup(x => x.ExistsByItemIdAndSubscriptionIdAsync("deu", _subscription.Id)).ReturnsAsync(true);
+        _historyMock.Setup(x => x.ContainsAsync(_subscription.Id, "deu", It.IsAny<IEnumerable<string>>())).ReturnsAsync(true);
 
         // Act
         await _processor.ProcessSubscriptionAsync(_subscription, CancellationToken.None);
@@ -196,6 +196,6 @@ public class DuplicateFinderTests
     };
 
     private void AssertHistoryIsUnchanged() => _historyMock.Verify(
-        x => x.AddAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<Guid>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string?>()),
+        x => x.AddAsync(It.IsAny<HistoryEpisode>()),
         Times.Never);
 }

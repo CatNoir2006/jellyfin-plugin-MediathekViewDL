@@ -66,6 +66,7 @@ public class DownloadJobFactory : IDownloadJobFactory
         var job = new DownloadJob
         {
             ItemId = entry.Id,
+            Group = version.Group,
 
             // Also the one whose ID the job has, if its address is another one: the IDs of MediathekView change.
             ReplacedItems = version.Replaced.Select(replaced => (replaced.Id, VideoUrl: replaced.GetAddress())).Where(replaced => replaced != (entry.Id, videoUrl)).Distinct().ToList(),

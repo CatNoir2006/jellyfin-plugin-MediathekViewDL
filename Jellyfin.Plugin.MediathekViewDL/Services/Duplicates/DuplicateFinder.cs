@@ -136,16 +136,8 @@ public class DuplicateFinder : IDuplicateFinder
             }
         }
 
-        // Primary check by the (possibly unstable) API item ID.
-        if (await _historyRepository.ExistsByItemIdAndSubscriptionIdAsync(entry.Id, subscriptionId).ConfigureAwait(false))
-        {
-            return true;
-        }
-
-        // Secondary, more robust check by video URL. The API item ID can change when an entry is
-        // re-published or de-duplicated, but the actual video URL stays the same. This prevents
-        // extras and one-off (non-series) items from being downloaded again and again.
-        var urls = entry.VideoUrls.Select(v => v.Url).Where(u => !string.IsNullOrWhiteSpace(u));
-        return await _historyRepository.ExistsByAnyUrlAndSubscriptionIdAsync(urls, subscriptionId).ConfigureAwait(false);
+        // The ID can change when an entry is re-published or de-duplicated, but the address of the video stays the same. This
+        // prevents extras and one-off (non-series) items from being downloaded again and again.
+        return await _historyRepository.ContainsAsync(subscriptionId, entry.Id, entry.VideoUrls.Select(video => video.Url)).ConfigureAwait(false);
     }
 }

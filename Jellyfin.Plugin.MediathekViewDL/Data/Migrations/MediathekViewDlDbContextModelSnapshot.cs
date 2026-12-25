@@ -15,54 +15,158 @@ namespace Jellyfin.Plugin.MediathekViewDL.Data.Migrations
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
-            modelBuilder.HasAnnotation("ProductVersion", "9.0.10");
+            modelBuilder.HasAnnotation("ProductVersion", "10.0.11");
 
-            modelBuilder.Entity("Jellyfin.Plugin.MediathekViewDL.Data.DownloadHistoryEntry", b =>
+            modelBuilder.Entity("Jellyfin.Plugin.MediathekViewDL.Data.HistoryEpisode", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
-                    b.Property<string>("DownloadPath")
-                        .IsRequired()
+                    b.Property<int?>("AbsoluteEpisodeNumber")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("BroadcastAt")
                         .HasColumnType("TEXT");
 
-                    b.Property<string>("ItemId")
-                        .IsRequired()
+                    b.Property<int?>("EpisodeNumber")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("GroupKey")
                         .HasColumnType("TEXT");
 
-                    b.Property<string>("Language")
-                        .IsRequired()
-                        .HasMaxLength(3)
+                    b.Property<string>("GroupKeyOrigin")
                         .HasColumnType("TEXT");
 
-                    b.Property<Guid>("SubscriptionId")
+                    b.Property<string>("Kind")
                         .HasColumnType("TEXT");
 
-                    b.Property<DateTimeOffset>("Timestamp")
+                    b.Property<int?>("PartNumber")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("SeasonNumber")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("SeriesName")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid?>("SubscriptionId")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Title")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("VideoUrl")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("VideoUrlHash")
-                        .IsRequired()
-                        .HasMaxLength(64)
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("SubscriptionId");
+                    b.HasIndex("SubscriptionId", "GroupKey");
 
-                    b.HasIndex("VideoUrlHash");
+                    b.ToTable("Episodes");
+                });
 
-                    b.ToTable("DownloadHistory");
+            modelBuilder.Entity("Jellyfin.Plugin.MediathekViewDL.Data.HistoryFile", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Origin")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Path")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Type")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Url")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("UrlHash")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("VersionId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedAt");
+
+                    b.HasIndex("Path");
+
+                    b.HasIndex("UrlHash");
+
+                    b.HasIndex("VersionId");
+
+                    b.ToTable("Files");
+                });
+
+            modelBuilder.Entity("Jellyfin.Plugin.MediathekViewDL.Data.HistoryVersion", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("EpisodeId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool?>("HasAudiodescription")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool?>("HasClearLanguage")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool?>("HasSignLanguage")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ItemId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Language")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EpisodeId");
+
+                    b.HasIndex("ItemId");
+
+                    b.ToTable("Versions");
+                });
+
+            modelBuilder.Entity("Jellyfin.Plugin.MediathekViewDL.Data.HistoryFile", b =>
+                {
+                    b.HasOne("Jellyfin.Plugin.MediathekViewDL.Data.HistoryVersion", "Version")
+                        .WithMany("Files")
+                        .HasForeignKey("VersionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Version");
+                });
+
+            modelBuilder.Entity("Jellyfin.Plugin.MediathekViewDL.Data.HistoryVersion", b =>
+                {
+                    b.HasOne("Jellyfin.Plugin.MediathekViewDL.Data.HistoryEpisode", "Episode")
+                        .WithMany("Versions")
+                        .HasForeignKey("EpisodeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Episode");
+                });
+
+            modelBuilder.Entity("Jellyfin.Plugin.MediathekViewDL.Data.HistoryEpisode", b =>
+                {
+                    b.Navigation("Versions");
+                });
+
+            modelBuilder.Entity("Jellyfin.Plugin.MediathekViewDL.Data.HistoryVersion", b =>
+                {
+                    b.Navigation("Files");
                 });
 #pragma warning restore 612, 618
         }
