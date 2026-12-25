@@ -12,6 +12,7 @@ using Jellyfin.Plugin.MediathekViewDL.Services.Subscriptions;
 using Jellyfin.Plugin.MediathekViewDL.Services.Subscriptions.Runs;
 using MediaBrowser.Controller.Library;
 using MediathekView.Api.External;
+using MediathekView.Api.Models;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -62,6 +63,12 @@ internal static class SubscriptionProcessorFactory
     /// </summary>
     public static Task<int> ProcessSubscriptionAsync(this ISubscriptionProcessor processor, Subscription subscription, CancellationToken cancellationToken) =>
         processor.ProcessSubscriptionAsync(subscription, new SubscriptionRun(subscription.Id, subscription.Name), cancellationToken);
+
+    /// <summary>
+    /// Tests a subscription without looking at the decisions.
+    /// </summary>
+    public static IAsyncEnumerable<ResultItemDto> TestSubscriptionAsync(this ISubscriptionProcessor processor, Subscription subscription, CancellationToken cancellationToken) =>
+        processor.TestSubscriptionAsync(subscription, new SubscriptionRun(subscription.Id, subscription.Name), cancellationToken);
 
     /// <summary>
     /// Creates a runner that uses the given processor.

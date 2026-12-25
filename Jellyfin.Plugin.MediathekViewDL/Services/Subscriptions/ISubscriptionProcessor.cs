@@ -52,10 +52,12 @@ public interface ISubscriptionProcessor
     /// Tests a subscription query and filters without creating download jobs.
     /// </summary>
     /// <param name="subscription">The subscription to test.</param>
+    /// <param name="run">Gets the decisions about the entries that would not be downloaded.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A list of items that would be downloaded.</returns>
     IAsyncEnumerable<ResultItemDto> TestSubscriptionAsync(
         Subscription subscription,
+        SubscriptionRun run,
         CancellationToken cancellationToken);
 
     /// <summary>

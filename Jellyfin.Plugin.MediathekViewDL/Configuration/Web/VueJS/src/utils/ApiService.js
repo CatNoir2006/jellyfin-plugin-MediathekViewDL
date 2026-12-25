@@ -411,22 +411,7 @@ class ApiService {
      * @returns {Promise<any>} - Test results
      */
     async testSubscription(sub) {
-        if (!this.apiClient) throw new Error('ApiClient not available')
-        const url = this.apiClient.getUrl('MediathekViewDL/Subscriptions/Test')
-        console.log(`📤 POST Subscriptions/Test`, sub)
-        try {
-            const response = await this.apiClient.ajax({
-                type: 'POST',
-                url: url,
-                data: JSON.stringify(sub),
-                contentType: 'application/json',
-                dataType: 'json'
-            })
-            return response
-        } catch (error) {
-            console.error(`❌ TestSubscription failed:`, error)
-            throw error
-        }
+        return this.sendJson('POST', 'MediathekViewDL/Subscriptions/Test/Run', sub)
     }
 
     /**
@@ -454,32 +439,59 @@ class ApiService {
     }
 
     /**
-     * Process subscription
+     * Run a subscription in the background
      * @param {string} id - Subscription ID
+     * @returns {Promise<Object>} - The new run, or the one that has not ended yet
+     */
+    async startSubscriptionRun(id) {
+        return this.sendJson('POST', 'MediathekViewDL/Subscriptions/' + id + '/Runs')
+    }
+
+    /**
+     * Get the latest runs of all subscriptions, newest first
+     * @returns {Promise<Array>} - The runs without their log
+     */
+    async getSubscriptionRuns() {
+        if (!this.apiClient) throw new Error('ApiClient not available')
+        return this.apiClient.getJSON(this.apiClient.getUrl('MediathekViewDL/Subscriptions/Runs'))
+    }
+
+    /**
+     * Get a run with its log
+     * @param {string} runId - ID of the run
+     * @returns {Promise<Object>} - The run
+     */
+    async getSubscriptionRun(runId) {
+        if (!this.apiClient) throw new Error('ApiClient not available')
+        return this.apiClient.getJSON(this.apiClient.getUrl('MediathekViewDL/Subscriptions/Runs/' + runId))
+    }
+
+    /**
+     * End a run. What it already put into the download queue stays there
+     * @param {string} runId - ID of the run
      * @returns {Promise<any>} - Response
      */
-    async processSubscription(id) {
+    async cancelSubscriptionRun(runId) {
+        if (!this.apiClient) throw new Error('ApiClient not available')
+        return this.apiClient.ajax({ type: 'DELETE', url: this.apiClient.getUrl('MediathekViewDL/Subscriptions/Runs/' + runId) })
+    }
+
+    /**
+     * Send a request that is answered with JSON
+     * @private
+     */
+    async sendJson(type, path, data) {
         if (!this.apiClient) throw new Error('ApiClient not available')
 
-        const url = this.apiClient.getUrl('MediathekViewDL/Subscriptions/' + id + '/Process')
-        console.log(`📤 POST Subscriptions/${id}/Process`)
+        const response = await this.apiClient.ajax({
+            type,
+            url: this.apiClient.getUrl(path),
+            dataType: 'json',
+            ...(data === undefined ? {} : { data: JSON.stringify(data), contentType: 'application/json' })
+        })
 
-        try {
-            const response = await this.apiClient.ajax({
-                type: 'POST',
-                url: url
-            })
-            console.log(`✅ ProcessSubscription success`, response)
-            
-            // Handle raw response (which can be a number or string)
-            if (response && typeof response.text === 'function') {
-                return await response.text()
-            }
-            return response
-        } catch (error) {
-            console.error(`❌ ProcessSubscription failed:`, error)
-            throw error
-        }
+        // Depending on the version of Jellyfin, it is already read or not.
+        return response && typeof response.json === 'function' ? response.json() : response
     }
 
     /**

@@ -7,7 +7,7 @@ vi.mock('../utils/ApiService.js', () => ({
         getPluginConfig: vi.fn(),
         updatePluginConfig: vi.fn().mockResolvedValue({}),
         saveSubscription: vi.fn().mockResolvedValue({}),
-        testSubscription: vi.fn().mockResolvedValue([])
+        testSubscription: vi.fn()
     }
 }))
 
@@ -47,6 +47,7 @@ const mountPage = async (config) => {
                 SearchTab: tabStub('SearchTab'),
                 SettingsTab: tabStub('SettingsTab', { save: settingsSave }),
                 SubscriptionsTab: tabStub('SubscriptionsTab', { refresh: vi.fn() }),
+                RunsTab: defineComponent({ name: 'RunsTab', props: { open: String }, setup: props => () => h('div', { 'data-testid': 'RunsTab', 'data-open': props.open ?? '' }) }),
                 DownloadsTab: tabStub('DownloadsTab'),
                 LogsTab: tabStub('LogsTab'),
                 SubscriptionEditor: true,
@@ -67,6 +68,44 @@ describe('PluginConfig', () => {
 
     afterEach(() => {
         delete globalThis.ApiClient
+    })
+
+    it('Runs_ShouldOpenAtTheSubscription_TheUserComesFrom', async () => {
+        // Arrange
+        const wrapper = await mountPage({ ...freshConfig(), WizardCompleted: true })
+        await wrapper.find('[data-tour="tab-subscriptions"]').trigger('click')
+
+        // Act
+        wrapper.findComponent({ name: 'SubscriptionsTab' }).vm.$emit('show-runs', 'a')
+        await flushPromises()
+        const fromSubscription = wrapper.find('[data-testid="RunsTab"]').attributes('data-open')
+        await wrapper.find('[data-tour="tab-search"]').trigger('click')
+        await wrapper.find('[data-tour="tab-runs"]').trigger('click')
+
+        // Assert
+        expect([fromSubscription, wrapper.find('[data-testid="RunsTab"]').attributes('data-open')]).toEqual(['a', ''])
+        wrapper.unmount()
+    })
+
+    it.each([
+        [{ Items: [{ Title: 'Das Brot' }], Run: { Total: 2, Skipped: 1, Log: [{ Outcome: 'Skipped', Title: 'Das Rad', Text: 'Trailer, im Abo ausgeschaltet', Channel: 'ARD', BroadcastAt: null }] } }, ['Folgende 1 Sendungen', 'Das Brot', 'Nicht dabei', 'Das Rad', 'Trailer, im Abo ausgeschaltet']],
+        [{ Items: [], Run: { Total: 1, Skipped: 1, Log: [{ Outcome: 'Skipped', Title: 'Das Rad', Text: 'Extra', Channel: 'ARD', BroadcastAt: null }] } }, ['Das Abo würde nichts davon herunterladen.', 'Das Rad']],
+        [{ Items: [], Run: { Total: 0, Log: [] } }, ['Keine Sendungen gefunden.']],
+        [{ Items: [], Run: { Total: 0, Log: [], ErrorMessage: 'Die Suche ist fehlgeschlagen' } }, ['Die Suche ist fehlgeschlagen']]
+    ])('Test_ShouldTellWhatIsLeftOut_AndWhy %#', async (answer, expected) => {
+        // Arrange
+        ApiService.testSubscription.mockResolvedValue(answer)
+        const wrapper = await mountPage({ ...freshConfig(), WizardCompleted: true })
+
+        // Act
+        wrapper.findComponent({ name: 'SubscriptionEditor' }).vm.$emit('test', { Name: 'Karambolage' })
+        await flushPromises()
+
+        // Assert
+        const shown = document.querySelector('.test-modal').textContent
+        expect(expected.filter(text => !shown.includes(text))).toEqual([])
+        expect(shown.includes('Nicht dabei')).toBe(answer.Run.Log.length > 0)
+        wrapper.unmount()
     })
 
     it('Mount_ShouldStartTour_OnFreshInstall', async () => {

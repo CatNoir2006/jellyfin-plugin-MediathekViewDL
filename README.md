@@ -28,7 +28,7 @@ Dieses Plugin integriert die [MediathekViewWeb-API](https://mediathekviewweb.de/
 
 | Bereich | Funktionen |
 | :--- | :--- |
-| **🔎 Suche & Abos** | • **Automatische Downloads:** Neue Episoden Ihrer Lieblingssendungen werden sofort geladen.<br>• **Manuelle Suche:** Durchsuchen Sie die gesamte Mediathek direkt in Jellyfin.<br>• **Smart Filters:** Filtern nach Thema, Sender oder Titel. |
+| **🔎 Suche & Abos** | • **Automatische Downloads:** Neue Episoden Ihrer Lieblingssendungen werden sofort geladen.<br>• **Manuelle Suche:** Durchsuchen Sie die gesamte Mediathek direkt in Jellyfin.<br>• **Smart Filters:** Filtern nach Thema, Sender oder Titel.<br>• **Protokoll:** Jeder Abo-Lauf zeigt, was er gefunden hat und warum etwas nicht geladen wurde. |
 | **💾 Download-Manager** | • **Zentrale Übersicht:** Neuer Tab für aktive Downloads, Historie und Warteschlange.<br>• **Kontrolle:** Downloads pausieren, abbrechen oder priorisieren.<br>• **Duplikat-Schutz:** Eine lokale Datenbank verhindert doppelte Downloads. |
 | **📂 Organisation** | • **Metadaten (NFO):** Generiert NFO-Dateien für perfekte Integration in Jellyfin/Kodi.<br>• **Streaming (.strm):** Optional nur verknüpfen statt herunterladen (spart Speicher).<br>• **Extras:** Separate Steuerung für Trailer, Interviews und Bonusmaterial.<br>• **MediathekViewDL-Metadaten:** Betten einen JSON-Block mit ID, Titel, Serienname, Art, Sprache, Download-URL, Video-URLs, Untertitel-URL, Originaltitel, Original-Topic, Staffel-/Episodennummer (sowie absoluter Episodennummer) Beschreibung, Sender, Sendedatum, Dauer und Website-URL in `.mkv`-Dateien (Matroska via ffmpeg) bzw. als Kommentar in `.strm`-Dateien ein.<br>• **Metadatenprovider:** MediathekViewWeb lässt sich in den Bibliothekseinstellungen als Metadatenquelle für Serien, Episoden und Filme auswählen – ganz ohne NFO-Dateien.<br>• **Untertitelprovider:** MediathekViewWeb steht als Untertitel-Downloader zur Verfügung und liefert die WebVTT-Untertitel der Sender für Filme und Episoden. |
 
@@ -198,6 +198,17 @@ Das Herzstück des Plugins. Hier definieren Sie, was regelmäßig gesucht wird.
 | **Abo prüfen (Dry Run)** | Testet die Sucheinstellungen, ohne Dateien herunterzuladen. |
 
 </details>
+
+### 🔄 Abo-Läufe
+(Tab: *Abo-Läufe*)
+
+Zeigt, welches Abo gerade läuft, was die letzten Läufe gefunden haben und warum etwas nicht geladen wurde.
+
+*   **Fortschritt:** Läuft ein Abo, sehen Sie, was es gerade tut und wie weit es ist. Abos laufen nacheinander. Mit ✕ brechen Sie einen Lauf ab; was er schon in die Warteschlange gestellt hat, wird trotzdem geladen.
+*   **Protokoll:** Klappen Sie ein Abo auf, steht bei jeder gefundenen Sendung, was daraus wurde: neu, übersprungen (z. B. „Trailer, im Abo ausgeschaltet“), schon vorhanden, wartet auf den nächsten Lauf oder fehlgeschlagen. Die Schaltflächen darüber blenden die Arten ein und aus, das Suchfeld findet einzelne Titel. Fragt das Abo die Sprachen bei arte ab, stehen dort die Einträge von MediathekView und die Fassungen von arte.
+*   **Ältere Läufe:** Je Abo bleiben die letzten fünf Läufe stehen. Bei älteren sind Übersprungenes und schon Vorhandenes nur noch gezählt. Läufe, die Sie vor ihrem Start abbrechen, stehen nicht darin. Nach einem Neustart von Jellyfin beginnt die Liste neu.
+*   **Am Abo:** In der Abo-Verwaltung steht bei jedem Abo, wie der letzte Lauf ausging. Ein Klick darauf öffnet das Protokoll. 🔄 startet einen Lauf im Hintergrund.
+*   **Vorher testen:** Auch der Test im Abo-Editor nennt die Sendungen, die das Abo auslässt, mit dem Grund.
 
 ### 📥 Downloads
 (Tab: *Downloads*)

@@ -463,6 +463,7 @@ public class SubscriptionProcessor : ISubscriptionProcessor
     /// <inheritdoc/>
     public async IAsyncEnumerable<ResultItemDto> TestSubscriptionAsync(
         Subscription subscription,
+        SubscriptionRun run,
         [EnumeratorCancellation] CancellationToken cancellationToken)
     {
         // For dry-run/test, we do not scan the disk for duplicate detection to avoid security risks (CA3003)
@@ -470,7 +471,7 @@ public class SubscriptionProcessor : ISubscriptionProcessor
         // We ensure IgnoreLocalFiles is set for this call.
         var testSub = subscription with { IgnoreLocalFiles = true };
 
-        await foreach (var (item, plan) in GetEligibleItemsAsync(testSub, cancellationToken).ConfigureAwait(false))
+        await foreach (var (item, plan) in CheckVersionsAsync(testSub, honorHistory: true, keepUnanswered: true, run, cancellationToken).SelectMany(check => check.Missing).ConfigureAwait(false))
         {
             var paths = _fileNameBuilderService.GenerateDownloadPaths(plan, DownloadContext.Subscription);
             string path = paths.MainFilePath;

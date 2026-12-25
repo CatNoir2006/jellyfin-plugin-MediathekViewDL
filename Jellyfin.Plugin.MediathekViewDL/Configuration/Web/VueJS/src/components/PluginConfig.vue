@@ -6,7 +6,9 @@ import SearchTab from './tabs/SearchTab.vue'
 import SettingsTab from './tabs/SettingsTab.vue'
 import SubscriptionsTab from './tabs/SubscriptionsTab.vue'
 import DownloadsTab from './tabs/DownloadsTab.vue'
+import RunsTab from './tabs/RunsTab.vue'
 import LogsTab from './tabs/LogsTab.vue'
+import RunLog from './RunLog.vue'
 import SubscriptionEditor from './SubscriptionEditor.vue'
 import GuidedTour from './GuidedTour.vue'
 
@@ -20,6 +22,8 @@ const pluginConfig = ref(null)
 const editingSub = ref(null)
 const showTestModal = ref(false)
 const testResults = ref([])
+const testRun = ref(null)
+const openRun = ref(null)
 const testLoading = ref(false)
 const subscriptionsTabRef = ref(null)
 const settingsTabRef = ref(null)
@@ -93,17 +97,13 @@ async function saveSubscription(sub) {
 
 async function testSubscription(sub) {
   testResults.value = []
+  testRun.value = null
   testLoading.value = true
   showTestModal.value = true
   try {
-    const results = await ApiService.testSubscription(sub)
-
-    let finalArray = [];
-    if (Array.isArray(results)) finalArray = results;
-    else if (results && Array.isArray(results.Items)) finalArray = results.Items;
-    else if (results && Array.isArray(results.data)) finalArray = results.data;
-
-    testResults.value = finalArray;
+    const { Items, Run } = await ApiService.testSubscription(sub)
+    testResults.value = Items
+    testRun.value = Run
   } catch (e) {
     console.error('Test failed', e)
     if (Dashboard) Dashboard.alert('Fehler beim Testen des Abonnements.')
@@ -111,6 +111,11 @@ async function testSubscription(sub) {
   } finally {
     testLoading.value = false
   }
+}
+
+function showRuns(subscriptionId) {
+  openRun.value = subscriptionId
+  currentTab.value = 'runs'
 }
 
 function onSettingsSaved() {
@@ -186,6 +191,7 @@ onMounted(() => {
       <button class="tab-btn" :class="{ active: currentTab === 'search' }" @click="currentTab = 'search'" data-tour="tab-search">Suche</button>
       <button class="tab-btn" :class="{ active: currentTab === 'settings' }" @click="currentTab = 'settings'" data-tour="tab-settings">Einstellungen</button>
       <button class="tab-btn" :class="{ active: currentTab === 'subscriptions' }" @click="currentTab = 'subscriptions'" data-tour="tab-subscriptions">Abos</button>
+      <button class="tab-btn" :class="{ active: currentTab === 'runs' }" @click="showRuns(null)" data-tour="tab-runs">Abo-Läufe</button>
       <button class="tab-btn" :class="{ active: currentTab === 'downloads' }" @click="currentTab = 'downloads'" data-tour="tab-downloads">Downloads</button>
       <button class="tab-btn" :class="{ active: currentTab === 'logs' }" @click="currentTab = 'logs'" data-tour="tab-logs">Logs</button>
     </div>
@@ -193,7 +199,8 @@ onMounted(() => {
     <div class="tab-content">
       <SearchTab v-if="currentTab === 'search'" @create-sub="openEditor" :plugin-config="pluginConfig" />
       <SettingsTab ref="settingsTabRef" v-if="currentTab === 'settings'" @config-saved="onSettingsSaved" />
-      <SubscriptionsTab ref="subscriptionsTabRef" v-if="currentTab === 'subscriptions'" :on-edit="openEditor" />
+      <SubscriptionsTab ref="subscriptionsTabRef" v-if="currentTab === 'subscriptions'" :on-edit="openEditor" @show-runs="showRuns" />
+      <RunsTab v-if="currentTab === 'runs'" :open="openRun" />
       <DownloadsTab v-if="currentTab === 'downloads'" />
       <LogsTab v-if="currentTab === 'logs'" />
     </div>
@@ -224,17 +231,24 @@ onMounted(() => {
               <div class="spinner"></div>
               Suche nach Treffern...
             </div>
-            <div v-else-if="testResults.length === 0" class="no-data">
-              Keine Sendungen gefunden.
-            </div>
-            <div v-else class="test-results-list">
-              <p>Folgende {{ testResults.length }} Sendungen würden heruntergeladen werden:</p>
-              <div v-for="(item, idx) in testResults" :key="idx" class="test-item">
-                <div class="test-item-title">{{ item.Title }}</div>
+            <template v-else>
+              <div v-if="testRun?.ErrorMessage" class="test-error">{{ testRun.ErrorMessage }}</div>
+              <div v-if="testResults.length === 0" class="no-data">
+                {{ testRun?.Total ? 'Das Abo würde nichts davon herunterladen.' : 'Keine Sendungen gefunden.' }}
+              </div>
+              <div v-else class="test-results-list">
+                <p>Folgende {{ testResults.length }} Sendungen würden heruntergeladen werden:</p>
+                <div v-for="(item, idx) in testResults" :key="idx" class="test-item">
+                  <div class="test-item-title">{{ item.Title }}</div>
                   <div class="test-item-meta">{{ item.Channel }} | {{ item.Topic }} | {{ item.Duration }}</div>
                   <div class="test-item-meta">{{ item.Description }}</div>
+                </div>
               </div>
-            </div>
+              <section v-if="testRun?.Log?.length" class="test-log">
+                <h3>Nicht dabei</h3>
+                <RunLog :entries="testRun.Log" :counts="testRun" />
+              </section>
+            </template>
           </div>
           <footer class="modal-footer">
             <button @click="showTestModal = false" class="btn btn-primary">Schließen</button>
@@ -258,7 +272,7 @@ onMounted(() => {
 .tour-start-btn {
   white-space: nowrap;
 }
-.tab-row { display: flex; gap: 10px; margin-bottom: 20px; border-bottom: 1px solid #333; padding-bottom: 10px; }
+.tab-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; border-bottom: 1px solid #333; padding-bottom: 10px; }
 .tab-btn { background: none; border: none; color: #a1a1aa; cursor: pointer; padding: 10px; font-weight: 600; }
 .tab-btn.active { color: #7c3aed; border-bottom: 2px solid #7c3aed; }
 
@@ -291,6 +305,8 @@ onMounted(() => {
 .test-item { padding: 12px; border-bottom: 1px solid #333; }
 .test-item-title { font-weight: bold; margin-bottom: 2px; }
 .test-item-meta { font-size: 0.8rem; color: #a1a1aa; }
+.test-log { margin-top: 24px; }
+.test-error { color: #f87171; margin-bottom: 12px; }
 .state-msg, .no-data { text-align: center; padding: 40px; color: #a1a1aa; }
 @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
 </style>
