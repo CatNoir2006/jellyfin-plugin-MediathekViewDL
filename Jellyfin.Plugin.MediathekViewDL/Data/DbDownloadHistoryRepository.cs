@@ -7,6 +7,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Jellyfin.Plugin.MediathekViewDL.Services.Grouping;
+using Jellyfin.Plugin.MediathekViewDL.Services.Media;
 using Microsoft.EntityFrameworkCore;
 
 namespace Jellyfin.Plugin.MediathekViewDL.Data;
@@ -78,6 +79,27 @@ public sealed class DbDownloadHistoryRepository : IDownloadHistoryRepository, ID
         var hashes = videoUrls.Where(url => !string.IsNullOrWhiteSpace(url)).Select(HashUrl).Distinct().ToList();
         return hashes.Count > 0
             && await context.Files.AnyAsync(file => hashes.Contains(file.UrlHash!) && file.Version!.Episode!.SubscriptionId == subscriptionId).ConfigureAwait(false);
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<HistoryFile>> GetVideosAsync(Guid subscriptionId, GroupKey key)
+    {
+        ArgumentNullException.ThrowIfNull(key);
+
+        // What was taken over from earlier versions of the plugin has no kind, and arte's key alone is enough, see FindIdAsync.
+        var isKeyEnough = key.Origin == GroupKeyOrigin.Arte;
+        using var context = await _contextFactory.CreateDbContextAsync().ConfigureAwait(false);
+        return await context.Files
+            .AsNoTracking()
+            .Include(file => file.Version)
+            .Where(file => file.Type == FileType.Video && file.Path != null)
+            .Where(file => file.Version!.HasAudiodescription != true && file.Version.HasSignLanguage != true && file.Version.HasClearLanguage != true)
+            .Where(file => file.Version!.Episode!.SubscriptionId == subscriptionId
+                && file.Version.Episode.GroupKey == key.Value
+                && file.Version.Episode.GroupKeyOrigin == key.Origin
+                && (isKeyEnough || file.Version.Episode.Kind == null || (file.Version.Episode.Kind == key.Role.Kind && file.Version.Episode.PartNumber == key.Role.PartNumber)))
+            .ToListAsync()
+            .ConfigureAwait(false);
     }
 
     /// <inheritdoc />

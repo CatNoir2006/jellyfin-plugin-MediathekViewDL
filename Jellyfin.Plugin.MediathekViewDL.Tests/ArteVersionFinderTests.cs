@@ -71,6 +71,25 @@ public sealed class ArteVersionFinderTests : IDisposable
         Assert.Equal(expected.Split("; ").Order(), polish.Order());
     }
 
+    [Fact]
+    public async Task Entries_ShouldHaveTheGermanTitle_EvenBeforeTheGermanVideo()
+    {
+        // Arrange: arte has the German page, but only the French one has a video
+        _arte.Answers["/api/player/v2/config/de/129848-012-A"] = "beforeigners-de-without-video.json";
+        SetSettings(new DownloadSettings { SearchArteLanguages = true }, string.Empty);
+
+        // Act
+        var files = await GetFilesAsync(_polish);
+        var entries = await CompleteAsync(_polish);
+
+        // Assert: the German version will have the same name, and only its sound is missing then
+        Assert.Contains(files, file => file.StartsWith(".mkv", StringComparison.Ordinal));
+        Assert.All(entries, entry => Assert.Equal(
+            ("Beforeigners - Mörderische Zeiten - Staffel 2 (6/6)", "https://www.arte.tv/de/videos/129848-012-A/beforeigners-moerderische-zeiten-staffel-2-6-6/", "ARTE.FR"),
+            (entry.Title, entry.WebsiteUrl, entry.Channel)));
+        Assert.All(entries, entry => Assert.StartsWith("In einer nahen Zukunft", entry.Description, StringComparison.Ordinal));
+    }
+
     [Theory]
     [InlineData("VA-STA", ".fra.mka .deu.forced.vtt .fra.vtt .fra.forced.vtt; .nor.mka")] // the video is there, the subtitles come with the first soundtrack
     [InlineData("VF-STF", ".mkv .deu.forced.vtt .fra.vtt .fra.forced.vtt; .nor.mka")]

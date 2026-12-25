@@ -1,0 +1,33 @@
+{
+  "data": {
+    "id": "129848-012-A_de",
+    "type": "ConfigPlayer",
+    "attributes": {
+      "provider": "arte",
+      "metadata": {
+        "providerId": "129848-012-A",
+        "language": "de",
+        "title": "Beforeigners - Mörderische Zeiten - Staffel 2 (6/6)",
+        "subtitle": null,
+        "description": "In einer nahen Zukunft tauchen in Oslo Migranten aus anderen Zeiten auf. Nach dem Mord an einer dieser \"Zeitmigranten\" deckt das Ermittlerduo – ein depressiver Polizist und eine ehemalige Wikinger-Kriegerin – eine umfassende Verschwörung auf. Letzte Folge: Alfhildr gelangt an ihre absoluten Grenzen und macht eine erschütternde Entdeckung über sich selbst.",
+        "link": {
+          "url": "https://www.arte.tv/de/videos/129848-012-A/beforeigners-moerderische-zeiten-staffel-2-6-6/",
+          "deeplink": "arte://program/129848-012-A",
+          "videoOnDemand": null,
+          "replayUrl": null
+        },
+        "duration": {
+          "seconds": 3044
+        }
+      },
+      "live": false,
+      "rights": {
+        "begin": "2026-11-20T04:00:00+00:00",
+        "end": "2027-10-29T21:59:00+00:00"
+      },
+      "streams": [],
+      "stickers": [],
+      "error": null
+    }
+  }
+}

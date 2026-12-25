@@ -23,7 +23,9 @@ namespace Jellyfin.Plugin.MediathekViewDL.Services.Arte;
 /// </remarks>
 public partial class ArteClient : IArteClient
 {
-    private static readonly string[] _pages = ["de", "fr"];
+    private const string German = "de";
+
+    private static readonly string[] _pages = [German, "fr"];
 
     // What can be watched before the programme is available: an excerpt or the trailer.
     private static readonly string[] _previews = ["CLIP", "TRAILER"];
@@ -51,6 +53,7 @@ public partial class ArteClient : IArteClient
     public async Task<IReadOnlyList<ArteProgrammeVersion>?> GetVersionsAsync(string programme, CancellationToken cancellationToken)
     {
         var versions = new List<ArteProgrammeVersion>();
+        ArtePage? german = null;
         foreach (var page in _pages)
         {
             try
@@ -67,6 +70,10 @@ public partial class ArteClient : IArteClient
                 response.EnsureSuccessStatusCode();
                 var answer = await response.Content.ReadFromJsonAsync<PlayerAnswer>(timeout.Token).ConfigureAwait(false);
                 versions.AddRange(ReadVersions(answer?.Data?.Attributes, programme, page));
+                if (page == German && versions.Count == 0)
+                {
+                    german = ReadPage(answer?.Data?.Attributes?.Metadata, programme, page);
+                }
             }
             catch (Exception ex) when (!cancellationToken.IsCancellationRequested && ex is HttpRequestException or JsonException or OperationCanceledException)
             {
@@ -75,7 +82,7 @@ public partial class ArteClient : IArteClient
             }
         }
 
-        return versions;
+        return german is null ? versions : versions.ConvertAll(version => version with { GermanPage = german });
     }
 
     /// <inheritdoc />
@@ -137,12 +144,17 @@ public partial class ArteClient : IArteClient
             yield break;
         }
 
+        if (ReadPage(metadata, programme, page) is not { } described)
+        {
+            yield break;
+        }
+
         foreach (var stream in attributes.Streams ?? [])
         {
             foreach (var version in stream.Versions ?? [])
             {
                 // Mixed versions ("VOEU[ALL]") have no playlist of their own.
-                if (ArteVersion.FromCode(version.Code) is not { } described || version.Code!.StartsWith("VOEU", StringComparison.Ordinal))
+                if (ArteVersion.FromCode(version.Code) is not { } known || version.Code!.StartsWith("VOEU", StringComparison.Ordinal))
                 {
                     continue;
                 }
@@ -150,25 +162,32 @@ public partial class ArteClient : IArteClient
                 // The playlist of the page has all versions, German or French first. With the code in place of the
                 // language it only has this one.
                 var videoUrl = PlaylistLanguage().Replace(stream.Url ?? string.Empty, Uri.EscapeDataString(version.Code), 1);
-                if (videoUrl == stream.Url || string.IsNullOrWhiteSpace(metadata.Title))
+                if (videoUrl == stream.Url)
                 {
                     continue;
                 }
 
                 yield return new ArteProgrammeVersion(
                     version.Code,
-                    GetLanguage(version.AudioLanguage) ?? described.Language,
+                    GetLanguage(version.AudioLanguage) ?? known.Language,
                     videoUrl,
                     stream.Url!,
                     page,
-                    metadata.Link?.Url ?? $"https://www.arte.tv/{page}/videos/{programme}/",
-                    metadata.Title,
-                    string.IsNullOrWhiteSpace(metadata.Subtitle) ? null : metadata.Subtitle,
-                    metadata.Description,
+                    described.Url,
+                    described.Title,
+                    described.Subtitle,
+                    described.Description,
                     TimeSpan.FromSeconds(metadata.Duration?.Seconds ?? 0));
             }
         }
     }
+
+    private static ArtePage? ReadPage(PlayerMetadata? metadata, string programme, string page) =>
+        metadata?.ProviderId != programme || string.IsNullOrWhiteSpace(metadata.Title) ? null : new ArtePage(
+            metadata.Link?.Url ?? $"https://www.arte.tv/{page}/videos/{programme}/",
+            metadata.Title,
+            string.IsNullOrWhiteSpace(metadata.Subtitle) ? null : metadata.Subtitle,
+            metadata.Description);
 
     // Empty for music, "mul" for an original in several languages.
     private static string? GetLanguage(string? code) => string.IsNullOrWhiteSpace(code) || code is "mul" or "und" ? null : AudioLanguageList.Normalize(code);

@@ -25,4 +25,11 @@ public sealed record ArteProgrammeVersion(
     string Title,
     string? Subtitle,
     string? Description,
-    TimeSpan Duration);
+    TimeSpan Duration)
+{
+    /// <summary>
+    /// Gets the German page if it does not have a video yet, null otherwise. Its title is already the one the German version will
+    /// have. If the first video had another name, it would be loaded twice.
+    /// </summary>
+    public ArtePage? GermanPage { get; init; }
+}

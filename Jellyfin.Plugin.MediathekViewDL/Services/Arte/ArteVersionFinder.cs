@@ -88,8 +88,10 @@ public partial class ArteVersionFinder : IArteVersionFinder
         var done = new HashSet<string>();
         var waiting = new HashSet<string>();
         var repeatedTitles = answers.Values
-            .Where(answer => answer.Versions.Count > 0 && answer.Versions[0].Subtitle is null)
-            .GroupBy(answer => answer.Versions[0].Title)
+            .Where(answer => answer.Versions.Count > 0)
+            .Select(answer => GetPage(answer.Versions))
+            .Where(page => page.Subtitle is null)
+            .GroupBy(page => page.Title)
             .Where(same => same.Count() > 1)
             .Select(same => same.Key)
             .ToHashSet();
@@ -178,8 +180,8 @@ public partial class ArteVersionFinder : IArteVersionFinder
             .ToList();
         var replaced = listed.ToLookup(entry => FindVersion(entry, versions, chosen));
 
-        // The German page comes first, if it has the programme. It names all versions.
-        var page = versions[0];
+        // It names all versions.
+        var page = GetPage(versions);
         var title = GetTitle(programme, versions, repeatedTitles);
         foreach (var version in chosen)
         {
@@ -191,7 +193,7 @@ public partial class ArteVersionFinder : IArteVersionFinder
                 Id = former.Count > 0 ? template.Id : $"{IdPrefix}{programme}:{version.Code}",
                 Title = title,
                 Description = page.Description ?? template.Description,
-                WebsiteUrl = page.PageUrl,
+                WebsiteUrl = page.Url,
                 Channel = $"ARTE.{version.Page.ToUpperInvariant()}",
                 Duration = version.Duration > TimeSpan.Zero ? version.Duration : template.Duration,
                 Size = null,
@@ -211,6 +213,10 @@ public partial class ArteVersionFinder : IArteVersionFinder
         }
     }
 
+    // The German one, even if it has no video yet. If it does not know the programme at all, the French one.
+    private static ArtePage GetPage(IReadOnlyList<ArteProgrammeVersion> versions) => versions[0].GermanPage
+        ?? new ArtePage(versions[0].PageUrl, versions[0].Title, versions[0].Subtitle, versions[0].Description);
+
     /// <summary>
     /// Gets the title of the first page. If that is only the one of the series, all its episodes would be the same file: the
     /// German page calls each "28 Minuten", and what it is about is only on the French one. The title of an episode is longer,
@@ -218,7 +224,7 @@ public partial class ArteVersionFinder : IArteVersionFinder
     /// </summary>
     private static string GetTitle(string programme, IReadOnlyList<ArteProgrammeVersion> versions, HashSet<string> repeatedTitles)
     {
-        var (title, subtitle) = (versions[0].Title, versions[0].Subtitle);
+        var (_, title, subtitle, _) = GetPage(versions);
         if (subtitle is null && ArteEpisodeUrl.IsPartOfSeries(programme) && (repeatedTitles.Contains(title) || title.Split(' ').Length <= MaxWordsOfASeries))
         {
             subtitle = versions.Select(version => version.Subtitle).FirstOrDefault(other => other is not null);
