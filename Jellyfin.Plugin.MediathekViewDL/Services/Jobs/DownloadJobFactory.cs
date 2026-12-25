@@ -139,7 +139,7 @@ public class DownloadJobFactory : IDownloadJobFactory
             NfoMetadata = CreateNfo(entry, plan, paths.NfoFilePath),
         };
 
-        job.DownloadItems.Add(new DownloadItem { SourceUrl = videoUrl, DestinationPath = paths.MainFilePath, JobType = GetJobType(plan.FileType) });
+        job.DownloadItems.Add(new DownloadItem { SourceUrl = videoUrl, DestinationPath = paths.MainFilePath, JobType = GetJobType(plan.FileType), Quality = settings.Quality });
         foreach (var subtitle in GetSubtitles(entry, settings))
         {
             // Formats next to each other only differ in the extension.

@@ -73,6 +73,7 @@ public class DownloadJobFactoryTests
         // Assert
         var item = Assert.Single(job.DownloadItems);
         Assert.Equal(("https://example.org/video.mp4", expectedType), (item.SourceUrl, item.JobType));
+        Assert.Same(subscription.Download, item.Quality);
         Assert.Equal("/abo/Tatort/Staffel 2/S02E05 - Zerrissen" + expectedExtension, item.DestinationPath.Replace('\\', '/'));
     }
 

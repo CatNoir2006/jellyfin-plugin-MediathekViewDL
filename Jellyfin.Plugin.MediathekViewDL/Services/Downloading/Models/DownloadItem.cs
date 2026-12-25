@@ -1,3 +1,5 @@
+using Jellyfin.Plugin.MediathekViewDL.Configuration.SubscriptionSettings;
+
 namespace Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Models;
 
 /// <summary>
@@ -19,6 +21,11 @@ public class DownloadItem
     /// Gets or sets the path of an existing file that this download is intended to replace (e.g., during a quality upgrade).
     /// </summary>
     public string? ReplaceFilePath { get; set; }
+
+    /// <summary>
+    /// Gets or sets the quality settings, for an address with several resolutions. Null takes the best one.
+    /// </summary>
+    public BaseDownloadSettings? Quality { get; set; }
 
     /// <summary>
     /// Gets or sets the type of operation to perform.

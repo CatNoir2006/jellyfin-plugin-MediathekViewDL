@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using Jellyfin.Plugin.MediathekViewDL.Services.Media;
 
 namespace Jellyfin.Plugin.MediathekViewDL.Services.Library;
 
@@ -27,6 +29,16 @@ public record LocalMediaInfo
     /// Gets the duration of the media.
     /// </summary>
     public TimeSpan? Duration { get; init; }
+
+    /// <summary>
+    /// Gets the video tracks. A playlist can have one for every resolution.
+    /// </summary>
+    public IReadOnlyList<VideoTrack> VideoTracks { get; init; } = [];
+
+    /// <summary>
+    /// Gets the index of the sound track ffmpeg takes by itself, or null if there is none.
+    /// </summary>
+    public int? AudioIndex { get; init; }
 
     /// <summary>
     /// Gets the size of the file in bytes.

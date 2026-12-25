@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using Jellyfin.Plugin.MediathekViewDL.Configuration.SubscriptionSettings;
 
 namespace Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Clients;
 
@@ -54,8 +55,9 @@ public interface IFFmpegService
     /// <param name="progress">The progress reporter.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <param name="metadata">Optional metadata that will be embedded in the output container under the key <c>MediathekViewDL</c>.</param>
+    /// <param name="quality">The quality settings, for a playlist with several resolutions. Null takes the best one.</param>
     /// <returns>True if the download was successful, otherwise false.</returns>
-    Task<bool> DownloadFileAsync(string url, string outputPath, int readRate, IProgress<double> progress, CancellationToken cancellationToken, Metadata.MediaMetadata? metadata = null);
+    Task<bool> DownloadFileAsync(string url, string outputPath, int readRate, IProgress<double> progress, CancellationToken cancellationToken, Metadata.MediaMetadata? metadata = null, BaseDownloadSettings? quality = null);
 
     /// <summary>
     /// Executes FFmpeg with the specified arguments.

@@ -1,6 +1,7 @@
 using Jellyfin.Plugin.MediathekViewDL.Channels;
 using Jellyfin.Plugin.MediathekViewDL.Configuration;
 using Jellyfin.Plugin.MediathekViewDL.Configuration.Groups;
+using Jellyfin.Plugin.MediathekViewDL.Configuration.SubscriptionSettings;
 using Jellyfin.Plugin.MediathekViewDL.Services.Library;
 using Jellyfin.Plugin.MediathekViewDL.Services.Media;
 using Jellyfin.Plugin.MediathekViewDL.Services.Planning;
@@ -8,6 +9,7 @@ using Jellyfin.Plugin.MediathekViewDL.Services.Subscriptions;
 using MediaBrowser.Controller.Channels;
 using MediaBrowser.Controller.MediaEncoding;
 using MediaBrowser.Model.Channels;
+using MediaBrowser.Model.Entities;
 using MediaBrowser.Model.MediaInfo;
 using MediathekView.Api.Models;
 using Microsoft.Extensions.Logging;
@@ -126,6 +128,37 @@ public sealed class MediathekChannelTests : IDisposable
         // Assert: for probing and for playing
         Assert.Equal(expected, probedWith);
         Assert.Equal(expected, mediaSource.RequiredHttpHeaders["User-Agent"]);
+    }
+
+    [Theory]
+    [InlineData(null, 1)]
+    [InlineData(720, 2)]
+    public async Task GetChannelItemMediaInfo_ShouldOnlyOfferTheBestResolution_AndNoSubtitles(int? maxHeight, int expected)
+    {
+        // Arrange: a playlist of arte, the smallest resolution comes first and is what Jellyfin would convert
+        const string Url = "https://example.org/video.m3u8";
+        _subscription.Download = new DownloadSettings { MaxHeight = maxHeight };
+        var item = CreateItem(TimeSpan.FromMinutes(1));
+        SetPlan(item, new VideoInfo { Title = item.Title });
+        _processorMock.Setup(x => x.GetStreamUrlAsync(_subscription, item, It.IsAny<CancellationToken>())).ReturnsAsync(Url);
+        _validationMock.Setup(x => x.ValidateUrlAsync(Url, It.IsAny<CancellationToken>())).ReturnsAsync(true);
+        var streams = new[] { (432, "h264"), (1080, "h264"), (720, "h264"), (1080, "hevc") }
+            .Select((video, index) => new MediaStream { Type = MediaStreamType.Video, Index = index, Height = video.Item1, Codec = video.Item2 })
+            .Append(new MediaStream { Type = MediaStreamType.Audio, Index = 4 })
+            .Append(new MediaStream { Type = MediaStreamType.Subtitle, Index = 5, IsDefault = true })
+            .ToList();
+        _encoderMock.Setup(x => x.GetMediaInfo(It.IsAny<MediaInfoRequest>(), It.IsAny<CancellationToken>())).ReturnsAsync(new MediaInfo { MediaStreams = streams });
+
+        // Act
+        var query = new InternalChannelItemQuery { FolderId = "vsub:" + _subscription.Id.ToString("N") };
+        var listed = Assert.Single((await _channel.GetChannelItems(query, CancellationToken.None)).Items);
+        var mediaSource = Assert.Single(await _channel.GetChannelItemMediaInfo(listed.Id, CancellationToken.None));
+
+        // Assert: all entries stay where they are, because Jellyfin tells ffmpeg the position in the list
+        Assert.Equal([0, 1, 2, 3, 4, 5], mediaSource.MediaStreams.Select(stream => stream.Index));
+        Assert.Equal(expected, Assert.Single(mediaSource.MediaStreams, stream => stream.Type == MediaStreamType.Video).Index);
+        Assert.Equal(4, Assert.Single(mediaSource.MediaStreams, stream => stream.Type == MediaStreamType.Audio).Index);
+        Assert.DoesNotContain(mediaSource.MediaStreams, stream => stream.Type == MediaStreamType.Subtitle);
     }
 
     [Fact]

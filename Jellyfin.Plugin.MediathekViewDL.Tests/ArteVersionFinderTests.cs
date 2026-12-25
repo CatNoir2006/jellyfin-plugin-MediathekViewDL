@@ -2,8 +2,10 @@ using Jellyfin.Plugin.MediathekViewDL.Configuration;
 using Jellyfin.Plugin.MediathekViewDL.Configuration.SubscriptionSettings;
 using Jellyfin.Plugin.MediathekViewDL.Data;
 using Jellyfin.Plugin.MediathekViewDL.Services.Arte;
+using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Clients;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Models;
 using Jellyfin.Plugin.MediathekViewDL.Services.Grouping;
+using Jellyfin.Plugin.MediathekViewDL.Services.Library;
 using Jellyfin.Plugin.MediathekViewDL.Services.Media;
 using Jellyfin.Plugin.MediathekViewDL.Services.Subscriptions;
 using Jellyfin.Plugin.MediathekViewDL.Services.Subscriptions.Runs;
@@ -30,6 +32,7 @@ public sealed class ArteVersionFinderTests : IDisposable
     private readonly FakeClock _clock = new();
     private readonly ArteVersionFinder _finder;
     private readonly Mock<IDownloadHistoryRepository> _historyMock = new();
+    private readonly Mock<IFFmpegService> _ffmpegMock = new();
     private readonly Subscription _subscription = new() { Id = Guid.NewGuid(), Name = "Beforeigners", Download = new DownloadSettings { SearchArteLanguages = true } };
     private bool _downloadSubtitles;
     private readonly ResultItemDto _german = CreateEntry("de", "VA-STA", "Beforeigners - Mörderische Zeiten - Staffel 2 (6/6)", "beforeigners-moerderische-zeiten-staffel-2-6-6");
@@ -144,7 +147,7 @@ public sealed class ArteVersionFinderTests : IDisposable
         var versions = entries.Skip(1).Take(6).ToList();
         Assert.Equal(["deu", "fra", "nor", "nor", "nor", "nor"], versions.Select(entry => entry.Language));
         Assert.All(versions, entry => Assert.Equal((_german.Title, _german.WebsiteUrl), (entry.Title, entry.WebsiteUrl)));
-        Assert.Equal([3, 2], versions[4].VideoUrls.Select(video => video.Quality));
+        Assert.Equal([3, 2, 1], versions[4].VideoUrls.Select(video => video.Quality));
         Assert.All(versions[4].VideoUrls, video => Assert.Equal(Stream + "VO-STE%5BPOL%5D/XQ+KS+CHEV1/129848-012-A.m3u8", video.Url));
         Assert.Same(_polish, Assert.Single(versions[4].Replaces));
         Assert.StartsWith("In einer nahen Zukunft", versions[4].Description, StringComparison.Ordinal);
@@ -372,8 +375,8 @@ public sealed class ArteVersionFinderTests : IDisposable
 
     [Theory]
     [InlineData(1080, null, "/VA-STA/XQ")] // arte's playlist goes up to 1080p
-    [InlineData(null, 720, "/VA-STA/XQ")] // and has 720p, too
-    [InlineData(null, 480, "https://arteptweb-a.akamaihd.net/am/low.mp4")] // but only MediathekView has a small file
+    [InlineData(null, 720, "/VA-STA/XQ")] // has 720p, too
+    [InlineData(null, 480, "/VA-STA/XQ")] // and 432p
     public async Task Subscription_ShouldFindAVideo_ForEveryResolution(int? minHeight, int? maxHeight, string expected)
     {
         // Arrange
@@ -446,8 +449,11 @@ public sealed class ArteVersionFinderTests : IDisposable
     [InlineData("VFAUD", "", ".[AD].fra.mka")] // an audio description only adds its sound
     public async Task Subscription_ShouldTakeThePictureFromAnotherVersion_WhenTheMainOneHasNoFittingResolution(string smallFiles, string languages, string expected)
     {
-        // Arrange: MediathekView has a small file only of these versions
-        SetSettings(new DownloadSettings { SearchArteLanguages = true, MaxHeight = 480 }, languages);
+        // Arrange: MediathekView has a small file only of these versions, and arte's smallest picture is too large
+        SetSettings(new DownloadSettings { SearchArteLanguages = true, MaxHeight = 360, SkipVideoQualityProbing = false }, languages);
+        _ffmpegMock
+            .Setup(x => x.GetMediaInfoAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((string url, CancellationToken _) => new LocalMediaInfo { FilePath = url, Height = url.EndsWith("_low.mp4", StringComparison.Ordinal) ? 240 : 432 });
         _subscription.Accessibility = new AccessibilitySettings { AllowAudioDescription = true };
         var listed = smallFiles.Split(' ').Select(code => CreateEntry("fr", code, "Beforeigners - Saison 2 (6/6)", "beforeigners-saison-2-6-6") with
         {
@@ -775,6 +781,7 @@ public sealed class ArteVersionFinderTests : IDisposable
             new VideoParser(Mock.Of<ILogger<VideoParser>>(), new LanguageDetectionService()),
             Mock.Of<IConfigurationProvider>(provider => provider.Configuration == configuration && provider.ConfigurationOrNull == configuration),
             history: _historyMock.Object,
+            qualitySelector: new VideoQualitySelector(Mock.Of<ILogger<VideoQualitySelector>>(), _ffmpegMock.Object),
             arteClient: client);
     }
 

@@ -11,7 +11,9 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using Jellyfin.Plugin.MediathekViewDL.Configuration;
+using Jellyfin.Plugin.MediathekViewDL.Configuration.SubscriptionSettings;
 using Jellyfin.Plugin.MediathekViewDL.Services.Library;
+using Jellyfin.Plugin.MediathekViewDL.Services.Media;
 using Jellyfin.Plugin.MediathekViewDL.Services.Metadata;
 using MediaBrowser.Controller.MediaEncoding;
 using Microsoft.Extensions.Logging;
@@ -139,7 +141,7 @@ public class FFmpegService : IFFmpegService
         string[] args =
         [
             "-v", "error",
-            "-show_entries", "stream=width,height,duration,codec_type:format=duration,size",
+            "-show_entries", "stream=index,width,height,duration,codec_type,codec_name,channels:stream_disposition=default:format=duration,size",
             "-of", "json",
             actualUrlOrPath
         ];
@@ -215,12 +217,14 @@ public class FFmpegService : IFFmpegService
             Width = videoStream?.Width,
             Height = videoStream?.Height,
             Duration = duration,
-            FileSize = fileSize
+            FileSize = fileSize,
+            VideoTracks = result.Streams.Where(stream => stream.CodecType == "video").Select(stream => new VideoTrack(stream.Index, stream.Height, stream.CodecName)).ToList(),
+            AudioIndex = result.Streams.Where(stream => stream.CodecType == "audio").OrderByDescending(stream => stream.Disposition?.IsDefault).ThenByDescending(stream => stream.Channels).FirstOrDefault()?.Index,
         };
     }
 
     /// <inheritdoc />
-    public async Task<bool> DownloadFileAsync(string url, string outputPath, int readRate, IProgress<double> progress, CancellationToken cancellationToken, Metadata.MediaMetadata? metadata = null)
+    public async Task<bool> DownloadFileAsync(string url, string outputPath, int readRate, IProgress<double> progress, CancellationToken cancellationToken, Metadata.MediaMetadata? metadata = null, BaseDownloadSettings? quality = null)
     {
         try
         {
@@ -236,9 +240,26 @@ public class FFmpegService : IFFmpegService
             return false;
         }
 
+        IReadOnlyList<int>? tracks = null;
+        if (quality is not null && HlsLiveStreamDetector.IsHlsUrl(url) && VideoTrack.MustBeChosen(quality))
+        {
+            if (await GetMediaInfoAsync(url, cancellationToken).ConfigureAwait(false) is not { } info)
+            {
+                _logger.LogError("Could not read the resolutions of '{Url}'", url);
+                return false;
+            }
+
+            if (info.VideoTracks.Count > 1)
+            {
+                var chosen = VideoTrack.Choose(info.VideoTracks, quality)!;
+                _logger.LogInformation("'{Url}' has several resolutions, the one with a height of {Height} fits the settings", url, chosen.Height);
+                tracks = info.AudioIndex is { } audio ? [chosen.Index, audio] : [chosen.Index];
+            }
+        }
+
         _logger.LogInformation("Downloading media from '{Url}' to '{Output}'", url, outputPath);
 
-        var args = CreateDownloadArguments(url, outputPath, readRate, metadata);
+        var args = CreateDownloadArguments(url, outputPath, readRate, metadata, tracks);
         var res = await ExecuteFFmpegAsync(args, cancellationToken, false, progress).ConfigureAwait(false);
 
         if (res.ExitCode != 0)
@@ -265,13 +286,14 @@ public class FFmpegService : IFFmpegService
     /// <param name="outputPath">The file to write.</param>
     /// <param name="readRate">The speed limit as a multiple of the playback speed, 0 for none.</param>
     /// <param name="metadata">The metadata to embed, or null for none.</param>
+    /// <param name="tracks">The tracks to take, or null for those ffmpeg takes by itself: the best video and the default sound.</param>
     /// <returns>The arguments.</returns>
-    internal static IReadOnlyList<string> CreateDownloadArguments(string url, string outputPath, int readRate, Metadata.MediaMetadata? metadata)
+    internal static IReadOnlyList<string> CreateDownloadArguments(string url, string outputPath, int readRate, Metadata.MediaMetadata? metadata, IReadOnlyList<int>? tracks = null)
     {
         var args = new List<string>();
 
         // M3U8/HLS streams need protocol whitelist
-        if (url.EndsWith(".m3u8", StringComparison.OrdinalIgnoreCase))
+        if (HlsLiveStreamDetector.IsHlsUrl(url))
         {
             args.Add("-protocol_whitelist");
             args.Add("file,http,https,tcp,tls");
@@ -286,6 +308,11 @@ public class FFmpegService : IFFmpegService
         args.AddRange(FFmpegTransfer.ReconnectArguments(url));
         args.Add("-i");
         args.Add(url);
+        foreach (var track in tracks ?? [])
+        {
+            args.Add("-map");
+            args.Add($"0:{track.ToString(CultureInfo.InvariantCulture)}");
+        }
 
         AddMetadata(args, metadata);
 
@@ -602,6 +629,18 @@ public class FFmpegService : IFFmpegService
 
     private sealed record FfprobeStream
     {
+        [JsonPropertyName("index")]
+        public int Index { get; init; }
+
+        [JsonPropertyName("codec_name")]
+        public string? CodecName { get; init; }
+
+        [JsonPropertyName("channels")]
+        public int? Channels { get; init; }
+
+        [JsonPropertyName("disposition")]
+        public FfprobeDisposition? Disposition { get; init; }
+
         [JsonPropertyName("width")]
         public int? Width { get; init; }
 
@@ -613,6 +652,12 @@ public class FFmpegService : IFFmpegService
 
         [JsonPropertyName("codec_type")]
         public string? CodecType { get; init; }
+    }
+
+    private sealed record FfprobeDisposition
+    {
+        [JsonPropertyName("default")]
+        public int IsDefault { get; init; }
     }
 
     private sealed record FfprobeFormat
