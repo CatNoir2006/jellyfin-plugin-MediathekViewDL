@@ -106,10 +106,11 @@ public sealed class SubscriptionRunnerTests : IDisposable
     {
         // Arrange
         var names = Enumerable.Range(1, 100).Select(number => $"Abo {number}").ToList();
+        var subscriptions = names.Select(CreateSubscription).ToList(); // before the first run reads the settings
         var (started, go) = Hold(names[0]);
 
         // Act
-        var runs = names.Select(name => _runner.Start(CreateSubscription(name))).ToList();
+        var runs = subscriptions.Select(_runner.Start).ToList();
         await started.Task.WaitAsync(_patience);
         go.SetResult();
         await WaitForAsync(runs[^1]);
