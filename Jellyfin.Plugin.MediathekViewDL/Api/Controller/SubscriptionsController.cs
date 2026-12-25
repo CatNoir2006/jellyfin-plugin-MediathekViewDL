@@ -303,13 +303,26 @@ public class SubscriptionsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<ActionResult<List<ResultItemDto>>> TestSubscription([FromBody] Subscription subscription, CancellationToken cancellationToken)
     {
-        var resultItemsEnumerable = _subscriptionProcessor.TestSubscriptionAsync(subscription, cancellationToken);
-        List<ResultItemDto> result = new List<ResultItemDto>();
-        await foreach (var item in resultItemsEnumerable.ConfigureAwait(false))
-        {
-            result.Add(item);
-        }
+        ArgumentNullException.ThrowIfNull(subscription);
 
-        return Ok(result);
+        return Ok(await _subscriptionProcessor.TestSubscriptionAsync(subscription, new SubscriptionRun(subscription.Id, subscription.Name), cancellationToken).ToListAsync(cancellationToken).ConfigureAwait(false));
+    }
+
+    /// <summary>
+    /// Tests a subscription, and tells why it leaves out the other entries.
+    /// </summary>
+    /// <param name="subscription">The Subscription to Test.</param>
+    /// <param name="cancellationToken">The cancellationToken.</param>
+    /// <returns>All items that would be downloaded, and the decisions about the others.</returns>
+    [HttpPost("Test/Run")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    public async Task<ActionResult<SubscriptionTestDto>> TestRun([FromBody] Subscription subscription, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(subscription);
+
+        var run = new SubscriptionRun(subscription.Id, subscription.Name);
+        var items = await _subscriptionProcessor.TestSubscriptionAsync(subscription, run, cancellationToken).ToListAsync(cancellationToken).ConfigureAwait(false);
+        run.End(RunStatus.Finished);
+        return Ok(new SubscriptionTestDto(items, SubscriptionRunDto.Of(run, withLog: true)));
     }
 }

@@ -1,16 +1,25 @@
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, onUnmounted } from 'vue'
 import ApiService from '../../utils/ApiService'
+import { formatTime, getShortSummary, getStage, getStatus, isActive } from '../../utils/RunFormat'
 
 const props = defineProps({
   onEdit: { type: Function, required: true }
 })
 
+const emit = defineEmits(['show-runs'])
+
 const Dashboard = window.Dashboard ?? null
+const REFRESH_MS = 3000
 
 const subscriptions = ref([])
 const loading = ref(false)
 const error = ref(null)
+const lastRuns = ref({})
+let timer = null
+
+// An answer from before the user started a run does not know it yet.
+let lastRequest = 0
 
 async function fetchSubscriptions() {
   loading.value = true
@@ -58,13 +67,55 @@ async function resetProcessedItems(id) {
 }
 
 async function processSubscription(id) {
-  if (!Dashboard) return
   try {
-    const response = await ApiService.processSubscription(id)
-    Dashboard.alert(response + ' neue Elemente gefunden.')
+    const run = await ApiService.startSubscriptionRun(id)
+    lastRequest++
+    lastRuns.value = { ...lastRuns.value, [id]: run }
   } catch (e) {
-    console.error('Processing failed', e)
-    Dashboard.alert('Fehler beim Verarbeiten.')
+    console.error('Starting the run failed', e)
+    if (Dashboard) Dashboard.alert('Der Abo-Lauf konnte nicht gestartet werden.')
+  }
+}
+
+// The latest run of each subscription. Without it, the subscriptions are still of use.
+async function fetchRuns() {
+  const request = ++lastRequest
+  try {
+    const latest = {}
+    for (const run of await ApiService.getSubscriptionRuns()) {
+      latest[run.SubscriptionId] ??= run
+    }
+    if (request !== lastRequest) return
+    const hasNews = Object.values(latest).some(run => !isActive(run) && run.New > 0 && isActive(lastRuns.value[run.SubscriptionId]))
+    lastRuns.value = latest
+
+    if (hasNews) await refreshLastDownloads()
+  } catch (e) {
+    console.error('Failed to fetch subscription runs', e)
+  }
+}
+
+// Only the times: the user can be changing something else right now.
+async function refreshLastDownloads() {
+  const saved = new Map((await ApiService.getSubscriptions()).map(sub => [sub.Id, sub.LastDownloadedTimestamp]))
+  for (const sub of subscriptions.value) {
+    if (saved.has(sub.Id)) sub.LastDownloadedTimestamp = saved.get(sub.Id)
+  }
+}
+
+async function poll() {
+  await fetchRuns()
+  if (timer !== null) timer = setTimeout(poll, REFRESH_MS)
+}
+
+function describeRun(run) {
+  const started = formatTime(run.StartedAt)
+  switch (run.Status) {
+    case 'Queued': return getStage(run)
+    case 'Running': return `Läuft: ${getStage(run)} (${Math.round(run.Progress)} %)`
+    case 'Failed': return `Letzter Lauf: ${started}, fehlgeschlagen: ${run.ErrorMessage}`
+    case 'Cancelled': return `Letzter Lauf: ${started}, abgebrochen`
+    default: return `Letzter Lauf: ${started}, ${getShortSummary(run)}`
   }
 }
 
@@ -109,6 +160,13 @@ async function triggerDownloads() {
 
 onMounted(() => {
   fetchSubscriptions()
+  timer = 0
+  poll()
+})
+
+onUnmounted(() => {
+  clearTimeout(timer)
+  timer = null
 })
 
 // Expose refresh to parent if needed
@@ -150,11 +208,14 @@ defineExpose({ refresh: fetchSubscriptions })
             <div class="sub-meta">
               Letzter Download: {{ sub.LastDownloadedTimestamp ? new Date(sub.LastDownloadedTimestamp).toLocaleString() : 'Nie' }}
             </div>
+            <button v-if="lastRuns[sub.Id]" type="button" class="sub-run" :class="getStatus(lastRuns[sub.Id]).class" title="Protokoll anzeigen" @click="emit('show-runs', sub.Id)">
+              {{ describeRun(lastRuns[sub.Id]) }}
+            </button>
           </div>
         </div>
         <div class="sub-actions">
           <button @click="resetProcessedItems(sub.Id)" class="btn-icon" title="Verlauf zurücksetzen">↩️</button>
-          <button @click="processSubscription(sub.Id)" class="btn-icon" title="Jetzt verarbeiten">🔄</button>
+          <button @click="processSubscription(sub.Id)" class="btn-icon" title="Jetzt verarbeiten" :disabled="isActive(lastRuns[sub.Id])">🔄</button>
           <button @click="onEdit(sub)" class="btn-icon" title="Bearbeiten">✏️</button>
           <button @click="deleteSubscription(sub.Id)" class="btn-icon btn-delete" title="Löschen">🗑️</button>
         </div>
@@ -178,9 +239,16 @@ defineExpose({ refresh: fetchSubscriptions })
   padding: 15px;
 }
 .subscription-item.disabled { opacity: 0.6; border-style: dashed; }
-.sub-left { display: flex; align-items: center; gap: 20px; }
+.sub-left { display: flex; align-items: center; gap: 20px; min-width: 0; }
 .sub-name { font-weight: bold; font-size: 1.1rem; display: flex; align-items: center; gap: 10px; }
 .sub-meta { font-size: 0.85rem; color: #a1a1aa; margin-top: 4px; }
+.sub-run {
+  background: none; border: none; padding: 0; margin-top: 4px; text-align: left; cursor: pointer;
+  font: inherit; font-size: 0.85rem; color: #a78bfa; overflow-wrap: anywhere;
+}
+.sub-run:hover { text-decoration: underline; }
+.sub-run.status-failed { color: #f87171; }
+.sub-run.status-hint { color: #fbbf24; }
 .sub-actions { display: flex; gap: 15px; }
 .btn-icon { background: none; border: none; cursor: pointer; font-size: 1.4rem; padding: 5px; border-radius: 4px; filter: grayscale(1); color: white; }
 .btn-icon:hover { background: #3f3f46; filter: none; }
@@ -194,6 +262,7 @@ defineExpose({ refresh: fetchSubscriptions })
 .switch {
   position: relative;
   display: inline-block;
+  flex: none;
   width: 44px;
   height: 24px;
 }

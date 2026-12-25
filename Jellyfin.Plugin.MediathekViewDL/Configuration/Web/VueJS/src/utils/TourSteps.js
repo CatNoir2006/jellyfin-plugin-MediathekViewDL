@@ -5,7 +5,7 @@
  * (marked with a data-tour attribute) and explains it. Before a step is shown, the tour restores the
  * context the step needs:
  *
- * - tab:      the main tab to show ('search' | 'settings' | 'subscriptions' | 'downloads' | 'logs').
+ * - tab:      the main tab to show ('search' | 'settings' | 'subscriptions' | 'runs' | 'downloads' | 'logs').
  * - section:  the collapsible settings section (data-tour-section) to expand; sections the tour opened
  *             for an earlier step are collapsed again.
  * - editor:   whether the subscription editor has to be open. A string selects one of the editor's tabs
@@ -218,6 +218,15 @@ export const TOUR_STEPS = [
         body: '<p>Suche nach Titel, Thema oder Sender. Bei jedem Treffer kannst du ihn ▶ im Browser ansehen, '
             + '⬇ herunterladen oder mit ⬇⚙ eigene Download-Optionen wählen.</p>'
             + '<p>➕ macht aus der Suche oder einem Treffer ein Abo mit denselben Suchbegriffen.</p>'
+    },
+    {
+        id: 'runs',
+        chapter: 'Downloads & Logs',
+        tab: 'runs',
+        target: 'runs-card',
+        title: 'Was die Abos gefunden haben',
+        body: '<p>Hier siehst du, welches Abo gerade läuft und was die letzten Läufe ergeben haben. Klappst du ein Abo auf, '
+            + 'steht bei jeder Sendung, ob sie geladen wird oder warum nicht.</p>'
     },
     {
         id: 'downloads',

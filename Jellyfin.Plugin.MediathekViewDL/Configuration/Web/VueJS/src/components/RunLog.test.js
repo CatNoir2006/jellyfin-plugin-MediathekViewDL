@@ -1,0 +1,99 @@
+import { describe, it, expect } from 'vitest'
+import { mount } from '@vue/test-utils'
+import RunLog from './RunLog.vue'
+
+const entry = (Outcome, Title, extra = {}) => ({ Outcome, Title, Text: `Grund für ${Title}`, Channel: 'ARTE.DE', BroadcastAt: '2026-12-18T19:15:00Z', WebsiteUrl: null, ...extra })
+const titles = wrapper => wrapper.findAll('.log-title').map(title => title.text())
+const filter = (wrapper, name) => wrapper.findAll('.filter').find(button => button.text().startsWith(name))
+
+describe('RunLog', () => {
+    const entries = [entry('New', 'Das Brot'), entry('Skipped', 'Das Rad'), entry('Existing', 'Der Hut'), entry('Failed', 'Die Ente')]
+
+    it('Log_ShouldHideWhatIsAlreadyThere_UntilTheUserWantsIt', async () => {
+        // Arrange
+        const wrapper = mount(RunLog, { props: { entries } })
+        const before = titles(wrapper)
+
+        // Act
+        await filter(wrapper, 'Schon vorhanden').trigger('click')
+        await filter(wrapper, 'Übersprungen').trigger('click')
+
+        // Assert
+        expect(before).toEqual(['Das Brot', 'Das Rad', 'Die Ente'])
+        expect(titles(wrapper)).toEqual(['Das Brot', 'Der Hut', 'Die Ente'])
+        expect(filter(wrapper, 'Übersprungen').attributes('aria-pressed')).toBe('false')
+    })
+
+    it('Log_ShouldShowWhatIsAlreadyThere_AsLongAsThereIsNothingElse', async () => {
+        // Arrange: it was opened before the run found anything
+        const wrapper = mount(RunLog, { props: { entries: [] } })
+
+        // Act
+        await wrapper.setProps({ entries: [entry('Existing', 'Der Hut')] })
+        const alone = titles(wrapper)
+        await wrapper.setProps({ entries: [entry('Existing', 'Der Hut'), entry('New', 'Das Brot')] })
+        const withOthers = titles(wrapper)
+        await filter(wrapper, 'Neu').trigger('click')
+
+        // Assert: what the user chooses stays
+        expect([alone, withOthers, titles(wrapper)]).toEqual([['Der Hut'], ['Das Brot'], []])
+    })
+
+    it('Log_ShouldOnlyOfferFilters_ForWhatThereIs', () => {
+        const wrapper = mount(RunLog, { props: { entries: entries.slice(0, 2) } })
+
+        expect(wrapper.findAll('.filter').map(button => button.text())).toEqual(['Neu 1', 'Übersprungen 1'])
+    })
+
+    it.each([
+        ['rad', ['Das Rad']],
+        ['GRUND FÜR DIE', ['Die Ente']],
+        ['arte', ['Das Brot', 'Das Rad', 'Die Ente']],
+        ['Hut', []] // hidden by the filter
+    ])('Search_ShouldLookEverywhere_For %s', async (query, expected) => {
+        const wrapper = mount(RunLog, { props: { entries } })
+
+        await wrapper.find('input').setValue(query)
+
+        expect(titles(wrapper)).toEqual(expected)
+        expect(wrapper.text().includes('Nichts davon passt')).toBe(expected.length === 0)
+    })
+
+    it.each([
+        ['https://www.arte.tv/de/videos/1/', 'https://www.arte.tv/de/videos/1/'],
+        ['javascript:alert(1)', undefined],
+        [null, undefined]
+    ])('Title_ShouldOnlyLinkToWebPages_For %s', (WebsiteUrl, expected) => {
+        const wrapper = mount(RunLog, { props: { entries: [entry('New', 'Das Brot', { WebsiteUrl })] } })
+
+        expect(wrapper.find('.log-title').attributes('href')).toBe(expected)
+    })
+
+    it('Log_ShouldTell_WhenItIsNotComplete', async () => {
+        // Arrange: of an older run, only the numbers are left
+        const wrapper = mount(RunLog, { props: { entries: entries.slice(0, 1), counts: { New: 1, Existing: 412, Skipped: 0 } } })
+
+        // Act
+        const before = wrapper.text()
+        await filter(wrapper, 'Schon vorhanden').trigger('click')
+
+        // Assert
+        expect(filter(wrapper, 'Schon vorhanden').text()).toBe('Schon vorhanden 412')
+        expect(before).not.toContain('nicht jeder Eintrag')
+        expect(wrapper.text()).toContain('nicht jeder Eintrag')
+    })
+
+    it('Log_ShouldShowLongListsInParts', async () => {
+        // Arrange
+        const wrapper = mount(RunLog, { props: { entries: Array.from({ length: 450 }, (_, i) => entry('Skipped', `Folge ${i}`)) } })
+        const before = titles(wrapper).length
+
+        // Act
+        await wrapper.find('.btn').trigger('click')
+
+        // Assert
+        expect([before, titles(wrapper).length, wrapper.find('.btn').text()]).toEqual([200, 400, 'Weitere anzeigen (50)'])
+        await wrapper.find('input').setValue('Folge')
+        expect(titles(wrapper).length).toBe(200)
+    })
+})

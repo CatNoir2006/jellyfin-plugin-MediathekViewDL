@@ -370,6 +370,25 @@ public sealed class SubscriptionRunLogTests
     }
 
     [Fact]
+    public async Task Controller_ShouldExplainATest_WithoutDownloadingAnything()
+    {
+        // Arrange
+        SetEntries(CreateEntry("Das Brot (S01/E01)"), CreateEntry("Das Brot (S01/E01) (Audiodeskription)"));
+        var controller = new SubscriptionsController(_configurationProvider, _historyMock.Object, CreateProcessor(), Mock.Of<ISubscriptionRunner>());
+
+        // Act
+        var tested = Assert.IsType<SubscriptionTestDto>(Assert.IsType<OkObjectResult>((await controller.TestRun(_subscription, CancellationToken.None)).Result).Value);
+        var items = Assert.IsType<List<ResultItemDto>>(Assert.IsType<OkObjectResult>((await controller.TestSubscription(_subscription, CancellationToken.None)).Result).Value);
+
+        // Assert
+        Assert.Contains("S01E01 - Das Brot.mkv", Assert.Single(tested.Items).Description, StringComparison.Ordinal);
+        Assert.Equal("Fassung mit Audiodeskription, im Abo ausgeschaltet", Assert.Single(tested.Run.Log!).Text);
+        Assert.Equal((RunStatus.Finished, 2, 1), (tested.Run.Status, tested.Run.Total, tested.Run.Skipped));
+        Assert.Equal(tested.Items.Select(item => item.Id), items.Select(item => item.Id));
+        _queueMock.VerifyNoOtherCalls();
+    }
+
+    [Fact]
     public async Task Controller_ShouldStillAnswerWithTheNumber_WhenItWaitsForTheRun()
     {
         // Arrange

@@ -315,7 +315,7 @@ describe('TOUR_STEPS', () => {
     it('Steps_ShouldOnlyUseKnownActionsAndTabs', () => {
         // Arrange
         const actions = new Set(['saveSettings', 'openEditor', 'saveEditor'])
-        const tabs = new Set(['search', 'settings', 'subscriptions', 'downloads', 'logs'])
+        const tabs = new Set(['search', 'settings', 'subscriptions', 'runs', 'downloads', 'logs'])
 
         // Act / Assert
         TOUR_STEPS.forEach(s => {
