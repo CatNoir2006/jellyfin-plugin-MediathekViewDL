@@ -45,6 +45,18 @@ function getLanguageName(code) {
     }
 }
 
+/** What belongs to the same episode has the same key. */
+function getKey({ SubscriptionId, Job }) {
+    // By hand, each download is one of its own.
+    if (!SubscriptionId) return JSON.stringify([Job.ItemId])
+
+    // arte has a number for the programme. Other broadcasters list the audio description as if it had nothing to do with the
+    // rest, but it has the same title and number.
+    if (Job.Group && Job.Group.Origin !== 'Derived') return JSON.stringify([SubscriptionId, Job.Group])
+    const info = Job.ItemInfo ?? {}
+    return JSON.stringify([SubscriptionId, Job.Group?.Role, info.Topic, info.SeasonNumber, info.EpisodeNumber, info.AbsoluteEpisodeNumber, info.PartNumber, Job.Title])
+}
+
 /**
  * Puts the versions of an episode together. If one was tried again, only the last attempt counts.
  * @param {Array} downloads - The queue, newest first
@@ -53,7 +65,7 @@ function getLanguageName(code) {
 export function groupDownloads(downloads) {
     const groups = new Map()
     for (const download of downloads) {
-        const key = JSON.stringify([download.SubscriptionId, download.Job.Group ?? download.Job.ItemId])
+        const key = getKey(download)
         if (!groups.has(key)) groups.set(key, [])
         const versions = groups.get(key)
 

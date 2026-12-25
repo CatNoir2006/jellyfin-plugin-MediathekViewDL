@@ -146,9 +146,28 @@ describe('DownloadsTab', () => {
         wrapper.unmount()
     })
 
+    it('Downloads_ShouldBeOneEntry_WithTheAudioDescriptionOfOtherBroadcasters', async () => {
+        // Arrange: each entry of MediathekView is a group of its own there
+        const create = (episode, info, kind = 'Programme') => {
+            const created = download(episode, 'deu')
+            created.Job.Group = { Value: created.Id, Origin: 'Derived', Role: { Kind: kind } }
+            Object.assign(created.Job.ItemInfo, info)
+            return created
+        }
+
+        // Act
+        const wrapper = await open([create(1, { HasAudiodescription: true }), create(1, {}), create(2, {}), create(2, {}, 'Trailer')])
+
+        // Assert
+        expect(titles(wrapper)).toEqual(['Beforeigners - S01E01 - Mörderische Zeiten', 'Beforeigners - S01E02 - Mörderische Zeiten', 'Beforeigners - S01E02 - Mörderische Zeiten'])
+        expect(wrapper.find('.version-names').text()).toBe('Deutsch, Audiodeskription · Deutsch')
+        wrapper.unmount()
+    })
+
     it('Downloads_ShouldStayApart_WithoutAGroup', async () => {
         // Act: two films by hand, the same title
         const films = [download(null, 'deu'), download(null, 'deu')]
+        films.forEach(film => { film.SubscriptionId = null })
         films[1].Job.ItemId = 'another one'
         const wrapper = await open(films)
 
