@@ -8,6 +8,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Jellyfin.Plugin.MediathekViewDL.Configuration;
+using Jellyfin.Plugin.MediathekViewDL.Configuration.SubscriptionSettings;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Clients;
 using Jellyfin.Plugin.MediathekViewDL.Services.Library;
 using Jellyfin.Plugin.MediathekViewDL.Services.Media;
@@ -45,6 +46,9 @@ public class MediathekChannel : IChannel, IRequiresMediaInfoCallback, IDisposabl
     private static readonly MemoryCacheEntryOptions _defaultCacheOptions = new MemoryCacheEntryOptions()
         .SetAbsoluteExpiration(_cacheEntryLifetime)
         .SetSize(1);
+
+    // A playlist of arte has a dozen tracks, that alone can take more than four seconds. Without an answer Jellyfin converts the video.
+    private static readonly TimeSpan _probeTimeout = TimeSpan.FromSeconds(10);
 
     private readonly ILogger<MediathekChannel> _logger;
     private readonly IConfigurationProvider _configurationProvider;
@@ -216,7 +220,7 @@ public class MediathekChannel : IChannel, IRequiresMediaInfoCallback, IDisposabl
             RequiredHttpHeaders = { [HeaderNames.UserAgent] = UserAgentHandler.GetUserAgent(_configurationProvider) },
         };
         using var probeCancellation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        probeCancellation.CancelAfter(TimeSpan.FromSeconds(4));
+        probeCancellation.CancelAfter(_probeTimeout);
         try
         {
             if (await _urlValidationService.ValidateUrlAsync(url, probeCancellation.Token).ConfigureAwait(false))
@@ -231,6 +235,7 @@ public class MediathekChannel : IChannel, IRequiresMediaInfoCallback, IDisposabl
                 mediaSource.Container = info.Container;
                 mediaSource.Bitrate = info.Bitrate;
                 mediaSource.MediaStreams = info.MediaStreams;
+                HideStreamsJellyfinCannotUse(mediaSource.MediaStreams, entry.Subscription.Download);
             }
         }
         catch (Exception ex) when (ex is FfmpegException or HttpRequestException or ArgumentException or InvalidOperationException
@@ -240,6 +245,22 @@ public class MediathekChannel : IChannel, IRequiresMediaInfoCallback, IDisposabl
         }
 
         return [mediaSource];
+    }
+
+    /// <summary>
+    /// Leaves only the best resolution the settings allow, and no subtitles. If Jellyfin converts or repacks a video, it takes the
+    /// first video track, and in the playlists of arte that is the smallest one. Subtitles inside of an online video it can only
+    /// burn into the picture, and then playing fails because it does not find them.
+    /// </summary>
+    private static void HideStreamsJellyfinCannotUse(IReadOnlyList<MediaStream>? streams, BaseDownloadSettings settings)
+    {
+        var videos = (streams ?? []).Where(stream => stream.Type == MediaStreamType.Video).Select(video => new VideoTrack(video.Index, video.Height, video.Codec)).ToList();
+        var chosen = VideoTrack.Choose(videos, settings);
+        foreach (var hidden in (streams ?? []).Where(stream => stream.Type == MediaStreamType.Subtitle || (stream.Type == MediaStreamType.Video && stream.Index != chosen?.Index)))
+        {
+            // Not removed: Jellyfin tells ffmpeg the position in this list.
+            hidden.Type = MediaStreamType.Data;
+        }
     }
 
     private ChannelItemResult BuildFolderListing(IReadOnlyCollection<Subscription> virtualSubscriptions)

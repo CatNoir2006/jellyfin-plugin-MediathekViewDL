@@ -6,6 +6,8 @@ using System.Threading;
 using System.Threading.Tasks;
 using Jellyfin.Plugin.MediathekViewDL.Configuration.SubscriptionSettings;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Clients;
+using Jellyfin.Plugin.MediathekViewDL.Services.Library;
+using Jellyfin.Plugin.MediathekViewDL.Services.Media;
 using MediathekView.Api.Models.ResourceItem;
 using Microsoft.Extensions.Logging;
 
@@ -23,9 +25,9 @@ public class VideoQualitySelector : IVideoQualitySelector
     private readonly ILogger<VideoQualitySelector> _logger;
     private readonly IFFmpegService _ffmpegService;
 
-    // In-memory cache for probed heights, valid for the lifetime of this instance
+    // In-memory cache of what was probed, valid for the lifetime of this instance
     // (i.e. one scan run / one manual download request).
-    private readonly ConcurrentDictionary<string, int?> _probedHeights = new(StringComparer.OrdinalIgnoreCase);
+    private readonly ConcurrentDictionary<string, LocalMediaInfo?> _probed = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
     /// Initializes a new instance of the <see cref="VideoQualitySelector"/> class.
@@ -89,12 +91,11 @@ public class VideoQualitySelector : IVideoQualitySelector
 
     private async Task<int?> GetEffectiveHeightAsync(VideoUrlDto stream, BaseDownloadSettings settings, CancellationToken cancellationToken)
     {
-        if (_probedHeights.TryGetValue(stream.Url, out var cached))
+        if (_probed.TryGetValue(stream.Url, out var info))
         {
-            return cached ?? (settings.StrictResolution ? null : EstimateHeight(stream.Quality));
+            return GetHeight();
         }
 
-        int? height = null;
         if (settings.SkipVideoQualityProbing)
         {
             // Probing is disabled: trust the quality estimation of the API instead
@@ -105,22 +106,19 @@ public class VideoQualitySelector : IVideoQualitySelector
 
         try
         {
-            var info = await _ffmpegService.GetMediaInfoAsync(stream.Url, cancellationToken).ConfigureAwait(false);
-            height = info?.Height;
+            info = await _ffmpegService.GetMediaInfoAsync(stream.Url, cancellationToken).ConfigureAwait(false);
         }
         catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
         {
             _logger.LogWarning(ex, "Failed to probe the resolution of '{Url}'. Using fallback estimate.", stream.Url);
         }
 
-        _probedHeights[stream.Url] = height;
+        _probed[stream.Url] = info;
+        return GetHeight();
 
-        if (height is not null)
-        {
-            return height;
-        }
-
-        return settings.StrictResolution ? null : EstimateHeight(stream.Quality);
+        // With several resolutions, the one the download would take.
+        int? GetHeight() => (info?.VideoTracks.Count > 1 ? VideoTrack.Choose(info.VideoTracks, settings)?.Height : info?.Height)
+            ?? (settings.StrictResolution ? null : EstimateHeight(stream.Quality));
     }
 
     private static int? EstimateHeight(int quality)

@@ -40,9 +40,9 @@ public partial class ArteVersionFinder : IArteVersionFinder
     // In place of a programme: arte did not answer at all
     private const string Everything = "*";
 
-    // The same playlist has everything up to 1080p. So it fits a subscription that wants 1080p, and one that wants 720p at most.
-    // MediathekView lists the playlists of arte only with the second one.
-    private static readonly int[] _playlistQualities = [3, 2];
+    // The same playlist has 1080p, 720p and 432p. So it fits every subscription, and the download takes the track it wants, see
+    // VideoTrack. Only a player that opens a link chooses by itself. MediathekView lists the playlists of arte only with the second one.
+    private static readonly int[] _playlistQualities = [3, 2, 1];
 
     private static readonly TimeSpan _sameCut = TimeSpan.FromSeconds(1);
 

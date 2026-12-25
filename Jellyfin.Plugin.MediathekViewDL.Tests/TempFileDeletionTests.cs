@@ -1,5 +1,6 @@
 using System.Runtime.Versioning;
 using Jellyfin.Plugin.MediathekViewDL.Configuration;
+using Jellyfin.Plugin.MediathekViewDL.Configuration.SubscriptionSettings;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Clients;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Handlers;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Helpers;
@@ -43,8 +44,8 @@ public sealed class TempFileDeletionTests : IDisposable
         }
 
         _ffmpegMock
-            .Setup(x => x.DownloadFileAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<IProgress<double>>(), It.IsAny<CancellationToken>(), It.IsAny<MediaMetadata?>()))
-            .ReturnsAsync((string _, string path, int _, IProgress<double> _, CancellationToken _, MediaMetadata? _) => SavePartially(path));
+            .Setup(x => x.DownloadFileAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<IProgress<double>>(), It.IsAny<CancellationToken>(), It.IsAny<MediaMetadata?>(), It.IsAny<BaseDownloadSettings?>()))
+            .ReturnsAsync((string _, string path, int _, IProgress<double> _, CancellationToken _, MediaMetadata? _, BaseDownloadSettings? _) => SavePartially(path));
         _ffmpegMock
             .Setup(x => x.ExtractAudioFromWebAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<string?>(), It.IsAny<MediaMetadata?>(), It.IsAny<IProgress<double>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((string _, string path, string _, bool _, bool _, string? _, IProgress<double> _, CancellationToken _, MediaMetadata? _) => SavePartially(path));
@@ -58,6 +59,21 @@ public sealed class TempFileDeletionTests : IDisposable
         Assert.False(success);
         Assert.Empty(_folder.GetFiles());
         await unlocking;
+    }
+
+    [Fact]
+    public async Task ExecuteAsync_ShouldPassOnTheQuality()
+    {
+        // Arrange
+        var quality = new BaseDownloadSettings { MaxHeight = 720 };
+        var item = new DownloadItem { SourceUrl = "https://arte.tv/video.m3u8", DestinationPath = Path.Combine(_folder.FullName, "Film.mkv"), JobType = DownloadType.FFmpegDownload, Quality = quality };
+        var job = new DownloadJob { ItemId = "film", Title = "Film", ItemInfo = new VideoInfo { Title = "Film", Language = "deu" } };
+
+        // Act
+        await CreateHandler(DownloadType.FFmpegDownload).ExecuteAsync(item, job, new Progress<double>(), CancellationToken.None);
+
+        // Assert
+        _ffmpegMock.Verify(x => x.DownloadFileAsync(item.SourceUrl, It.IsAny<string>(), It.IsAny<int>(), It.IsAny<IProgress<double>>(), It.IsAny<CancellationToken>(), null, quality), Times.Once);
     }
 
     [Theory]
