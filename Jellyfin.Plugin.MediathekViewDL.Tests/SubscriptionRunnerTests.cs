@@ -102,6 +102,47 @@ public sealed class SubscriptionRunnerTests : IDisposable
     }
 
     [Fact]
+    public async Task Start_ShouldKeepTheOrder()
+    {
+        // Arrange
+        var names = Enumerable.Range(1, 100).Select(number => $"Abo {number}").ToList();
+        var (started, go) = Hold(names[0]);
+
+        // Act
+        var runs = names.Select(name => _runner.Start(CreateSubscription(name))).ToList();
+        await started.Task.WaitAsync(_patience);
+        go.SetResult();
+        await WaitForAsync(runs[^1]);
+
+        // Assert: whoever starts several at once does not want the last one first
+        Assert.Equal(names, _processed);
+    }
+
+    [Fact]
+    public async Task Start_ShouldNotProcessARun_WhenItIsEndedRightAway()
+    {
+        // Arrange: it has its turn at once, but has not begun when the user ends it
+        var subscription = CreateSubscription("Abo");
+        _configurationMock.Setup(x => x.ConfigurationOrNull).Returns(() =>
+        {
+            _runner.Cancel(_runner.GetRuns()[0].Id);
+            return _configuration;
+        });
+
+        // Act
+        var cancelled = _runner.Start(subscription);
+        await WaitForAsync(cancelled);
+        _configurationMock.Setup(x => x.ConfigurationOrNull).Returns(() => _configuration);
+        var next = _runner.Start(subscription);
+        await WaitForAsync(next);
+
+        // Assert
+        Assert.Equal((RunStatus.Cancelled, RunStatus.Finished), (cancelled.Status, next.Status));
+        Assert.Equal(["Abo"], _processed);
+        Assert.Same(next, Assert.Single(_runner.GetRuns()));
+    }
+
+    [Fact]
     public async Task Start_ShouldNotRunASubscriptionTwiceAtOnce()
     {
         // Arrange

@@ -121,7 +121,10 @@ public sealed class SubscriptionRunner : ISubscriptionRunner, IDisposable
     // Only while the lock is held.
     private ActiveRun Begin(Subscription subscription, IProgress<double>? progress, Func<ActiveRun, Task> execute)
     {
-        var added = new ActiveRun(new SubscriptionRun(subscription.Id, subscription.Name) { Listener = progress }, CancellationTokenSource.CreateLinkedTokenSource(_shutdown.Token));
+        var cancellation = CancellationTokenSource.CreateLinkedTokenSource(_shutdown.Token);
+
+        // It lines up right here. In its own task a later run could be faster and overtake it.
+        var added = new ActiveRun(new SubscriptionRun(subscription.Id, subscription.Name) { Listener = progress }, cancellation, _turn.WaitAsync(cancellation.Token));
         _runs.Add(added);
         added.Task = Task.Run(() => execute(added));
         return added;
@@ -138,7 +141,7 @@ public sealed class SubscriptionRunner : ISubscriptionRunner, IDisposable
         var (run, cancellationToken) = (known.Run, known.Cancellation.Token);
         try
         {
-            await _turn.WaitAsync(cancellationToken).ConfigureAwait(false);
+            await known.Turn.ConfigureAwait(false);
         }
         catch (OperationCanceledException)
         {
@@ -150,8 +153,9 @@ public sealed class SubscriptionRunner : ISubscriptionRunner, IDisposable
         Subscription? subscription = null;
         try
         {
+            // It can have had its turn at once and still have been ended before it got here.
             subscription = getSubscription();
-            if (subscription is null)
+            if (subscription is null || cancellationToken.IsCancellationRequested)
             {
                 run.End(RunStatus.Cancelled);
                 Forget(known);
@@ -253,11 +257,14 @@ public sealed class SubscriptionRunner : ISubscriptionRunner, IDisposable
         }
     }
 
-    private sealed class ActiveRun(SubscriptionRun run, CancellationTokenSource cancellation)
+    private sealed class ActiveRun(SubscriptionRun run, CancellationTokenSource cancellation, Task turn)
     {
         public SubscriptionRun Run { get; } = run;
 
         public CancellationTokenSource Cancellation { get; } = cancellation;
+
+        // Done as soon as it is its turn.
+        public Task Turn { get; } = turn;
 
         public Task Task { get; set; } = Task.CompletedTask;
 
