@@ -5,6 +5,7 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Clients;
+using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging;
 
 namespace Jellyfin.Plugin.MediathekViewDL.Services.Metadata;
@@ -15,19 +16,28 @@ namespace Jellyfin.Plugin.MediathekViewDL.Services.Metadata;
 /// </summary>
 public class EmbeddedMetadataReader : IEmbeddedMetadataReader
 {
+    // What ffprobe returns if it does not understand a file. Anything else means that it was ended or not even started.
+    private const int ProbeFailed = 1;
+
     private static readonly string[] _matroskaExtensions = [".mkv", ".mka"];
 
+    // A file that changes gets another key.
+    private static readonly MemoryCacheEntryOptions _cacheOptions = new() { SlidingExpiration = TimeSpan.FromDays(7), Size = 1 };
+
     private readonly IFFmpegService _ffmpegService;
+    private readonly IMemoryCache _cache;
     private readonly ILogger<EmbeddedMetadataReader> _logger;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="EmbeddedMetadataReader"/> class.
     /// </summary>
     /// <param name="ffmpegService">The ffmpeg service (used for ffprobe).</param>
+    /// <param name="cache">Jellyfin's cache.</param>
     /// <param name="logger">The logger.</param>
-    public EmbeddedMetadataReader(IFFmpegService ffmpegService, ILogger<EmbeddedMetadataReader> logger)
+    public EmbeddedMetadataReader(IFFmpegService ffmpegService, IMemoryCache cache, ILogger<EmbeddedMetadataReader> logger)
     {
         _ffmpegService = ffmpegService;
+        _cache = cache;
         _logger = logger;
     }
 
@@ -37,11 +47,15 @@ public class EmbeddedMetadataReader : IEmbeddedMetadataReader
     internal TimeSpan Timeout { get; set; } = TimeSpan.FromSeconds(30);
 
     /// <inheritdoc />
-    public async Task<MediaMetadata?> ReadAsync(string? path, CancellationToken cancellationToken)
+    public async Task<MediaMetadata?> ReadAsync(string? path, CancellationToken cancellationToken) =>
+        (await TryReadAsync(path, cancellationToken).ConfigureAwait(false)).Metadata;
+
+    /// <inheritdoc />
+    public async Task<EmbeddedMetadata> TryReadAsync(string? path, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(path) || !File.Exists(path))
         {
-            return null;
+            return default;
         }
 
         var extension = Path.GetExtension(path);
@@ -49,7 +63,7 @@ public class EmbeddedMetadataReader : IEmbeddedMetadataReader
         {
             if (string.Equals(extension, ".strm", StringComparison.OrdinalIgnoreCase))
             {
-                return await ReadFromStrmAsync(path, cancellationToken).ConfigureAwait(false);
+                return new EmbeddedMetadata(await ReadFromStrmAsync(path, cancellationToken).ConfigureAwait(false));
             }
 
             if (_matroskaExtensions.Contains(extension, StringComparer.OrdinalIgnoreCase))
@@ -64,9 +78,10 @@ public class EmbeddedMetadataReader : IEmbeddedMetadataReader
         catch (Exception ex)
         {
             _logger.LogWarning(ex, "Could not read embedded MediathekViewDL metadata from {Path}", path);
+            return new EmbeddedMetadata(null, IsUnreadable: true);
         }
 
-        return null;
+        return default;
     }
 
     private static async Task<MediaMetadata?> ReadFromStrmAsync(string path, CancellationToken cancellationToken)
@@ -82,21 +97,46 @@ public class EmbeddedMetadataReader : IEmbeddedMetadataReader
         return null;
     }
 
-    private async Task<MediaMetadata?> ReadFromMatroskaAsync(string path, CancellationToken cancellationToken)
+    private static async Task<bool> CanBeOpenedAsync(string path, CancellationToken cancellationToken)
     {
+        try
+        {
+            using var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            await file.ReadAtLeastAsync(new byte[4096], 4096, throwOnEndOfStream: false, cancellationToken).ConfigureAwait(false);
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return false;
+        }
+    }
+
+    private async Task<EmbeddedMetadata> ReadFromMatroskaAsync(string path, CancellationToken cancellationToken)
+    {
+        // Every look into a file starts a process, and the virtual channel asks for the same ones each time it is opened.
+        var file = new FileInfo(path);
+        var key = (nameof(EmbeddedMetadataReader), path, file.Length, file.LastWriteTimeUtc);
+        if (_cache.TryGetValue(key, out MediaMetadata? known))
+        {
+            return new EmbeddedMetadata(known);
+        }
+
         string[] args = ["-v", "error", "-show_entries", "format_tags", "-of", "json", path];
 
         // The metadata search reads every file first, so a stalled network drive must not hold it up for ever.
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         timeout.CancelAfter(Timeout);
         var result = await _ffmpegService.ExecuteFFmpegAsync(args, timeout.Token, true).ConfigureAwait(false);
-        if (result.ExitCode != 0)
+
+        // A damaged file does not get better by waiting: nothing is noted in it. ffprobe calls some of them an "Input/output error",
+        // too, but then the file itself can be read.
+        if (result.ExitCode != 0 && !(result.ExitCode == ProbeFailed && await CanBeOpenedAsync(path, timeout.Token).ConfigureAwait(false)))
         {
-            _logger.LogDebug("ffprobe failed for {Path} with exit code {ExitCode}: {Error}", path, result.ExitCode, result.Error);
-            return null;
+            _logger.LogWarning("ffprobe could not read {Path}, exit code {ExitCode}: {Error}", path, result.ExitCode, result.Error);
+            return new EmbeddedMetadata(null, IsUnreadable: true);
         }
 
-        return ParseFfprobeTags(result.Output);
+        return new EmbeddedMetadata(_cache.Set(key, result.ExitCode == 0 ? ParseFfprobeTags(result.Output) : null, _cacheOptions));
     }
 
     /// <summary>

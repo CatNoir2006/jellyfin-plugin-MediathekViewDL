@@ -19,4 +19,9 @@ public enum ExistenceReason
     /// Another entry has the same soundtrack, it only differs in the subtitles.
     /// </summary>
     SameSoundtrack,
+
+    /// <summary>
+    /// A file of the episode cannot be read now, so it is unknown which versions exist.
+    /// </summary>
+    Unreadable,
 }

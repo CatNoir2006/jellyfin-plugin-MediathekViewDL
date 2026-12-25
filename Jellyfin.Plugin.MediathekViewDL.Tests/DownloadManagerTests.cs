@@ -27,6 +27,8 @@ public class DownloadManagerTests
     private string? _shortageWhileRunning;
     private readonly DownloadManager _downloadManager;
 
+    private readonly Mock<IEmbeddedMetadataReader> _metadataReaderMock = new();
+
     public DownloadManagerTests()
     {
         _loggerMock = new Mock<ILogger<DownloadManager>>();
@@ -48,7 +50,8 @@ public class DownloadManagerTests
             _validationServiceMock.Object,
             _liveStreamDetectorMock.Object,
             _sizeEstimatorMock.Object,
-            _diskSpaceGuardMock.Object);
+            _diskSpaceGuardMock.Object,
+            _metadataReaderMock.Object);
         _diskSpaceGuardMock
             .Setup(g => g.Watch(It.IsAny<DownloadItem>(), It.IsAny<CancellationToken>()))
             .Returns((DownloadItem _, CancellationToken token) => new DiskSpaceWatch(() => _shortageWhileRunning, TimeSpan.FromMilliseconds(10), token));
@@ -348,6 +351,45 @@ public class DownloadManagerTests
         finally
         {
             File.Delete(destPath);
+        }
+    }
+
+    [Theory]
+    [InlineData("fra", "deu", DownloadType.FFmpegDownload, false)] // it was saved after this job had been planned
+    [InlineData("deu", "deu", DownloadType.FFmpegDownload, true)]
+    [InlineData(null, "deu", DownloadType.FFmpegDownload, true)]
+    [InlineData("?", "deu", DownloadType.FFmpegDownload, false)] // it cannot be read, so it could be any language
+    [InlineData("fra", "deu", DownloadType.SubtitleDownload, true)]
+    [InlineData("und", "fra", DownloadType.FFmpegDownload, true)] // the original can be French
+    [InlineData("und VO", "fra VF", DownloadType.FFmpegDownload, false)] // but not if arte says that there is a French one, too
+    public async Task ExecuteJobAsync_ShouldNotTakeAnotherLanguageForItsOwn(string? existing, string wanted, DownloadType type, bool expected)
+    {
+        // Arrange
+        var path = Path.GetTempFileName();
+        try
+        {
+            _metadataReaderMock
+                .Setup(r => r.TryReadAsync(path, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(existing == "?" ? new EmbeddedMetadata(null, IsUnreadable: true) : new EmbeddedMetadata(new MediaMetadata
+                {
+                    Id = "1",
+                    Language = existing?.Split(' ')[0],
+                    DownloadUrl = existing == "und VO" ? "https://manifest-arte.akamaized.net/Generate/b4e381c5/VO-STF/129848-012-A.m3u8" : string.Empty,
+                }));
+            var job = CreateJob("https://ard.de/video.mp4", path, type);
+            job.MediaMetadata = new MediaMetadata { Id = "2", Language = wanted.Split(' ')[0], DownloadUrl = wanted == "fra VF" ? "https://manifest-arte.akamaized.net/Generate/b4e381c5/VF-STF/129848-012-A.m3u8" : string.Empty };
+
+            // Act
+            var result = await _downloadManager.ExecuteJobAsync(job, Mock.Of<IProgress<double>>(), CancellationToken.None);
+
+            // Assert
+            var item = Assert.Single(result.ItemResults);
+            Assert.Equal((expected, expected, expected), (result.Success, item.Success, item.Skipped));
+            Assert.Equal(expected, string.IsNullOrEmpty(item.ErrorMessage));
+        }
+        finally
+        {
+            File.Delete(path);
         }
     }
 

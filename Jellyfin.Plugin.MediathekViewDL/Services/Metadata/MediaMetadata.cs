@@ -5,7 +5,7 @@ using System.Text.Json.Serialization;
 namespace Jellyfin.Plugin.MediathekViewDL.Services.Metadata;
 
 /// <summary>
-/// Represents metadata that is embedded into downloaded media files (.mkv, .strm).
+/// Represents metadata that is embedded into downloaded media files (.mkv, .mka, .strm).
 /// The JSON serialization of this object is stored under the key <c>MediathekViewDL</c>
 /// inside the matroska container (via ffmpeg) or as a comment in .strm files.
 /// </summary>

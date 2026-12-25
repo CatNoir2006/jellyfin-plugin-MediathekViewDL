@@ -1,6 +1,7 @@
 using Jellyfin.Plugin.MediathekViewDL.Configuration;
 using Jellyfin.Plugin.MediathekViewDL.Configuration.SubscriptionSettings;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Models;
+using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Queue;
 using Jellyfin.Plugin.MediathekViewDL.Services.Jobs;
 using Jellyfin.Plugin.MediathekViewDL.Services.Media;
 using Jellyfin.Plugin.MediathekViewDL.Services.Metadata;
@@ -52,7 +53,8 @@ public class DownloadJobFactoryTests
         _factory = new DownloadJobFactory(
             new FileNameBuilderService(Mock.Of<ILogger<FileNameBuilderService>>(), configurationMock.Object, Mock.Of<ILibraryManager>()),
             _qualitySelectorMock.Object,
-            _metadataReaderMock.Object);
+            _metadataReaderMock.Object,
+            Mock.Of<IDownloadQueueManager>());
     }
 
     [Theory]

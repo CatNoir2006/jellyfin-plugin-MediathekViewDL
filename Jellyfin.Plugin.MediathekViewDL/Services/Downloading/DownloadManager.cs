@@ -9,6 +9,7 @@ using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Handlers;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Helpers;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Models;
 using Jellyfin.Plugin.MediathekViewDL.Services.Library;
+using Jellyfin.Plugin.MediathekViewDL.Services.Metadata;
 using Microsoft.Extensions.Logging;
 
 namespace Jellyfin.Plugin.MediathekViewDL.Services.Downloading;
@@ -24,6 +25,7 @@ public class DownloadManager : IDownloadManager
     private readonly IHlsLiveStreamDetector _liveStreamDetector;
     private readonly IDownloadSizeEstimator _sizeEstimator;
     private readonly IDiskSpaceGuard _diskSpaceGuard;
+    private readonly IEmbeddedMetadataReader _metadataReader;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="DownloadManager"/> class.
@@ -34,13 +36,15 @@ public class DownloadManager : IDownloadManager
     /// <param name="liveStreamDetector">Tells HLS recordings apart from live streams.</param>
     /// <param name="sizeEstimator">Finds out how large a video will be.</param>
     /// <param name="diskSpaceGuard">Keeps the configured minimum of disk space free.</param>
+    /// <param name="metadataReader">Reads the language of a video that is already there.</param>
     public DownloadManager(
         ILogger<DownloadManager> logger,
         IEnumerable<IDownloadHandler> downloadHandlers,
         IUrlValidationService urlValidationService,
         IHlsLiveStreamDetector liveStreamDetector,
         IDownloadSizeEstimator sizeEstimator,
-        IDiskSpaceGuard diskSpaceGuard)
+        IDiskSpaceGuard diskSpaceGuard,
+        IEmbeddedMetadataReader metadataReader)
     {
         _logger = logger;
         _downloadHandlers = downloadHandlers;
@@ -48,6 +52,7 @@ public class DownloadManager : IDownloadManager
         _liveStreamDetector = liveStreamDetector;
         _sizeEstimator = sizeEstimator;
         _diskSpaceGuard = diskSpaceGuard;
+        _metadataReader = metadataReader;
     }
 
     /// <summary>
@@ -82,6 +87,23 @@ public class DownloadManager : IDownloadManager
     private static bool RunsThroughFFmpeg(DownloadItem item) => item.JobType is DownloadType.FFmpegDownload or DownloadType.AudioExtraction;
 
     /// <summary>
+    /// Finds out why the video that is already there does not count as this one. It can have been saved in another language after
+    /// this job had been planned.
+    /// </summary>
+    private async Task<string?> FindObstacleAsync(DownloadItem item, DownloadJob job, CancellationToken cancellationToken)
+    {
+        if (item.JobType != DownloadType.FFmpegDownload || job.MediaMetadata is not { } wanted)
+        {
+            return null;
+        }
+
+        var (existing, isUnreadable) = await _metadataReader.TryReadAsync(item.DestinationPath, cancellationToken).ConfigureAwait(false);
+        return isUnreadable ? "Das vorhandene Video kann gerade nicht gelesen werden."
+            : existing?.HasLanguageOf(wanted) == false ? "Unter diesem Namen gibt es schon ein Video in einer anderen Sprache."
+            : null;
+    }
+
+    /// <summary>
     /// Downloads the files of a job, one after the other.
     /// </summary>
     /// <returns>Whether all of them are there.</returns>
@@ -94,6 +116,13 @@ public class DownloadManager : IDownloadManager
             _logger.LogInformation("Processing download item: {Type} -> {Path}", item.JobType, item.DestinationPath);
             if (File.Exists(item.DestinationPath))
             {
+                if (await FindObstacleAsync(item, job, cancellationToken).ConfigureAwait(false) is { } obstacle)
+                {
+                    _logger.LogWarning("Cannot save '{Title}' as '{Path}': {Reason}", job.Title, item.DestinationPath, obstacle);
+                    itemResults.Add(new DownloadItemResult { DestinationPath = item.DestinationPath, JobType = item.JobType, Success = false, ErrorMessage = obstacle });
+                    return false;
+                }
+
                 _logger.LogDebug("File '{Path}' already exists. Skipping download.", item.DestinationPath);
                 itemResults.Add(new DownloadItemResult
                 {

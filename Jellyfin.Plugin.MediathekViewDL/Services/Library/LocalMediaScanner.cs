@@ -49,8 +49,8 @@ public partial class LocalMediaScanner : ILocalMediaScanner
         return ScanDirectoryInternal(directoryPath, seriesName);
     }
 
-    // "S01E01 - Titel.eng.mka" -> ".eng.mka"
-    [GeneratedRegex(@"\.(?<code>[a-z]{2,3})\.[^.]+$", RegexOptions.IgnoreCase)]
+    // "S01E01 - Titel.eng.mka", "S01E01 - Titel.deu.default.mka"
+    [GeneratedRegex(@"\.(?<code>[a-z]{2,3})(?:\.default)?(?<extension>\.[^.]+)$", RegexOptions.IgnoreCase)]
     private static partial Regex LanguageSuffix();
 
     // The plugin's own file names for absolute numbers: "005 - Titel"
@@ -120,7 +120,7 @@ public partial class LocalMediaScanner : ILocalMediaScanner
         }
 
         // The parser recognizes the code only in front of a file extension, and takes anything unknown for German.
-        var language = _videoParser.ParseVideoInfo(string.Empty, "Titel" + suffix.Value)?.Language;
+        var language = _videoParser.ParseVideoInfo(string.Empty, $"Titel.{suffix.Groups["code"].Value}{suffix.Groups["extension"].Value}")?.Language;
         return language == "deu" ? null : language;
     }
 

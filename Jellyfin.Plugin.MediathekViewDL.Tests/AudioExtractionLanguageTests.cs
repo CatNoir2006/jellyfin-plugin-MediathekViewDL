@@ -3,6 +3,7 @@ using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Clients;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Handlers;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Models;
 using Jellyfin.Plugin.MediathekViewDL.Services.Media;
+using Jellyfin.Plugin.MediathekViewDL.Services.Metadata;
 using MediaBrowser.Controller;
 using Microsoft.Extensions.Logging;
 using Moq;
@@ -31,8 +32,8 @@ public sealed class AudioExtractionLanguageTests : IDisposable
         (string Language, bool IsOriginal, string? Title) written = default;
         var ffmpeg = new Mock<IFFmpegService>();
         ffmpeg
-            .Setup(x => x.ExtractAudioFromWebAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(), audioDescription, It.IsAny<string?>(), It.IsAny<IProgress<double>>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync((string _, string path, string code, bool isOriginal, bool _, string? title, IProgress<double> _, CancellationToken _) =>
+            .Setup(x => x.ExtractAudioFromWebAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(), audioDescription, It.IsAny<string?>(), It.IsAny<MediaMetadata?>(), It.IsAny<IProgress<double>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((string _, string path, string code, bool isOriginal, bool _, string? title, MediaMetadata? _, IProgress<double> _, CancellationToken _) =>
             {
                 File.WriteAllText(path, "audio");
                 written = (code, isOriginal, title);

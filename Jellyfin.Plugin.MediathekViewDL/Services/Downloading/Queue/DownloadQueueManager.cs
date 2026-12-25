@@ -129,6 +129,11 @@ public sealed class DownloadQueueManager : IDownloadQueueManager, IDisposable
         }
     }
 
+    /// <inheritdoc />
+    public bool IsPending(string path) => _activeDownloads.Values.Any(download =>
+        download.Status is DownloadStatus.Queued or DownloadStatus.Downloading or DownloadStatus.Processing
+        && PlannedPaths(download.Job).Contains(path));
+
     /// <summary>
     /// The files a job writes (or replaces). Two jobs for the same item write the same files; jobs
     /// for the same item with other files (e.g. another audio track) are no duplicates.

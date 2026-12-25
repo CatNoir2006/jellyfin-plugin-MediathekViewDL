@@ -38,6 +38,7 @@ internal static class SubscriptionProcessorFactory
         IEmbeddedMetadataReader? metadataReader = null,
         IArteClient? arteClient = null)
     {
+        queue ??= Mock.Of<IDownloadQueueManager>();
         history ??= Mock.Of<IDownloadHistoryRepository>();
         qualitySelector ??= CreateQualitySelector();
         metadataReader ??= Mock.Of<IEmbeddedMetadataReader>();
@@ -52,9 +53,9 @@ internal static class SubscriptionProcessorFactory
             fileNameBuilder,
             history,
             configurationProvider,
-            queue ?? Mock.Of<IDownloadQueueManager>(),
+            queue,
             qualitySelector,
-            new DownloadJobFactory(fileNameBuilder, qualitySelector, metadataReader),
+            new DownloadJobFactory(fileNameBuilder, qualitySelector, metadataReader, queue),
             new ArteVersionFinder(arteClient ?? Mock.Of<IArteClient>(), new MemoryCache(new MemoryCacheOptions()), Mock.Of<ILogger<ArteVersionFinder>>()));
     }
 

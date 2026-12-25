@@ -67,7 +67,7 @@ public class FFmpegService : IFFmpegService
     }
 
     /// <inheritdoc />
-    public async Task<bool> ExtractAudioFromWebAsync(string videoUrl, string outputAudioPath, string languageCode, bool setOriginalLanguageTag, bool isAudioDescription, string? trackTitle, IProgress<double> progress, CancellationToken cancellationToken)
+    public async Task<bool> ExtractAudioFromWebAsync(string videoUrl, string outputAudioPath, string languageCode, bool setOriginalLanguageTag, bool isAudioDescription, string? trackTitle, Metadata.MediaMetadata? metadata, IProgress<double> progress, CancellationToken cancellationToken)
     {
         try
         {
@@ -85,7 +85,7 @@ public class FFmpegService : IFFmpegService
 
         _logger.LogInformation("Extracting audio from '{Input}' to '{Output}' with language '{Lang}'", videoUrl, outputAudioPath, languageCode);
 
-        var args = CreateAudioArguments(videoUrl, outputAudioPath, languageCode, setOriginalLanguageTag, isAudioDescription, trackTitle);
+        var args = CreateAudioArguments(videoUrl, outputAudioPath, languageCode, setOriginalLanguageTag, isAudioDescription, trackTitle, metadata);
         var res = await ExecuteFFmpegAsync(args, cancellationToken, false, progress).ConfigureAwait(false);
         return res.ExitCode == 0 && IsCompleteTransfer(res.Error, videoUrl);
     }
@@ -287,11 +287,13 @@ public class FFmpegService : IFFmpegService
         args.Add("-i");
         args.Add(url);
 
-        if (metadata is not null)
+        AddMetadata(args, metadata);
+
+        // Some broadcasters call their German sound English, and that is what Jellyfin would show.
+        if (metadata?.Language is { Length: > 0 } language and not "und")
         {
-            var metadataJson = MediaMetadataKeys.Serialize(metadata);
-            args.Add("-metadata");
-            args.Add($"{MediaMetadataKeys.MetadataKey}={metadataJson}");
+            args.Add("-metadata:s:a:0");
+            args.Add($"language={language}");
         }
 
         // The sound in the video is the one to start with. Some streams (SRF) do not mark it, and between
@@ -319,8 +321,9 @@ public class FFmpegService : IFFmpegService
     /// <param name="setOriginalLanguageTag">Whether to mark it as the original.</param>
     /// <param name="isAudioDescription">Whether to mark it as an audio description.</param>
     /// <param name="trackTitle">The title of the sound track, or null for none.</param>
+    /// <param name="metadata">The metadata to embed, or null for none.</param>
     /// <returns>The arguments.</returns>
-    internal static IReadOnlyList<string> CreateAudioArguments(string videoUrl, string outputAudioPath, string languageCode, bool setOriginalLanguageTag, bool isAudioDescription, string? trackTitle)
+    internal static IReadOnlyList<string> CreateAudioArguments(string videoUrl, string outputAudioPath, string languageCode, bool setOriginalLanguageTag, bool isAudioDescription, string? trackTitle, Metadata.MediaMetadata? metadata)
     {
         var args = new List<string>(FFmpegTransfer.ReconnectArguments(videoUrl))
         {
@@ -334,6 +337,7 @@ public class FFmpegService : IFFmpegService
             $"language={languageCode}"
         };
 
+        AddMetadata(args, metadata);
         if (!string.IsNullOrWhiteSpace(trackTitle))
         {
             args.Add("-metadata:s:a:0");
@@ -362,6 +366,15 @@ public class FFmpegService : IFFmpegService
         args.Add("-y"); // Force overwrite Temp Path.
         args.Add(outputAudioPath);
         return args;
+    }
+
+    private static void AddMetadata(List<string> args, Metadata.MediaMetadata? metadata)
+    {
+        if (metadata is not null)
+        {
+            args.Add("-metadata");
+            args.Add($"{MediaMetadataKeys.MetadataKey}={MediaMetadataKeys.Serialize(metadata)}");
+        }
     }
 
     /// <summary>

@@ -297,9 +297,12 @@ public class DownloadsController : ControllerBase
         if (result.Job is not { } job)
         {
             _logger.LogError("Cannot download item: {Title}: {Reason}", item.Title, result.Text);
-            return result.Failure == JobFailure.NoVideoUrl
-                ? InvalidItem()
-                : BadRequest(new ApiErrorDto(ApiErrorId.InvalidPath, "Download-Pfade konnten nicht generiert werden."));
+            return result.Failure switch
+            {
+                JobFailure.NoVideoUrl => InvalidItem(),
+                JobFailure.VideoNotReady => BadRequest(new ApiErrorDto(ApiErrorId.InvalidPath, "Das Video dazu lädt noch oder kann gerade nicht gelesen werden. Bitte versuche es später erneut.")),
+                _ => BadRequest(new ApiErrorDto(ApiErrorId.InvalidPath, "Download-Pfade konnten nicht generiert werden.")),
+            };
         }
 
         var directory = Path.GetDirectoryName(job.DownloadItems.First().DestinationPath)!;

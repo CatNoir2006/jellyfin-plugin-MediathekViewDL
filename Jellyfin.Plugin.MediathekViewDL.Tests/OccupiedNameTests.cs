@@ -58,6 +58,91 @@ public sealed class OccupiedNameTests : IDisposable
         Assert.Equal(expected, string.Join(' ', job.DownloadItems.Select(item => item.DestinationPath[(_video.Length - ".mkv".Length)..])));
     }
 
+    [Theory]
+    [InlineData("fra", "VA de", 3000, 3000, false, ".deu.default.mka .deu.vtt")] // Jellyfin plays German first, although the video is French
+    [InlineData("fra", "VA de", 3000, 3001, false, ".deu.default.mka .deu.vtt")] // rounded
+    [InlineData("fra", "VA de", 3000, 3002, false, ".deu.mkv .deu.deu.vtt")] // the sound would not fit
+    [InlineData("fra", "VA de", 3002, 3000, false, ".deu.mkv .deu.deu.vtt")]
+    [InlineData("fra", "VA de", null, 3000, false, ".deu.mkv .deu.deu.vtt")]
+    [InlineData("fra", "VA de", 3000, 0, false, ".deu.mkv .deu.deu.vtt")]
+    [InlineData("fra", "VA de", 3000, 3000, true, ".deu.mkv .deu.deu.vtt")] // the subscription wants whole videos
+    [InlineData("deu", "VF fr", 3000, 3000, false, ".fra.mka .fra.vtt")] // any other language only adds itself
+    [InlineData("deu", "VA de", 3000, 3000, false, ".mkv .deu.vtt")]
+    public async Task GetJobsForSubscriptionAsync_ShouldOnlyAddTheSoundtrack_WhenTheVideoIsThereInAnotherLanguage(
+        string existing, string listed, int? existingSeconds, int seconds, bool wantsVideos, string expected)
+    {
+        // Arrange
+        await CreateVideoAsync(existing, existingSeconds);
+
+        // Act
+        var job = Assert.Single(await GetJobsAsync(listed, "arte.tv", new DownloadSettings { DownloadFullVideoForSecondaryAudio = wantsVideos }, seconds));
+
+        // Assert
+        Assert.Equal(expected, string.Join(' ', job.DownloadItems.Select(item => item.DestinationPath[(_video.Length - ".mkv".Length)..])));
+    }
+
+    [Theory]
+    [InlineData("https://www.arte.tv/fr/videos/129848-012-A/beforeigners-saison-2-6-6/", ".deu.default.mka .deu.vtt")]
+    [InlineData("https://www.arte.tv/fr/videos/129848-013-A/beforeigners-saison-2-6-6/", ".deu.mkv .deu.deu.vtt")]
+    [InlineData(null, ".deu.default.mka .deu.vtt")] // from before the plugin noted the page
+    public async Task GetJobsForSubscriptionAsync_ShouldNotAddTheSoundtrack_OfAnotherProgramme(string? page, string expected)
+    {
+        // Arrange: as long as the wanted one, and with the same title
+        await CreateVideoAsync("fra", 3000, page);
+
+        // Act
+        var job = Assert.Single(await GetJobsAsync("VA de", "arte.tv", seconds: 3000));
+
+        // Assert
+        Assert.Equal(expected, string.Join(' ', job.DownloadItems.Select(item => item.DestinationPath[(_video.Length - ".mkv".Length)..])));
+    }
+
+    [Theory]
+    [InlineData("fra", "VF fr", 0)] // the file has no language in its name, but it is the French one
+    [InlineData("deu", "VF fr", 1)]
+    [InlineData(null, "VF fr", 1)] // unknown, so it counts as German
+    [InlineData("und", "VF fr", 1)]
+    public async Task GetJobsForSubscriptionAsync_ShouldFindALanguage_ThatIsOnlyNotedInTheFile(string? existing, string listed, int expected)
+    {
+        // Arrange
+        await CreateVideoAsync(existing);
+        var cache = new LocalEpisodeCache();
+        cache.Add(2, 6, null, _video);
+        _scannerMock.Setup(x => x.ScanDirectory(It.IsAny<string>(), It.IsAny<string>())).Returns(cache);
+
+        // Act
+        var jobs = await GetJobsAsync(listed, "arte.tv", new DownloadSettings { EnhancedDuplicateDetection = true });
+
+        // Assert
+        Assert.Equal(expected, jobs.Count);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task GetJobsForSubscriptionAsync_ShouldLookAtAllFilesOfTheEpisode(bool isFrenchFirst)
+    {
+        // Arrange: neither the order of the files nor a single other language decides
+        await CreateVideoAsync("fra");
+        var german = Path.ChangeExtension(_video, ".deu.default.mka");
+        await File.WriteAllTextAsync(german, string.Empty);
+        _readerMock.Setup(x => x.TryReadAsync(german, It.IsAny<CancellationToken>())).ReturnsAsync(new EmbeddedMetadata(new MediaMetadata { Id = "2", Language = "deu" }));
+        var cache = new LocalEpisodeCache();
+        foreach (var path in isFrenchFirst ? new[] { _video, german } : [german, _video])
+        {
+            cache.Add(2, 6, null, path);
+        }
+
+        _scannerMock.Setup(x => x.ScanDirectory(It.IsAny<string>(), It.IsAny<string>())).Returns(cache);
+        var settings = new DownloadSettings { EnhancedDuplicateDetection = true };
+
+        // Act
+        var jobs = new[] { await GetJobsAsync("VA de", "arte.tv", settings), await GetJobsAsync("VF fr", "arte.tv", settings), await GetJobsAsync("VE[ESP] es", "arte.tv", settings) };
+
+        // Assert
+        Assert.Equal([0, 0, 1], jobs.Select(found => found.Count));
+    }
+
     [Fact]
     public async Task GetJobsForSubscriptionAsync_ShouldNotLookIntoAFile_WhenTheNameIsFree()
     {
@@ -73,7 +158,7 @@ public sealed class OccupiedNameTests : IDisposable
     [InlineData("fra", "arte.tv", 1)] // the scanner takes a file without a language for German
     [InlineData("deu", "arte.tv", 0)]
     [InlineData(null, "arte.tv", 0)]
-    [InlineData("fra", "zdf.de", 0)] // only the names of arte work like this
+    [InlineData("fra", "zdf.de", 1)]
     public async Task GetJobsForSubscriptionAsync_ShouldNotTakeAnotherLanguageForGerman_WhenItScansTheLibrary(string? existing, string website, int expected)
     {
         // Arrange
@@ -83,25 +168,27 @@ public sealed class OccupiedNameTests : IDisposable
         _scannerMock.Setup(x => x.ScanDirectory(It.IsAny<string>(), It.IsAny<string>())).Returns(cache);
 
         // Act
-        var jobs = await GetJobsAsync("VA de", website, scansLibrary: true);
+        var jobs = await GetJobsAsync("VA de", website, new DownloadSettings { EnhancedDuplicateDetection = true });
 
         // Assert
         Assert.Equal(expected, jobs.Count);
     }
 
-    private async Task CreateVideoAsync(string? language)
+    private async Task CreateVideoAsync(string? language, int? seconds = null, string? page = null)
     {
         await File.WriteAllTextAsync(_video, string.Empty);
         var code = language?.Split(' ').ElementAtOrDefault(1);
-        _readerMock.Setup(x => x.ReadAsync(_video, It.IsAny<CancellationToken>())).ReturnsAsync(new MediaMetadata
+        _readerMock.Setup(x => x.TryReadAsync(_video, It.IsAny<CancellationToken>())).ReturnsAsync(new EmbeddedMetadata(new MediaMetadata
         {
             Id = "1",
             Language = language?.Split(' ')[0],
+            DurationSeconds = seconds,
+            WebsiteUrl = page,
             DownloadUrl = code is null ? "https://example.org/a.mp4" : $"https://manifest-arte.akamaized.net/Generate/b4e381c5/{code}-STF/129848-012-A.m3u8",
-        });
+        }));
     }
 
-    private Task<List<Services.Downloading.Models.DownloadJob>> GetJobsAsync(string listed, string website, bool scansLibrary = false)
+    private Task<List<Services.Downloading.Models.DownloadJob>> GetJobsAsync(string listed, string website, DownloadSettings? settings = null, int seconds = 0)
     {
         var (code, page) = (listed.Split(' ')[0], listed.Split(' ')[1]);
         var entry = new ResultItemDto
@@ -111,6 +198,7 @@ public sealed class OccupiedNameTests : IDisposable
             Topic = "Serien",
             Title = website == "arte.tv" ? "Beforeigners" : "Beforeigners (S02/E06)",
             Description = string.Empty,
+            Duration = TimeSpan.FromSeconds(seconds),
             WebsiteUrl = $"https://www.{website}/{page}/videos/129848-012-A/beforeigners-{(page == "de" ? "staffel" : "saison")}-2-6-6/",
             VideoUrls = [new VideoUrlDto { Url = $"https://manifest-arte.akamaized.net/Generate/b4e381c5/{code}-ST{(page == "de" ? "A" : "F")}/129848-012-A.m3u8", Quality = 2 }],
             SubtitleUrls = [new SubtitleUrlDto { Url = "https://example.org/untertitel.vtt", Type = SubtitleType.WEBVTT }],
@@ -127,7 +215,7 @@ public sealed class OccupiedNameTests : IDisposable
             Mock.Of<IConfigurationProvider>(provider => provider.Configuration == configuration && provider.ConfigurationOrNull == configuration),
             localMediaScanner: _scannerMock.Object,
             metadataReader: _readerMock.Object);
-        var subscription = new Subscription { Name = "Beforeigners", Download = new DownloadSettings { EnhancedDuplicateDetection = scansLibrary } };
+        var subscription = new Subscription { Name = "Beforeigners", Download = settings ?? new DownloadSettings() };
         return processor.GetJobsForSubscriptionAsync(subscription, true, CancellationToken.None);
     }
 }

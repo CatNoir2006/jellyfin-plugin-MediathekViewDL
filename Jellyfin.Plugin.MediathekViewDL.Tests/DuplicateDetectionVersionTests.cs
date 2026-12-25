@@ -64,6 +64,8 @@ public sealed class DuplicateDetectionVersionTests : IDisposable
     [InlineData("S02E14 - Opfer.mkv", Regular)]
     [InlineData("S02E14 - Opfer.eng.mka", English)]
     [InlineData("S02E14 - Opfer.eng.mkv", English)]
+    [InlineData("S02E14 - Opfer.deu.default.mka", Regular)] // the German sound that came after the video
+    [InlineData("S02E14 - Opfer.eng.default.mka", English)]
     [InlineData("S02E14 - Opfer.und.mka", Original)]
     [InlineData("S02E14 - Opfer.[AD].deu.mka", AudioDescription)]
     [InlineData("S02E14 - Opfer [AD].deu.mka", AudioDescription)] // from earlier versions of the plugin

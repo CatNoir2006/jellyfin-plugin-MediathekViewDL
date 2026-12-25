@@ -1,4 +1,5 @@
 using System;
+using System.Threading;
 using System.Threading.Tasks;
 using Jellyfin.Plugin.MediathekViewDL.Configuration;
 using Jellyfin.Plugin.MediathekViewDL.Services.Library;
@@ -27,8 +28,9 @@ public interface IDuplicateFinder
     /// <param name="subscription">The subscription.</param>
     /// <param name="library">The result of <see cref="ScanLibrary"/>.</param>
     /// <param name="honorHistory">Whether what was processed before counts as existing.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The missing and the existing versions.</returns>
-    Task<DuplicateCheck> FindAsync(GroupPlan plan, Subscription subscription, LocalEpisodeCache? library, bool honorHistory);
+    Task<DuplicateCheck> FindAsync(GroupPlan plan, Subscription subscription, LocalEpisodeCache? library, bool honorHistory, CancellationToken cancellationToken);
 
     /// <summary>
     /// Tells whether a subscription processed an entry before.

@@ -187,7 +187,7 @@ public class FileNameBuilderService : IFileNameBuilderService
                 fileName += ".mkv";
                 break;
             case FileType.Audio:
-                fileName += ".mka";
+                fileName += plan.IsDefaultTrack ? ".default.mka" : ".mka";
                 break;
             default:
                 _logger.LogError("Unknown file type '{TargetType}' for File '{FileName}'.", targetType, plan.Title);

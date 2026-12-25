@@ -86,6 +86,12 @@ public sealed record DownloadPlan
     public bool IsMainVideo { get; init; }
 
     /// <summary>
+    /// Gets a value indicating whether Jellyfin shall play this soundtrack by itself, although the video next to it has another
+    /// one. It only looks for that in the name of the file.
+    /// </summary>
+    public bool IsDefaultTrack { get; init; }
+
+    /// <summary>
     /// Gets the 3-letter ISO code of the language of the subtitles, or null if it is unknown.
     /// </summary>
     public string? SubtitleLanguage { get; init; }

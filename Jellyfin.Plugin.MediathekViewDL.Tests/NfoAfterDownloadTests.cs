@@ -56,6 +56,7 @@ public sealed class NfoAfterDownloadTests : IDisposable
             .AddSingleton(_libraryManagerMock.Object)
             .AddSingleton(Mock.Of<IDownloadSizeEstimator>())
             .AddSingleton(Mock.Of<IHlsLiveStreamDetector>())
+            .AddSingleton(Mock.Of<IEmbeddedMetadataReader>())
             .AddSingleton(_historyMock.Object)
             .AddSingleton<INfoService, NfoService>()
             .AddSingleton<IDownloadManager, DownloadManager>()

@@ -235,7 +235,7 @@ public class SubscriptionProcessor : ISubscriptionProcessor
                 run.Note(RunOutcome.Skipped, skipped.Entry, RunTexts.Of(skipped));
             }
 
-            var check = await _duplicateFinder.FindAsync(plan, subscription, library, honorHistory).ConfigureAwait(false);
+            var check = await _duplicateFinder.FindAsync(plan, subscription, library, honorHistory, cancellationToken).ConfigureAwait(false);
             foreach (var existing in check.Existing)
             {
                 var entry = existing.Version.Entry;
@@ -246,7 +246,7 @@ public class SubscriptionProcessor : ISubscriptionProcessor
                     entry.Id,
                     subscription.Name,
                     existing.Text);
-                run.Note(existing.Reason == ExistenceReason.SameSoundtrack ? RunOutcome.Skipped : RunOutcome.Existing, entry, RunTexts.Of(existing), VersionLabel.AddTo(existing.Version.Plan));
+                run.Note(RunTexts.GetOutcome(existing.Reason), entry, RunTexts.Of(existing), VersionLabel.AddTo(existing.Version.Plan));
             }
 
             yield return check;
@@ -352,18 +352,25 @@ public class SubscriptionProcessor : ISubscriptionProcessor
         var failures = 0;
         await foreach (var check in checks.ConfigureAwait(false))
         {
+            if (await PlaceAsync(check.Missing, settings, cancellationToken).ConfigureAwait(false) is not { } missing)
+            {
+                _logger.LogInformation("'{Title}' for subscription '{SubscriptionName}' waits for the next run, because its video is still loading or cannot be read now.", check.Missing[0].Entry.Title, subscription.Name);
+                run.Note(RunOutcome.Waiting, check.Missing[0].Entry, RunTexts.VideoNotReady, VersionLabel.AddTo(check.Missing[0].Plan));
+                continue;
+            }
+
             var jobs = new List<(DownloadJob Job, PlannedVersion Version)>();
 
             // Every video needs subtitles that go by its name. If only soundtracks are missing, the video is already there and
             // one of them brings the subtitles along.
-            var isVideoThere = check.Missing.All(version => version.Plan.FileType == FileType.Audio);
+            var isVideoThere = missing.TrueForAll(version => version.Plan.FileType == FileType.Audio);
             var needsVideo = false;
 
             // The main video comes first. If it has no fitting resolution, the next version has to bring the picture.
-            foreach (var planned in check.Missing.OrderBy(version => !IsMainVideo(version.Plan)))
+            foreach (var planned in missing)
             {
                 var version = needsVideo && CanBeMainVideo(planned) ? ToMainVideo(planned) : planned;
-                var takesSubtitles = version.Plan.FileType != FileType.Audio || (isVideoThere && ReferenceEquals(planned, check.Missing[0]));
+                var takesSubtitles = version.Plan.FileType != FileType.Audio || (isVideoThere && ReferenceEquals(planned, missing[0]));
                 if (downloadSubtitles && takesSubtitles && version.Entry.SubtitlePlaylists.Count > 0)
                 {
                     // Each further request could take as long as the timeout.
@@ -401,6 +408,25 @@ public class SubscriptionProcessor : ISubscriptionProcessor
         }
     }
 
+    /// <summary>
+    /// Adapts the missing versions to the video that is already there, the main video first. Returns null if they have to wait for it.
+    /// </summary>
+    private async Task<List<PlannedVersion>?> PlaceAsync(IReadOnlyList<PlannedVersion> versions, JobSettings settings, CancellationToken cancellationToken)
+    {
+        var placed = new List<PlannedVersion>();
+        foreach (var version in versions.OrderBy(version => !IsMainVideo(version.Plan)))
+        {
+            if (await _jobFactory.PlaceAsync(version, settings, cancellationToken).ConfigureAwait(false) is not { } fitting)
+            {
+                return null;
+            }
+
+            placed.Add(fitting);
+        }
+
+        return placed;
+    }
+
     private async Task<DownloadJob?> CreateJobAsync(PlannedVersion version, JobSettings settings, Subscription subscription, SubscriptionRun run, CancellationToken cancellationToken)
     {
         var result = await _jobFactory.CreateAsync(version, settings, cancellationToken).ConfigureAwait(false);
@@ -411,7 +437,7 @@ public class SubscriptionProcessor : ISubscriptionProcessor
 
         if (result.Job is null)
         {
-            run.Note(RunOutcome.Failed, version.Entry, RunTexts.Of(result), VersionLabel.AddTo(version.Plan));
+            run.Note(result.Failure == JobFailure.VideoNotReady ? RunOutcome.Waiting : RunOutcome.Failed, version.Entry, RunTexts.Of(result), VersionLabel.AddTo(version.Plan));
             _logger.LogWarning("Cannot download '{Title}' (ID: {Id}) for subscription '{SubscriptionName}': {Reason}.", version.Entry.Title, version.Entry.Id, subscription.Name, result.Text);
             return null;
         }
