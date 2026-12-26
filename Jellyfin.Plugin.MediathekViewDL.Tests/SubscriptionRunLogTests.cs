@@ -37,11 +37,16 @@ public sealed class SubscriptionRunLogTests
     private readonly Mock<IDownloadQueueManager> _queueMock = new();
     private readonly Mock<ILocalMediaScanner> _scannerMock = new();
     private readonly Mock<IArteClient> _arteMock = new();
+    private readonly Mock<ISubscriptionRunRepository> _runRepositoryMock = new();
     private readonly PluginConfiguration _configuration = new() { Paths = { DefaultDownloadPath = "/abo" } };
     private readonly IConfigurationProvider _configurationProvider;
     private readonly Subscription _subscription = new() { Id = Guid.NewGuid(), Name = "Karambolage" };
 
-    public SubscriptionRunLogTests() => _configurationProvider = Mock.Of<IConfigurationProvider>(provider => provider.Configuration == _configuration && provider.ConfigurationOrNull == _configuration);
+    public SubscriptionRunLogTests()
+    {
+        _configurationProvider = Mock.Of<IConfigurationProvider>(provider => provider.Configuration == _configuration && provider.ConfigurationOrNull == _configuration);
+        _runRepositoryMock.Setup(x => x.GetLatestAsync()).ReturnsAsync([]);
+    }
 
     [Fact]
     public async Task ProcessSubscriptionAsync_ShouldExplainEveryEntry()
@@ -79,7 +84,13 @@ public sealed class SubscriptionRunLogTests
                 "Failed S01E04 - Die Ente: Keine Videoadresse passt zu den Qualitätseinstellungen",
             ],
             run.GetLog().Select(entry => $"{entry.Outcome} {entry.Title}: {entry.Text}"));
-        Assert.Equal((1, 8, null), (count, run.Total, run.ErrorMessage));
+        Assert.Equal((1, null), (count, run.ErrorMessage));
+
+        // Assert: the audio description and the original belong to the first episode, and nobody wants to know more than that it is new
+        Assert.Equal(
+            (6, 1, 3, 0, 1, 1),
+            (run.Total, run.Count(RunOutcome.New), run.Count(RunOutcome.Existing), run.Count(RunOutcome.Skipped), run.Count(RunOutcome.Waiting), run.Count(RunOutcome.Failed)));
+        Assert.Equal(3, run.GetLog().GroupBy(entry => entry.Episode).Max(episode => episode.Count()));
         Assert.All(run.GetLog(), entry => Assert.Equal(("ARD", "https://www.ard.de/karambolage/"), (entry.Channel, entry.WebsiteUrl)));
         Assert.NotNull(_subscription.LastDownloadedTimestamp);
     }
@@ -298,11 +309,27 @@ public sealed class SubscriptionRunLogTests
         Assert.Equal(
             [
                 "Skipped Das Brot (S01/E01) (mit Untertitel): Dieselbe Fassung gibt es auch ohne eingebrannte Untertitel",
-                "Skipped Das Brot (Französisch): Ein anderer Eintrag hat dieselbe Tonspur",
-                "New Das Brot (Französisch): Das Brot.mkv",
-                "New S01E01 - Das Brot: S01E01 - Das Brot.mkv",
+                "Skipped Das Brot [Französisch]: Ein anderer Eintrag hat dieselbe Tonspur",
+                "New Das Brot [Französisch]: Das Brot.mkv",
+                "New S01E01 - Das Brot [Deutsch]: S01E01 - Das Brot.mkv",
             ],
-            run.GetLog().Select(entry => $"{entry.Outcome} {entry.Title}: {entry.Text}"));
+            run.GetLog().Select(entry => $"{entry.Outcome} {entry.Title}{(entry.Version is null ? string.Empty : $" [{entry.Version}]")}: {entry.Text}"));
+    }
+
+    [Theory]
+    [InlineData("Das Brot (Audiodeskription)", 0, 1)]
+    [InlineData("Das Brot (Audiodeskription)", 7, 2)] // called like its series, and broadcast a week later
+    [InlineData("Das Rad", 0, 2)]
+    [InlineData("Das Brot (S01/E02)", 0, 2)] // a whole season, published at once
+    [InlineData("Das Brot (S01/E01) (Audiodeskription)", 0, 1)]
+    public async Task ProcessSubscriptionAsync_ShouldKnowWhatBelongsToTheSameEpisode(string title, int daysLater, int expected)
+    {
+        // Act: other broadcasters list the audio description as if it had nothing to do with the rest
+        var first = title.Contains("S01", StringComparison.Ordinal) ? "Das Brot (S01/E01)" : "Das Brot";
+        var (_, run) = await RunAsync(CreateEntry(first), CreateEntry(title) with { Timestamp = CreateEntry(title).Timestamp.AddDays(daysLater) });
+
+        // Assert
+        Assert.Equal((expected, 2, expected), (run.Total, run.GetLog().Count, run.GetLog().Select(entry => entry.Episode).Distinct().Count()));
     }
 
     [Fact]
@@ -357,13 +384,13 @@ public sealed class SubscriptionRunLogTests
     }
 
     [Fact]
-    public void Controller_ShouldStartShowAndEndRuns()
+    public async Task Controller_ShouldStartShowAndEndRuns()
     {
         // Arrange
         _configuration.Subscriptions.Add(_subscription);
         var run = new SubscriptionRun(_subscription.Id, "Karambolage");
         run.Start();
-        run.SetTotal(7);
+        run.AddEpisode("Die Ente", [CreateEntry("Die Ente")]);
         run.Report(RunStage.Checking, 1, 2);
         run.Note(RunOutcome.New, CreateEntry("Das Brot"), "Das Brot.mkv");
         run.Note(RunOutcome.Existing, CreateEntry("Das Rad"), "Steht schon im Download-Verlauf");
@@ -371,25 +398,64 @@ public sealed class SubscriptionRunLogTests
         runnerMock.Setup(x => x.Start(_subscription)).Returns(run);
         runnerMock.Setup(x => x.GetRuns()).Returns([run]);
         runnerMock.Setup(x => x.Cancel(run.Id)).Returns(true);
-        var controller = new SubscriptionsController(_configurationProvider, _historyMock.Object, Mock.Of<ISubscriptionProcessor>(), runnerMock.Object);
+        var controller = new SubscriptionsController(_configurationProvider, _historyMock.Object, Mock.Of<ISubscriptionProcessor>(), runnerMock.Object, _runRepositoryMock.Object);
 
         // Act
         var started = Assert.IsType<SubscriptionRunDto>(Assert.IsType<AcceptedResult>(controller.StartRun(_subscription.Id).Result).Value);
-        var listed = Assert.Single(Assert.IsAssignableFrom<IEnumerable<SubscriptionRunDto>>(Assert.IsType<OkObjectResult>(controller.GetRuns().Result).Value));
-        var shown = Assert.IsType<SubscriptionRunDto>(Assert.IsType<OkObjectResult>(controller.GetRun(run.Id).Result).Value);
-        var rest = Assert.IsType<SubscriptionRunDto>(Assert.IsType<OkObjectResult>(controller.GetRun(run.Id, from: 1).Result).Value);
+        var listed = Assert.Single(Assert.IsAssignableFrom<IEnumerable<SubscriptionRunDto>>(Assert.IsType<OkObjectResult>((await controller.GetRuns()).Result).Value));
+        var shown = Assert.IsType<SubscriptionRunDto>(Assert.IsType<OkObjectResult>((await controller.GetRun(run.Id)).Result).Value);
+        var rest = Assert.IsType<SubscriptionRunDto>(Assert.IsType<OkObjectResult>((await controller.GetRun(run.Id, from: 1)).Result).Value);
 
         // Assert
         Assert.Equal((run.Id, RunStatus.Running, RunStage.Checking, 65d), (started.Id, started.Status, started.Stage, started.Progress));
-        Assert.Equal((7, 1, 1, 0, 0, 0), (listed.Total, listed.New, listed.Existing, listed.Skipped, listed.Failed, listed.Waiting));
+        Assert.Equal((3, 1, 1, 0, 0, 0), (listed.Total, listed.New, listed.Existing, listed.Skipped, listed.Failed, listed.Waiting));
         Assert.Null(listed.Log);
         Assert.Null(listed.EndedAt);
         Assert.Equal(["Das Brot", "Das Rad"], shown.Log!.Select(entry => entry.Title));
         Assert.Equal("Das Rad", Assert.Single(rest.Log!).Title);
         Assert.IsType<NoContentResult>(controller.CancelRun(run.Id));
         Assert.IsType<NotFoundObjectResult>(controller.StartRun(Guid.NewGuid()).Result);
-        Assert.IsType<NotFoundObjectResult>(controller.GetRun(Guid.NewGuid()).Result);
+        Assert.IsType<NotFoundObjectResult>((await controller.GetRun(Guid.NewGuid())).Result);
         Assert.IsType<NotFoundObjectResult>(controller.CancelRun(Guid.NewGuid()));
+    }
+
+    [Fact]
+    public async Task Controller_ShouldAlsoShowTheRuns_ThatHaveEnded()
+    {
+        // Arrange: one run is still in the memory, although it was saved right now, and one subscription does not exist any more
+        _configuration.Subscriptions.Add(_subscription);
+        var run = new SubscriptionRun(_subscription.Id, "Karambolage");
+        run.Start();
+        run.End(RunStatus.Finished);
+        SubscriptionRunRecord Create(Guid id, Guid subscriptionId) => new()
+        {
+            Id = id,
+            SubscriptionId = subscriptionId,
+            Status = RunStatus.Finished,
+            StartedAt = DateTime.UtcNow,
+            EndedAt = DateTime.UtcNow,
+            New = 1,
+            Entries = 
+            [
+                new SubscriptionRunRecordEntry { Outcome = RunOutcome.Existing, Title = "Das Rad", BroadcastAt = DateTime.UtcNow },
+                new SubscriptionRunRecordEntry { Outcome = RunOutcome.New, Title = "Das Brot", Version = "Deutsch", Episode = "1", BroadcastAt = DateTime.UtcNow },
+            ],
+        };
+        var older = Create(Guid.NewGuid(), _subscription.Id);
+        _runRepositoryMock.Setup(x => x.GetLatestAsync()).ReturnsAsync([Create(run.Id, _subscription.Id), Create(Guid.NewGuid(), Guid.NewGuid())]);
+        _runRepositoryMock.Setup(x => x.GetAllAsync(_subscription.Id)).ReturnsAsync([older]);
+        _runRepositoryMock.Setup(x => x.FindAsync(older.Id)).ReturnsAsync(older);
+        var controller = new SubscriptionsController(_configurationProvider, _historyMock.Object, Mock.Of<ISubscriptionProcessor>(), Mock.Of<ISubscriptionRunner>(x => x.GetRuns() == new[] { run }), _runRepositoryMock.Object);
+
+        // Act
+        var latest = Assert.IsAssignableFrom<IEnumerable<SubscriptionRunDto>>(Assert.IsType<OkObjectResult>((await controller.GetRuns()).Result).Value);
+        var all = Assert.IsAssignableFrom<IEnumerable<SubscriptionRunDto>>(Assert.IsType<OkObjectResult>((await controller.GetRunsOf(_subscription.Id)).Result).Value);
+        var shown = Assert.IsType<SubscriptionRunDto>(Assert.IsType<OkObjectResult>((await controller.GetRun(older.Id, from: 1)).Result).Value);
+
+        // Assert
+        Assert.Equal(run.Id, Assert.Single(latest).Id);
+        Assert.Equal((older.Id, 1, null), Assert.Single(all) is { } known ? (known.Id, known.New, known.Log) : default);
+        Assert.Equal((RunOutcome.New, "1", "Das Brot", "Deutsch"), Assert.Single(shown.Log!) is { } entry ? (entry.Outcome, entry.Episode, entry.Title, entry.Version) : default);
     }
 
     [Fact]
@@ -397,7 +463,7 @@ public sealed class SubscriptionRunLogTests
     {
         // Arrange
         SetEntries(CreateEntry("Das Brot (S01/E01)"), CreateEntry("Das Brot (S01/E01) (Audiodeskription)"));
-        var controller = new SubscriptionsController(_configurationProvider, _historyMock.Object, CreateProcessor(), Mock.Of<ISubscriptionRunner>());
+        var controller = new SubscriptionsController(_configurationProvider, _historyMock.Object, CreateProcessor(), Mock.Of<ISubscriptionRunner>(), _runRepositoryMock.Object);
 
         // Act
         var tested = Assert.IsType<SubscriptionTestDto>(Assert.IsType<OkObjectResult>((await controller.TestRun(_subscription, CancellationToken.None)).Result).Value);
@@ -406,7 +472,7 @@ public sealed class SubscriptionRunLogTests
         // Assert
         Assert.Contains("S01E01 - Das Brot.mkv", Assert.Single(tested.Items).Description, StringComparison.Ordinal);
         Assert.Equal("Fassung mit Audiodeskription, im Abo ausgeschaltet", Assert.Single(tested.Run.Log!).Text);
-        Assert.Equal((RunStatus.Finished, 2, 1), (tested.Run.Status, tested.Run.Total, tested.Run.Skipped));
+        Assert.Equal((RunStatus.Finished, 1, 1), (tested.Run.Status, tested.Run.Total, tested.Run.Skipped));
         Assert.Equal(tested.Items.Select(item => item.Id), items.Select(item => item.Id));
         _queueMock.VerifyNoOtherCalls();
     }
@@ -418,7 +484,7 @@ public sealed class SubscriptionRunLogTests
         _configuration.Subscriptions.Add(_subscription);
         SetEntries(CreateEntry("Eins"), CreateEntry("Zwei"));
         using var runner = SubscriptionProcessorFactory.CreateRunner(CreateProcessor(), _configurationProvider);
-        var controller = new SubscriptionsController(_configurationProvider, _historyMock.Object, Mock.Of<ISubscriptionProcessor>(), runner);
+        var controller = new SubscriptionsController(_configurationProvider, _historyMock.Object, Mock.Of<ISubscriptionProcessor>(), runner, _runRepositoryMock.Object);
 
         // Act
         var works = await controller.ProcessSubscription(_subscription.Id, CancellationToken.None);

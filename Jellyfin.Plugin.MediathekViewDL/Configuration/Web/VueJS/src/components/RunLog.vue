@@ -1,28 +1,31 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
-import { OUTCOMES } from '../utils/RunFormat'
+import { groupEntries, OUTCOMES } from '../utils/RunFormat'
 
 const props = defineProps({
   entries: { type: Array, required: true },
-  // How many there are of each kind, also of those that are not in the list any more
+  // How many episodes there are of each kind, also of those that are not in the list any more
   counts: { type: Object, default: null }
 })
 
 const PAGE = 200
 
+const episodes = computed(() => groupEntries(props.entries))
+const opened = ref(new Set())
+
 // What is there already is hardly ever of interest, and there is a lot of it. Unless there is nothing else.
 const chosen = ref(null)
 const shown = computed(() => chosen.value ?? new Set(OUTCOMES
   .map(outcome => outcome.key)
-  .filter(key => key !== 'Existing' || props.entries.every(entry => entry.Outcome === 'Existing'))))
+  .filter(key => key !== 'Existing' || episodes.value.every(episode => episode.outcome === 'Existing'))))
 const query = ref('')
 const limit = ref(PAGE)
 
 const filters = computed(() => OUTCOMES
   .map(outcome => ({
     ...outcome,
-    listed: props.entries.filter(entry => entry.Outcome === outcome.key).length,
-    count: props.counts?.[outcome.key] ?? props.entries.filter(entry => entry.Outcome === outcome.key).length
+    listed: episodes.value.filter(episode => episode.outcome === outcome.key).length,
+    count: props.counts?.[outcome.key] ?? episodes.value.filter(episode => episode.outcome === outcome.key).length
   }))
   .filter(outcome => outcome.count > 0))
 
@@ -31,8 +34,8 @@ const missing = computed(() => filters.value.some(outcome => outcome.count > out
 // What is new comes first: only the first ones are shown, and often hundreds were left out before.
 const matching = computed(() => {
   const words = query.value.trim().toLowerCase()
-  return props.entries
-    .filter(entry => shown.value.has(entry.Outcome) && (!words || `${entry.Title} ${entry.Text} ${entry.Channel}`.toLowerCase().includes(words)))
+  return episodes.value
+    .filter(episode => shown.value.has(episode.outcome) && (!words || episode.entries.some(entry => getText(entry).includes(words))))
     .sort((a, b) => getRank(a) - getRank(b))
 })
 
@@ -44,11 +47,17 @@ function toggle(key) {
   chosen.value = keys
 }
 
-const getRank = entry => OUTCOMES.findIndex(outcome => outcome.key === entry.Outcome)
-
-function getLabel(entry) {
-  return OUTCOMES.find(outcome => outcome.key === entry.Outcome)?.label ?? entry.Outcome
+function open(episode) {
+  const keys = new Set(opened.value)
+  if (!keys.delete(episode.key)) keys.add(episode.key)
+  opened.value = keys
 }
+
+const getText = entry => [entry.Title, entry.Version, entry.Text, entry.Channel].join(' ').toLowerCase()
+
+const getRank = episode => OUTCOMES.findIndex(outcome => outcome.key === episode.outcome)
+
+const getLabel = key => OUTCOMES.find(outcome => outcome.key === key)?.label ?? key
 
 function formatDay(date) {
   const day = new Date(date)
@@ -83,13 +92,24 @@ function getPage(entry) {
     </p>
 
     <ul v-else class="log-list">
-      <li v-for="(entry, index) in matching.slice(0, limit)" :key="index" class="log-entry">
-        <span :class="['outcome', 'outcome-' + entry.Outcome]">{{ getLabel(entry) }}</span>
+      <li v-for="episode in matching.slice(0, limit)" :key="episode.key" class="log-entry">
+        <span :class="['outcome', 'outcome-' + episode.outcome]">{{ getLabel(episode.outcome) }}</span>
         <div class="log-text">
-          <a v-if="getPage(entry)" :href="getPage(entry)" target="_blank" rel="noopener noreferrer" class="log-title">{{ entry.Title }}</a>
-          <span v-else class="log-title">{{ entry.Title }}</span>
-          <span class="log-meta">{{ [entry.Channel, formatDay(entry.BroadcastAt)].filter(Boolean).join(', ') }}</span>
-          <div class="log-reason">{{ entry.Text }}</div>
+          <a v-if="getPage(episode.main)" :href="getPage(episode.main)" target="_blank" rel="noopener noreferrer" class="log-title">{{ episode.title }}</a>
+          <span v-else class="log-title">{{ episode.title }}</span>
+          <span class="log-meta">{{ [episode.entries.length === 1 && episode.main.Version, episode.main.Channel, formatDay(episode.main.BroadcastAt)].filter(Boolean).join(', ') }}</span>
+          <div class="log-reason">{{ episode.reason }}</div>
+          <template v-if="episode.entries.length > 1">
+            <button type="button" class="log-more" :aria-expanded="opened.has(episode.key)" :aria-label="`${episode.entries.length} Einträge zu ${episode.title}`" @click="open(episode)">
+              {{ opened.has(episode.key) ? '▼' : '▶' }} {{ episode.entries.length }} Einträge
+            </button>
+            <ul v-if="opened.has(episode.key)" class="log-versions">
+              <li v-for="(entry, index) in episode.entries" :key="index" class="log-version">
+                <strong>{{ entry.Version ?? entry.Title }}</strong> <span class="log-meta">{{ getLabel(entry.Outcome) }}</span>
+                <div class="log-reason">{{ entry.Text }}</div>
+              </li>
+            </ul>
+          </template>
         </div>
       </li>
     </ul>
@@ -128,6 +148,9 @@ function getPage(entry) {
 a.log-title:hover { text-decoration: underline; }
 .log-meta { margin-left: 8px; font-size: 0.8rem; color: #a1a1aa; }
 .log-reason { font-size: 0.8rem; color: #a1a1aa; }
+.log-more { margin-top: 4px; padding: 2px 0; background: none; border: none; font: inherit; font-size: 0.8rem; color: #a78bfa; cursor: pointer; }
+.log-versions { list-style: none; margin: 4px 0 0; padding: 0 0 0 10px; border-left: 2px solid #3f3f46; }
+.log-version { padding: 4px 0; font-size: 0.85rem; color: #e4e4e7; }
 @media (max-width: 600px) {
   .log-entry { flex-direction: column; gap: 4px; }
 }

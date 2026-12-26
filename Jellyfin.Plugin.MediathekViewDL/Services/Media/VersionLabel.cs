@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Jellyfin.Plugin.MediathekViewDL.Services.Planning;
 
@@ -9,6 +10,8 @@ namespace Jellyfin.Plugin.MediathekViewDL.Services.Media;
 /// </summary>
 public static class VersionLabel
 {
+    private const string German = "Deutsch";
+
     /// <summary>
     /// Adds what the version is to its title.
     /// </summary>
@@ -18,12 +21,26 @@ public static class VersionLabel
     {
         ArgumentNullException.ThrowIfNull(plan);
 
-        var labels = new[]
-        {
-            plan.Language == "deu" ? null : LanguageName.Get(plan.Language),
-            AudioTrackTitle.For(plan.ToVideoInfo()),
-            plan.HasSignLanguage ? "Gebärdensprache" : null,
-        }.OfType<string>().Where(label => !plan.Title.Contains($"({label})", StringComparison.OrdinalIgnoreCase)).ToList(); // the original title can name it, too
+        // The original title can name it, too.
+        var labels = GetLabels(plan).Where(label => label != German && !plan.Title.Contains($"({label})", StringComparison.OrdinalIgnoreCase)).ToList();
         return labels.Count == 0 ? plan.Title : $"{plan.Title} ({string.Join(", ", labels)})";
     }
+
+    /// <summary>
+    /// Tells what the version is, where its title is already known.
+    /// </summary>
+    /// <param name="plan">The version.</param>
+    /// <returns>E.g. "Deutsch" or "Französisch, Audiodeskription".</returns>
+    public static string Get(DownloadPlan plan)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        return string.Join(", ", GetLabels(plan));
+    }
+
+    private static IEnumerable<string> GetLabels(DownloadPlan plan) => new[]
+    {
+        plan.Language == "deu" ? German : LanguageName.Get(plan.Language),
+        AudioTrackTitle.For(plan.ToVideoInfo()),
+        plan.HasSignLanguage ? "Gebärdensprache" : null,
+    }.OfType<string>();
 }

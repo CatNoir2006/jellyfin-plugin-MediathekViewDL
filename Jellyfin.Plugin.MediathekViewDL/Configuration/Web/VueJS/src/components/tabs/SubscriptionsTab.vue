@@ -86,7 +86,7 @@ async function fetchRuns() {
       latest[run.SubscriptionId] ??= run
     }
     if (request !== lastRequest) return
-    const hasNews = Object.values(latest).some(run => !isActive(run) && run.New > 0 && isActive(lastRuns.value[run.SubscriptionId]))
+    const hasNews = Object.values(latest).some(run => !isActive(run) && (run.New > 0 || run.Failed > 0) && isActive(lastRuns.value[run.SubscriptionId]))
     lastRuns.value = latest
 
     if (hasNews) await refreshLastDownloads()

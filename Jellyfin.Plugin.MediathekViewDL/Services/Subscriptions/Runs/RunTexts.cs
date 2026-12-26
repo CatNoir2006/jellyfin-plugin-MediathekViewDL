@@ -65,14 +65,14 @@ public static class RunTexts
     public const string VideoNotReady = "Das Video dazu lädt noch oder lässt sich gerade nicht lesen, der nächste Lauf versucht es wieder";
 
     /// <summary>
-    /// Names a version so that the user can tell it from all others of the subscription.
+    /// Names an episode or film so that the user can tell it from all others of the subscription.
     /// </summary>
-    /// <param name="plan">The plan of the version.</param>
-    /// <returns>"S01E02 - Mörderische Zeiten (Französisch)".</returns>
+    /// <param name="plan">The plan of one of its versions.</param>
+    /// <returns>"S01E02 - Mörderische Zeiten".</returns>
     public static string TitleOf(DownloadPlan plan)
     {
         ArgumentNullException.ThrowIfNull(plan);
-        return EpisodeLabel.AddTo(VersionLabel.AddTo(plan), plan.SeasonNumber, plan.EpisodeNumber, plan.AbsoluteEpisodeNumber, plan.PartNumber);
+        return EpisodeLabel.AddTo(plan.Title, plan.SeasonNumber, plan.EpisodeNumber, plan.AbsoluteEpisodeNumber, plan.PartNumber);
     }
 
     /// <summary>

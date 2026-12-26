@@ -24,6 +24,53 @@ describe('RunLog', () => {
         expect(filter(wrapper, 'Übersprungen').attributes('aria-pressed')).toBe('false')
     })
 
+    it('Log_ShouldHaveOneLineForEachEpisode_WithItsVersionsBelow', async () => {
+        // Arrange: arte's own versions, what MediathekView had before, and a film that is there already
+        const version = (Outcome, Version, Text) => entry(Outcome, 'S01E02 - Mörderische Zeiten', { Episode: '129848-002-A', Version, Text })
+        const wrapper = mount(RunLog, {
+            props: {
+                entries: [
+                    entry('Skipped', 'Beforeigners - Saison 1 (2/6)', { Episode: '129848-002-A', Text: 'Stattdessen zählen die Fassungen, die arte selbst nennt' }),
+                    version('New', 'Deutsch', 'a.mkv'),
+                    version('New', 'Norwegisch', 'a.nor.mka'),
+                    entry('Skipped', 'Das Brot (Französisch)', { Episode: 'Das Brot', Text: 'Sprache ist im Abo nicht ausgewählt: Französisch' }),
+                    entry('Existing', 'Das Brot', { Episode: 'Das Brot', Version: 'Deutsch', Text: 'Steht schon im Download-Verlauf' })
+                ]
+            }
+        })
+        await filter(wrapper, 'Schon vorhanden').trigger('click')
+        const reasons = () => wrapper.findAll('.log-reason').map(reason => reason.text())
+        const closed = reasons()
+
+        // Act
+        await wrapper.find('.log-more').trigger('click')
+
+        // Assert: the languages that are not wanted do not matter if the film is there
+        expect(titles(wrapper)).toEqual(['S01E02 - Mörderische Zeiten', 'Das Brot'])
+        expect(wrapper.findAll('.filter').map(button => button.text())).toEqual(['Neu 1', 'Schon vorhanden 1'])
+        expect(closed).toEqual(['Deutsch, Norwegisch', 'Steht schon im Download-Verlauf'])
+        expect(wrapper.findAll('.log-version').map(line => ['strong', '.log-meta', '.log-reason'].map(part => line.find(part).text()))).toEqual([
+            ['Deutsch', 'Neu', 'a.mkv'],
+            ['Norwegisch', 'Neu', 'a.nor.mka'],
+            ['Beforeigners - Saison 1 (2/6)', 'Übersprungen', 'Stattdessen zählen die Fassungen, die arte selbst nennt']
+        ])
+    })
+
+    it('Log_ShouldShowAFailure_AlsoIfTheRestOfTheEpisodeIsNew', () => {
+        const wrapper = mount(RunLog, {
+            props: { entries: [entry('New', 'Das Brot', { Episode: '1', Version: 'Deutsch' }), entry('Failed', 'Das Brot', { Episode: '1', Version: 'Französisch', Text: 'Keine Videoadresse' })] }
+        })
+
+        expect(wrapper.find('.log-entry .outcome').text()).toBe('Fehlgeschlagen')
+        expect(wrapper.find('.log-reason').text()).toBe('Keine Videoadresse')
+    })
+
+    it('Log_ShouldNameTheVersion_IfItIsTheOnlyEntry', () => {
+        const wrapper = mount(RunLog, { props: { entries: [entry('Skipped', 'Das Brot', { Episode: '1', Version: 'Französisch' })] } })
+
+        expect(wrapper.find('.log-meta').text()).toContain('Französisch, ARTE.DE')
+    })
+
     it('Log_ShouldStartWithWhatIsNew_AfterHundredsThatWereLeftOut', () => {
         // Arrange: with the versions of arte, the replaced entries are decided first
         const replaced = Array.from({ length: 294 }, (_, i) => entry('Skipped', `Alt ${i}`))

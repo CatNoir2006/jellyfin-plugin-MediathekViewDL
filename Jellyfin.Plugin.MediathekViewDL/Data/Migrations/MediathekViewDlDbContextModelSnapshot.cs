@@ -137,6 +137,107 @@ namespace Jellyfin.Plugin.MediathekViewDL.Data.Migrations
                     b.ToTable("Versions");
                 });
 
+            modelBuilder.Entity("Jellyfin.Plugin.MediathekViewDL.Data.SubscriptionRunRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("EndedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ErrorMessage")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Existing")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Failed")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("IsComplete")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("New")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Skipped")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("StartedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("SubscriptionId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("SubscriptionName")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Total")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Waiting")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StartedAt");
+
+                    b.HasIndex("SubscriptionId", "StartedAt");
+
+                    b.ToTable("Runs");
+                });
+
+            modelBuilder.Entity("Jellyfin.Plugin.MediathekViewDL.Data.SubscriptionRunRecordEntry", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("BroadcastAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Channel")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Episode")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Outcome")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("RunId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Version")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("WebsiteUrl")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RunId");
+
+                    b.ToTable("RunEntries");
+                });
+
             modelBuilder.Entity("Jellyfin.Plugin.MediathekViewDL.Data.HistoryFile", b =>
                 {
                     b.HasOne("Jellyfin.Plugin.MediathekViewDL.Data.HistoryVersion", "Version")
@@ -159,6 +260,17 @@ namespace Jellyfin.Plugin.MediathekViewDL.Data.Migrations
                     b.Navigation("Episode");
                 });
 
+            modelBuilder.Entity("Jellyfin.Plugin.MediathekViewDL.Data.SubscriptionRunRecordEntry", b =>
+                {
+                    b.HasOne("Jellyfin.Plugin.MediathekViewDL.Data.SubscriptionRunRecord", "Run")
+                        .WithMany("Entries")
+                        .HasForeignKey("RunId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Run");
+                });
+
             modelBuilder.Entity("Jellyfin.Plugin.MediathekViewDL.Data.HistoryEpisode", b =>
                 {
                     b.Navigation("Versions");
@@ -167,6 +279,11 @@ namespace Jellyfin.Plugin.MediathekViewDL.Data.Migrations
             modelBuilder.Entity("Jellyfin.Plugin.MediathekViewDL.Data.HistoryVersion", b =>
                 {
                     b.Navigation("Files");
+                });
+
+            modelBuilder.Entity("Jellyfin.Plugin.MediathekViewDL.Data.SubscriptionRunRecord", b =>
+                {
+                    b.Navigation("Entries");
                 });
 #pragma warning restore 612, 618
         }

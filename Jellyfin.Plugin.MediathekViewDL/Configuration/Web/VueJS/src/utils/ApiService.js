@@ -448,12 +448,22 @@ class ApiService {
     }
 
     /**
-     * Get the latest runs of all subscriptions, newest first
+     * Get the last run of each subscription and those that have not ended yet, newest first
      * @returns {Promise<Array>} - The runs without their log
      */
     async getSubscriptionRuns() {
         if (!this.apiClient) throw new Error('ApiClient not available')
         return this.apiClient.getJSON(this.apiClient.getUrl('MediathekViewDL/Subscriptions/Runs'))
+    }
+
+    /**
+     * Get the runs of a subscription that have ended, newest first
+     * @param {string} id - ID of the subscription
+     * @returns {Promise<Array>} - The runs of the last 90 days without their log
+     */
+    async getRunsOfSubscription(id) {
+        if (!this.apiClient) throw new Error('ApiClient not available')
+        return this.apiClient.getJSON(this.apiClient.getUrl('MediathekViewDL/Subscriptions/' + id + '/Runs'))
     }
 
     /**

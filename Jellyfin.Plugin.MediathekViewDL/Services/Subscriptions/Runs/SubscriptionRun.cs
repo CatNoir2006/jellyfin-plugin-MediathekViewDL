@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
+using Jellyfin.Plugin.MediathekViewDL.Services.Media;
+using Jellyfin.Plugin.MediathekViewDL.Services.Planning;
 using MediathekView.Api.Models;
 
 namespace Jellyfin.Plugin.MediathekViewDL.Services.Subscriptions.Runs;
@@ -10,6 +12,10 @@ namespace Jellyfin.Plugin.MediathekViewDL.Services.Subscriptions.Runs;
 /// One run of a subscription: how far it is, and what it decided about every entry. Written by the run, read by the API at the
 /// same time.
 /// </summary>
+/// <remarks>
+/// The log has every entry, but the numbers are those of the episodes and films: nobody wants to know that twelve episodes are 78
+/// entries in all languages.
+/// </remarks>
 public sealed class SubscriptionRun
 {
     /// <summary>
@@ -17,10 +23,16 @@ public sealed class SubscriptionRun
     /// </summary>
     internal const int MaxUnimportantEntries = 5000;
 
+    // What the user has to know first. An episode has the first one that any of its entries has.
+    private static readonly RunOutcome[] _byImportance = [RunOutcome.Failed, RunOutcome.New, RunOutcome.Waiting, RunOutcome.Existing, RunOutcome.Skipped];
+
     private readonly Lock _lock = new();
     private readonly List<RunLogEntry> _log = [];
-    private readonly Dictionary<RunOutcome, int> _counts = [];
+    private readonly Dictionary<string, RunOutcome?> _episodes = [];
+    private readonly Dictionary<string, string> _episodesOfEntries = [];
+    private readonly Dictionary<string, List<RunLogEntry>> _replaced = [];
     private int _unimportant;
+    private bool _isSearchIncomplete;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="SubscriptionRun"/> class.
@@ -64,9 +76,23 @@ public sealed class SubscriptionRun
     public double Progress { get; private set; }
 
     /// <summary>
-    /// Gets how many entries there are to decide about: those the search found, and what a broadcaster added to them.
+    /// Gets how many episodes and films there are to decide about, as far as it is known.
     /// </summary>
-    public int Total { get; private set; }
+    public int Total
+    {
+        get
+        {
+            lock (_lock)
+            {
+                return _episodes.Count;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Gets a value indicating whether anything was put into the download queue.
+    /// </summary>
+    public bool HasNews { get; private set; }
 
     /// <summary>
     /// Gets when it started, or when it was queued.
@@ -89,6 +115,11 @@ public sealed class SubscriptionRun
     public Exception? Error { get; private set; }
 
     /// <summary>
+    /// Gets a value indicating whether it looked at everything there is, so that the log is the one of all entries.
+    /// </summary>
+    public bool IsComplete => Status == RunStatus.Finished && !_isSearchIncomplete;
+
+    /// <summary>
     /// Gets a value indicating whether it still has something to do.
     /// </summary>
     public bool IsActive => Status is RunStatus.Queued or RunStatus.Running;
@@ -99,15 +130,15 @@ public sealed class SubscriptionRun
     internal IProgress<double>? Listener { get; set; }
 
     /// <summary>
-    /// Counts the entries with a decision.
+    /// Counts the episodes and films with a decision.
     /// </summary>
-    /// <param name="outcome">The decision.</param>
+    /// <param name="outcome">The decision. If there are several for the versions of an episode, the most important one counts.</param>
     /// <returns>The number, also of those that are not in the log any more.</returns>
     public int Count(RunOutcome outcome)
     {
         lock (_lock)
         {
-            return _counts.GetValueOrDefault(outcome);
+            return _episodes.Values.Count(known => known == outcome);
         }
     }
 
@@ -130,32 +161,69 @@ public sealed class SubscriptionRun
     /// <param name="outcome">The decision.</param>
     /// <param name="entry">The entry.</param>
     /// <param name="text">The reason, in German for the user.</param>
-    /// <param name="title">The title, if it is better than that of the entry.</param>
-    public void Note(RunOutcome outcome, ResultItemDto entry, string text, string? title = null)
+    /// <param name="plan">The plan of the version, if there is one. It has a better title.</param>
+    /// <param name="counts">Whether it says something about the episode. Not if there are other entries in its place: then it is
+    /// only shown together with the decision about them.</param>
+    public void Note(RunOutcome outcome, ResultItemDto entry, string text, DownloadPlan? plan = null, bool counts = true)
     {
         ArgumentNullException.ThrowIfNull(entry);
 
         lock (_lock)
         {
-            _counts[outcome] = _counts.GetValueOrDefault(outcome) + 1;
-            if (!IsUnimportant(outcome) || ++_unimportant <= MaxUnimportantEntries)
+            var episode = _episodesOfEntries.GetValueOrDefault(entry.Id) ?? ArteEpisodeUrl.GetProgramme(entry.WebsiteUrl) ?? entry.Id;
+            var noted = new RunLogEntry(
+                outcome,
+                episode,
+                plan is null ? entry.Title : RunTexts.TitleOf(plan),
+                plan is null ? null : VersionLabel.Get(plan),
+                text,
+                entry.Channel,
+                entry.Timestamp,
+                string.IsNullOrWhiteSpace(entry.WebsiteUrl) ? null : entry.WebsiteUrl);
+            if (!counts)
             {
-                _log.Add(new RunLogEntry(outcome, title ?? entry.Title, text, entry.Channel, entry.Timestamp, string.IsNullOrWhiteSpace(entry.WebsiteUrl) ? null : entry.WebsiteUrl));
+                _replaced[episode] = [.. _replaced.GetValueOrDefault(episode, []), noted];
+                return;
+            }
+
+            HasNews |= outcome == RunOutcome.New;
+            var known = _episodes.GetValueOrDefault(episode);
+            _episodes[episode] = known is { } other && Array.IndexOf(_byImportance, other) <= Array.IndexOf(_byImportance, outcome) ? other : outcome;
+            Add(noted);
+            if (_replaced.Remove(episode, out var replaced))
+            {
+                replaced.ForEach(Add);
             }
         }
     }
 
     /// <summary>
-    /// Notes how many entries there are to decide about.
+    /// Notes which entries belong to the same episode or film.
     /// </summary>
-    /// <param name="count">The number.</param>
-    internal void SetTotal(int count) => Total = count;
+    /// <param name="episode">What they have in common.</param>
+    /// <param name="entries">The entries.</param>
+    internal void AddEpisode(string episode, IEnumerable<ResultItemDto> entries)
+    {
+        lock (_lock)
+        {
+            _episodes.TryAdd(episode, null);
+            foreach (var entry in entries)
+            {
+                _episodesOfEntries[entry.Id] = episode;
+            }
+        }
+    }
 
     /// <summary>
     /// Notes that something is missing, although the run goes on.
     /// </summary>
     /// <param name="message">What went wrong, in German for the user.</param>
-    internal void Warn(string message) => ErrorMessage ??= message;
+    /// <param name="isSearchIncomplete">Whether entries can be missing altogether.</param>
+    internal void Warn(string message, bool isSearchIncomplete = false)
+    {
+        ErrorMessage ??= message;
+        _isSearchIncomplete |= isSearchIncomplete;
+    }
 
     /// <summary>
     /// Notes how far a stage is.
@@ -180,9 +248,10 @@ public sealed class SubscriptionRun
     /// <summary>
     /// Notes that it starts now.
     /// </summary>
-    internal void Start()
+    /// <param name="time">The time, null for now.</param>
+    internal void Start(DateTimeOffset? time = null)
     {
-        StartedAt = DateTimeOffset.UtcNow;
+        StartedAt = time ?? DateTimeOffset.UtcNow;
         Status = RunStatus.Running;
     }
 
@@ -202,20 +271,21 @@ public sealed class SubscriptionRun
         ErrorMessage = error is null ? ErrorMessage : RunTexts.Of(error);
         EndedAt = DateTimeOffset.UtcNow;
         Listener = null;
+        lock (_lock)
+        {
+            _episodesOfEntries.Clear();
+            _replaced.Clear();
+        }
 
         // Last: whoever sees the status, sees everything else, too.
         Status = status;
     }
 
-    /// <summary>
-    /// Forgets the entries that needed nothing, once there is a newer run. The numbers stay.
-    /// </summary>
-    internal void Shorten()
+    private void Add(RunLogEntry entry)
     {
-        lock (_lock)
+        if (!IsUnimportant(entry.Outcome) || ++_unimportant <= MaxUnimportantEntries)
         {
-            _log.RemoveAll(entry => IsUnimportant(entry.Outcome));
-            _log.TrimExcess();
+            _log.Add(entry);
         }
     }
 

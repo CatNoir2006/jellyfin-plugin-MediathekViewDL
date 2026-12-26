@@ -2,6 +2,7 @@ using System;
 using Jellyfin.Plugin.MediathekViewDL.Services.Enrichment;
 using Jellyfin.Plugin.MediathekViewDL.Services.Grouping;
 using Jellyfin.Plugin.MediathekViewDL.Services.Media;
+using Jellyfin.Plugin.MediathekViewDL.Services.Subscriptions.Runs;
 using Microsoft.EntityFrameworkCore;
 
 namespace Jellyfin.Plugin.MediathekViewDL.Data;
@@ -35,6 +36,16 @@ public class MediathekViewDlDbContext : DbContext
     /// </summary>
     public DbSet<HistoryFile> Files { get; set; } = null!;
 
+    /// <summary>
+    /// Gets or sets the runs of the subscriptions.
+    /// </summary>
+    public DbSet<SubscriptionRunRecord> Runs { get; set; } = null!;
+
+    /// <summary>
+    /// Gets or sets what the runs decided.
+    /// </summary>
+    public DbSet<SubscriptionRunRecordEntry> RunEntries { get; set; } = null!;
+
     /// <inheritdoc />
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
@@ -47,5 +58,7 @@ public class MediathekViewDlDbContext : DbContext
         configurationBuilder.Properties<VideoKind>().HaveConversion<string>();
         configurationBuilder.Properties<FileType>().HaveConversion<string>();
         configurationBuilder.Properties<HistoryFileOrigin>().HaveConversion<string>();
+        configurationBuilder.Properties<RunStatus>().HaveConversion<string>();
+        configurationBuilder.Properties<RunOutcome>().HaveConversion<string>();
     }
 }

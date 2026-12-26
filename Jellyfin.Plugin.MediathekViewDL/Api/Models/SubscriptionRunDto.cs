@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using Jellyfin.Plugin.MediathekViewDL.Data;
 using Jellyfin.Plugin.MediathekViewDL.Services.Subscriptions.Runs;
 
 namespace Jellyfin.Plugin.MediathekViewDL.Api.Models;
@@ -30,14 +32,14 @@ public sealed record SubscriptionRunDto
     public required RunStatus Status { get; init; }
 
     /// <summary>
-    /// Gets what it is doing.
+    /// Gets what it is doing, or null if it has ended.
     /// </summary>
-    public required RunStage Stage { get; init; }
+    public RunStage? Stage { get; init; }
 
     /// <summary>
-    /// Gets the progress, 0 to 100.
+    /// Gets the progress, 0 to 100, or null if it has ended.
     /// </summary>
-    public required double Progress { get; init; }
+    public double? Progress { get; init; }
 
     /// <summary>
     /// Gets when it started.
@@ -55,7 +57,7 @@ public sealed record SubscriptionRunDto
     public string? ErrorMessage { get; init; }
 
     /// <summary>
-    /// Gets how many entries there are to decide about, the sum of the following numbers once the run has ended.
+    /// Gets how many episodes and films there are to decide about, the sum of the following numbers once the run has ended.
     /// </summary>
     public required int Total { get; init; }
 
@@ -101,16 +103,17 @@ public sealed record SubscriptionRunDto
 
         // First: once it has ended, nothing changes any more.
         var status = run.Status;
+        var isActive = status is RunStatus.Queued or RunStatus.Running;
         return new SubscriptionRunDto
         {
             Id = run.Id,
             SubscriptionId = run.SubscriptionId,
             SubscriptionName = run.SubscriptionName,
             Status = status,
-            Stage = run.Stage,
-            Progress = run.Progress,
+            Stage = isActive ? run.Stage : null,
+            Progress = isActive ? run.Progress : null,
             StartedAt = run.StartedAt,
-            EndedAt = status is RunStatus.Queued or RunStatus.Running ? null : run.EndedAt,
+            EndedAt = isActive ? null : run.EndedAt,
             ErrorMessage = run.ErrorMessage,
             Total = run.Total,
             New = run.Count(RunOutcome.New),
@@ -119,6 +122,38 @@ public sealed record SubscriptionRunDto
             Skipped = run.Count(RunOutcome.Skipped),
             Existing = run.Count(RunOutcome.Existing),
             Log = logFrom is { } from ? run.GetLog(from) : null,
+        };
+    }
+
+    /// <summary>
+    /// Creates the answer of the API.
+    /// </summary>
+    /// <param name="run">The run.</param>
+    /// <param name="logFrom">How many of the decisions to leave out, or null for none of them.</param>
+    /// <returns>The answer.</returns>
+    public static SubscriptionRunDto Of(SubscriptionRunRecord run, int? logFrom = null)
+    {
+        ArgumentNullException.ThrowIfNull(run);
+
+        return new SubscriptionRunDto
+        {
+            Id = run.Id,
+            SubscriptionId = run.SubscriptionId,
+            SubscriptionName = run.SubscriptionName,
+            Status = run.Status,
+            StartedAt = run.StartedAt,
+            EndedAt = run.EndedAt,
+            ErrorMessage = run.ErrorMessage,
+            Total = run.Total,
+            New = run.New,
+            Failed = run.Failed,
+            Waiting = run.Waiting,
+            Skipped = run.Skipped,
+            Existing = run.Existing,
+            Log = logFrom is not { } from ? null : run.Entries
+                .Skip(from)
+                .Select(entry => new RunLogEntry(entry.Outcome, entry.Episode, entry.Title, entry.Version, entry.Text, entry.Channel, entry.BroadcastAt, entry.WebsiteUrl))
+                .ToList(),
         };
     }
 }

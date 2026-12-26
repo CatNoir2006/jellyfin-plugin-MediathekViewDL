@@ -1,4 +1,6 @@
+using System.Collections.Concurrent;
 using Jellyfin.Plugin.MediathekViewDL.Configuration;
+using Jellyfin.Plugin.MediathekViewDL.Data;
 using Jellyfin.Plugin.MediathekViewDL.Services.Subscriptions;
 using Jellyfin.Plugin.MediathekViewDL.Services.Subscriptions.Runs;
 using MediathekView.Api.Models;
@@ -15,6 +17,9 @@ public sealed class SubscriptionRunnerTests : IDisposable
     private PluginConfiguration _configuration = new();
     private readonly Mock<ILogger<SubscriptionRunner>> _loggerMock = new();
     private readonly SubscriptionRunner _runner;
+    private readonly Mock<ISubscriptionRunRepository> _repositoryMock = new();
+    private readonly ConcurrentQueue<SubscriptionRun> _saved = new();
+    private readonly ConcurrentQueue<bool> _wereListed = new();
     private readonly List<string> _processed = [];
     private readonly Dictionary<string, Func<Subscription, SubscriptionRun, CancellationToken, Task>> _actions = [];
 
@@ -33,7 +38,16 @@ public sealed class SubscriptionRunnerTests : IDisposable
 
                 return 0;
             });
-        _runner = SubscriptionProcessorFactory.CreateRunner(_processorMock.Object, _configurationMock.Object, _loggerMock.Object);
+        _runner = SubscriptionProcessorFactory.CreateRunner(_processorMock.Object, _configurationMock.Object, _loggerMock.Object, _repositoryMock.Object);
+        _repositoryMock
+            .Setup(x => x.AddAsync(It.IsAny<SubscriptionRun>()))
+            .Callback((SubscriptionRun run) =>
+            {
+                // Whoever looks at the runs meanwhile has to find it at least in one of the two places.
+                _wereListed.Enqueue(_runner.GetRuns().Contains(run));
+                _saved.Enqueue(run);
+            })
+            .Returns(Task.CompletedTask);
     }
 
     public void Dispose() => _runner.Dispose();
@@ -57,7 +71,9 @@ public sealed class SubscriptionRunnerTests : IDisposable
         Assert.Equal((RunStatus.Finished, 100d, 1, "Karambolage"), (run.Status, run.Progress, run.Count(RunOutcome.New), run.SubscriptionName));
         Assert.True(run.EndedAt >= run.StartedAt);
         Assert.Equal([65], progress);
-        Assert.Same(run, Assert.Single(_runner.GetRuns()));
+        Assert.Same(run, Assert.Single(_saved));
+        Assert.True(Assert.Single(_wereListed));
+        Assert.Empty(_runner.GetRuns());
     }
 
     [Fact]
@@ -98,7 +114,8 @@ public sealed class SubscriptionRunnerTests : IDisposable
         Assert.Equal((RunStatus.Running, RunStatus.Queued), whileFirst);
         Assert.Equal(["Erstes"], processed);
         Assert.Equal((RunStatus.Finished, RunStatus.Finished), (first.Status, second.Status));
-        Assert.Equal(["Zweites", "Erstes"], _runner.GetRuns().Select(run => run.SubscriptionName));
+        await WaitUntilAsync(() => _runner.GetRuns().Count == 0);
+        Assert.Equal(["Erstes", "Zweites"], _saved.Select(run => run.SubscriptionName));
     }
 
     [Fact]
@@ -140,7 +157,8 @@ public sealed class SubscriptionRunnerTests : IDisposable
         // Assert
         Assert.Equal((RunStatus.Cancelled, RunStatus.Finished), (cancelled.Status, next.Status));
         Assert.Equal(["Abo"], _processed);
-        Assert.Same(next, Assert.Single(_runner.GetRuns()));
+        await WaitUntilAsync(() => _runner.GetRuns().Count == 0);
+        Assert.Same(next, Assert.Single(_saved));
     }
 
     [Fact]
@@ -211,7 +229,11 @@ public sealed class SubscriptionRunnerTests : IDisposable
         // Assert
         Assert.Equal((RunStatus.Cancelled, null), (run.Status, run.Error));
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => byCaller.WaitAsync(_patience));
-        Assert.All(_runner.GetRuns(), other => Assert.Equal(RunStatus.Cancelled, other.Status));
+        await WaitUntilAsync(() => _runner.GetRuns().Count == 0);
+
+        // Assert: the second one can have ended before it had its turn, then it is not saved
+        Assert.Contains(run, _saved);
+        Assert.All(_saved, other => Assert.Equal(RunStatus.Cancelled, other.Status));
     }
 
     [Fact]
@@ -233,54 +255,20 @@ public sealed class SubscriptionRunnerTests : IDisposable
     }
 
     [Fact]
-    public async Task GetRuns_ShouldForgetWhatIsOld()
+    public async Task RunAsync_ShouldGoOn_WhenARunCannotBeSaved()
     {
         // Arrange
-        var number = 0;
-        _actions["Karambolage"] = (_, run, _) =>
-        {
-            run.Note(RunOutcome.New, CreateEntry($"Neu {++number}"), string.Empty);
-            run.Note(RunOutcome.Existing, CreateEntry("Alt"), string.Empty);
-            return Task.CompletedTask;
-        };
-        var subscription = CreateSubscription("Karambolage");
-        await _runner.RunAsync(CreateSubscription("Selten"), null, CancellationToken.None);
-
-        // Act
-        for (var i = 0; i < SubscriptionRunner.MaxRunsPerSubscription + 2; i++)
-        {
-            await _runner.RunAsync(subscription, null, CancellationToken.None);
-        }
-
-        // Assert: the last run has everything, the others only what is new. The numbers are always right
-        var runs = _runner.GetRuns();
-        Assert.Equal("Selten", runs[^1].SubscriptionName);
-        Assert.Equal(["Neu 7, Alt", "Neu 6", "Neu 5", "Neu 4", "Neu 3"], runs.SkipLast(1).Select(run => string.Join(", ", run.GetLog().Select(entry => entry.Title))));
-        Assert.All(runs.SkipLast(1), run => Assert.Equal((1, 1), (run.Count(RunOutcome.New), run.Count(RunOutcome.Existing))));
-    }
-
-    [Fact]
-    public async Task GetRuns_ShouldKeepTheLastCompleteLog_WhenTheUserEndsTheNextRun()
-    {
-        // Arrange
-        _actions["Abo"] = (_, run, _) =>
-        {
-            run.Note(RunOutcome.Existing, CreateEntry("Alt"), string.Empty);
-            return Task.CompletedTask;
-        };
+        _repositoryMock.Setup(x => x.AddAsync(It.IsAny<SubscriptionRun>())).ThrowsAsync(new InvalidOperationException("database is locked"));
         var subscription = CreateSubscription("Abo");
-        await _runner.RunAsync(subscription, null, CancellationToken.None);
-        var (started, _) = Hold("Abo");
 
         // Act
-        var next = _runner.Start(subscription);
-        await started.Task.WaitAsync(_patience);
-        _runner.Cancel(next.Id);
-        await WaitForAsync(next);
-        await Task.Delay(50);
+        var first = await _runner.RunAsync(subscription, null, CancellationToken.None);
+        var second = await _runner.RunAsync(subscription, null, CancellationToken.None);
 
-        // Assert
-        Assert.Equal("Alt", Assert.Single(_runner.GetRuns()[1].GetLog()).Title);
+        // Assert: it is not kept in the memory for ever either
+        Assert.NotSame(first, second);
+        Assert.Equal((RunStatus.Finished, RunStatus.Finished), (first.Status, second.Status));
+        Assert.Empty(_runner.GetRuns());
     }
 
     [Theory]
@@ -414,7 +402,8 @@ public sealed class SubscriptionRunnerTests : IDisposable
         // Assert
         Assert.Equal(["Erstes", "Richtig"], _processed);
         Assert.Equal((RunStatus.Finished, RunStatus.Cancelled), (corrected.Status, deleted.Status));
-        await WaitUntilAsync(() => _runner.GetRuns().Count == 2);
+        await WaitUntilAsync(() => _runner.GetRuns().Count == 0);
+        Assert.Equal([RunStatus.Finished, RunStatus.Finished], _saved.Select(run => run.Status));
     }
 
     [Theory]
@@ -449,7 +438,7 @@ public sealed class SubscriptionRunnerTests : IDisposable
     }
 
     [Fact]
-    public async Task GetRuns_ShouldNotKeepRuns_ThatNeverHadTheirTurn()
+    public async Task Start_ShouldNotSaveRuns_ThatNeverHadTheirTurn()
     {
         // Arrange
         var (started, go) = Hold("Erstes");
@@ -469,8 +458,8 @@ public sealed class SubscriptionRunnerTests : IDisposable
         await WaitForAsync(first);
 
         // Assert
-        await WaitUntilAsync(() => _runner.GetRuns().Count == 1);
-        Assert.Same(first, _runner.GetRuns()[0]);
+        await WaitUntilAsync(() => _runner.GetRuns().Count == 0);
+        Assert.Same(first, Assert.Single(_saved));
     }
 
     [Fact]
@@ -505,6 +494,48 @@ public sealed class SubscriptionRunnerTests : IDisposable
         Assert.Equal("Die Suche ist fehlgeschlagen", run.ErrorMessage);
     }
 
+    [Theory]
+    [InlineData(RunOutcome.Failed, RunOutcome.New, RunOutcome.Failed)] // one language is missing
+    [InlineData(RunOutcome.New, RunOutcome.Waiting, RunOutcome.Existing, RunOutcome.New)]
+    [InlineData(RunOutcome.Waiting, RunOutcome.Existing, RunOutcome.Waiting)]
+    [InlineData(RunOutcome.Existing, RunOutcome.Skipped, RunOutcome.Existing)] // the other languages are not wanted
+    public void Count_ShouldOnlyKnowTheMostImportantDecision_OfAnEpisode(RunOutcome expected, params RunOutcome[] outcomes)
+    {
+        // Arrange
+        var run = new SubscriptionRun(Guid.NewGuid(), "Karambolage");
+        var entries = outcomes.Select((outcome, i) => (Outcome: outcome, Entry: CreateEntry($"Fassung {i}"))).ToList();
+
+        // Act
+        run.AddEpisode("Das Brot", entries.Select(entry => entry.Entry));
+        entries.ForEach(entry => run.Note(entry.Outcome, entry.Entry, string.Empty));
+        run.AddEpisode("Das Rad", [CreateEntry("Das Rad")]);
+
+        // Assert: the other episode has no decision yet
+        Assert.Equal((2, 1), (run.Total, run.Count(expected)));
+        Assert.Equal(1, Enum.GetValues<RunOutcome>().Sum(run.Count));
+        Assert.Equal((outcomes.Length, outcomes.Contains(RunOutcome.New)), (run.GetLog().Count(entry => entry.Episode == "Das Brot"), run.HasNews));
+    }
+
+    [Fact]
+    public void Log_ShouldShowReplacedEntries_WithTheDecisionAboutTheirEpisode()
+    {
+        // Arrange
+        var run = new SubscriptionRun(Guid.NewGuid(), "Karambolage");
+        var (old, other, current) = (CreateEntry("Alt"), CreateEntry("Noch nicht entschieden"), CreateEntry("Neu"));
+        run.AddEpisode("1", [old, current]);
+        run.Note(RunOutcome.Skipped, old, RunTexts.ReplacedByArte, counts: false);
+        run.Note(RunOutcome.Skipped, other, RunTexts.ReplacedByArte, counts: false);
+        var before = (run.GetLog().Count, run.Count(RunOutcome.Skipped));
+
+        // Act
+        run.Note(RunOutcome.New, current, string.Empty);
+
+        // Assert: until then the episode would look as if the subscription did not want it
+        Assert.Equal((0, 0), before);
+        Assert.Equal(["Neu", "Alt"], run.GetLog().Select(entry => entry.Title));
+        Assert.Equal((1, 0), (run.Count(RunOutcome.New), run.Count(RunOutcome.Skipped)));
+    }
+
     [Fact]
     public void Note_ShouldNotFillTheMemory_WhenASearchFindsTooMuch()
     {
@@ -514,7 +545,7 @@ public sealed class SubscriptionRunnerTests : IDisposable
         // Act
         for (var i = 0; i < SubscriptionRun.MaxUnimportantEntries + 10; i++)
         {
-            run.Note(i % 2 == 0 ? RunOutcome.Existing : RunOutcome.Skipped, CreateEntry("Alt"), string.Empty);
+            run.Note(i % 2 == 0 ? RunOutcome.Existing : RunOutcome.Skipped, CreateEntry($"Alt {i}"), string.Empty);
         }
 
         run.Note(RunOutcome.New, CreateEntry("Neu"), string.Empty);
