@@ -8,7 +8,7 @@ namespace Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Models;
 public sealed class DownloadJobResult
 {
     /// <summary>
-    /// Gets a value indicating whether the overall job was successful.
+    /// Gets a value indicating whether the overall job was successful, also if the broadcaster does not have one of the subtitles.
     /// </summary>
     public bool Success { get; init; }
 

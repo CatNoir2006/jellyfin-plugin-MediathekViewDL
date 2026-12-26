@@ -22,12 +22,15 @@ public static class HistoryEpisodeFactory
     /// </summary>
     /// <param name="job">The download.</param>
     /// <param name="subscriptionId">The subscription, or null for a download by hand.</param>
+    /// <param name="missingPaths">The files the broadcaster does not have, or null.</param>
     /// <returns>The episode or film with the downloaded version, and those it was taken instead of.</returns>
-    public static HistoryEpisode OfDownload(DownloadJob job, Guid? subscriptionId)
+    public static HistoryEpisode OfDownload(DownloadJob job, Guid? subscriptionId, IReadOnlySet<string>? missingPaths = null)
     {
         ArgumentNullException.ThrowIfNull(job);
 
-        var files = job.DownloadItems.Select(item => (job.ItemId, File: CreateFile(HistoryFileOrigin.Downloaded, item.DestinationPath, item.SourceUrl)));
+        var files = job.DownloadItems
+            .Where(item => missingPaths?.Contains(item.DestinationPath) != true)
+            .Select(item => (job.ItemId, File: CreateFile(HistoryFileOrigin.Downloaded, item.DestinationPath, item.SourceUrl)));
         var replaced = job.ReplacedItems.Select(item => (item.ItemId, File: CreateFile(HistoryFileOrigin.Replaced, null, item.VideoUrl)));
         return Create(job.Group, job.ItemInfo, job.Title, job.MediaMetadata?.Timestamp, subscriptionId, files.Concat(replaced));
     }
