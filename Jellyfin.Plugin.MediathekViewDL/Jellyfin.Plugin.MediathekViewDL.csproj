@@ -42,6 +42,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Broadcasters.Api\Broadcasters.Api.csproj" />
     <ProjectReference Include="..\MediathekView.Api\MediathekView.Api.csproj" />
     <InternalsVisibleTo Include="Jellyfin.Plugin.MediathekViewDL.Tests" />
   </ItemGroup>

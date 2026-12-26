@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using Broadcasters.Api;
 using Jellyfin.Plugin.MediathekViewDL.Configuration;
 using Jellyfin.Plugin.MediathekViewDL.Configuration.SubscriptionSettings;
 using Jellyfin.Plugin.MediathekViewDL.Services.Enrichment;
@@ -157,7 +158,7 @@ public static class DownloadPlanner
         if (videoInfo.Language == "und" && !string.IsNullOrWhiteSpace(metadata.OriginalLanguage))
         {
             // "en" is accepted, too, but the plugin writes and compares "eng".
-            videoInfo.Language = AudioLanguageList.Normalize(metadata.OriginalLanguage);
+            videoInfo.Language = LanguageCode.Normalize(metadata.OriginalLanguage);
         }
 
         if (metadata.AppendDateToTitle || metadata.AppendTimeToTitle)

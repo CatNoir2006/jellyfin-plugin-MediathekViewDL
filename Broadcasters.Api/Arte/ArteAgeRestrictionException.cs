@@ -1,6 +1,6 @@
 using System;
 
-namespace Jellyfin.Plugin.MediathekViewDL.Services.Arte;
+namespace Broadcasters.Api.Arte;
 
 /// <summary>
 /// arte only shows the programme at night, from 22 to 6 o'clock. By day it names no versions of it.

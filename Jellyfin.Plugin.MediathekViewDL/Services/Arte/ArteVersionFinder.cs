@@ -5,6 +5,8 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
+using Broadcasters.Api;
+using Broadcasters.Api.Arte;
 using Jellyfin.Plugin.MediathekViewDL.Services.Media;
 using MediathekView.Api.Models;
 using MediathekView.Api.Models.ResourceItem;
@@ -184,7 +186,7 @@ public partial class ArteVersionFinder : IArteVersionFinder
         // If the pages have cuts of their own, each one is best for its own language.
         var chosen = versions
             .GroupBy(version => version.Code)
-            .Select(same => same.FirstOrDefault(version => AudioLanguageList.Normalize(version.Page) == version.Language) ?? same.First())
+            .Select(same => same.FirstOrDefault(version => LanguageCode.Normalize(version.Page) == version.Language) ?? same.First())
             .ToList();
         var replaced = listed.ToLookup(entry => FindVersion(entry, versions, chosen));
 

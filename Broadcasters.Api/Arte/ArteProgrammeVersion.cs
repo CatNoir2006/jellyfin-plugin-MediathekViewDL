@@ -1,6 +1,6 @@
 using System;
 
-namespace Jellyfin.Plugin.MediathekViewDL.Services.Arte;
+namespace Broadcasters.Api.Arte;
 
 /// <summary>
 /// A version of a programme as one of arte's language pages offers it.

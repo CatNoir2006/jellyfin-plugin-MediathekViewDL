@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Jellyfin.Plugin.MediathekViewDL.Services.Media;
+using Broadcasters.Api.Arte;
 using Jellyfin.Plugin.MediathekViewDL.Services.Planning;
 
 namespace Jellyfin.Plugin.MediathekViewDL.Services.Metadata;

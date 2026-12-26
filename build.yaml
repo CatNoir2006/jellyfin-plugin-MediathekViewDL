@@ -16,6 +16,7 @@ artifacts:
 - "Jellyfin.Plugin.MediathekViewDL.dll"
 - "FuzzySharp.dll"
 - "MediathekView.Api.dll"
+- "Broadcasters.Api.dll"
 
 changelog: >
   changelog

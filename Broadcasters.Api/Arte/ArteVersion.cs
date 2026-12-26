@@ -1,7 +1,7 @@
 using System;
 using System.Text.RegularExpressions;
 
-namespace Jellyfin.Plugin.MediathekViewDL.Services.Media;
+namespace Broadcasters.Api.Arte;
 
 /// <summary>
 /// A version of an arte programme, read from the address of its video.

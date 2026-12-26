@@ -1,3 +1,4 @@
+using Broadcasters.Api;
 using Jellyfin.Plugin.MediathekViewDL.Services.Media;
 using Xunit;
 
@@ -44,7 +45,7 @@ public class AudioLanguageListTests
     public void Normalize_ShouldReturnTheThreeLetterCode(string code, string expected)
     {
         // Act
-        var result = AudioLanguageList.Normalize(code);
+        var result = LanguageCode.Normalize(code);
 
         // Assert
         Assert.Equal(expected, result);

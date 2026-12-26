@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Broadcasters.Api;
 using Jellyfin.Plugin.MediathekViewDL.Configuration.SubscriptionSettings;
-using Jellyfin.Plugin.MediathekViewDL.Services.Media;
 
 namespace Jellyfin.Plugin.MediathekViewDL.Services.Planning;
 
@@ -28,7 +28,7 @@ public static class VersionPreference
         ArgumentNullException.ThrowIfNull(settings);
 
         var plan = version.Plan;
-        var wanted = settings.SelectedAudioLanguages.Where(code => !string.IsNullOrWhiteSpace(code)).Select(AudioLanguageList.Normalize).ToList();
+        var wanted = settings.SelectedAudioLanguages.Where(code => !string.IsNullOrWhiteSpace(code)).Select(LanguageCode.Normalize).ToList();
         var soundtrack = GetPosition(wanted, plan.Language);
         if (plan.IsOriginal == true)
         {
