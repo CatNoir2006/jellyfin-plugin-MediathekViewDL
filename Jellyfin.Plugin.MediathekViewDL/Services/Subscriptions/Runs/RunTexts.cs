@@ -14,6 +14,8 @@ namespace Jellyfin.Plugin.MediathekViewDL.Services.Subscriptions.Runs;
 /// </summary>
 public static class RunTexts
 {
+    private const string Ard = "ARD";
+
     /// <summary>
     /// A version that was downloaded before.
     /// </summary>
@@ -23,21 +25,6 @@ public static class RunTexts
     /// A version that only repeats another one.
     /// </summary>
     public const string BurnedInSubtitles = "Dieselbe Fassung gibt es auch ohne eingebrannte Untertitel";
-
-    /// <summary>
-    /// A programme arte was not asked about, or did not answer.
-    /// </summary>
-    public const string NoAnswerFromArte = "arte hat noch nicht geantwortet, der nächste Lauf versucht es wieder";
-
-    /// <summary>
-    /// A programme arte does not show by day.
-    /// </summary>
-    public const string AgeRestricted = "Erst ab 16: arte gibt die Sendung nur von 22 bis 6 Uhr frei, ein Lauf in dieser Zeit lädt sie";
-
-    /// <summary>
-    /// An entry of MediathekView that arte's own versions were put in place of.
-    /// </summary>
-    public const string ReplacedByArte = "Stattdessen zählen die Fassungen, die arte selbst nennt";
 
     /// <summary>
     /// An entry whose video cannot be found at arte any more.
@@ -76,12 +63,34 @@ public static class RunTexts
     }
 
     /// <summary>
-    /// Tells what to do about programmes that arte does not show by day.
+    /// Tells that a programme has to wait, because its broadcaster was not asked about it or did not answer.
     /// </summary>
+    /// <param name="broadcaster">The broadcaster, "arte" or "ARD".</param>
+    /// <returns>The reason.</returns>
+    public static string GetNoAnswer(string broadcaster) => $"{(broadcaster == Ard ? $"Die {Ard}" : broadcaster)} hat noch nicht geantwortet, der nächste Lauf versucht es wieder";
+
+    /// <summary>
+    /// Tells that a programme is not shown by day.
+    /// </summary>
+    /// <param name="broadcaster">The broadcaster.</param>
+    /// <returns>The reason.</returns>
+    public static string GetAgeRestricted(string broadcaster) => $"Erst ab 16: {WithArticle(broadcaster)} gibt die Sendung nur von 22 bis 6 Uhr frei, ein Lauf in dieser Zeit lädt sie";
+
+    /// <summary>
+    /// Tells that the versions of the broadcaster were put in place of an entry of MediathekView.
+    /// </summary>
+    /// <param name="broadcaster">The broadcaster.</param>
+    /// <returns>The reason.</returns>
+    public static string GetReplaced(string broadcaster) => $"Stattdessen zählen die Fassungen, die {WithArticle(broadcaster)} selbst nennt";
+
+    /// <summary>
+    /// Tells what to do about programmes that are not shown by day.
+    /// </summary>
+    /// <param name="broadcaster">The broadcaster.</param>
     /// <param name="count">How many there are.</param>
     /// <returns>The hint.</returns>
-    public static string GetAgeHint(int count) =>
-        $"{(count == 1 ? "Eine Sendung" : $"{count} Sendungen")} ab 16 übersprungen, arte gibt sie nur von 22 bis 6 Uhr frei. Die geplante Aufgabe „Mediathek Abo-Downloader“ muss in dieser Zeit laufen, z. B. um 23 Uhr.";
+    public static string GetAgeHint(string broadcaster, int count) =>
+        $"{(count == 1 ? "Eine Sendung" : $"{count} Sendungen")} ab 16 übersprungen, {WithArticle(broadcaster)} gibt sie nur von 22 bis 6 Uhr frei. Die geplante Aufgabe „Mediathek Abo-Downloader“ muss in dieser Zeit laufen, z. B. um 23 Uhr.";
 
     /// <summary>
     /// Tells why the subscription does not want a version.
@@ -177,4 +186,6 @@ public static class RunTexts
             _ => result.Text ?? "Unbekannter Fehler",
         };
     }
+
+    private static string WithArticle(string broadcaster) => broadcaster == Ard ? $"die {Ard}" : broadcaster;
 }

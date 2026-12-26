@@ -1,6 +1,8 @@
+using Broadcasters.Api.Ard;
 using Broadcasters.Api.Arte;
 using Jellyfin.Plugin.MediathekViewDL.Configuration;
 using Jellyfin.Plugin.MediathekViewDL.Data;
+using Jellyfin.Plugin.MediathekViewDL.Services.Ard;
 using Jellyfin.Plugin.MediathekViewDL.Services.Arte;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Clients;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Queue;
@@ -38,13 +40,15 @@ internal static class SubscriptionProcessorFactory
         IDownloadQueueManager? queue = null,
         IVideoQualitySelector? qualitySelector = null,
         IEmbeddedMetadataReader? metadataReader = null,
-        IArteClient? arteClient = null)
+        IArteClient? arteClient = null,
+        IArdClient? ardClient = null)
     {
         queue ??= Mock.Of<IDownloadQueueManager>();
         history ??= Mock.Of<IDownloadHistoryRepository>();
         if (history is IMocked<IDownloadHistoryRepository> mocked)
         {
             mocked.Mock.Setup(x => x.GetVideosAsync(It.IsAny<Guid>(), It.IsAny<GroupKey>())).ReturnsAsync([]);
+            mocked.Mock.Setup(x => x.GetVideosAsync(It.IsAny<Guid>(), It.IsAny<IReadOnlyCollection<string>>())).ReturnsAsync([]);
         }
 
         qualitySelector ??= CreateQualitySelector();
@@ -52,6 +56,8 @@ internal static class SubscriptionProcessorFactory
         fileNameBuilder ??= new FileNameBuilderService(Mock.Of<ILogger<FileNameBuilderService>>(), configurationProvider, Mock.Of<ILibraryManager>());
 
         var sameTitleResolver = new SameTitleResolver(fileNameBuilder, metadataReader, queue);
+        var cache = new MemoryCache(new MemoryCacheOptions());
+        var arteVersionFinder = new ArteVersionFinder(arteClient ?? Mock.Of<IArteClient>(), cache, Mock.Of<ILogger<ArteVersionFinder>>());
         return new SubscriptionProcessor(
             Mock.Of<ILogger<SubscriptionProcessor>>(),
             apiClient,
@@ -64,7 +70,8 @@ internal static class SubscriptionProcessorFactory
             queue,
             qualitySelector,
             new DownloadJobFactory(fileNameBuilder, qualitySelector, metadataReader, queue, sameTitleResolver),
-            new ArteVersionFinder(arteClient ?? Mock.Of<IArteClient>(), new MemoryCache(new MemoryCacheOptions()), Mock.Of<ILogger<ArteVersionFinder>>()),
+            arteVersionFinder,
+            [arteVersionFinder, new ArdVersionFinder(ardClient ?? Mock.Of<IArdClient>(), videoParser, cache, Mock.Of<ILogger<ArdVersionFinder>>())],
             new KnownVideoFinder(history, fileNameBuilder, metadataReader),
             sameTitleResolver);
     }

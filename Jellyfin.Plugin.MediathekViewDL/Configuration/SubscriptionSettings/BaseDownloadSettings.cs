@@ -33,9 +33,15 @@ public record BaseDownloadSettings
     public bool? SearchArteLanguages { get; init; }
 
     /// <summary>
-    /// Gets a value indicating whether to load a programme of arte by day, too, that arte only shows from 22 to 6 o'clock. Then it
-    /// comes as MediathekView lists it, without the language of the original. Only with <see cref="SearchArteLanguages"/>, as
-    /// nobody else tells that it is one.
+    /// Gets a value indicating whether to ask the ARD Mediathek for the versions of a programme and what it is, instead of only
+    /// using what the search found. Null means the same as for <see cref="SearchArteLanguages"/>.
+    /// </summary>
+    public bool? SearchArdVersions { get; init; }
+
+    /// <summary>
+    /// Gets a value indicating whether to load a programme by day, too, that arte or the ARD only shows from 22 to 6 o'clock. Then
+    /// it comes as MediathekView lists it, without the language of the original. Only with <see cref="SearchArteLanguages"/> or
+    /// <see cref="SearchArdVersions"/>, as nobody else tells that it is one.
     /// </summary>
     public bool DownloadAgeRestrictedByDay { get; init; }
 

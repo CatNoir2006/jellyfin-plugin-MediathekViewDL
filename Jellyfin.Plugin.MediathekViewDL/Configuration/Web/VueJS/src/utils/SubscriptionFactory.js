@@ -24,6 +24,7 @@ export const SubscriptionFactory = {
       DownloadFullVideoForSecondaryAudio: defaults.DownloadSettings?.DownloadFullVideoForSecondaryAudio || false,
       SelectedAudioLanguages: [],
       SearchArteLanguages: defaults.DownloadSettings?.SearchArteLanguages ?? true,
+      SearchArdVersions: defaults.DownloadSettings?.SearchArdVersions ?? true,
       SubtitleLanguages: defaults.DownloadSettings?.SubtitleLanguages || 'GermanAndAudio'
     },
     Series: {

@@ -17,8 +17,8 @@ public interface IArteClient
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The versions of the German page, followed by those of the French one, or null if there was no answer the plugin can
     /// read. A programme arte does not know has no versions.</returns>
-    /// <exception cref="ArteBusyException">arte was asked too often.</exception>
-    /// <exception cref="ArteAgeRestrictionException">arte does not show it by day.</exception>
+    /// <exception cref="BroadcasterBusyException">arte was asked too often.</exception>
+    /// <exception cref="AgeRestrictionException">arte does not show it by day.</exception>
     Task<IReadOnlyList<ArteProgrammeVersion>?> GetVersionsAsync(string programme, CancellationToken cancellationToken);
 
     /// <summary>

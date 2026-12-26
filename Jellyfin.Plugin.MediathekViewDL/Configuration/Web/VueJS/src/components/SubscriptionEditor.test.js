@@ -33,13 +33,14 @@ describe('SubscriptionEditor', () => {
         // Assert
         const saved = wrapper.emitted('save')[0][0]
         expect(saved.Download.SearchArteLanguages).toBe(expectedSearchArte)
+        expect(saved.Download.SearchArdVersions).toBe(false)
         expect(saved.Download.SubtitleLanguages).toBe(expectedSubtitles)
         wrapper.unmount()
     })
 
-    it('Save_ShouldKeepWhetherToLoadAgeRestrictedProgrammesByDay', async () => {
+    it.each(['SearchArteLanguages', 'SearchArdVersions'])('Save_ShouldKeepWhetherToLoadAgeRestrictedProgrammesByDay %s', async (setting) => {
         // Arrange
-        const wrapper = await openEditor({ SearchArteLanguages: true })
+        const wrapper = await openEditor({ [setting]: true })
         await wrapper.find('[data-tour="editor-tab-download"]').trigger('click')
         const option = wrapper.findAll('.checkbox-field').find(field => field.text().startsWith('Sendungen ab 16 auch tagsüber laden')).find('input')
         const before = option.element.checked
@@ -51,7 +52,7 @@ describe('SubscriptionEditor', () => {
 
         // Assert: skipping them by day is the default
         expect(before).toBe(false)
-        expect(wrapper.emitted('save')[0][0].Download.DownloadAgeRestrictedByDay).toBe(true)
+        expect(wrapper.emitted('save')[0][0].Download).toMatchObject({ DownloadAgeRestrictedByDay: true, [setting]: true })
         wrapper.unmount()
     })
 })

@@ -278,6 +278,27 @@ public sealed class DownloadHistoryRepositoryTests : IDisposable
     }
 
     [Fact]
+    public async Task GetVideosAsync_ShouldFindTheVideo_OfAnEntry()
+    {
+        // Arrange
+        foreach (var name in new[] { "film", "other", "signed" })
+        {
+            var episode = CreateEpisode(name, name);
+            episode.Versions.Single().ItemId = name;
+            episode.Versions.Single().HasSignLanguage = name == "signed";
+            episode.Versions.Single().Files.Single().Type = FileType.Video;
+            await _repository.AddAsync(episode);
+        }
+
+        // Act
+        var videos = await _repository.GetVideosAsync(_subscriptionId, ["film", "signed", "missing"]);
+        var ofOthers = await _repository.GetVideosAsync(Guid.NewGuid(), ["film"]);
+
+        // Assert
+        Assert.Equal(("/serien/film.mkv", 0), (Assert.Single(videos).Path, ofOthers.Count));
+    }
+
+    [Fact]
     public async Task GetVideosAsync_ShouldFindAnInterviewOfArte_ThatOnlyTheGermanPageCallsOne()
     {
         // Arrange: "Rencontre avec ..." on the French page

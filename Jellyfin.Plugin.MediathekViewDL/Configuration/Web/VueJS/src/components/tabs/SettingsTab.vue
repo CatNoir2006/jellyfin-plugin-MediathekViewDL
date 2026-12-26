@@ -55,6 +55,7 @@ const defDownloadFullVideoSecondaryAudio = ref(false)
 const defAlwaysCreateSubfolder = ref(false)
 const defEnhancedDuplicateDetection = ref(false)
 const defSearchArteLanguages = ref(true)
+const defSearchArdVersions = ref(true)
 const defSubtitleLanguages = ref('GermanAndAudio')
 const defMinHeight = ref('')
 const defMaxHeight = ref('')
@@ -168,6 +169,7 @@ async function loadConfig() {
     defAlwaysCreateSubfolder.value = defDl.AlwaysCreateSubfolder ?? false
     defEnhancedDuplicateDetection.value = defDl.EnhancedDuplicateDetection ?? false
     defSearchArteLanguages.value = defDl.SearchArteLanguages ?? true
+    defSearchArdVersions.value = defDl.SearchArdVersions ?? true
     defSubtitleLanguages.value = defDl.SubtitleLanguages || 'GermanAndAudio'
     defMinHeight.value = defDl.MinHeight ?? ''
     defMaxHeight.value = defDl.MaxHeight ?? ''
@@ -258,6 +260,7 @@ async function saveConfig() {
         AlwaysCreateSubfolder: defAlwaysCreateSubfolder.value,
         EnhancedDuplicateDetection: defEnhancedDuplicateDetection.value,
         SearchArteLanguages: defSearchArteLanguages.value,
+        SearchArdVersions: defSearchArdVersions.value,
         SubtitleLanguages: defSubtitleLanguages.value,
         MinHeight: defMinHeight.value !== '' ? parseInt(defMinHeight.value) : null,
         MaxHeight: defMaxHeight.value !== '' ? parseInt(defMaxHeight.value) : null,
@@ -693,6 +696,10 @@ defineExpose({ save: saveConfig })
               <option value="German">Nur Deutsch</option>
               <option value="All">Alle Sprachen</option>
             </select>
+          </div>
+          <div class="checkbox-field">
+            <label><input v-model="defSearchArdVersions" type="checkbox"> Fassungen bei der ARD abfragen</label>
+            <p class="field-desc">Fragt bei Sendungen der ARD Mediathek direkt dort nach allen Fassungen, der Sprache des Originals und ob es ein Trailer oder Bonusmaterial ist. Bestehende Abos ändern sich nicht.</p>
           </div>
           <div class="checkbox-field">
             <label><input v-model="defAlwaysCreateSubfolder" type="checkbox"> Unterordner für Abo erstellen</label>

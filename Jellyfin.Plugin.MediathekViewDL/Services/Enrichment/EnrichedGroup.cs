@@ -102,6 +102,7 @@ public sealed record EnrichedGroup
             AbsoluteEpisodeNumber = Episode.AbsoluteEpisodeNumber?.Value,
             PartNumber = Episode.PartNumber?.Value,
             IsShow = Episode.IsEpisode?.Value ?? false,
+            IsMovie = Episode.IsMovie?.Value ?? false,
             IsTrailer = Episode.IsTrailer?.Value ?? false,
             IsInterview = Episode.IsInterview?.Value ?? false,
             Language = version.Language?.Value is Unknown ? OriginalLanguage ?? Unknown : version.Language?.Value ?? DefaultLanguage,

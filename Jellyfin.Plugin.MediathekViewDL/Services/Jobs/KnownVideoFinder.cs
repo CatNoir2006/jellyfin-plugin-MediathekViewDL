@@ -41,8 +41,11 @@ public partial class KnownVideoFinder : IKnownVideoFinder
     {
         ArgumentNullException.ThrowIfNull(check);
 
-        // A key the plugin made up is another one in every run.
-        if (check.Missing.Count == 0 || check.Key.Origin == GroupKeyOrigin.Derived)
+        // A key the plugin made up is another one in every run. But if the ARD named the versions, those that are already there still
+        // have their entry, and the video can be elsewhere: only now it is known to be a film.
+        var isDerived = check.Key.Origin == GroupKeyOrigin.Derived;
+        var entries = isDerived ? check.Existing.Select(existing => existing.Version.Entry).SelectMany(entry => entry.Replaces.Append(entry)).Select(entry => entry.Id).ToHashSet() : [];
+        if (check.Missing.Count == 0 || (isDerived && entries.Count == 0))
         {
             return null;
         }
@@ -53,7 +56,7 @@ public partial class KnownVideoFinder : IKnownVideoFinder
         var needsVideo = check.Missing.Any(version => version.Plan.FileType == FileType.Video);
         var programme = Programme.Of(check.Missing[0]);
         string? known = null;
-        var files = await _historyRepository.GetVideosAsync(subscriptionId, check.Key).ConfigureAwait(false);
+        var files = await (isDerived ? _historyRepository.GetVideosAsync(subscriptionId, entries) : _historyRepository.GetVideosAsync(subscriptionId, check.Key)).ConfigureAwait(false);
 
         // Always in the same order, otherwise the languages would come once more next to another video.
         foreach (var file in files.OrderBy(file => file.Path!.Length).ThenBy(file => file.Path, StringComparer.Ordinal))

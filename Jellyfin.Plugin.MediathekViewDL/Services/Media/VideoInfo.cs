@@ -90,6 +90,11 @@ public record VideoInfo
     public bool HasClearLanguage { get; set; }
 
     /// <summary>
+    /// Gets or sets a value indicating whether the video is a film. False means that nobody said so.
+    /// </summary>
+    public bool IsMovie { get; set; }
+
+    /// <summary>
     /// Gets or sets a value indicating whether the video is a trailer.
     /// </summary>
     public bool IsTrailer { get; set; }

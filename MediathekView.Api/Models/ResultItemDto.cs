@@ -61,6 +61,11 @@ public record ResultItemDto
     public string? Language { get; init; }
 
     /// <summary>
+    /// Gets a value indicating whether this version is the original, not a dubbed one, or null if nobody says so.
+    /// </summary>
+    public bool? IsOriginal { get; init; }
+
+    /// <summary>
     /// Gets a value indicating whether this version has an audio description, or null if MediathekView does not say so.
     /// </summary>
     public bool? HasAudiodescription { get; init; }

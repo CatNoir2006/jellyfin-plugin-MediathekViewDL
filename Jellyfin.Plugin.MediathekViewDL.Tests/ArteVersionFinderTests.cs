@@ -1,3 +1,4 @@
+using Broadcasters.Api;
 using Broadcasters.Api.Arte;
 using Jellyfin.Plugin.MediathekViewDL.Configuration;
 using Jellyfin.Plugin.MediathekViewDL.Configuration.SubscriptionSettings;
@@ -297,7 +298,7 @@ public sealed class ArteVersionFinderTests : IDisposable
     {
         // Arrange
         var client = new Mock<IArteClient>();
-        client.Setup(x => x.GetVersionsAsync(It.IsAny<string>(), It.IsAny<CancellationToken>())).ThrowsAsync(new ArteBusyException(TimeSpan.FromMilliseconds(300)));
+        client.Setup(x => x.GetVersionsAsync(It.IsAny<string>(), It.IsAny<CancellationToken>())).ThrowsAsync(new BroadcasterBusyException(TimeSpan.FromMilliseconds(300)));
         var finder = new ArteVersionFinder(client.Object, _cache, Mock.Of<ILogger<ArteVersionFinder>>(), _clock);
         var groups = CreateProgrammes(50).Select(ResultGroupDto.FromSingleVersion).ToList();
 
@@ -324,7 +325,7 @@ public sealed class ArteVersionFinderTests : IDisposable
     {
         // Arrange: another subscription asks too often right before this one, day after day
         var client = new Mock<IArteClient>();
-        client.Setup(x => x.GetVersionsAsync(It.IsAny<string>(), It.IsAny<CancellationToken>())).ThrowsAsync(new ArteBusyException(TimeSpan.FromMilliseconds(200)));
+        client.Setup(x => x.GetVersionsAsync(It.IsAny<string>(), It.IsAny<CancellationToken>())).ThrowsAsync(new BroadcasterBusyException(TimeSpan.FromMilliseconds(200)));
         client.Setup(x => x.GetVersionsAsync("129848-012-A", It.IsAny<CancellationToken>())).ReturnsAsync([]);
         var finder = new ArteVersionFinder(client.Object, _cache, Mock.Of<ILogger<ArteVersionFinder>>(), _clock);
         var groups = CreateProgrammes(9).Select(ResultGroupDto.FromSingleVersion).ToList();
@@ -355,6 +356,7 @@ public sealed class ArteVersionFinderTests : IDisposable
         // Act: arte is fast again when the list is loaded the next time
         var shown = await processor.GetChannelItemsAsync(_subscription, CancellationToken.None).ToListAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(4));
         _arte.Hangs = false;
+        processor.ChannelPatience = TimeSpan.FromMinutes(1);
         var afterwards = await processor.GetChannelItemsAsync(_subscription, CancellationToken.None).ToListAsync();
 
         // Assert
@@ -415,7 +417,7 @@ public sealed class ArteVersionFinderTests : IDisposable
     {
         // Arrange
         var client = new Mock<IArteClient>();
-        client.Setup(x => x.GetVersionsAsync("129848-012-A", It.IsAny<CancellationToken>())).ThrowsAsync(new ArteAgeRestrictionException());
+        client.Setup(x => x.GetVersionsAsync("129848-012-A", It.IsAny<CancellationToken>())).ThrowsAsync(new AgeRestrictionException());
         var finder = new ArteVersionFinder(client.Object, _cache, Mock.Of<ILogger<ArteVersionFinder>>(), _clock);
         IReadOnlyList<ResultGroupDto> groups = [ResultGroupDto.FromSingleVersion(_german)];
 
@@ -680,7 +682,7 @@ public sealed class ArteVersionFinderTests : IDisposable
 
         // Assert
         var log = run.GetLog();
-        Assert.Equal([_german.Title, _polish.Title], log.Where(entry => entry is { Outcome: RunOutcome.Skipped, Text: RunTexts.ReplacedByArte }).Select(entry => entry.Title));
+        Assert.Equal([_german.Title, _polish.Title], log.Where(entry => entry.Outcome == RunOutcome.Skipped && entry.Text == RunTexts.GetReplaced("arte")).Select(entry => entry.Title));
         Assert.Contains(log, entry => entry is { Outcome: RunOutcome.New, Title: "Etwas anderes" });
         Assert.True(log.Count > 3);
         Assert.Equal((2, 2), (run.Total, run.Count(RunOutcome.New)));

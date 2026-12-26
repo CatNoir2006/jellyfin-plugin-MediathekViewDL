@@ -159,12 +159,12 @@ describe('SettingsTab', () => {
         [undefined, undefined, true, 'GermanAndAudio'],
         [false, 'All', false, 'All'],
         [true, 'German', true, 'German']
-    ])('Save_ShouldKeepTheDefaultsForArte %s %s', async (searchArte, subtitles, expectedSearchArte, expectedSubtitles) => {
+    ])('Save_ShouldKeepTheDefaultsForTheBroadcasters %s %s', async (searchArte, subtitles, expectedSearchArte, expectedSubtitles) => {
         // Arrange
         const config = await ApiService.getPluginConfig()
         ApiService.getPluginConfig.mockResolvedValueOnce({
             ...config,
-            SubscriptionDefaults: { DownloadSettings: { SearchArteLanguages: searchArte, SubtitleLanguages: subtitles } }
+            SubscriptionDefaults: { DownloadSettings: { SearchArteLanguages: searchArte, SearchArdVersions: searchArte, SubtitleLanguages: subtitles } }
         })
         const wrapper = mount(SettingsTab, { attachTo: document.body })
         await flushPromises()
@@ -175,6 +175,7 @@ describe('SettingsTab', () => {
         // Assert
         const saved = ApiService.updatePluginConfig.mock.calls[0][1].SubscriptionDefaults.DownloadSettings
         expect(saved.SearchArteLanguages).toBe(expectedSearchArte)
+        expect(saved.SearchArdVersions).toBe(expectedSearchArte)
         expect(saved.SubtitleLanguages).toBe(expectedSubtitles)
         wrapper.unmount()
     })

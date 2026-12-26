@@ -31,9 +31,6 @@ public partial class ArteClient : IArteClient
     // What can be watched before the programme is available: an excerpt or the trailer.
     private static readonly string[] _previews = ["CLIP", "TRAILER"];
 
-    // What arte asks for itself.
-    private static readonly TimeSpan _defaultRetryAfter = TimeSpan.FromSeconds(60);
-
     private readonly HttpClient _httpClient;
     private readonly ILogger<ArteClient> _logger;
 
@@ -74,7 +71,7 @@ public partial class ArteClient : IArteClient
 
                 if (response.StatusCode == HttpStatusCode.TooManyRequests)
                 {
-                    throw new ArteBusyException(response.Headers.RetryAfter?.Delta is { } delta && delta > TimeSpan.Zero ? delta : _defaultRetryAfter);
+                    throw new BroadcasterBusyException(response.Headers.RetryAfter?.Delta);
                 }
 
                 response.EnsureSuccessStatusCode();
@@ -95,7 +92,7 @@ public partial class ArteClient : IArteClient
 
         if (isRestricted && versions.Count == 0)
         {
-            throw new ArteAgeRestrictionException();
+            throw new AgeRestrictionException();
         }
 
         return german is null ? versions : versions.ConvertAll(version => version with { GermanPage = german });
