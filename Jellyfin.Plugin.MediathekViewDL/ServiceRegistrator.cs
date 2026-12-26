@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Net.Http;
+using Broadcasters.Api.Arte;
 using Jellyfin.Plugin.MediathekViewDL.Channels;
 using Jellyfin.Plugin.MediathekViewDL.Configuration;
 using Jellyfin.Plugin.MediathekViewDL.Data;

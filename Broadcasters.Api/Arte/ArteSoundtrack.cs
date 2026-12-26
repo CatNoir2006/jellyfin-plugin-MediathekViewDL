@@ -1,4 +1,4 @@
-namespace Jellyfin.Plugin.MediathekViewDL.Services.Arte;
+namespace Broadcasters.Api.Arte;
 
 /// <summary>
 /// The soundtrack a playlist of arte starts with.

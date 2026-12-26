@@ -3,7 +3,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using MediathekView.Api.Models.ResourceItem;
 
-namespace Jellyfin.Plugin.MediathekViewDL.Services.Arte;
+namespace Broadcasters.Api.Arte;
 
 /// <summary>
 /// Asks arte itself, what arte's own player asks.

@@ -1,6 +1,6 @@
 using System.Net;
 using System.Net.Http.Headers;
-using Jellyfin.Plugin.MediathekViewDL.Services.Arte;
+using Broadcasters.Api.Arte;
 using MediathekView.Api.Models;
 using MediathekView.Api.Models.ResourceItem;
 using Microsoft.Extensions.Logging;

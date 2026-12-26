@@ -2,7 +2,7 @@ using System;
 using System.Globalization;
 using System.Text.RegularExpressions;
 
-namespace Jellyfin.Plugin.MediathekViewDL.Services.Media;
+namespace Broadcasters.Api.Arte;
 
 /// <summary>
 /// Reads the programme, season and episode of an arte video from its page URL.

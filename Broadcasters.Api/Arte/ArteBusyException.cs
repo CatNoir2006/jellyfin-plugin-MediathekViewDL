@@ -1,6 +1,6 @@
 using System;
 
-namespace Jellyfin.Plugin.MediathekViewDL.Services.Arte;
+namespace Broadcasters.Api.Arte;
 
 /// <summary>
 /// arte was asked too often. That says nothing about the programme, and the next question would get the same answer.

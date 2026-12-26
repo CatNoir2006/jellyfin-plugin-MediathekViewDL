@@ -1,5 +1,6 @@
 using System;
 using System.Text.RegularExpressions;
+using Broadcasters.Api.Arte;
 using Jellyfin.Plugin.MediathekViewDL.Services.Media;
 using Jellyfin.Plugin.MediathekViewDL.Services.Planning;
 

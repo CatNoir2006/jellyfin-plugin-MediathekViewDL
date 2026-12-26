@@ -1,4 +1,4 @@
-namespace Jellyfin.Plugin.MediathekViewDL.Services.Arte;
+namespace Broadcasters.Api.Arte;
 
 /// <summary>
 /// What one of arte's language pages says about a programme.

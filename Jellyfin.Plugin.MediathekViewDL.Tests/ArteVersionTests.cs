@@ -1,4 +1,4 @@
-using Jellyfin.Plugin.MediathekViewDL.Services.Media;
+using Broadcasters.Api.Arte;
 using Xunit;
 
 namespace Jellyfin.Plugin.MediathekViewDL.Tests;

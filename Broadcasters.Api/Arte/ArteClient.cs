@@ -8,13 +8,11 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
-using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Clients;
-using Jellyfin.Plugin.MediathekViewDL.Services.Media;
 using MediathekView.Api.Models;
 using MediathekView.Api.Models.ResourceItem;
 using Microsoft.Extensions.Logging;
 
-namespace Jellyfin.Plugin.MediathekViewDL.Services.Arte;
+namespace Broadcasters.Api.Arte;
 
 /// <inheritdoc />
 /// <remarks>
@@ -249,7 +247,7 @@ public partial class ArteClient : IArteClient
             metadata.Description);
 
     // Empty for music, "mul" for an original in several languages.
-    private static string? GetLanguage(string? code) => string.IsNullOrWhiteSpace(code) || code is "mul" or "und" ? null : AudioLanguageList.Normalize(code);
+    private static string? GetLanguage(string? code) => string.IsNullOrWhiteSpace(code) || code is "mul" or "und" ? null : LanguageCode.Normalize(code);
 
     [GeneratedRegex(@"(?<=/Generate/[^/]+/)[a-z]{2}(?=/)")]
     private static partial Regex PlaylistLanguage();
