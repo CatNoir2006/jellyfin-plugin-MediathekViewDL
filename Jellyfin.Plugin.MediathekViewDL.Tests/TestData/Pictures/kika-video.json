@@ -1,0 +1,32 @@
+{
+  "id": "boeller-alarm-102",
+  "title": "149. Böller-Alarm",
+  "teaserImage": {
+    "id": "ein-maedchen-mit-blonden-zoepfen-beugt-sich-ueber-einen-verletzten-hund-der-auf-dem-waldboden-liegt-100",
+    "urlSchemeExtended": {
+      "scheme": "/tiere-bis-unters-dach/videos/ein-maedchen-mit-blonden-zoepfen-beugt-sich-ueber-einen-verletzten-hund-der-auf-dem-waldboden-liegt-100-resimage_v-**imageVariant**_w-**width**.**format**?version=14806",
+      "format": "jpg"
+    },
+    "variants": [
+      {
+        "imageType": "original",
+        "height": 1080,
+        "width": 1920
+      },
+      {
+        "imageType": "tlarge169",
+        "height": 1080,
+        "width": 1920
+      },
+      {
+        "imageType": "tsquare11",
+        "height": 1080,
+        "width": 1080
+      }
+    ]
+  },
+  "brand": {
+    "id": "tiere-bis-unters-dach-100",
+    "url": "https://www.kika.de/ackley/v1/brands/tiere-bis-unters-dach-100"
+  }
+}

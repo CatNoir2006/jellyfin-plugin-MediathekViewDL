@@ -52,6 +52,11 @@ public class PluginConfiguration : BasePluginConfiguration
     public MaintenanceOptions Maintenance { get; set; } = new();
 
     /// <summary>
+    /// Gets or sets the options for the pictures of the broadcasters.
+    /// </summary>
+    public PictureOptions Pictures { get; set; } = new();
+
+    /// <summary>
     /// Gets or sets the subscription default values.
     /// </summary>
     public SubscriptionDefaults SubscriptionDefaults { get; set; } = new();

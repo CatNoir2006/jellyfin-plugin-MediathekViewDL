@@ -1,0 +1,70 @@
+{
+  "seasonEntries": [
+    {
+      "season": "1",
+      "title": "Staffel 1",
+      "image": {
+        "id": "tiere-bis-unters-dach-staffel-eins-100",
+        "urlSchemeExtended": {
+          "scheme": "/tiere-bis-unters-dach/bilder/tiere-bis-unters-dach-staffel-eins-100-resimage_v-**imageVariant**_w-**width**.**format**?version=20240",
+          "format": "jpg"
+        },
+        "variants": [
+          {
+            "imageType": "original",
+            "height": 1080,
+            "width": 1920
+          },
+          {
+            "imageType": "tlarge169",
+            "height": 1080,
+            "width": 1920
+          },
+          {
+            "imageType": "tportrait34",
+            "height": 1440,
+            "width": 1080
+          },
+          {
+            "imageType": "tsquare11",
+            "height": 1080,
+            "width": 1080
+          }
+        ]
+      }
+    },
+    {
+      "season": "12",
+      "title": "Staffel 12",
+      "image": {
+        "id": "tiere-bis-unters-dach-staffel-zwoelf-100",
+        "urlSchemeExtended": {
+          "scheme": "/tiere-bis-unters-dach/bilder/tiere-bis-unters-dach-staffel-zwoelf-100-resimage_v-**imageVariant**_w-**width**.**format**?version=12270",
+          "format": "jpg"
+        },
+        "variants": [
+          {
+            "imageType": "original",
+            "height": 1080,
+            "width": 1920
+          },
+          {
+            "imageType": "tlarge169",
+            "height": 1080,
+            "width": 1920
+          },
+          {
+            "imageType": "tportrait34",
+            "height": 1440,
+            "width": 1080
+          },
+          {
+            "imageType": "tsquare11",
+            "height": 1080,
+            "width": 1080
+          }
+        ]
+      }
+    }
+  ]
+}

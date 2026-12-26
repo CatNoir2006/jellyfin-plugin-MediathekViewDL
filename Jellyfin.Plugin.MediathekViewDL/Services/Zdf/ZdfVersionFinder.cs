@@ -80,7 +80,8 @@ public partial class ZdfVersionFinder : ProgrammeVersionFinder
         var titles = listed.Where(entry => GetFiles(entry).Any(file => names.Contains(SignLanguage().Replace(file.Name, string.Empty)))).Select(GetTitle).ToHashSet();
         var others = listed.Where(entry => !titles.Contains(GetTitle(entry))).ToList();
 
-        // The app gets 25 pictures per second, MediathekView has the files with 50. All versions have them.
+        // The app names other files than MediathekView, of the same quality. With the same address it is clear which version an entry
+        // is, whatever its title says, and all versions have those files, too.
         var formats = listed
             .SelectMany(GetFiles)
             .Where(file => names.Contains(file.Name))

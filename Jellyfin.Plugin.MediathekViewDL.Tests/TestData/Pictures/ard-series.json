@@ -1,0 +1,35 @@
+{
+  "title": "Tiere bis unters Dach",
+  "image": {
+    "title": "Tiere bis unters Dach",
+    "alt": "Tiere bis unters Dach",
+    "producerName": "SWR",
+    "src": "https://api.ardmediathek.de/image-service/images/urn:ard:image:505aa15f3b13db7c?w={width}&ch=ecef5aeaf3446fbd"
+  },
+  "images": {
+    "aspect16x7": {
+      "title": "Tiere bis unters Dach",
+      "alt": "Tiere bis unters Dach",
+      "producerName": "SWR",
+      "src": "https://api.ardmediathek.de/image-service/images/urn:ard:image:5fd555fdf61eaefa?w={width}&ch=e3ffb46e19c7faa4"
+    },
+    "aspect16x9": {
+      "title": "Tiere bis unters Dach",
+      "alt": "Tiere bis unters Dach",
+      "producerName": "SWR",
+      "src": "https://api.ardmediathek.de/image-service/images/urn:ard:image:505aa15f3b13db7c?w={width}&ch=ecef5aeaf3446fbd"
+    },
+    "aspect1x1": {
+      "title": "Tiere bis unters Dach",
+      "alt": "Tiere bis unters Dach",
+      "producerName": "SWR",
+      "src": "https://api.ardmediathek.de/image-service/images/urn:ard:image:c148716f89dde610?w={width}&ch=3f929b0d0c85e39c"
+    },
+    "aspect3x4": {
+      "title": "Tiere bis unters Dach",
+      "alt": "Tiere bis unters Dach",
+      "producerName": "SWR",
+      "src": "https://api.ardmediathek.de/image-service/images/urn:ard:image:ec3bf49538c862bb?w={width}&ch=788bf42c14e6d7a7"
+    }
+  }
+}

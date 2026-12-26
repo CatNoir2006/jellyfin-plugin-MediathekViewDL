@@ -45,6 +45,14 @@ public interface IMediathekMetadataResolver
     Task<MediathekSeriesMetadata?> ResolveSeriesAsync(string? name, string? path, IReadOnlyDictionary<string, string> providerIds, bool allowSearch, CancellationToken cancellationToken);
 
     /// <summary>
+    /// Gets the pages of the newest programmes the plugin has loaded into a folder.
+    /// </summary>
+    /// <param name="directory">The folder of a series or season.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The addresses at the broadcaster, a few at most.</returns>
+    Task<IReadOnlyList<string>> ResolvePagesAsync(string? directory, CancellationToken cancellationToken);
+
+    /// <summary>
     /// Searches the MediathekViewWeb API for topics matching the given name, best match first.
     /// </summary>
     /// <param name="name">The series name.</param>

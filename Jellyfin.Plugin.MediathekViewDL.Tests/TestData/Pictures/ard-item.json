@@ -1,0 +1,24 @@
+{
+  "title": "Böller-Alarm (S12/E06)",
+  "widgets": [
+    {
+      "image": {
+        "title": "Ein Mädchen mit blonden Zöpfen beugt sich über einen verletzten Hund, der auf dem Waldboden liegt.",
+        "alt": "Ein Mädchen mit blonden Zöpfen beugt sich über einen verletzten Hund, der auf dem Waldboden liegt.",
+        "producerName": "SWR",
+        "src": "https://api.ardmediathek.de/image-service/images/urn:ard:image:e0b91dbc933a9292?w={width}&ch=92593cadf721019c"
+      },
+      "show": {
+        "id": "Y3JpZDovL3N3ci5kZS81NzI0MDMy",
+        "coreAssetType": "SEASON_SERIES",
+        "title": "Tiere bis unters Dach",
+        "image": {
+          "title": "Tiere bis unters Dach",
+          "alt": "Tiere bis unters Dach",
+          "producerName": "SWR",
+          "src": "https://api.ardmediathek.de/image-service/images/urn:ard:image:505aa15f3b13db7c?w={width}&ch=ecef5aeaf3446fbd"
+        }
+      }
+    }
+  ]
+}

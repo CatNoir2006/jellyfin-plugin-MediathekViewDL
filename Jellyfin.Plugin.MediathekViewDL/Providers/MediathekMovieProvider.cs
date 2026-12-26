@@ -74,7 +74,12 @@ public class MediathekMovieProvider : IRemoteMetadataProvider<Movie, MovieInfo>,
         return _httpClientFactory.CreateClient(NamedClient.Default).GetAsync(url, cancellationToken);
     }
 
-    private static MediathekItemLookup CreateLookup(MovieInfo info)
+    /// <summary>
+    /// Creates the lookup for a film.
+    /// </summary>
+    /// <param name="info">What Jellyfin knows about it.</param>
+    /// <returns>The lookup.</returns>
+    internal static MediathekItemLookup CreateLookup(MovieInfo info)
     {
         var providerIds = MediathekProviderHelper.Copy(info.ProviderIds);
         return new MediathekItemLookup

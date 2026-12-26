@@ -554,6 +554,33 @@ public sealed class MediathekMetadataResolverTests : IDisposable
     }
 
     [Fact]
+    public async Task ResolvePagesAsync_ShouldPreferTheNewestEpisodes_ToExtras()
+    {
+        // Arrange
+        var folder = Directory.CreateTempSubdirectory("mvdl-pages");
+        try
+        {
+            var season = folder.CreateSubdirectory("Staffel 3");
+            var files = Enumerable.Range(1, 6).Select(number => Path.Combine(season.FullName, $"S03E0{number}.strm"))
+                .Concat(Enumerable.Range(1, 6).Select(number => Path.Combine(season.CreateSubdirectory("trailers").FullName, $"Trailer {number}.strm")))
+                .ToList();
+            files.ForEach(file => File.WriteAllText(file, string.Empty));
+            _embeddedReaderMock.Setup(r => r.ReadAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync((string? file, CancellationToken _) => new MediaMetadata { Id = "id", Title = "Titel", OriginalTitle = "Titel", OriginalTopic = "Thema", WebsiteUrl = Path.GetFileNameWithoutExtension(file) });
+
+            // Act
+            var pages = await _resolver.ResolvePagesAsync(folder.FullName, CancellationToken.None);
+
+            // Assert
+            Assert.Equal(["S03E06", "S03E05", "S03E04", "S03E03", "S03E02"], pages);
+        }
+        finally
+        {
+            folder.Delete(recursive: true);
+        }
+    }
+
+    [Fact]
     public async Task ResolveSeriesAsync_ShouldSearchTopic_AndPickMostFrequentChannel()
     {
         // Arrange

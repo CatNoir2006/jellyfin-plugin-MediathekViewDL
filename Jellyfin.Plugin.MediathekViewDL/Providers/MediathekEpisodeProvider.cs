@@ -79,7 +79,12 @@ public class MediathekEpisodeProvider : IRemoteMetadataProvider<Episode, Episode
         return _httpClientFactory.CreateClient(NamedClient.Default).GetAsync(url, cancellationToken);
     }
 
-    private static MediathekItemLookup CreateLookup(EpisodeInfo info)
+    /// <summary>
+    /// Creates the lookup for an episode.
+    /// </summary>
+    /// <param name="info">What Jellyfin knows about it.</param>
+    /// <returns>The lookup.</returns>
+    internal static MediathekItemLookup CreateLookup(EpisodeInfo info)
     {
         var seriesTopic = info.SeriesProviderIds is not null
             && info.SeriesProviderIds.TryGetValue(MediathekProviderConstants.TopicKey, out var topic)

@@ -4,6 +4,7 @@ using System.Net.Http;
 using Broadcasters.Api.Ard;
 using Broadcasters.Api.Arte;
 using Broadcasters.Api.Kika;
+using Broadcasters.Api.Pictures;
 using Broadcasters.Api.Zdf;
 using Jellyfin.Plugin.MediathekViewDL.Channels;
 using Jellyfin.Plugin.MediathekViewDL.Configuration;
@@ -56,7 +57,7 @@ namespace Jellyfin.Plugin.MediathekViewDL
             // client, which tries IPv6 and IPv4 in parallel: otherwise broken IPv6 blocks the request for minutes. Several
             // addresses of the same kind are still tried one after the other. A typed client goes by the name of its type.
             serviceCollection.AddTransient<UserAgentHandler>();
-            foreach (var clientName in new[] { FileDownloader.HttpClientName, nameof(IHlsLiveStreamDetector), nameof(IDownloadSizeEstimator), nameof(IArteClient), nameof(IArdClient), nameof(IZdfClient), nameof(IKikaClient) })
+            foreach (var clientName in new[] { FileDownloader.HttpClientName, nameof(IHlsLiveStreamDetector), nameof(IDownloadSizeEstimator), nameof(IArteClient), nameof(IArdClient), nameof(IZdfClient), nameof(IKikaClient), nameof(ArtePictureClient), nameof(ArdPictureClient), nameof(ZdfPictureClient), nameof(KikaPictureClient) })
             {
                 serviceCollection.AddHttpClient(clientName)
                     .ConfigurePrimaryHttpMessageHandler(services => services.GetRequiredService<IHttpMessageHandlerFactory>().CreateHandler(NamedClient.Default))
@@ -150,6 +151,16 @@ namespace Jellyfin.Plugin.MediathekViewDL
             // Metadata providers (the providers themselves are discovered by Jellyfin)
             serviceCollection.AddTransient<IEmbeddedMetadataReader, EmbeddedMetadataReader>();
             serviceCollection.AddSingleton<IMediathekMetadataResolver, MediathekMetadataResolver>();
+
+            // Pictures of the broadcasters, for the image provider
+            serviceCollection.AddHttpClient<ArtePictureClient>();
+            serviceCollection.AddHttpClient<ArdPictureClient>();
+            serviceCollection.AddHttpClient<ZdfPictureClient>();
+            serviceCollection.AddHttpClient<KikaPictureClient>();
+            serviceCollection.AddTransient<IPictureClient>(services => services.GetRequiredService<ArtePictureClient>());
+            serviceCollection.AddTransient<IPictureClient>(services => services.GetRequiredService<ArdPictureClient>());
+            serviceCollection.AddTransient<IPictureClient>(services => services.GetRequiredService<ZdfPictureClient>());
+            serviceCollection.AddTransient<IPictureClient>(services => services.GetRequiredService<KikaPictureClient>());
 
             // Subtitle provider: unlike metadata providers, Jellyfin resolves ISubtitleProvider via DI
             serviceCollection.AddSingleton<ISubtitleProvider, MediathekSubtitleProvider>();

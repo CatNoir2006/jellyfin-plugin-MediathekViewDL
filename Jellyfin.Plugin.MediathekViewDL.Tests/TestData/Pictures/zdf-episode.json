@@ -1,0 +1,61 @@
+{
+  "document": {
+    "id": "bieke-100",
+    "type": "video",
+    "titel": "Bieke",
+    "brandId": "single-bells-104",
+    "teaserBild": {
+      "1152": {
+        "url": "https://epg-image.zdf.de/fotobase-webdelivery/images/3bb39b06-534d-4bad-b17d-ab1eb2945700?layout=1152x1296",
+        "width": 1152,
+        "height": 1296
+      },
+      "1280": {
+        "url": "https://epg-image.zdf.de/fotobase-webdelivery/images/3bb39b06-534d-4bad-b17d-ab1eb2945700?layout=1280x720",
+        "width": 1280,
+        "height": 720
+      },
+      "1920": {
+        "url": "https://epg-image.zdf.de/fotobase-webdelivery/images/3bb39b06-534d-4bad-b17d-ab1eb2945700?layout=1920x1080",
+        "width": 1920,
+        "height": 1080
+      },
+      "2400": {
+        "url": "https://epg-image.zdf.de/fotobase-webdelivery/images/3bb39b06-534d-4bad-b17d-ab1eb2945700?layout=2400x1350",
+        "width": 2400,
+        "height": 1350
+      },
+      "240": {
+        "url": "https://epg-image.zdf.de/fotobase-webdelivery/images/3bb39b06-534d-4bad-b17d-ab1eb2945700?layout=240x270",
+        "width": 240,
+        "height": 270
+      },
+      "276": {
+        "url": "https://epg-image.zdf.de/fotobase-webdelivery/images/3bb39b06-534d-4bad-b17d-ab1eb2945700?layout=276x155",
+        "width": 276,
+        "height": 155
+      },
+      "384": {
+        "url": "https://epg-image.zdf.de/fotobase-webdelivery/images/3bb39b06-534d-4bad-b17d-ab1eb2945700?layout=384x216",
+        "width": 384,
+        "height": 216
+      },
+      "640": {
+        "url": "https://epg-image.zdf.de/fotobase-webdelivery/images/3bb39b06-534d-4bad-b17d-ab1eb2945700?layout=640x720",
+        "width": 640,
+        "height": 720
+      },
+      "768": {
+        "url": "https://epg-image.zdf.de/fotobase-webdelivery/images/3bb39b06-534d-4bad-b17d-ab1eb2945700?layout=768x432",
+        "width": 768,
+        "height": 432
+      },
+      "1": {
+        "url": "https://epg-image.zdf.de/fotobase-webdelivery/images/3bb39b06-534d-4bad-b17d-ab1eb2945700?layout=2400x1350",
+        "width": 1,
+        "height": 1
+      }
+    }
+  },
+  "stageHeader": []
+}

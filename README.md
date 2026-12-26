@@ -280,7 +280,21 @@ Das Plugin stellt **MediathekViewWeb** als Metadatenquelle für **Serien**, **Ep
 *   **Externer Link:** Elemente erhalten einen Link zur Sendungsseite in der Mediathek des Senders (bzw. eine MediathekViewWeb-Suche, falls keine Seite bekannt ist).
 *   **Identifizieren:** Serien und Filme können über *Identifizieren* manuell einem MediathekViewWeb-Thema bzw. -Eintrag zugeordnet werden (Jellyfin bietet *Identifizieren* nicht für Episoden an).
 *   **Filme:** Das Sendedatum wird bei Filmen nicht als Erscheinungsdatum/-jahr übernommen, da es nichts über das Produktionsjahr aussagt.
-*   Bilder werden (noch) nicht bereitgestellt, da MediathekViewWeb keine liefert.
+
+**Bilder:** Das Plugin holt sie direkt bei arte, ARD, ZDF (teils auch 3sat) und KiKA. **Aktivieren:** in den Einstellungen der Bibliothek unter *Bild-Downloader* den Eintrag **MediathekViewWeb** für den jeweiligen Typ anhaken. Er steht am Ende der Liste und füllt damit nur, was andere leer gelassen haben.
+
+| | Folge | Film | Staffel | Serie |
+| :--- | :--- | :--- | :--- | :--- |
+| **ARD** | Vorschaubild | Vorschaubild, Poster nur bei einzeln stehenden Filmen | wie Serie | Poster, Hintergrund |
+| **ZDF** | Vorschaubild | Poster, Hintergrund | wie Serie | Poster, Hintergrund, Logo |
+| **KiKA** | Vorschaubild | Vorschaubild | eigenes Poster, Hintergrund | Poster, Hintergrund, Logo |
+| **arte** | Vorschaubild | Vorschaubild | – | – |
+
+*   **Vorhandene Medien:** Jellyfin sucht Bilder nur, wenn ein Element neu dazukommt. Danach hilft *Metadaten aktualisieren* mit *Nach fehlenden Metadaten suchen*.
+*   Unter *Bilder bearbeiten* stehen alle zur Auswahl.
+*   **Extras:** Für Trailer und anderes Bonusmaterial lädt Jellyfin grundsätzlich keine Bilder von selbst. Über *Bilder bearbeiten* lassen sie sich dort auswählen.
+*   **Auflösung:** so groß, wie der Sender sie hat (ARD, ZDF und arte bis 3840 × 2160, KiKA bis 1920 × 1080). Eine Obergrenze lässt sich in den Einstellungen des Plugins unter *Bilder der Sender* setzen.
+*   Ist die Seite einer Sendung nicht mehr online, gibt es dort auch kein Bild mehr. Für Serien und Staffeln fragt das Plugin deshalb bis zu fünf Folgen.
 
 ### 💬 Untertitelprovider
 (Jellyfin: *Dashboard → Bibliotheken → Bibliothek verwalten → Untertitel-Downloads*)

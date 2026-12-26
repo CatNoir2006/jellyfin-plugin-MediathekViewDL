@@ -101,6 +101,9 @@ const defAllowClearLanguage = ref(false)
 const zappTunerActive = ref(false)
 const zappGuideActive = ref(false)
 
+// Pictures: '' is the largest there is
+const pictureMaxSize = ref('')
+
 // Maintenance
 const enableStrmCleanup = ref(false)
 const allowDownloadOnUnknownDiskSpace = ref(false)
@@ -152,6 +155,7 @@ async function loadConfig() {
     zappApiBaseUrl.value = config.Network?.ZappApiBaseUrl ?? ''
 
     // Maintenance
+    pictureMaxSize.value = config.Pictures?.MaxSize ?? ''
     enableStrmCleanup.value = config.Maintenance?.EnableStrmCleanup ?? false
     allowDownloadOnUnknownDiskSpace.value = config.Maintenance?.AllowDownloadOnUnknownDiskSpace ?? false
 
@@ -246,6 +250,9 @@ async function saveConfig() {
     config.Network.ApiBaseUrl = (apiBaseUrl.value || '').trim() || defaultApiBaseUrl
     const defaultZappApiBaseUrl = 'https://api.zapp.mediathekview.de'
     config.Network.ZappApiBaseUrl = (zappApiBaseUrl.value || '').trim() || defaultZappApiBaseUrl
+
+    // Pictures
+    config.Pictures = { ...config.Pictures, MaxSize: pictureMaxSize.value !== '' ? parseInt(pictureMaxSize.value) : null }
 
     // Maintenance
     if (!config.Maintenance) config.Maintenance = {}
@@ -829,6 +836,22 @@ defineExpose({ save: saveConfig })
           <div class="checkbox-field">
             <label><input v-model="defAllowClearLanguage" type="checkbox"> Klare Sprache erlauben</label>
             <p class="field-desc">Lädt auch Fassungen in klarer Sprache, als zusätzliche Tonspur (sofern verfügbar).</p>
+          </div>
+        </div>
+      </details>
+
+      <!-- ===== BILDER ===== -->
+      <details class="settings-section" data-tour-section="pictures">
+        <summary class="section-title">Bilder der Sender</summary>
+        <div class="section-body">
+          <div class="field">
+            <label class="field-label">Höchste Auflösung</label>
+            <select v-model="pictureMaxSize" class="field-select">
+              <option value="">So groß wie möglich (bis 4K)</option>
+              <option value="1920">Full HD (1920 Pixel)</option>
+              <option value="1280">HD (1280 Pixel)</option>
+            </select>
+            <p class="field-desc">Gilt für die längere Seite. Die Bilder selbst schalten Sie in Jellyfin je Bibliothek ein: <strong>Dashboard → Bibliotheken → Bibliothek verwalten → Bild-Downloader</strong>, Eintrag „MediathekViewWeb“.</p>
           </div>
         </div>
       </details>

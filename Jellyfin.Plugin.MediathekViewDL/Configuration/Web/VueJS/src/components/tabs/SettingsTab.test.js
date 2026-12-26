@@ -156,6 +156,24 @@ describe('SettingsTab', () => {
     })
 
     it.each([
+        [undefined, null],
+        [{ MaxSize: 1920 }, 1920]
+    ])('Save_ShouldKeepTheSizeOfPictures %s', async (pictures, expected) => {
+        // Arrange
+        const config = await ApiService.getPluginConfig()
+        ApiService.getPluginConfig.mockResolvedValueOnce({ ...config, Pictures: pictures })
+        const wrapper = mount(SettingsTab, { attachTo: document.body })
+        await flushPromises()
+
+        // Act
+        await wrapper.vm.save()
+
+        // Assert
+        expect(ApiService.updatePluginConfig.mock.calls[0][1].Pictures.MaxSize).toBe(expected)
+        wrapper.unmount()
+    })
+
+    it.each([
         [undefined, undefined, true, 'GermanAndAudio'],
         [false, 'All', false, 'All'],
         [true, 'German', true, 'German']

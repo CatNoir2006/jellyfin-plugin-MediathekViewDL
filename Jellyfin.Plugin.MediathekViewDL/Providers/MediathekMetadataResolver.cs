@@ -35,6 +35,11 @@ public sealed partial class MediathekMetadataResolver : IMediathekMetadataResolv
     /// </summary>
     internal const int MinTopicScore = 90;
 
+    /// <summary>
+    /// How many episodes are asked for the pictures of their series at most.
+    /// </summary>
+    internal const int MaxPages = 5;
+
     private const int SearchPageSize = 50;
     private const int MaxHistoryEntriesForSeries = 5;
     private const int MaxEmbeddedFilesForSeries = 5;
@@ -237,6 +242,27 @@ public sealed partial class MediathekMetadataResolver : IMediathekMetadataResolv
             : name;
         var results = await SearchSeriesAsync(searchName, cancellationToken).ConfigureAwait(false);
         return results.Count > 0 ? results[0] : null;
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<string>> ResolvePagesAsync(string? directory, CancellationToken cancellationToken)
+    {
+        var pages = new List<string>();
+        var files = EnumerateMediaFiles(directory)
+
+            // The broadcasters know less about a trailer than about an episode.
+            .OrderBy(file => ExtraFolderRegex().IsMatch(Path.GetFileName(Path.GetDirectoryName(file)) ?? string.Empty))
+            .ThenByDescending(file => file, StringComparer.Ordinal);
+        foreach (var file in files.Take(MaxPages))
+        {
+            var metadata = await ResolveItemAsync(new MediathekItemLookup { Path = file, AllowSearch = false }, cancellationToken).ConfigureAwait(false);
+            if (metadata?.WebsiteUrl is { } page && !pages.Contains(page))
+            {
+                pages.Add(page);
+            }
+        }
+
+        return pages;
     }
 
     /// <inheritdoc />
@@ -602,6 +628,9 @@ public sealed partial class MediathekMetadataResolver : IMediathekMetadataResolv
 
     [GeneratedRegex(@"^(Staffel|Season|Specials|Extras|Trailers|Interviews|Featurettes|Behind The Scenes|Deleted Scenes|Shorts)(\s*\d+)?$", RegexOptions.IgnoreCase)]
     private static partial Regex SubFolderRegex();
+
+    [GeneratedRegex("^(?:trailers|interviews|extras)$", RegexOptions.IgnoreCase)]
+    private static partial Regex ExtraFolderRegex();
 
     [GeneratedRegex(@"[^\p{L}\p{N}]+")]
     private static partial Regex NonWordRegex();

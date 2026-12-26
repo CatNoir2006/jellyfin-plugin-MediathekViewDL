@@ -107,7 +107,7 @@ public sealed class UserAgentTests : IDisposable
     public void EveryClassThatCreatesItsOwnClient_ShouldBeKnown()
     {
         // Arrange
-        string[] requestsToBroadcasters = [nameof(FileDownloader), nameof(MediathekSubtitleProvider), nameof(UrlValidationService)];
+        string[] requestsToBroadcasters = [nameof(FileDownloader), nameof(MediathekImageProvider), nameof(MediathekSubtitleProvider), nameof(UrlValidationService)];
         string[] images = [nameof(MediathekEpisodeProvider), nameof(MediathekMovieProvider), nameof(MediathekSeriesProvider)];
 
         // Act

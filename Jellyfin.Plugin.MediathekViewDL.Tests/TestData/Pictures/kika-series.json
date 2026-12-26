@@ -1,0 +1,57 @@
+{
+  "id": "tiere-bis-unters-dach-100",
+  "title": "Tiere bis unters Dach",
+  "teaserImage": {
+    "id": "tiere-bis-unters-dach-128",
+    "urlSchemeExtended": {
+      "scheme": "/tiere-bis-unters-dach/bilder/tiere-bis-unters-dach-128-resimage_v-**imageVariant**_w-**width**.**format**?version=22393",
+      "format": "jpg"
+    },
+    "variants": [
+      {
+        "imageType": "original",
+        "height": 1080,
+        "width": 1920
+      },
+      {
+        "imageType": "tlarge169",
+        "height": 1080,
+        "width": 1920
+      },
+      {
+        "imageType": "tportrait34",
+        "height": 1440,
+        "width": 1080
+      },
+      {
+        "imageType": "tsquare11",
+        "height": 1080,
+        "width": 1080
+      }
+    ]
+  },
+  "logo": {
+    "id": "tiere-bis-unters-dach-logo-100",
+    "urlSchemeExtended": {
+      "scheme": "/tiere-bis-unters-dach/sendungen/bilder/tiere-bis-unters-dach-logo-100-resimage_v-**imageVariant**_w-**width**.**format**?version=48159",
+      "format": "png"
+    },
+    "variants": [
+      {
+        "imageType": "original",
+        "height": 1080,
+        "width": 1920
+      },
+      {
+        "imageType": "tlarge169",
+        "height": 1080,
+        "width": 1920
+      },
+      {
+        "imageType": "tsquare11",
+        "height": 1080,
+        "width": 1080
+      }
+    ]
+  }
+}
