@@ -217,9 +217,13 @@ public class SubscriptionProcessor : ISubscriptionProcessor
         IReadOnlyList<ResultGroupDto> results = await QueryApiAsync(subscription, run, cancellationToken).ToListAsync(cancellationToken).ConfigureAwait(false);
         run.SetTotal(results.Sum(group => group.Versions.Count));
         run.Report(RunStage.Asking, 0, 1);
+
+        // Asking arte takes much longer than what comes after it.
+        var (step, steps) = (0, 1);
         if (subscription.Download.SearchArteLanguages == true)
         {
-            var completed = await _arteVersionFinder.CompleteAsync(results, keepUnanswered, cancellationToken).ConfigureAwait(false);
+            (step, steps) = (9, 10);
+            var completed = await _arteVersionFinder.CompleteAsync(results, keepUnanswered, cancellationToken, (done, total) => run.Report(RunStage.Asking, step * done, steps * total)).ConfigureAwait(false);
             NoteReplaced(results, completed, run);
             results = completed;
         }
@@ -228,7 +232,7 @@ public class SubscriptionProcessor : ISubscriptionProcessor
         for (var i = 0; i < results.Count; i++)
         {
             groups.AddRange(await _enrichmentService.EnrichAsync(results[i], subscription.Name, cancellationToken).ConfigureAwait(false));
-            run.Report(RunStage.Asking, i + 1, results.Count);
+            run.Report(RunStage.Asking, (step * results.Count) + i + 1, steps * results.Count);
         }
 
         var episodes = _groupMerger.Merge(LeaveOutBurnedInDuplicates(groups, run));

@@ -56,6 +56,18 @@ describe('RunsTab', () => {
         wrapper.unmount()
     })
 
+    it('List_ShouldShowWhatIsRunning_BeforeWhatWaits_InTheOrderOfItsTurn', async () => {
+        // Act: five were started one after another, the API names the latest first
+        const wrapper = await open([
+            run('6', 'e', { Status: 'Queued' }), run('5', 'd', { Status: 'Queued' }), run('4', 'c', { Status: 'Queued' }),
+            run('3', 'b', { Status: 'Running' }), run('2', 'a'), run('1', 'c')
+        ])
+
+        // Assert
+        expect(cards(wrapper).map(card => card.find('.run-name').text())).toEqual(['Abo b', 'Abo c', 'Abo d', 'Abo e', 'Abo a'])
+        wrapper.unmount()
+    })
+
     it('List_ShouldSayWhyItIsEmpty', async () => {
         const wrapper = await open([])
 
@@ -86,7 +98,7 @@ describe('RunsTab', () => {
     it('Card_ShouldBeOpen_WhenTheUserComesFromTheSubscription', async () => {
         const wrapper = await open([run('2', 'b'), run('1', 'a')], { open: 'a' })
 
-        expect(ApiService.getSubscriptionRun).toHaveBeenCalledWith('1')
+        expect(ApiService.getSubscriptionRun).toHaveBeenCalledWith('1', 0)
         expect(cards(wrapper).map(card => card.find('.run-details').exists())).toEqual([false, true])
         wrapper.unmount()
     })
@@ -106,6 +118,24 @@ describe('RunsTab', () => {
         // Assert
         expect([whileRunning, ApiService.getSubscriptionRun.mock.calls.length]).toEqual([2, 3])
         expect(wrapper.find('.log-title').text()).toBe('Neu')
+        wrapper.unmount()
+    })
+
+    it('Log_ShouldOnlyLoadWhatIsNew_WhileTheRunGoesOn', async () => {
+        // Arrange
+        const all = ['Eins', 'Zwei', 'Drei'].flatMap(log)
+        let decided = 1
+        ApiService.getSubscriptionRun.mockImplementation(async (id, from) => run(id, 'a', { Status: 'Running', New: decided, Log: all.slice(from, decided) }))
+        const wrapper = await open([run('1', 'a', { Status: 'Running' })], { open: 'a' })
+
+        // Act
+        decided = 3
+        await vi.advanceTimersByTimeAsync(3000)
+        await vi.advanceTimersByTimeAsync(3000)
+
+        // Assert
+        expect(ApiService.getSubscriptionRun.mock.calls).toEqual([['1', 0], ['1', 1], ['1', 3]])
+        expect(wrapper.findAll('.log-title').map(title => title.text())).toEqual(['Eins', 'Zwei', 'Drei'])
         wrapper.unmount()
     })
 

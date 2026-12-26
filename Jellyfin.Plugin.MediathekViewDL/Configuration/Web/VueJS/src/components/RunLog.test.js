@@ -19,9 +19,20 @@ describe('RunLog', () => {
         await filter(wrapper, 'Übersprungen').trigger('click')
 
         // Assert
-        expect(before).toEqual(['Das Brot', 'Das Rad', 'Die Ente'])
-        expect(titles(wrapper)).toEqual(['Das Brot', 'Der Hut', 'Die Ente'])
+        expect(before).toEqual(['Das Brot', 'Die Ente', 'Das Rad'])
+        expect(titles(wrapper)).toEqual(['Das Brot', 'Die Ente', 'Der Hut'])
         expect(filter(wrapper, 'Übersprungen').attributes('aria-pressed')).toBe('false')
+    })
+
+    it('Log_ShouldStartWithWhatIsNew_AfterHundredsThatWereLeftOut', () => {
+        // Arrange: with the versions of arte, the replaced entries are decided first
+        const replaced = Array.from({ length: 294 }, (_, i) => entry('Skipped', `Alt ${i}`))
+
+        // Act
+        const wrapper = mount(RunLog, { props: { entries: [...replaced, entry('Waiting', 'Später'), entry('New', 'Neu 1'), entry('Failed', 'Kaputt'), entry('New', 'Neu 2')] } })
+
+        // Assert
+        expect(titles(wrapper).slice(0, 5)).toEqual(['Neu 1', 'Neu 2', 'Kaputt', 'Später', 'Alt 0'])
     })
 
     it('Log_ShouldShowWhatIsAlreadyThere_AsLongAsThereIsNothingElse', async () => {
@@ -48,7 +59,7 @@ describe('RunLog', () => {
     it.each([
         ['rad', ['Das Rad']],
         ['GRUND FÜR DIE', ['Die Ente']],
-        ['arte', ['Das Brot', 'Das Rad', 'Die Ente']],
+        ['arte', ['Das Brot', 'Die Ente', 'Das Rad']],
         ['Hut', []] // hidden by the filter
     ])('Search_ShouldLookEverywhere_For %s', async (query, expected) => {
         const wrapper = mount(RunLog, { props: { entries } })

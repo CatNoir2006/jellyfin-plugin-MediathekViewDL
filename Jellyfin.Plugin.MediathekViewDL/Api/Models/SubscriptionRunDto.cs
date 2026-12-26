@@ -93,9 +93,9 @@ public sealed record SubscriptionRunDto
     /// Creates the answer of the API.
     /// </summary>
     /// <param name="run">The run.</param>
-    /// <param name="withLog">Whether to add the decisions.</param>
+    /// <param name="logFrom">How many of the decisions to leave out, or null for none of them.</param>
     /// <returns>The answer.</returns>
-    public static SubscriptionRunDto Of(SubscriptionRun run, bool withLog = false)
+    public static SubscriptionRunDto Of(SubscriptionRun run, int? logFrom = null)
     {
         ArgumentNullException.ThrowIfNull(run);
 
@@ -118,7 +118,7 @@ public sealed record SubscriptionRunDto
             Waiting = run.Count(RunOutcome.Waiting),
             Skipped = run.Count(RunOutcome.Skipped),
             Existing = run.Count(RunOutcome.Existing),
-            Log = withLog ? run.GetLog() : null,
+            Log = logFrom is { } from ? run.GetLog(from) : null,
         };
     }
 }

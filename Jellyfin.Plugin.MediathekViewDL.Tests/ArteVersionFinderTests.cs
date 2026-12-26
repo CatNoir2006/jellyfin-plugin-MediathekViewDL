@@ -594,6 +594,27 @@ public sealed class ArteVersionFinderTests : IDisposable
     }
 
     [Fact]
+    public async Task Run_ShouldTellHowManyProgrammesArteWasAskedAbout()
+    {
+        // Arrange
+        var progress = new List<double>();
+        var run = new SubscriptionRun(_subscription.Id, "Abo") { Listener = new Reporter(progress) };
+
+        // Act
+        await CreateProcessor(CreateProgrammes(10)).ProcessSubscriptionAsync(_subscription, run, CancellationToken.None);
+
+        // Assert: from 10 to 28 for arte, up to 30 for what comes after it
+        var asking = progress.Where(value => value is > 10 and < 28.1).ToList();
+        Assert.Equal(10, asking.Count);
+        Assert.Equal(progress.Order(), progress);
+    }
+
+    private sealed class Reporter(List<double> reported) : IProgress<double>
+    {
+        public void Report(double value) => reported.Add(value);
+    }
+
+    [Fact]
     public async Task Run_ShouldTellWhichProgrammesWait_ForTheirSubtitles()
     {
         // Arrange

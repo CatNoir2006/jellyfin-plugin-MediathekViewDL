@@ -459,11 +459,12 @@ class ApiService {
     /**
      * Get a run with its log
      * @param {string} runId - ID of the run
+     * @param {number} from - How many entries of the log to leave out, because they are known already
      * @returns {Promise<Object>} - The run
      */
-    async getSubscriptionRun(runId) {
+    async getSubscriptionRun(runId, from = 0) {
         if (!this.apiClient) throw new Error('ApiClient not available')
-        return this.apiClient.getJSON(this.apiClient.getUrl('MediathekViewDL/Subscriptions/Runs/' + runId))
+        return this.apiClient.getJSON(this.apiClient.getUrl('MediathekViewDL/Subscriptions/Runs/' + runId, { from }))
     }
 
     /**

@@ -28,10 +28,12 @@ const filters = computed(() => OUTCOMES
 
 const missing = computed(() => filters.value.some(outcome => outcome.count > outcome.listed && shown.value.has(outcome.key)))
 
+// What is new comes first: only the first ones are shown, and often hundreds were left out before.
 const matching = computed(() => {
   const words = query.value.trim().toLowerCase()
-  return props.entries.filter(entry => shown.value.has(entry.Outcome)
-    && (!words || `${entry.Title} ${entry.Text} ${entry.Channel}`.toLowerCase().includes(words)))
+  return props.entries
+    .filter(entry => shown.value.has(entry.Outcome) && (!words || `${entry.Title} ${entry.Text} ${entry.Channel}`.toLowerCase().includes(words)))
+    .sort((a, b) => getRank(a) - getRank(b))
 })
 
 watch([query, chosen], () => { limit.value = PAGE })
@@ -41,6 +43,8 @@ function toggle(key) {
   if (!keys.delete(key)) keys.add(key)
   chosen.value = keys
 }
+
+const getRank = entry => OUTCOMES.findIndex(outcome => outcome.key === entry.Outcome)
 
 function getLabel(entry) {
   return OUTCOMES.find(outcome => outcome.key === entry.Outcome)?.label ?? entry.Outcome
