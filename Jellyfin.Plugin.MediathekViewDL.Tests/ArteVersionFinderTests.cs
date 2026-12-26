@@ -292,6 +292,76 @@ public sealed class ArteVersionFinderTests : IDisposable
     }
 
     [Fact]
+    public async Task CompleteAsync_ShouldLeaveArteAlone_WhenItWasAskedTooOften()
+    {
+        // Arrange
+        var client = new Mock<IArteClient>();
+        client.Setup(x => x.GetVersionsAsync(It.IsAny<string>(), It.IsAny<CancellationToken>())).ThrowsAsync(new ArteBusyException(TimeSpan.FromMilliseconds(300)));
+        var finder = new ArteVersionFinder(client.Object, _cache, Mock.Of<ILogger<ArteVersionFinder>>(), _clock);
+        var groups = CreateProgrammes(50).Select(ResultGroupDto.FromSingleVersion).ToList();
+
+        // Act: right away, and when it can be asked again
+        await finder.CompleteAsync(groups, keepUnanswered: false, CancellationToken.None);
+        var first = client.Invocations.Count;
+        var waiting = await finder.CompleteAsync(groups, keepUnanswered: false, CancellationToken.None);
+        var second = client.Invocations.Count;
+        await Task.Delay(400);
+        client.Setup(x => x.GetVersionsAsync(It.IsAny<string>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
+        _clock.Now += TimeSpan.FromHours(25);
+        var afterwards = await finder.CompleteAsync(groups, keepUnanswered: false, CancellationToken.None);
+
+        // Assert: up to four are asked at the same time, and no programme counts as failing
+        Assert.InRange(first, 1, 4);
+        Assert.Equal(first, second);
+        Assert.Empty(waiting);
+        Assert.Equal((second + 50, 50), (client.Invocations.Count, afterwards.Count));
+        Assert.False(_cache.TryGetValue("MediathekViewDL.arte:" + ArteEpisodeUrl.GetProgramme(groups[0].Versions[0].WebsiteUrl) + ".failing", out _));
+    }
+
+    [Fact]
+    public async Task CompleteAsync_ShouldNotWaitForEver_WhenOthersAlwaysAskBefore()
+    {
+        // Arrange: another subscription asks too often right before this one, day after day
+        var client = new Mock<IArteClient>();
+        client.Setup(x => x.GetVersionsAsync(It.IsAny<string>(), It.IsAny<CancellationToken>())).ThrowsAsync(new ArteBusyException(TimeSpan.FromMilliseconds(200)));
+        client.Setup(x => x.GetVersionsAsync("129848-012-A", It.IsAny<CancellationToken>())).ReturnsAsync([]);
+        var finder = new ArteVersionFinder(client.Object, _cache, Mock.Of<ILogger<ArteVersionFinder>>(), _clock);
+        var groups = CreateProgrammes(9).Select(ResultGroupDto.FromSingleVersion).ToList();
+        var shown = new List<int>();
+
+        // Act: the first question works, so arte counts as available
+        for (var day = 0; day < 2; day++)
+        {
+            await finder.CompleteAsync([ResultGroupDto.FromSingleVersion(_german)], keepUnanswered: false, CancellationToken.None);
+            await finder.CompleteAsync(groups[8..], keepUnanswered: false, CancellationToken.None);
+            shown.Add((await finder.CompleteAsync(groups[..3], keepUnanswered: false, CancellationToken.None)).Count);
+            await Task.Delay(300);
+            _clock.Now += TimeSpan.FromHours(25);
+        }
+
+        // Assert: after a day, the entries of MediathekView are better than nothing
+        Assert.Equal([0, 3], shown);
+    }
+
+    [Fact]
+    public async Task Channel_ShouldNotWaitForArte_ForLong()
+    {
+        // Arrange
+        _arte.Hangs = true;
+        var processor = CreateProcessor([_german]);
+        processor.ChannelPatience = TimeSpan.FromMilliseconds(100);
+
+        // Act: arte is fast again when the list is loaded the next time
+        var shown = await processor.GetChannelItemsAsync(_subscription, CancellationToken.None).ToListAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(4));
+        _arte.Hangs = false;
+        var afterwards = await processor.GetChannelItemsAsync(_subscription, CancellationToken.None).ToListAsync();
+
+        // Assert
+        Assert.Equal(_german.Id, Assert.Single(shown).Entry.Id);
+        Assert.True(afterwards.Count > 1);
+    }
+
+    [Fact]
     public async Task CompleteAsync_ShouldGoOn_WhenOnlySomeProgrammesFail()
     {
         // Arrange
@@ -335,6 +405,28 @@ public sealed class ArteVersionFinderTests : IDisposable
         // Assert
         Assert.Equal(expected, _arte.Requests.Count);
         Assert.Equal(isKnown || expected > 0 ? 6 : 1, entries.Count);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)] // arte does not answer at night, so nobody knows whether it is still so
+    public async Task CompleteAsync_ShouldAskAgainAtNight_WhenArteDoesNotShowTheProgrammeByDay(bool answersAtNight)
+    {
+        // Arrange
+        var client = new Mock<IArteClient>();
+        client.Setup(x => x.GetVersionsAsync("129848-012-A", It.IsAny<CancellationToken>())).ThrowsAsync(new ArteAgeRestrictionException());
+        var finder = new ArteVersionFinder(client.Object, _cache, Mock.Of<ILogger<ArteVersionFinder>>(), _clock);
+        IReadOnlyList<ResultGroupDto> groups = [ResultGroupDto.FromSingleVersion(_german)];
+
+        // Act
+        var byDay = (await finder.CompleteAsync(groups, keepUnanswered: false, CancellationToken.None), finder.IsAgeRestricted("129848-012-A"));
+        _clock.Now += TimeSpan.FromMinutes(5);
+        client.Setup(x => x.GetVersionsAsync("129848-012-A", It.IsAny<CancellationToken>())).ReturnsAsync(answersAtNight ? [] : null);
+        var atNight = (await finder.CompleteAsync(groups, keepUnanswered: false, CancellationToken.None), finder.IsAgeRestricted("129848-012-A"));
+
+        // Assert: without an answer it waits for the next run
+        Assert.Equal((1, true), (byDay.Item1.Count, byDay.Item2));
+        Assert.Equal(answersAtNight ? (1, false) : (0, true), (atNight.Item1.Count, atNight.Item2));
     }
 
     [Fact]

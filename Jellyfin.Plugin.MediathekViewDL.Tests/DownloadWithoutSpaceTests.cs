@@ -56,8 +56,10 @@ public sealed class DownloadWithoutSpaceTests : IDisposable
             .AddSingleton<IDiskSpaceGuard>(new Guard(configurationMock.Object, () => Volatile.Read(ref _freeSpace)) { CheckInterval = TimeSpan.FromMilliseconds(10) })
             .AddSingleton(CreateHandler(DownloadType.FFmpegDownload, async (item, token) =>
             {
-                Volatile.Write(ref _freeSpace, _freeSpaceDuringTheVideo);
-                await Task.Delay(200, token);
+                var runsOut = _freeSpaceDuringTheVideo < Interlocked.Exchange(ref _freeSpace, _freeSpaceDuringTheVideo);
+
+                // If the space runs out, the video goes on until somebody ends it, however busy the machine is.
+                await Task.Delay(runsOut ? TimeSpan.FromSeconds(30) : TimeSpan.FromMilliseconds(200), token);
                 if (_videoFails)
                 {
                     return false;

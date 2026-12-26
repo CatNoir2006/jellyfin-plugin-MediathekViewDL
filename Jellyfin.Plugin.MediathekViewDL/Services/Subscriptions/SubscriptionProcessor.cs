@@ -101,6 +101,12 @@ public class SubscriptionProcessor : ISubscriptionProcessor
         _sameTitleResolver = sameTitleResolver;
     }
 
+    /// <summary>
+    /// Gets or sets how long the virtual channel waits for arte. Somebody is waiting for the list, and with many programmes it
+    /// would take a minute. The others are shown as MediathekView lists them, until the list is loaded again.
+    /// </summary>
+    internal TimeSpan ChannelPatience { get; set; } = TimeSpan.FromSeconds(5);
+
     /// <inheritdoc/>
     public async Task<int> ProcessSubscriptionAsync(Subscription subscription, SubscriptionRun run, CancellationToken cancellationToken)
     {
@@ -176,7 +182,7 @@ public class SubscriptionProcessor : ISubscriptionProcessor
     /// <returns>The matching items.</returns>
     public IAsyncEnumerable<PlannedVersion> GetChannelItemsAsync(Subscription subscription, CancellationToken cancellationToken)
     {
-        return CheckVersionsAsync(subscription, honorHistory: false, keepUnanswered: true, new SubscriptionRun(subscription.Id, subscription.Name), cancellationToken).SelectMany(check => check.Missing);
+        return CheckVersionsAsync(subscription, honorHistory: false, keepUnanswered: true, new SubscriptionRun(subscription.Id, subscription.Name), cancellationToken, ChannelPatience).SelectMany(check => check.Missing);
     }
 
     /// <summary>
@@ -202,13 +208,15 @@ public class SubscriptionProcessor : ISubscriptionProcessor
     /// <param name="keepUnanswered">Whether to show the entries of arte that a download has to wait with.</param>
     /// <param name="run">Gets the progress and every decision.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
+    /// <param name="patience">How long to ask arte at most, null for as long as it takes.</param>
     /// <returns>The missing and the existing versions of every episode or film.</returns>
     private async IAsyncEnumerable<DuplicateCheck> CheckVersionsAsync(
         Subscription subscription,
         bool honorHistory,
         bool keepUnanswered,
         SubscriptionRun run,
-        [EnumeratorCancellation] CancellationToken cancellationToken)
+        [EnumeratorCancellation] CancellationToken cancellationToken,
+        TimeSpan? patience = null)
     {
         var library = _duplicateFinder.ScanLibrary(subscription);
 
@@ -220,12 +228,17 @@ public class SubscriptionProcessor : ISubscriptionProcessor
 
         // Asking arte takes much longer than what comes after it.
         var (step, steps) = (0, 1);
+        var (restricted, hidden) = (new HashSet<string>(), 0);
         if (subscription.Download.SearchArteLanguages == true)
         {
             (step, steps) = (9, 10);
-            var completed = await _arteVersionFinder.CompleteAsync(results, keepUnanswered, cancellationToken, (done, total) => run.Report(RunStage.Asking, step * done, steps * total)).ConfigureAwait(false);
+            var completed = await _arteVersionFinder.CompleteAsync(results, keepUnanswered, cancellationToken, (done, total) => run.Report(RunStage.Asking, step * done, steps * total), patience).ConfigureAwait(false);
             NoteReplaced(results, completed, run);
             results = completed;
+            if (!keepUnanswered && !subscription.Download.DownloadAgeRestrictedByDay)
+            {
+                restricted.UnionWith(results.SelectMany(group => group.Versions).Select(entry => ArteEpisodeUrl.GetProgramme(entry.WebsiteUrl)).OfType<string>().Distinct().Where(_arteVersionFinder.IsAgeRestricted));
+            }
         }
 
         var groups = new List<EnrichedGroup>();
@@ -262,7 +275,25 @@ public class SubscriptionProcessor : ISubscriptionProcessor
                 run.Note(RunTexts.GetOutcome(existing.Reason), entry, RunTexts.Of(existing), RunTexts.TitleOf(existing.Version.Plan));
             }
 
+            if (check.Missing.Count > 0 && group.ArteProgramme is { } programme && restricted.Contains(programme))
+            {
+                // Only at night arte tells which languages there are, and what comes by day is in the history for good.
+                hidden++;
+                foreach (var version in check.Missing)
+                {
+                    run.Note(RunOutcome.Waiting, version.Entry, RunTexts.AgeRestricted);
+                }
+
+                check = check with { Missing = [] };
+            }
+
             yield return check;
+        }
+
+        if (hidden > 0)
+        {
+            _logger.LogWarning("Skipping {Count} programmes for subscription '{SubscriptionName}': arte only shows them from 22 to 6 o'clock, so the scheduled task has to run then.", hidden, subscription.Name);
+            run.Warn(RunTexts.GetAgeHint(hidden));
         }
     }
 

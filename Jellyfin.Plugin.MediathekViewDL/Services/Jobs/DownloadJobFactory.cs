@@ -93,17 +93,33 @@ public class DownloadJobFactory : IDownloadJobFactory
         // Only the soundtrack is missing. If the length differs, the sound would not fit: then the whole video gets its language
         // into the name instead of counting as downloaded.
         var wholeVideo = plan with { FileType = FileType.Video, IsMainVideo = false };
-        var fits = settings is { Context: DownloadContext.Subscription, Quality.DownloadFullVideoForSecondaryAudio: false }
-            && (CutLength.IsSame(TimeSpan.FromSeconds(existing?.DurationSeconds ?? 0), entry.Duration) ?? plan.FileType == FileType.Audio);
+        var wantsSound = settings is { Context: DownloadContext.Subscription, Quality.DownloadFullVideoForSecondaryAudio: false };
+        var fits = wantsSound && (CutLength.IsSame(TimeSpan.FromSeconds(existing?.DurationSeconds ?? 0), entry.Duration) ?? plan.FileType == FileType.Audio);
 
         // German would have been the main video, so it shall also play by itself now. If it only comes along as the original, it is
         // no main video in the plan.
-        return version with
+        var sound = plan with { FileType = FileType.Audio, IsMainVideo = false, IsDefaultTrack = plan.IsDefaultTrack || (plan.IsMainVideo && plan.Language == German) };
+        if (fits)
         {
-            Plan = fits && !File.Exists(GetPaths(wholeVideo, settings)!.MainFilePath)
-                ? plan with { FileType = FileType.Audio, IsMainVideo = false, IsDefaultTrack = plan.IsDefaultTrack || (plan.IsMainVideo && plan.Language == German) }
-                : wholeVideo,
-        };
+            return version with { Plan = File.Exists(GetPaths(wholeVideo, settings)!.MainFilePath) ? wholeVideo : sound };
+        }
+
+        // arte can name another length once the German page is there. That is no reason to load a language again whose sound is there.
+        if (wantsSound && GetPaths(sound, settings)!.MainFilePath is var soundtrack && File.Exists(soundtrack))
+        {
+            (existing, isUnreadable) = await _metadataReader.TryReadAsync(soundtrack, cancellationToken).ConfigureAwait(false);
+            if (isUnreadable)
+            {
+                return null;
+            }
+
+            if (Programme.Of(existing) is { } there && there.Number == Programme.Of(version)?.Number)
+            {
+                return version with { Plan = sound };
+            }
+        }
+
+        return version with { Plan = wholeVideo };
     }
 
     /// <inheritdoc />

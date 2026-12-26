@@ -108,7 +108,7 @@ public class DatabaseMigrator : IDisposable
         catch (Exception ex)
         {
             // The change itself either succeeds completely or not at all.
-            _logger.LogWarning(ex, "Could not copy the database to '{Path}' before changing its structure.", backup);
+            _logger.LogError(ex, "There is NO copy of the database: it could not be saved as '{Path}'. The structure of the database is changed anyway, so there is no way back to the earlier version of the plugin without losing the download history.", backup);
         }
     }
 

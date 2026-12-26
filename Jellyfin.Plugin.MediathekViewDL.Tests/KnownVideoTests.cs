@@ -241,6 +241,39 @@ public sealed class KnownVideoTests : IDisposable
     }
 
     [Fact]
+    public async Task LaterLanguages_ShouldWait_WhenTheirSoundtrackCannotBeRead()
+    {
+        // Arrange
+        var subscription = _subscription with { IgnoreHistory = true };
+        await RunAsync("VF, VE[ESP]", subscription);
+        _readerMock
+            .Setup(x => x.TryReadAsync(It.Is<string?>(path => path!.EndsWith(".spa.mka", StringComparison.Ordinal)), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new EmbeddedMetadata(null, IsUnreadable: true));
+
+        // Act
+        await RunAsync("VF, VE[ESP] 100", subscription);
+
+        // Assert: not the whole video once more
+        Assert.Equal("F.mkv F.spa.mka", GetFiles());
+    }
+
+    [Theory]
+    [InlineData(false, "F.deu.mkv F.mkv F.spa.mka")]
+    [InlineData(true, "F.fra.mkv F.mkv F.spa.mkv")] // whole videos have their language in the name
+    public async Task LaterLanguages_ShouldNotComeAgain_WhenArteNamesAnotherLength(bool wantsWholeVideos, string expected)
+    {
+        // Arrange
+        var subscription = _subscription with { IgnoreHistory = true };
+        await RunAsync("VF, VE[ESP]", subscription with { Download = subscription.Download with { DownloadFullVideoForSecondaryAudio = wantsWholeVideos } });
+
+        // Act: the German page has a cut of its own, and its length counts for all other languages
+        await RunAsync("VF, VA 100, VE[ESP] 100", subscription with { Download = subscription.Download with { DownloadFullVideoForSecondaryAudio = wantsWholeVideos } });
+
+        // Assert
+        Assert.Equal(expected, GetFiles());
+    }
+
+    [Fact]
     public async Task LaterLanguages_ShouldGoByTheTitleOfToday_WhenOnlyAnotherLanguageHasIt()
     {
         // Arrange: whole videos, and the original was saved under another title

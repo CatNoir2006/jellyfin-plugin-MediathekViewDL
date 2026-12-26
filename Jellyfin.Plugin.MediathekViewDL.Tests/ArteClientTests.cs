@@ -1,4 +1,5 @@
 using System.Net;
+using System.Net.Http.Headers;
 using Jellyfin.Plugin.MediathekViewDL.Services.Arte;
 using MediathekView.Api.Models;
 using MediathekView.Api.Models.ResourceItem;
@@ -133,7 +134,6 @@ public class ArteClientTests
 
     [Theory]
     [InlineData(HttpStatusCode.InternalServerError, false)]
-    [InlineData(HttpStatusCode.TooManyRequests, false)]
     [InlineData(HttpStatusCode.Forbidden, false)]
     [InlineData(HttpStatusCode.OK, false)] // but nothing the plugin can read, e.g. a page about maintenance
     [InlineData(HttpStatusCode.NotFound, true)]
@@ -148,6 +148,49 @@ public class ArteClientTests
 
         // Assert
         Assert.Equal(isAnswer ? 0 : null, versions?.Count);
+    }
+
+    [Theory]
+    [InlineData(false, 0)]
+    [InlineData(true, 6)] // the French page shows it nevertheless
+    public async Task GetVersionsAsync_ShouldTell_WhenArteOnlyShowsTheProgrammeAtNight(bool isOnTheFrenchPage, int expected)
+    {
+        // Arrange
+        _arte.Answers["/api/player/v2/config/de/129848-012-A"] = "beforeigners-de-without-video.json";
+        _arte.Change = answer => answer.Replace("\"error\": null", "\"error\": { \"code\": \"ERROR_AGE_RESTRICTION_16\", \"message\": \"Es ist nur von 22 bis 6 Uhr verfügbar.\" }", StringComparison.Ordinal);
+        if (isOnTheFrenchPage)
+        {
+            _arte.Answers["/api/player/v2/config/fr/129848-012-A"] = "beforeigners-fr.json";
+        }
+
+        // Act
+        IReadOnlyList<ArteProgrammeVersion>? versions = [];
+        var exception = await Record.ExceptionAsync(async () => versions = await _client.GetVersionsAsync(Beforeigners, CancellationToken.None));
+
+        // Assert
+        Assert.Equal((!isOnTheFrenchPage, expected), (exception is ArteAgeRestrictionException, versions!.Count));
+    }
+
+    [Theory]
+    [InlineData(90, 90)]
+    [InlineData(0, 60)]
+    [InlineData(null, 60)]
+    public async Task GetVersionsAsync_ShouldTellHowLongToWait_WhenArteWasAskedTooOften(int? named, int expected)
+    {
+        // Arrange
+        _arte.Failure = () =>
+        {
+            var answer = new HttpResponseMessage(HttpStatusCode.TooManyRequests) { Content = new StringContent("429 - Too Many Requests") };
+            answer.Headers.RetryAfter = named is { } seconds ? new RetryConditionHeaderValue(TimeSpan.FromSeconds(seconds)) : null;
+            return answer;
+        };
+
+        // Act
+        var exception = await Assert.ThrowsAsync<ArteBusyException>(() => _client.GetVersionsAsync(Beforeigners, CancellationToken.None));
+
+        // Assert
+        Assert.Equal(expected, exception.RetryAfter.TotalSeconds);
+        Assert.Single(_arte.Requests);
     }
 
     [Fact]

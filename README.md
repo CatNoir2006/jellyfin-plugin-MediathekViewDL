@@ -61,6 +61,19 @@ https://raw.githubusercontent.com/CatNoir2006/jellyfin-plugin-manifest/main/mani
 > [!WARNING]
 > Beta-Versionen sind nicht ausgiebig getestet und können Fehler enthalten. Tragen Sie nach Möglichkeit **nur eines** der beiden Repositories ein, da Jellyfin sonst immer die höchste Versionsnummer aus beiden installiert.
 
+### ↩️ Zurück zu einer älteren Version
+
+Ändert ein Update den Aufbau der Datenbank (`mediathek-dl.db`, dort steht der Download-Verlauf), legt das Plugin vorher daneben eine Kopie an: `mediathek-dl.db.<Migration>.bak`. Ältere Versionen des Plugins können die neue Datenbank nicht lesen. So geht es zurück:
+
+1.  Das Repository des Plugins in Jellyfin austragen (**Dashboard** -> **Plugins** -> **Repositories**). Sonst holt Jellyfin die neue Version von selbst zurück.
+2.  Jellyfin **stoppen**.
+3.  Den Ordner der neueren Version löschen (`plugins/Mediathek Downloader_<Version>`) und die ältere Version einspielen. Liegen beide da, löscht Jellyfin beim Start die ältere.
+4.  Im Datenordner des Plugins (`plugins/Jellyfin.Plugin.MediathekViewDL`) diese drei Dateien entfernen: `mediathek-dl.db`, `mediathek-dl.db-wal` und `mediathek-dl.db-shm`. Bleibt die `-wal`-Datei liegen, holt sie ohne Fehlermeldung den neuen Stand zurück.
+5.  Die Kopie in `mediathek-dl.db` umbenennen.
+6.  Jellyfin starten.
+
+Was seit dem Update geladen wurde, fehlt danach im Verlauf. Konnte das Plugin keine Kopie anlegen, z. B. weil die Platte voll war, steht das als Fehler im Log („There is NO copy of the database“).
+
 ### 🛠️ Manuell (Für Entwickler)
 <details>
 <summary><strong>🔽 Details</strong></summary>
@@ -172,6 +185,7 @@ Das Herzstück des Plugins. Hier definieren Sie, was regelmäßig gesucht wird.
 | **Gleicher Titel** | Viele Folgen heißen nur wie ihre Reihe („28 Minuten“, „Rendezvous Kultur“, „Westpol“). Die erste bekommt den Titel allein, bei jeder weiteren kommt das Datum der Ausstrahlung dazu: `Rendezvous Kultur - 2026-12-08.mkv`. Reicht das nicht, weil mehrere am selben Tag laufen, kommt noch die Uhrzeit dazu, bei arte die Programmnummer. Steht dieselbe Sendung zweimal in der Mediathek, erkennt das Plugin sie an der gleichen Länge und lädt sie nur einmal. Heißt eine Folge nur wie ihre Reihe, zählt bei anderen Sendern auch der Sendetag. Automatisch, keine Einstellung. |
 | **Sprachen bei arte abfragen** | Fragt arte direkt nach allen Fassungen einer gefundenen Sendung, statt nur die Treffer aus MediathekView zu nehmen. Eine Suche auf `ARTE.DE` reicht dann für alle Sprachen, auch wenn die Sendung dort anders heißt („Beforeigners“ ist auf Polnisch „Przybysze“). Alle Fassungen heißen wie auf der deutschen Seite, Originalfassungen bekommen ihre echte Sprache (`nor` statt `und`), und das Bild hat keine eingebrannten Untertitel. Welche Sprachen geladen werden, bestimmt **Nur diese Sprachen laden**. Bei neuen Abos an, bestehende bleiben aus, bis man es einschaltet. Nennt die deutsche Seite nur die Reihe („28 Minuten“), kommt der Titel der Folge von der französischen dazu. Antwortet arte gerade nicht oder lassen sich die Untertitel nicht lesen, wartet die Sendung auf den nächsten Lauf; bleibt arte länger als einen Tag stumm, kommt sie aus MediathekView. Die Fassungen von arte haben 720p und 1080p. Will das Abo höchstens 480p, kommt das Video aus MediathekView, wenn es dort eine kleine Datei gibt. Bei einem Abo, das bisher die fremdsprachigen Seiten von arte durchsucht hat, heißen neue Dateien nach dem Einschalten anders als die vorhandenen Videos. |
 | **Untertitel von arte** | Welche Untertitel dabei geladen werden: Deutsch und die Sprachen der Tonspuren (Standard), nur Deutsch oder alle. Neben den normalen sind das die für Hörgeschädigte (`Titel.deu.sdh.vtt`) und die nur für fremdsprachige Stellen (`Titel.deu.forced.vtt`), Jellyfin erkennt beide am Namen. Gilt nur, wenn **Untertitel herunterladen** an ist. |
+| **Sendungen ab 16 auch tagsüber laden** | arte gibt solche Sendungen nur von 22 bis 6 Uhr frei. Tagsüber überspringt das Abo sie und zeigt unter **Abo-Läufe** einen Hinweis; geladen werden sie, wenn die geplante Aufgabe „Mediathek Abo-Downloader“ in dieser Zeit läuft (**Dashboard** > **Geplante Aufgaben**, z. B. täglich um 23 Uhr; die voreingestellten 6 Stunden Abstand treffen die Zeit einmal pro Nacht). Eingeschaltet lädt das Abo tagsüber das, was MediathekView nennt; Originalfassungen haben dann keine bekannte Sprache (`und`). Nur mit **Sprachen bei arte abfragen**, denn MediathekView nennt keine Altersgrenzen. Bei anderen Sendern erkennt das Plugin sie deshalb nicht. |
 | **Geteilte Folgen** | Manche Folgen zeigt das ZDF in zwei Hälften ("Der Weg zurück (1)" und "Der Weg zurück (2)", beide S16/E08). Ihre Dateinamen enden auf ` - part1` und ` - part2`: So kommen beide Hälften an, und Jellyfin spielt sie als eine Folge ab. Automatisch, keine Einstellung. |
 | **arte mit eingebrannten Untertiteln** | Fassungen "... (mit Untertitel)" bzw. "... (Originalversion mit Untertitel)" werden übersprungen, wenn dieselbe Fassung ohne eingebrannte Untertitel ebenfalls in den Suchergebnissen steht. Automatisch, keine Einstellung. Neuere Einträge haben die Untertitel als eigene Spur statt im Bild, dort gilt das nicht. |
 | **Nur Serien herunterladen** | Lädt nur Videos, die als Folge erkannt wurden (`EnforceSeriesParsing`): mit Staffel und Folge (`S01E05`), mit fortlaufender Nummer ("Folge 5") oder mit Datum. Trailer zählen nicht als Episode, auch wenn die Folgennummer in ihrem Titel steht. |
