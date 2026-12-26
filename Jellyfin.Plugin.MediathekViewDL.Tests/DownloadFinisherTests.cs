@@ -90,6 +90,21 @@ public class DownloadFinisherTests
     }
 
     [Fact]
+    public async Task FinishAsync_ShouldNotRememberASubtitle_ThatTheBroadcasterDoesNotHave()
+    {
+        // Arrange
+        var failed = CreateResult("new", "failed");
+        var result = new DownloadJobResult { Success = true, ItemResults = failed.ItemResults };
+
+        // Act
+        var finished = await _finisher.FinishAsync(CreateJob(), result, _subscriptionId);
+
+        // Assert
+        Assert.Equal(new FinishResult(true), finished);
+        Assert.Equal(["nfo", "history subscription: Downloaded https://ard.de/film.mp4 id /missing/Film.mkv Film eng"], _steps);
+    }
+
+    [Fact]
     public async Task FinishAsync_ShouldLeaveTheHistoryAlone_WhenTheNfoCannotBeWritten()
     {
         // Arrange
@@ -194,7 +209,7 @@ public class DownloadFinisherTests
         {
             if (state is not null)
             {
-                results.Add(new DownloadItemResult { JobType = type, Success = state != "failed", Skipped = state == "there" });
+                results.Add(new DownloadItemResult { DestinationPath = type == DownloadType.SubtitleDownload ? "/missing/Film.vtt" : "/missing/Film.mkv", JobType = type, Success = state != "failed", Skipped = state == "there" });
             }
         }
     }

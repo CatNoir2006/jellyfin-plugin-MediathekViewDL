@@ -260,7 +260,7 @@ public class DownloadManagerTests
     {
         // Arrange
         var destPath = Path.Combine(Path.GetTempPath(), $"test_{Guid.NewGuid():N}.tmp");
-        var job = CreateJob("https://ard.de/deleted.mp4", destPath);
+        var job = CreateJob("https://ard.de/deleted.mp4", destPath, DownloadType.FFmpegDownload);
 
         _validationServiceMock
             .Setup(s => s.ValidateUrlAsync("https://ard.de/deleted.mp4", It.IsAny<CancellationToken>()))
@@ -275,6 +275,34 @@ public class DownloadManagerTests
             h => h.ExecuteAsync(It.IsAny<DownloadItem>(), It.IsAny<DownloadJob>(),
                 It.IsAny<IProgress<double>>(), It.IsAny<CancellationToken>()),
             Times.Never());
+    }
+
+    [Theory]
+    [InlineData(true, true, true)]
+    [InlineData(true, null, false)] // the broadcaster has trouble, the next run tries again
+    [InlineData(false, true, false)]
+    public async Task ExecuteJobAsync_ShouldBeContentWithoutTheSubtitle_OnlyIfTheBroadcasterDoesNotHaveIt(bool hasVideo, bool? isSubtitleGone, bool expected)
+    {
+        // Arrange
+        const string Video = "https://ard.de/video.mp4", Subtitle = "https://ard.de/video.vtt", Other = "https://ard.de/video.ttml";
+        var job = CreateJob(Video, Path.Combine(Path.GetTempPath(), $"test_{Guid.NewGuid():N}.mkv"), DownloadType.FFmpegDownload);
+        foreach (var url in new[] { Subtitle, Other })
+        {
+            job.DownloadItems.Add(new DownloadItem { SourceUrl = url, DestinationPath = Path.Combine(Path.GetTempPath(), $"test_{Guid.NewGuid():N}.vtt"), JobType = DownloadType.SubtitleDownload });
+        }
+
+        _validationServiceMock.Setup(s => s.ValidateUrlAsync(Video, It.IsAny<CancellationToken>())).ReturnsAsync(hasVideo);
+        _validationServiceMock.Setup(s => s.ValidateUrlAsync(Other, It.IsAny<CancellationToken>())).ReturnsAsync(true);
+        _validationServiceMock.Setup(s => s.ValidateUrlAsync(Subtitle, It.IsAny<CancellationToken>()))
+            .Returns(() => isSubtitleGone == true ? Task.FromResult(false) : Task.FromException<bool>(new HttpRequestException("503")));
+
+        // Act
+        var result = await _downloadManager.ExecuteJobAsync(job, Mock.Of<IProgress<double>>(), CancellationToken.None);
+
+        // Assert
+        Assert.Equal(expected, result.Success);
+        Assert.Equal([hasVideo, false, true], result.ItemResults.Select(item => item.Success));
+        Assert.Equal(isSubtitleGone == true ? "Der Sender hat diesen Untertitel nicht (mehr)." : "URL-Validierung fehlgeschlagen: 503", result.ItemResults[1].ErrorMessage);
     }
 
     [Fact]

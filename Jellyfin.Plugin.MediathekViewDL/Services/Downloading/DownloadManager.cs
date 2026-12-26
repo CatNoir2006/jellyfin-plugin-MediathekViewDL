@@ -113,7 +113,7 @@ public class DownloadManager : IDownloadManager
     /// <summary>
     /// Downloads the files of a job, one after the other.
     /// </summary>
-    /// <returns>Whether all of them are there.</returns>
+    /// <returns>Whether all of them are there, except for subtitles the broadcaster does not have.</returns>
     private async Task<bool> ExecuteItemsAsync(DownloadJob job, List<DownloadItemResult> itemResults, IProgress<double> progress, CancellationToken cancellationToken)
     {
         var overallSuccess = true;
@@ -145,6 +145,14 @@ public class DownloadManager : IDownloadManager
             {
                 bool isValidUrl = await _urlValidationService.ValidateUrlAsync(item.SourceUrl, cancellationToken).ConfigureAwait(false)
                     || await TryZdfMirrorAsync(item, cancellationToken).ConfigureAwait(false);
+                if (!isValidUrl && item.JobType == DownloadType.SubtitleDownload)
+                {
+                    // Trying again would not help: the episode would be new in every run, although its video is there.
+                    _logger.LogWarning("'{Title}' stays without the subtitle '{Url}', the broadcaster does not have it.", job.Title, item.SourceUrl);
+                    itemResults.Add(new DownloadItemResult { DestinationPath = item.DestinationPath, JobType = item.JobType, Success = false, ErrorMessage = "Der Sender hat diesen Untertitel nicht (mehr)." });
+                    continue;
+                }
+
                 if (!isValidUrl)
                 {
                     _logger.LogError("Invalid URL: {Url}", item.SourceUrl);

@@ -78,8 +78,9 @@ public class DownloadFinisher : IDownloadFinisher
             return new FinishResult(false);
         }
 
-        // Only now: what is in the history is never tried again.
-        await _historyRepository.AddAsync(HistoryEpisodeFactory.OfDownload(job, subscriptionId)).ConfigureAwait(false);
+        // Only now: what is in the history is never tried again. A subtitle the broadcaster does not have is no file.
+        var missing = result.ItemResults.Where(item => !item.Success).Select(item => item.DestinationPath).ToHashSet();
+        await _historyRepository.AddAsync(HistoryEpisodeFactory.OfDownload(job, subscriptionId, missing)).ConfigureAwait(false);
         return new FinishResult(true);
     }
 
