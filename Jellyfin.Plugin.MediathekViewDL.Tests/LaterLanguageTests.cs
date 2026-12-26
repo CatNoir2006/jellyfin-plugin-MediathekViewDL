@@ -51,10 +51,10 @@ public sealed class LaterLanguageTests : IDisposable
     [Theory]
     [InlineData("VF 3000|VF 3000, VA 3000|VF 3000, VA 3000, VE[ESP] 3000", ".deu.default.mka .mkv .spa.mka")]
     [InlineData("VF 3000|VF 3000, VA 3100, VE[ESP] 3100, VE[ITA] 3000", ".deu.mkv .ita.mka .mkv .spa.mkv")] // two cuts, and the French one is there
-    [InlineData("VF 3000|VF 3000, VA 3000 B, VE[ESP] 3000 B", ".deu.mkv .mkv .spa.mkv")] // another programme with the same title
+    [InlineData("VF 3000|VF 3000, VA 3000 B, VE[ESP] 3000 B", " (129848-099-A).mkv  (129848-099-A).spa.mka .mkv")] // another programme with the same title
     [InlineData("VA 3000|VF 3000, VA 3000", ".fra.mka .mkv")]
     [InlineData("VF 3000|VA 3000|VF 3000, VA 3000", ".deu.default.mka .mkv")]
-    [InlineData("VE[ESP] 3000|VA 3000 B, VE[ESP] 3000 B", ".deu.mkv .mkv")]
+    [InlineData("VE[ESP] 3000|VA 3000 B, VE[ESP] 3000 B", " (129848-099-A).mkv  (129848-099-A).spa.mka .mkv")]
     [InlineData("VF 3000|VF 3000, VFAUD 3000, VA 3000", ".[AD].fra.mka .deu.default.mka .mkv")]
     [InlineData("VF 3000|VF 3000, VA 3100, VAAUD 3100", " [AD].deu.mkv .deu.mkv .mkv")]
     [InlineData("VF 3000|VF 3000, VA 3100, VAAUD 3000", ".[AD].deu.mka .deu.mkv .mkv")]
@@ -209,20 +209,6 @@ public sealed class LaterLanguageTests : IDisposable
         Assert.Empty(_history);
     }
 
-    [Fact]
-    public async Task ProcessSubscriptionAsync_ShouldNotOpenAFile_ThatNamesItsLanguage()
-    {
-        // Arrange
-        await RunAsync("VF 3000", isEnhanced: true);
-        await RunAsync("VF 3000, VA 3000, VE[ESP] 3000", isEnhanced: true);
-
-        // Act
-        await RunAsync("VF 3000, VA 3000, VE[ESP] 3000", isEnhanced: true, hasHistory: false);
-
-        // Assert
-        _readerMock.Verify(x => x.TryReadAsync(It.Is<string>(path => path.EndsWith(".mka", StringComparison.Ordinal)), It.IsAny<CancellationToken>()), Times.Never);
-    }
-
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
@@ -295,7 +281,7 @@ public sealed class LaterLanguageTests : IDisposable
         var info = await EnrichmentTestHelper.CreateService(new VideoParser(Mock.Of<ILogger<VideoParser>>(), new LanguageDetectionService())).DescribeSingleItemAsync(entry, CancellationToken.None);
         info!.Topic = "Beforeigners";
         var fileNames = new FileNameBuilderService(Mock.Of<ILogger<FileNameBuilderService>>(), provider, Mock.Of<ILibraryManager>());
-        return (new DownloadJobFactory(fileNames, SubscriptionProcessorFactory.CreateQualitySelector(), _readerMock.Object, Mock.Of<IDownloadQueueManager>()), new PlannedVersion(entry, DownloadPlanner.PlanManualDownload(info)), JobSettings.ForManualDownload(configuration, false));
+        return (SubscriptionProcessorFactory.CreateJobFactory(fileNames, metadataReader: _readerMock.Object), new PlannedVersion(entry, DownloadPlanner.PlanManualDownload(info)), JobSettings.ForManualDownload(configuration, false));
     }
 
     private void Reset()

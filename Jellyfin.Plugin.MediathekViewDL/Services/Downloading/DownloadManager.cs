@@ -87,18 +87,25 @@ public class DownloadManager : IDownloadManager
     private static bool RunsThroughFFmpeg(DownloadItem item) => item.JobType is DownloadType.FFmpegDownload or DownloadType.AudioExtraction;
 
     /// <summary>
-    /// Finds out why the video that is already there does not count as this one. It can have been saved in another language after
-    /// this job had been planned.
+    /// Finds out why the file that is already there does not count as this one. It can have been saved in another language, or
+    /// from another programme with the same title, after this job had been planned.
     /// </summary>
     private async Task<string?> FindObstacleAsync(DownloadItem item, DownloadJob job, CancellationToken cancellationToken)
     {
-        if (item.JobType != DownloadType.FFmpegDownload || job.MediaMetadata is not { } wanted)
+        if (item.JobType == DownloadType.SubtitleDownload || job.MediaMetadata is not { } wanted)
         {
             return null;
         }
 
         var (existing, isUnreadable) = await _metadataReader.TryReadAsync(item.DestinationPath, cancellationToken).ConfigureAwait(false);
-        return isUnreadable ? "Das vorhandene Video kann gerade nicht gelesen werden."
+        if (Programme.Of(existing) is { } programme && Programme.Of(wanted)?.IsOther(programme) == true)
+        {
+            return "Unter diesem Namen gibt es schon eine andere Sendung.";
+        }
+
+        // Links and soundtracks have the language in their name.
+        return item.JobType != DownloadType.FFmpegDownload ? null
+            : isUnreadable ? "Das vorhandene Video kann gerade nicht gelesen werden."
             : existing?.HasLanguageOf(wanted) == false ? "Unter diesem Namen gibt es schon ein Video in einer anderen Sprache."
             : null;
     }

@@ -83,7 +83,7 @@ public sealed class OccupiedNameTests : IDisposable
 
     [Theory]
     [InlineData("https://www.arte.tv/fr/videos/129848-012-A/beforeigners-saison-2-6-6/", ".deu.default.mka .deu.vtt")]
-    [InlineData("https://www.arte.tv/fr/videos/129848-013-A/beforeigners-saison-2-6-6/", ".deu.mkv .deu.deu.vtt")]
+    [InlineData("https://www.arte.tv/fr/videos/129848-013-A/beforeigners-saison-2-6-6/", " (129848-012-A).mkv  (129848-012-A).deu.vtt")]
     [InlineData(null, ".deu.default.mka .deu.vtt")] // from before the plugin noted the page
     public async Task GetJobsForSubscriptionAsync_ShouldNotAddTheSoundtrack_OfAnotherProgramme(string? page, string expected)
     {
@@ -172,6 +172,30 @@ public sealed class OccupiedNameTests : IDisposable
 
         // Assert
         Assert.Equal(expected, jobs.Count);
+    }
+
+    [Theory]
+    [InlineData("arte.tv", "129848-012-A", 0, 1)]
+    [InlineData("arte.tv", "129848-013-A", 1, 2)] // another programme with the same number of the episode, so the name is looked at, too
+    [InlineData("zdf.de", "129848-013-A", 0, 0)] // only arte has numbers that tell it, so the file is not even opened
+    public async Task GetJobsForSubscriptionAsync_ShouldLookForTheProgramme_InAFileThatNamesItsLanguage(string website, string programme, int expected, int expectedReads)
+    {
+        // Arrange
+        var german = Path.ChangeExtension(_video, ".deu.mkv");
+        await File.WriteAllTextAsync(german, string.Empty);
+        _readerMock
+            .Setup(x => x.TryReadAsync(german, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new EmbeddedMetadata(new MediaMetadata { Id = "2", Language = "deu", WebsiteUrl = $"https://www.arte.tv/de/videos/{programme}/beforeigners-staffel-2-6-6/" }));
+        var cache = new LocalEpisodeCache();
+        cache.Add(2, 6, null, german);
+        _scannerMock.Setup(x => x.ScanDirectory(It.IsAny<string>(), It.IsAny<string>())).Returns(cache);
+
+        // Act
+        var jobs = await GetJobsAsync("VA de", website, new DownloadSettings { EnhancedDuplicateDetection = true });
+
+        // Assert
+        Assert.Equal(expected, jobs.Count);
+        _readerMock.Verify(x => x.TryReadAsync(german, It.IsAny<CancellationToken>()), Times.Exactly(expectedReads));
     }
 
     private async Task CreateVideoAsync(string? language, int? seconds = null, string? page = null)

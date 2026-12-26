@@ -17,6 +17,7 @@ using Jellyfin.Plugin.MediathekViewDL.Services.Grouping;
 using Jellyfin.Plugin.MediathekViewDL.Services.History;
 using Jellyfin.Plugin.MediathekViewDL.Services.Jobs;
 using Jellyfin.Plugin.MediathekViewDL.Services.Media;
+using Jellyfin.Plugin.MediathekViewDL.Services.Metadata;
 using Jellyfin.Plugin.MediathekViewDL.Services.Planning;
 using Jellyfin.Plugin.MediathekViewDL.Services.Subscriptions.Runs;
 using MediathekView.Api.Exceptions;
@@ -49,6 +50,7 @@ public class SubscriptionProcessor : ISubscriptionProcessor
     private readonly IDownloadJobFactory _jobFactory;
     private readonly IArteVersionFinder _arteVersionFinder;
     private readonly IKnownVideoFinder _knownVideoFinder;
+    private readonly ISameTitleResolver _sameTitleResolver;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="SubscriptionProcessor"/> class.
@@ -66,6 +68,7 @@ public class SubscriptionProcessor : ISubscriptionProcessor
     /// <param name="jobFactory">The job factory.</param>
     /// <param name="arteVersionFinder">Finds further languages of arte programmes.</param>
     /// <param name="knownVideoFinder">Finds a video that was saved under another name.</param>
+    /// <param name="sameTitleResolver">Keeps programmes with the same title apart.</param>
     public SubscriptionProcessor(
         ILogger<SubscriptionProcessor> logger,
         IMediathekViewApiClient apiClient,
@@ -79,7 +82,8 @@ public class SubscriptionProcessor : ISubscriptionProcessor
         IVideoQualitySelector qualitySelector,
         IDownloadJobFactory jobFactory,
         IArteVersionFinder arteVersionFinder,
-        IKnownVideoFinder knownVideoFinder)
+        IKnownVideoFinder knownVideoFinder,
+        ISameTitleResolver sameTitleResolver)
     {
         _logger = logger;
         _apiClient = apiClient;
@@ -94,6 +98,7 @@ public class SubscriptionProcessor : ISubscriptionProcessor
         _jobFactory = jobFactory;
         _arteVersionFinder = arteVersionFinder;
         _knownVideoFinder = knownVideoFinder;
+        _sameTitleResolver = sameTitleResolver;
     }
 
     /// <inheritdoc/>
@@ -354,10 +359,12 @@ public class SubscriptionProcessor : ISubscriptionProcessor
     {
         var settings = JobSettings.ForSubscription(subscription, downloadSubtitles);
         var failures = 0;
+        var names = new Dictionary<string, Programme>();
         await foreach (var check in checks.ConfigureAwait(false))
         {
             var known = await _knownVideoFinder.FindAsync(check, subscription.Id, cancellationToken).ConfigureAwait(false);
-            if (await PlaceAsync(GoBy(known, check.Missing), settings, cancellationToken).ConfigureAwait(false) is not { } missing)
+            var versions = await _sameTitleResolver.ResolveAsync(GoBy(known, check.Missing), settings.Context, names, cancellationToken).ConfigureAwait(false);
+            if (versions is null || await PlaceAsync(versions, settings, cancellationToken).ConfigureAwait(false) is not { } missing)
             {
                 _logger.LogInformation("'{Title}' for subscription '{SubscriptionName}' waits for the next run, because its video is still loading or cannot be read now.", check.Missing[0].Entry.Title, subscription.Name);
                 run.Note(RunOutcome.Waiting, check.Missing[0].Entry, RunTexts.VideoNotReady, RunTexts.TitleOf(check.Missing[0].Plan));
@@ -415,11 +422,7 @@ public class SubscriptionProcessor : ISubscriptionProcessor
 
     private static IReadOnlyList<PlannedVersion> GoBy(string? video, IReadOnlyList<PlannedVersion> versions) => video is null
         ? versions
-        : versions.Select(version => version with
-        {
-            Plan = version.Plan with { KnownVideoPath = video },
-            Alternatives = GoBy(video, version.Alternatives).ToList(),
-        }).ToList();
+        : versions.Select(version => version.WithPlan(plan => plan with { KnownVideoPath = video })).ToList();
 
     /// <summary>
     /// Adapts the missing versions to the video that is already there, the main video first. Returns null if they have to wait for it.
@@ -482,11 +485,7 @@ public class SubscriptionProcessor : ISubscriptionProcessor
     private static bool CanBeMainVideo(PlannedVersion version) => ArteEpisodeUrl.GetProgramme(version.Entry.WebsiteUrl) is not null
         && version.Plan is { HasAudiodescription: false, HasClearLanguage: false, HasSignLanguage: false };
 
-    private static PlannedVersion ToMainVideo(PlannedVersion version) => version with
-    {
-        Plan = version.Plan with { FileType = FileType.Video, IsMainVideo = true },
-        Alternatives = version.Alternatives.Select(ToMainVideo).ToList(),
-    };
+    private static PlannedVersion ToMainVideo(PlannedVersion version) => version.WithPlan(plan => plan.ToMainVideo());
 
     private static HashSet<string>? GetSubtitleLanguages(DuplicateCheck check, Subscription subscription)
     {

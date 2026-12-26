@@ -50,11 +50,10 @@ public class DownloadJobFactoryTests
         _qualitySelectorMock
             .Setup(x => x.GetOrderedCandidatesAsync(It.IsAny<IReadOnlyList<VideoUrlDto>>(), It.IsAny<BaseDownloadSettings>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((IReadOnlyList<VideoUrlDto> urls, BaseDownloadSettings _, CancellationToken _) => urls);
-        _factory = new DownloadJobFactory(
+        _factory = SubscriptionProcessorFactory.CreateJobFactory(
             new FileNameBuilderService(Mock.Of<ILogger<FileNameBuilderService>>(), configurationMock.Object, Mock.Of<ILibraryManager>()),
             _qualitySelectorMock.Object,
-            _metadataReaderMock.Object,
-            Mock.Of<IDownloadQueueManager>());
+            _metadataReaderMock.Object);
     }
 
     [Theory]

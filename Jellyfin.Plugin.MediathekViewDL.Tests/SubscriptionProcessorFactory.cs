@@ -50,6 +50,7 @@ internal static class SubscriptionProcessorFactory
         metadataReader ??= Mock.Of<IEmbeddedMetadataReader>();
         fileNameBuilder ??= new FileNameBuilderService(Mock.Of<ILogger<FileNameBuilderService>>(), configurationProvider, Mock.Of<ILibraryManager>());
 
+        var sameTitleResolver = new SameTitleResolver(fileNameBuilder, metadataReader, queue);
         return new SubscriptionProcessor(
             Mock.Of<ILogger<SubscriptionProcessor>>(),
             apiClient,
@@ -61,9 +62,20 @@ internal static class SubscriptionProcessorFactory
             configurationProvider,
             queue,
             qualitySelector,
-            new DownloadJobFactory(fileNameBuilder, qualitySelector, metadataReader, queue),
+            new DownloadJobFactory(fileNameBuilder, qualitySelector, metadataReader, queue, sameTitleResolver),
             new ArteVersionFinder(arteClient ?? Mock.Of<IArteClient>(), new MemoryCache(new MemoryCacheOptions()), Mock.Of<ILogger<ArteVersionFinder>>()),
-            new KnownVideoFinder(history, fileNameBuilder, metadataReader));
+            new KnownVideoFinder(history, fileNameBuilder, metadataReader),
+            sameTitleResolver);
+    }
+
+    /// <summary>
+    /// Creates a factory for jobs with the real services.
+    /// </summary>
+    public static DownloadJobFactory CreateJobFactory(IFileNameBuilderService fileNameBuilder, IVideoQualitySelector? qualitySelector = null, IEmbeddedMetadataReader? metadataReader = null)
+    {
+        metadataReader ??= Mock.Of<IEmbeddedMetadataReader>();
+        var queue = Mock.Of<IDownloadQueueManager>();
+        return new DownloadJobFactory(fileNameBuilder, qualitySelector ?? CreateQualitySelector(), metadataReader, queue, new SameTitleResolver(fileNameBuilder, metadataReader, queue));
     }
 
     /// <summary>

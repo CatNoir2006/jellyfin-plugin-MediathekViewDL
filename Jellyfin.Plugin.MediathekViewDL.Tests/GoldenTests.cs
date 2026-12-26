@@ -94,7 +94,7 @@ public class GoldenTests
             configurationMock.Object,
             EnrichmentTestHelper.CreateService(videoParser),
             fileNameBuilder,
-            new DownloadJobFactory(fileNameBuilder, qualitySelector, Mock.Of<IEmbeddedMetadataReader>(), Mock.Of<IDownloadQueueManager>()),
+            SubscriptionProcessorFactory.CreateJobFactory(fileNameBuilder, qualitySelector),
             Mock.Of<ILogger<DownloadsController>>());
     }
 

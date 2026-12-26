@@ -1,3 +1,4 @@
+using System;
 using Jellyfin.Plugin.MediathekViewDL.Services.Media;
 using MediathekView.Api.Models;
 
@@ -146,6 +147,28 @@ public sealed record DownloadPlan
     /// Gets a value indicating whether films get a folder named after the series, too.
     /// </summary>
     public bool AlwaysCreateSubfolder { get; init; }
+
+    /// <summary>
+    /// Plans the video all versions go by, whatever this one is.
+    /// </summary>
+    /// <returns>The plan.</returns>
+    public DownloadPlan ToMainVideo() => this with { FileType = FileType.Video, IsMainVideo = true, HasAudiodescription = false, HasSignLanguage = false, HasClearLanguage = false };
+
+    /// <summary>
+    /// Adds a text to the title, wherever it is used. In the file name alone it would not be enough: Jellyfin would show both
+    /// videos with the same title, or take them for two versions of one film.
+    /// </summary>
+    /// <param name="addition">The text, " - 2026-12-08".</param>
+    /// <returns>The plan.</returns>
+    public DownloadPlan AddToTitle(string addition) => this with
+    {
+        Title = Title + addition,
+        ShownTitle = ShownTitle + addition,
+        NfoTitle = NfoTitle is null ? null : NfoTitle + addition,
+
+        // The suffix all file names of the subscription end with comes last.
+        FileTitle = FileTitle.StartsWith(Title, StringComparison.Ordinal) ? Title + addition + FileTitle[Title.Length..] : FileTitle + addition,
+    };
 
     /// <summary>
     /// Creates the video info the duplicate detection and the download still work with (#241).
