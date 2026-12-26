@@ -318,6 +318,7 @@ public class EnrichmentTests
         // Arrange
         var services = new ServiceCollection();
         services.AddLogging();
+        services.AddMemoryCache(); // Jellyfin's own
         var sources = typeof(IEnricher).Assembly.GetTypes().Where(type => type is { IsClass: true, IsAbstract: false } && type.IsAssignableTo(typeof(IEnricher)));
 
         // Act

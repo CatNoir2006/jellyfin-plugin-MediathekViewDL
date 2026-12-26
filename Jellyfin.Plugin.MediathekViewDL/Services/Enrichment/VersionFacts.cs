@@ -44,6 +44,12 @@ public sealed record VersionFacts
     public Fact<bool>? HasClearLanguage { get; init; }
 
     /// <summary>
+    /// Gets a value indicating whether the next run may know more, because a broadcaster did not answer. False means that it never
+    /// will: the video is gone. Null means that nothing is missing.
+    /// </summary>
+    public Fact<bool>? CanBeAskedAgain { get; init; }
+
+    /// <summary>
     /// Adds the facts of another source, see <see cref="FactMerger.Merge{T}"/>.
     /// </summary>
     /// <param name="other">The other facts.</param>
@@ -60,6 +66,7 @@ public sealed record VersionFacts
             HasAudiodescription = FactMerger.Merge(HasAudiodescription, other.HasAudiodescription),
             HasSignLanguage = FactMerger.Merge(HasSignLanguage, other.HasSignLanguage),
             HasClearLanguage = FactMerger.Merge(HasClearLanguage, other.HasClearLanguage),
+            CanBeAskedAgain = FactMerger.Merge(CanBeAskedAgain, other.CanBeAskedAgain),
         };
     }
 }

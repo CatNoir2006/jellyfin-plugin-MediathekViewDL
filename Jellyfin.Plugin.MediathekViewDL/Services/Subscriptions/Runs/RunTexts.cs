@@ -15,6 +15,11 @@ namespace Jellyfin.Plugin.MediathekViewDL.Services.Subscriptions.Runs;
 public static class RunTexts
 {
     /// <summary>
+    /// A version that was downloaded before.
+    /// </summary>
+    public const string InHistory = "Steht schon im Download-Verlauf";
+
+    /// <summary>
     /// A version that only repeats another one.
     /// </summary>
     public const string BurnedInSubtitles = "Dieselbe Fassung gibt es auch ohne eingebrannte Untertitel";
@@ -28,6 +33,11 @@ public static class RunTexts
     /// An entry of MediathekView that arte's own versions were put in place of.
     /// </summary>
     public const string ReplacedByArte = "Stattdessen zählen die Fassungen, die arte selbst nennt";
+
+    /// <summary>
+    /// An entry whose video cannot be found at arte any more.
+    /// </summary>
+    public const string GoneFromArte = "Das Video ist bei arte nicht mehr erreichbar";
 
     /// <summary>
     /// A version whose subtitles could not be read.
@@ -108,7 +118,7 @@ public static class RunTexts
 
         return existing.Reason switch
         {
-            ExistenceReason.History => "Steht schon im Download-Verlauf",
+            ExistenceReason.History => InHistory,
             ExistenceReason.Library => $"Datei ist schon da: {Path.GetFileName(existing.FilePath)}",
             ExistenceReason.SameSoundtrack => "Ein anderer Eintrag hat dieselbe Tonspur",
             ExistenceReason.Unreadable => "Eine vorhandene Datei lässt sich gerade nicht lesen, der nächste Lauf versucht es wieder",

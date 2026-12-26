@@ -26,4 +26,12 @@ public interface IArteClient
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The subtitles, none if there is no such playlist, or null if it could not be read.</returns>
     Task<IReadOnlyList<SubtitleUrlDto>?> GetSubtitlesAsync(string playlistUrl, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Gets the soundtrack a playlist starts with. It is also the one ffmpeg takes.
+    /// </summary>
+    /// <param name="playlistUrl">The address of the playlist.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The answer, or null if there was none the plugin can read.</returns>
+    Task<ArteSoundtrackAnswer?> GetFirstSoundtrackAsync(string playlistUrl, CancellationToken cancellationToken);
 }

@@ -54,7 +54,7 @@ internal static class SubscriptionProcessorFactory
         return new SubscriptionProcessor(
             Mock.Of<ILogger<SubscriptionProcessor>>(),
             apiClient,
-            EnrichmentTestHelper.CreateService(videoParser),
+            EnrichmentTestHelper.CreateService(videoParser, arteClient),
             EnrichmentTestHelper.CreateMerger(),
             new DuplicateFinder(history, localMediaScanner ?? Mock.Of<ILocalMediaScanner>(), fileNameBuilder, metadataReader),
             fileNameBuilder,

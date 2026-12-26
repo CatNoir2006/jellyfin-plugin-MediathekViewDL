@@ -109,6 +109,47 @@ public partial class ArteClient : IArteClient
         }
     }
 
+    /// <inheritdoc />
+    public async Task<ArteSoundtrackAnswer?> GetFirstSoundtrackAsync(string playlistUrl, CancellationToken cancellationToken)
+    {
+        try
+        {
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            timeout.CancelAfter(RequestTimeout);
+            using var response = await _httpClient.GetAsync(new Uri(playlistUrl), timeout.Token).ConfigureAwait(false);
+            if (response.StatusCode is HttpStatusCode.NotFound or HttpStatusCode.Gone)
+            {
+                return new ArteSoundtrackAnswer(null);
+            }
+
+            response.EnsureSuccessStatusCode();
+            var playlist = await response.Content.ReadAsStringAsync(timeout.Token).ConfigureAwait(false);
+            if (playlist.StartsWith("#EXTM3U", StringComparison.Ordinal))
+            {
+                var tracks = SoundTrack().Matches(playlist).Select(track => track.Value).ToList();
+                return new ArteSoundtrackAnswer(ReadSoundtrack(tracks.Find(track => track.Contains("DEFAULT=YES", StringComparison.Ordinal)) ?? tracks.FirstOrDefault() ?? string.Empty));
+            }
+
+            _logger.LogWarning("'{Url}' is no playlist.", playlistUrl);
+            return null;
+        }
+        catch (Exception ex) when (!cancellationToken.IsCancellationRequested && ex is HttpRequestException or OperationCanceledException or InvalidOperationException)
+        {
+            // The last one: an unknown encoding
+            _logger.LogWarning("Could not read the language of '{Url}': {Error}", playlistUrl, ex.Message);
+            return null;
+        }
+    }
+
+    private static ArteSoundtrack ReadSoundtrack(string track)
+    {
+        // "vof-fra" is an original in French, "va-deu" a German version and "vaaud-deu" one with audio description.
+        var version = TrackVersion().Match(track);
+        var code = version.Groups["code"].Value;
+        var language = GetLanguage(version.Success ? version.Groups["language"].Value : TrackLanguage().Match(track).Groups["value"].Value);
+        return new ArteSoundtrack(language ?? "und", code.StartsWith("vo", StringComparison.Ordinal), code.EndsWith("aud", StringComparison.Ordinal));
+    }
+
     private static SubtitleUrlDto? ReadSubtitle(string track)
     {
         var language = GetLanguage(TrackLanguage().Match(track).Groups["value"].Value);
@@ -197,6 +238,12 @@ public partial class ArteClient : IArteClient
 
     [GeneratedRegex(@"#EXT-X-MEDIA:TYPE=SUBTITLES,[^\r\n]*")]
     private static partial Regex SubtitleTrack();
+
+    [GeneratedRegex(@"#EXT-X-MEDIA:TYPE=AUDIO,[^\r\n]*")]
+    private static partial Regex SoundTrack();
+
+    [GeneratedRegex(@"tv\.arte\.audio\.version\.(?<code>[a-z]+)-(?<language>[a-z]{3})\b")]
+    private static partial Regex TrackVersion();
 
     [GeneratedRegex(@",LANGUAGE=""(?<value>[^""]*)""")]
     private static partial Regex TrackLanguage();
