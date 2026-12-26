@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
@@ -92,7 +93,10 @@ public partial class ArdClient : IArdClient
         }
 
         var duration = TimeSpan.FromSeconds(media?.Meta?.DurationSeconds ?? 0);
-        return new ArdProgramme(title, GetType(page!.CoreAssetType, player?.Show?.CoreAssetType, title, player?.Synopsis, duration), duration, versions, ReadSubtitles(media).ToList());
+        return new ArdProgramme(title, GetType(page!.CoreAssetType, player?.Show?.CoreAssetType, title, player?.Synopsis, duration), duration, versions, ReadSubtitles(media).ToList())
+        {
+            OnlySeason = player?.Show is { CoreAssetType: "SEASON_SERIES", AvailableSeasons: [var season] } && int.TryParse(season, NumberStyles.None, CultureInfo.InvariantCulture, out var number) ? number : null,
+        };
     }
 
     private static List<ArdVersion> ReadVersions(EmbeddedMedia? media) => (media?.Streams ?? []).OfType<Stream>()
@@ -175,7 +179,7 @@ public partial class ArdClient : IArdClient
 
     private sealed record Widget(MediaCollection? MediaCollection, bool? BlockedByFsk, string? Title, string? Synopsis, Show? Show);
 
-    private sealed record Show(string? CoreAssetType);
+    private sealed record Show(string? CoreAssetType, IReadOnlyList<string>? AvailableSeasons);
 
     private sealed record MediaCollection(EmbeddedMedia? Embedded);
 

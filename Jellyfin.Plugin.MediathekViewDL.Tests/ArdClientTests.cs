@@ -105,6 +105,24 @@ public class ArdClientTests
     }
 
     [Theory]
+    [InlineData("SEASON_SERIES", "[\"1\"]", 1)]
+    [InlineData("SEASON_SERIES", "[\"1\", \"2\"]", null)]
+    [InlineData("SEASON_SERIES", "null", null)]
+    [InlineData("INFINITE_SERIES", "[\"1\"]", null)]
+    public async Task GetProgrammeAsync_ShouldOnlyKnowTheSeason_WhenThereIsOne(string show, string seasons, int? expected)
+    {
+        // Arrange
+        _ard.Answers["id"] = "trailer-no-angels.json";
+        _ard.Change = answer => answer.Replace("\"SEASON_SERIES\"", $"\"{show}\", \"availableSeasons\": {seasons}", StringComparison.Ordinal);
+
+        // Act
+        var programme = await _client.GetProgrammeAsync("id", CancellationToken.None);
+
+        // Assert
+        Assert.Equal(expected, programme!.OnlySeason);
+    }
+
+    [Theory]
     [InlineData(true)]
     [InlineData(false)]
     public async Task GetProgrammeAsync_ShouldTellWhyThereIsNoVideo(bool isBlocked)

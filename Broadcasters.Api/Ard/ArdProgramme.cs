@@ -16,6 +16,11 @@ namespace Broadcasters.Api.Ard;
 public sealed record ArdProgramme(string Title, ResultGroupType? Type, TimeSpan Duration, IReadOnlyList<ArdVersion> Versions, IReadOnlyList<SubtitleUrlDto> Subtitles)
 {
     /// <summary>
+    /// Gets the season if the series only has a single one, null otherwise. Those with several have it in the titles.
+    /// </summary>
+    public int? OnlySeason { get; init; }
+
+    /// <summary>
     /// Gets the answer for a page that does not exist.
     /// </summary>
     public static ArdProgramme NotFound { get; } = new(string.Empty, null, TimeSpan.Zero, [], []);

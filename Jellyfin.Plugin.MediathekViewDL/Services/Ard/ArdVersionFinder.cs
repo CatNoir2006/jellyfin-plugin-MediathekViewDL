@@ -114,7 +114,16 @@ public class ArdVersionFinder : VersionFinder<ArdProgramme>
             });
         }
 
-        yield return new ResultGroupDto { Type = answer.Type, Versions = versions };
+        // "Folge 6: Verloren" is S01E06 if there is no other season. A larger number is a year.
+        int? number = _videoParser.ParseVideoInfo(main.Topic, main.Title) is { HasSeasonEpisodeNumbering: false, AbsoluteEpisodeNumber: < 1000 and var absolute } ? absolute : null;
+        var isInOnlySeason = answer is { Type: null, OnlySeason: not null } && number is not null;
+        yield return new ResultGroupDto
+        {
+            Type = answer.Type,
+            SeasonNumber = isInOnlySeason ? answer.OnlySeason : null,
+            EpisodeNumber = isInOnlySeason ? number : null,
+            Versions = versions,
+        };
     }
 
     private ResultItemDto CreateEntry(string programme, ArdVersion version, ArdProgramme answer, ResultItemDto main, List<ResultItemDto> former)

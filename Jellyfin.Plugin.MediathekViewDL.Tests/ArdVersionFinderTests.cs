@@ -284,6 +284,25 @@ public sealed class ArdVersionFinderTests : IDisposable
         Assert.NotEmpty(plans);
     }
 
+    [Theory]
+    [InlineData("Folge 10: Changes", "S01E10 Changes")]
+    [InlineData("Neues Glück (4) – Zwei Frauen", "S01E04 Neues Glück – Zwei Frauen")]
+    [InlineData("Avelano (6/6)", " Avelano (6/6)")] // can also be the parts of one episode
+    [InlineData("Folge 4: Aufbruch (S05/E04)", "S05E04 Aufbruch")] // the title knows it better
+    [InlineData("Der lange Abschied", " Der lange Abschied")]
+    [InlineData("Der Jahresrückblick (2019)", "2019 Der Jahresrückblick")]
+    public async Task Subscription_ShouldNumberAnEpisode_OfTheOnlySeason(string title, string expected)
+    {
+        // Arrange
+        _ard.Change = answer => answer.Replace("\"SINGLE\"", "\"SEASON_SERIES\", \"availableSeasons\": [\"1\"]", StringComparison.Ordinal).Replace(Sounds, title, StringComparison.Ordinal);
+
+        // Act
+        var plans = await GetPlansAsync(CreateEntry("normal", title));
+
+        // Assert
+        Assert.Equal([expected], plans.Select(plan => $"{plan.FileNumber} {plan.Title}").Distinct());
+    }
+
     [Fact]
     public async Task Run_ShouldExplainEveryEntry_AndWhatWaits()
     {
