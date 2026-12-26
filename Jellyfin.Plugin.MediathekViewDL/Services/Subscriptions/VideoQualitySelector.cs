@@ -21,6 +21,7 @@ public class VideoQualitySelector : IVideoQualitySelector
     private const int QualityIndexLow = 1;
     private const int QualityIndexStandard = 2;
     private const int QualityIndexHd = 3;
+    private const int QualityIndexUhd = 4;
 
     private readonly ILogger<VideoQualitySelector> _logger;
     private readonly IFFmpegService _ffmpegService;
@@ -125,6 +126,7 @@ public class VideoQualitySelector : IVideoQualitySelector
     {
         return quality switch
         {
+            QualityIndexUhd => 2160,
             QualityIndexHd => 1080,
             QualityIndexStandard => 720,
             QualityIndexLow => 480,

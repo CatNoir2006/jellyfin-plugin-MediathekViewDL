@@ -394,7 +394,7 @@ function updateDate(target, field, value) {
                                 <option :value="null">Kein Limit</option>
                                 <option v-for="opt in heightOptions" :key="'max-' + opt.value" :value="parseInt(opt.value)">{{ opt.label }}</option>
                             </select>
-                            <p class="field-desc">Streams mit einer größeren Auflösung werden übersprungen (z.B. 720p wählen, um 1080p zu vermeiden). Verlangsamt den Scan leicht, da jeder Stream geprüft werden muss.</p>
+                            <p class="field-desc">Streams mit einer größeren Auflösung werden übersprungen (z.B. 720p wählen, um 1080p zu vermeiden). 4K gibt es bisher nur beim ZDF, immer mit HDR und nur mit „Fassungen beim ZDF abfragen“. Verlangsamt den Scan leicht, da jeder Stream geprüft werden muss.</p>
                         </div>
                     </div>
                     <div v-if="editedSub.Download.MinHeight !== null || editedSub.Download.MaxHeight !== null" class="sub-options">
@@ -402,14 +402,14 @@ function updateDate(target, field, value) {
                             <label>
                                 <input v-model="editedSub.Download.StrictResolution" type="checkbox"> Streng
                             </label>
-                            <p class="field-desc">Wenn aktiviert, werden Streams ohne ermittelbare Auflösung übersprungen. Andernfalls wird bei fehlender Auflösung eine Schätzung anhand der Ziel-Qualität (1080p/720p/480p) verwendet.</p>
+                            <p class="field-desc">Wenn aktiviert, werden Streams ohne ermittelbare Auflösung übersprungen. Andernfalls wird bei fehlender Auflösung eine Schätzung anhand der Ziel-Qualität (2160p/1080p/720p/480p) verwendet.</p>
                         </div>
                     </div>
                     <div class="checkbox-field">
                         <label>
                             <input v-model="editedSub.Download.SkipVideoQualityProbing" type="checkbox"> Auflösung-Prüfung überspringen (schnelleres Einreihen)
                         </label>
-                        <p class="field-desc">Vertraut der von der API geschätzten Qualität statt jedes Video per ffprobe zu prüfen — deutlich schnelleres Einreihen. Min-/Max-Height-Filter arbeiten dann mit Schätzwerten (HD=1080, Mitte=720, Niedrig=480).</p>
+                        <p class="field-desc">Vertraut der von der API geschätzten Qualität statt jedes Video per ffprobe zu prüfen — deutlich schnelleres Einreihen. Min-/Max-Height-Filter arbeiten dann mit Schätzwerten (4K=2160, HD=1080, Mitte=720, Niedrig=480).</p>
                     </div>
                 </div>
 
