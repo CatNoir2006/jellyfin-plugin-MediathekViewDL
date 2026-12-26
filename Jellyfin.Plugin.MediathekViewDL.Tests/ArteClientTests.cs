@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Headers;
+using Broadcasters.Api;
 using Broadcasters.Api.Arte;
 using MediathekView.Api.Models;
 using MediathekView.Api.Models.ResourceItem;
@@ -168,7 +169,7 @@ public class ArteClientTests
         var exception = await Record.ExceptionAsync(async () => versions = await _client.GetVersionsAsync(Beforeigners, CancellationToken.None));
 
         // Assert
-        Assert.Equal((!isOnTheFrenchPage, expected), (exception is ArteAgeRestrictionException, versions!.Count));
+        Assert.Equal((!isOnTheFrenchPage, expected), (exception is AgeRestrictionException, versions!.Count));
     }
 
     [Theory]
@@ -186,7 +187,7 @@ public class ArteClientTests
         };
 
         // Act
-        var exception = await Assert.ThrowsAsync<ArteBusyException>(() => _client.GetVersionsAsync(Beforeigners, CancellationToken.None));
+        var exception = await Assert.ThrowsAsync<BroadcasterBusyException>(() => _client.GetVersionsAsync(Beforeigners, CancellationToken.None));
 
         // Assert
         Assert.Equal(expected, exception.RetryAfter.TotalSeconds);

@@ -1,13 +1,16 @@
 using System;
 using System.IO;
 using System.Net.Http;
+using Broadcasters.Api.Ard;
 using Broadcasters.Api.Arte;
 using Jellyfin.Plugin.MediathekViewDL.Channels;
 using Jellyfin.Plugin.MediathekViewDL.Configuration;
 using Jellyfin.Plugin.MediathekViewDL.Data;
 using Jellyfin.Plugin.MediathekViewDL.Providers;
 using Jellyfin.Plugin.MediathekViewDL.Services;
+using Jellyfin.Plugin.MediathekViewDL.Services.Ard;
 using Jellyfin.Plugin.MediathekViewDL.Services.Arte;
+using Jellyfin.Plugin.MediathekViewDL.Services.Broadcasters;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Clients;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Handlers;
@@ -49,7 +52,7 @@ namespace Jellyfin.Plugin.MediathekViewDL
             // client, which tries IPv6 and IPv4 in parallel: otherwise broken IPv6 blocks the request for minutes. Several
             // addresses of the same kind are still tried one after the other. A typed client goes by the name of its type.
             serviceCollection.AddTransient<UserAgentHandler>();
-            foreach (var clientName in new[] { FileDownloader.HttpClientName, nameof(IHlsLiveStreamDetector), nameof(IDownloadSizeEstimator), nameof(IArteClient) })
+            foreach (var clientName in new[] { FileDownloader.HttpClientName, nameof(IHlsLiveStreamDetector), nameof(IDownloadSizeEstimator), nameof(IArteClient), nameof(IArdClient) })
             {
                 serviceCollection.AddHttpClient(clientName)
                     .ConfigurePrimaryHttpMessageHandler(services => services.GetRequiredService<IHttpMessageHandlerFactory>().CreateHandler(NamedClient.Default))
@@ -81,9 +84,12 @@ namespace Jellyfin.Plugin.MediathekViewDL
             serviceCollection.AddSingleton<IEnricher, MediathekViewEnricher>();
             serviceCollection.AddSingleton<IEnrichmentService, EnrichmentService>();
 
-            // Finds the languages of arte programmes that MediathekView has under other titles
+            // Ask the broadcasters which versions a programme has. MediathekView does not list all of them
             serviceCollection.AddHttpClient<IArteClient, ArteClient>();
+            serviceCollection.AddHttpClient<IArdClient, ArdClient>();
             serviceCollection.AddTransient<IArteVersionFinder, ArteVersionFinder>();
+            serviceCollection.AddTransient<IVersionFinder>(services => services.GetRequiredService<IArteVersionFinder>());
+            serviceCollection.AddTransient<IVersionFinder, ArdVersionFinder>();
 
             // Rules for which groups are the same episode
             serviceCollection.AddSingleton<IGroupingRule, MediathekViewGroupingRule>();

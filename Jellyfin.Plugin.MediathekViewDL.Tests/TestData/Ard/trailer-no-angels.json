@@ -1,0 +1,97 @@
+{
+  "coreAssetType": "EXTRA_TRAILER",
+  "fskRating": "NONE",
+  "title": "Trailer: No Angels - Das sind WIR!",
+  "widgets": [
+    {
+      "blockedByFsk": false,
+      "mediaCollection": {
+        "embedded": {
+          "meta": {
+            "durationSeconds": 90
+          },
+          "streams": [
+            {
+              "kind": "main",
+              "media": [
+                {
+                  "url": "https://vod.unified.mdr.de/i/mdr/video/weltweit/2026/09/29/mdrde-c001b848-6819-4202-86e0-c3efe05fbfba.,avc360,avc1080,avc720,avc540,avc270,.mp4.csmil/master.m3u8",
+                  "mimeType": "application/vnd.apple.mpegurl",
+                  "audios": [
+                    {
+                      "kind": "standard",
+                      "languageCode": "deu"
+                    }
+                  ],
+                  "maxHResolutionPx": 1920,
+                  "maxVResolutionPx": 1080,
+                  "forcedLabel": "Auto"
+                },
+                {
+                  "url": "https://mdr-progressive.ard-mcdn.de/mdr/video/weltweit/2026/09/29/mdrde-c001b848-6819-4202-86e0-c3efe05fbfba.avc360.mp4",
+                  "mimeType": "video/mp4",
+                  "audios": [
+                    {
+                      "kind": "standard",
+                      "languageCode": "deu"
+                    }
+                  ],
+                  "maxHResolutionPx": 640,
+                  "maxVResolutionPx": 360,
+                  "forcedLabel": "SD 360p"
+                },
+                {
+                  "url": "https://mdr-progressive.ard-mcdn.de/mdr/video/weltweit/2026/09/29/mdrde-c001b848-6819-4202-86e0-c3efe05fbfba.avc720.mp4",
+                  "mimeType": "video/mp4",
+                  "audios": [
+                    {
+                      "kind": "standard",
+                      "languageCode": "deu"
+                    }
+                  ],
+                  "maxHResolutionPx": 1280,
+                  "maxVResolutionPx": 720,
+                  "forcedLabel": "HD 720p"
+                },
+                {
+                  "url": "https://mdr-progressive.ard-mcdn.de/mdr/video/weltweit/2026/09/29/mdrde-c001b848-6819-4202-86e0-c3efe05fbfba.avc1080.mp4",
+                  "mimeType": "video/mp4",
+                  "audios": [
+                    {
+                      "kind": "standard",
+                      "languageCode": "deu"
+                    }
+                  ],
+                  "maxHResolutionPx": 1920,
+                  "maxVResolutionPx": 1080,
+                  "forcedLabel": "HD 1080p"
+                },
+                {
+                  "url": "https://mdr-progressive.ard-mcdn.de/mdr/video/weltweit/2026/09/29/mdrde-c001b848-6819-4202-86e0-c3efe05fbfba.avc540.mp4",
+                  "mimeType": "video/mp4",
+                  "audios": [
+                    {
+                      "kind": "standard",
+                      "languageCode": "deu"
+                    }
+                  ],
+                  "maxHResolutionPx": 960,
+                  "maxVResolutionPx": 540,
+                  "forcedLabel": "SD 540p"
+                }
+              ]
+            }
+          ],
+          "subtitles": []
+        }
+      },
+      "synopsis": "25 Jahre nach „Popstars“ erzählen die No Angels ihre Geschichte neu: ehrlich, exklusiv und überraschend persönlich. Die ",
+      "title": "Trailer: No Angels - Das sind WIR!",
+      "type": "player_ondemand",
+      "show": {
+        "coreAssetType": "SEASON_SERIES",
+        "title": "No Angels - Das sind WIR!"
+      }
+    }
+  ]
+}

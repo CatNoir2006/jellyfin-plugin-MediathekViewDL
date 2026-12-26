@@ -81,6 +81,7 @@ watch(() => props.subscription, (newVal) => {
         copy.Download.SelectedAudioLanguages = splitLanguageCodes(joinLanguageCodes(copy.Download.SelectedAudioLanguages))
         audioLanguagesText.value = joinLanguageCodes(copy.Download.SelectedAudioLanguages)
         copy.Download.SearchArteLanguages = copy.Download.SearchArteLanguages ?? false
+        copy.Download.SearchArdVersions = copy.Download.SearchArdVersions ?? false
         copy.Download.SubtitleLanguages = copy.Download.SubtitleLanguages || 'GermanAndAudio'
         copy.Accessibility.AllowClearLanguage = copy.Accessibility.AllowClearLanguage ?? false
         copy.Search.BroadcastWeekdays = copy.Search.BroadcastWeekdays ?? []
@@ -332,11 +333,17 @@ function updateDate(target, field, value) {
                         </select>
                         <p class="field-desc">Lädt normale Untertitel, die für Hörgeschädigte (<code>.sdh</code>) und die für fremdsprachige Stellen (<code>.forced</code>), wenn in den Einstellungen „Untertitel herunterladen“ an ist. Manche Sendungen haben über 20 Sprachen.</p>
                     </div>
-                    <div v-if="editedSub.Download.SearchArteLanguages" class="checkbox-field">
+                    <div class="checkbox-field">
+                        <label>
+                            <input v-model="editedSub.Download.SearchArdVersions" type="checkbox"> Fassungen bei der ARD abfragen
+                        </label>
+                        <p class="field-desc">Fragt bei Sendungen der ARD Mediathek direkt dort nach allen Fassungen. Ein Treffer reicht dann für das normale Video, den Originalton, die Audiodeskription, die klare Sprache und die Gebärdensprache, und Originalfassungen bekommen ihre echte Sprache, z. B. <code>eng</code>. Trailer, Making-ofs und anderes Bonusmaterial erkennt das Abo ebenfalls daran, und viele Filme. Welche Fassungen geladen werden, stellen Sie wie bisher ein.</p>
+                    </div>
+                    <div v-if="editedSub.Download.SearchArteLanguages || editedSub.Download.SearchArdVersions" class="checkbox-field">
                         <label>
                             <input v-model="editedSub.Download.DownloadAgeRestrictedByDay" type="checkbox"> Sendungen ab 16 auch tagsüber laden
                         </label>
-                        <p class="field-desc">arte gibt sie nur von 22 bis 6 Uhr frei. Ist die Einstellung aus, überspringt das Abo sie tagsüber und lädt sie, wenn die geplante Aufgabe „Mediathek Abo-Downloader“ in dieser Zeit läuft. Ist sie an, lädt es tagsüber das, was MediathekView nennt. Originalfassungen haben dann keine bekannte Sprache (<code>und</code>).</p>
+                        <p class="field-desc">arte und die ARD geben sie nur von 22 bis 6 Uhr frei. Ist die Einstellung aus, überspringt das Abo sie tagsüber und lädt sie, wenn die geplante Aufgabe „Mediathek Abo-Downloader“ in dieser Zeit läuft. Ist sie an, lädt es tagsüber das, was MediathekView nennt. Originalfassungen haben dann keine bekannte Sprache (<code>und</code>).</p>
                     </div>
                     <div class="checkbox-field">
                         <label>

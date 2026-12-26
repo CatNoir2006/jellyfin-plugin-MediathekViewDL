@@ -35,6 +35,14 @@ public interface IDownloadHistoryRepository
     Task<IReadOnlyList<HistoryFile>> GetVideosAsync(Guid subscriptionId, GroupKey key);
 
     /// <summary>
+    /// Gets the normal videos that were downloaded from some entries.
+    /// </summary>
+    /// <param name="subscriptionId">The subscription.</param>
+    /// <param name="itemIds">The identifiers of the entries.</param>
+    /// <returns>The files with their versions. They can be gone by now.</returns>
+    Task<IReadOnlyList<HistoryFile>> GetVideosAsync(Guid subscriptionId, IReadOnlyCollection<string> itemIds);
+
+    /// <summary>
     /// Gets the entry a file belongs to.
     /// </summary>
     /// <param name="path">The path of the file.</param>

@@ -523,8 +523,8 @@ public sealed class SubscriptionRunnerTests : IDisposable
         var run = new SubscriptionRun(Guid.NewGuid(), "Karambolage");
         var (old, other, current) = (CreateEntry("Alt"), CreateEntry("Noch nicht entschieden"), CreateEntry("Neu"));
         run.AddEpisode("1", [old, current]);
-        run.Note(RunOutcome.Skipped, old, RunTexts.ReplacedByArte, counts: false);
-        run.Note(RunOutcome.Skipped, other, RunTexts.ReplacedByArte, counts: false);
+        run.Note(RunOutcome.Skipped, old, RunTexts.GetReplaced("arte"), counts: false);
+        run.Note(RunOutcome.Skipped, other, RunTexts.GetReplaced("arte"), counts: false);
         var before = (run.GetLog().Count, run.Count(RunOutcome.Skipped));
 
         // Act

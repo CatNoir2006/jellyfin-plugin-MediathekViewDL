@@ -89,15 +89,21 @@ public sealed class DbDownloadHistoryRepository : IDownloadHistoryRepository, ID
         // What was taken over from earlier versions of the plugin has no kind, and arte's key alone is enough, see FindIdAsync.
         var isKeyEnough = key.Origin == GroupKeyOrigin.Arte;
         using var context = await _contextFactory.CreateDbContextAsync().ConfigureAwait(false);
-        return await context.Files
-            .AsNoTracking()
-            .Include(file => file.Version)
-            .Where(file => file.Type == FileType.Video && file.Path != null)
-            .Where(file => file.Version!.HasAudiodescription != true && file.Version.HasSignLanguage != true && file.Version.HasClearLanguage != true)
+        return await GetNormalVideos(context)
             .Where(file => file.Version!.Episode!.SubscriptionId == subscriptionId
                 && file.Version.Episode.GroupKey == key.Value
                 && file.Version.Episode.GroupKeyOrigin == key.Origin
                 && (isKeyEnough || file.Version.Episode.Kind == null || (file.Version.Episode.Kind == key.Role.Kind && file.Version.Episode.PartNumber == key.Role.PartNumber)))
+            .ToListAsync()
+            .ConfigureAwait(false);
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<HistoryFile>> GetVideosAsync(Guid subscriptionId, IReadOnlyCollection<string> itemIds)
+    {
+        using var context = await _contextFactory.CreateDbContextAsync().ConfigureAwait(false);
+        return await GetNormalVideos(context)
+            .Where(file => file.Version!.Episode!.SubscriptionId == subscriptionId && file.Version.ItemId != null && itemIds.Contains(file.Version.ItemId))
             .ToListAsync()
             .ConfigureAwait(false);
     }
@@ -311,4 +317,10 @@ public sealed class DbDownloadHistoryRepository : IDownloadHistoryRepository, ID
         var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(url));
         return Convert.ToBase64String(bytes);
     }
+
+    private static IQueryable<HistoryFile> GetNormalVideos(MediathekViewDlDbContext context) => context.Files
+        .AsNoTracking()
+        .Include(file => file.Version)
+        .Where(file => file.Type == FileType.Video && file.Path != null)
+        .Where(file => file.Version!.HasAudiodescription != true && file.Version.HasSignLanguage != true && file.Version.HasClearLanguage != true);
 }

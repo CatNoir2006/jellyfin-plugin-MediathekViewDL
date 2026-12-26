@@ -11,6 +11,7 @@ using Jellyfin.Plugin.MediathekViewDL.Configuration;
 using Jellyfin.Plugin.MediathekViewDL.Configuration.SubscriptionSettings;
 using Jellyfin.Plugin.MediathekViewDL.Data;
 using Jellyfin.Plugin.MediathekViewDL.Services.Arte;
+using Jellyfin.Plugin.MediathekViewDL.Services.Broadcasters;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Models;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Queue;
 using Jellyfin.Plugin.MediathekViewDL.Services.Duplicates;
@@ -51,6 +52,7 @@ public class SubscriptionProcessor : ISubscriptionProcessor
     private readonly IVideoQualitySelector _qualitySelector;
     private readonly IDownloadJobFactory _jobFactory;
     private readonly IArteVersionFinder _arteVersionFinder;
+    private readonly IReadOnlyList<IVersionFinder> _versionFinders;
     private readonly IKnownVideoFinder _knownVideoFinder;
     private readonly ISameTitleResolver _sameTitleResolver;
 
@@ -68,7 +70,8 @@ public class SubscriptionProcessor : ISubscriptionProcessor
     /// <param name="downloadQueueManager">The download queue manager.</param>
     /// <param name="qualitySelector">The video quality selector.</param>
     /// <param name="jobFactory">The job factory.</param>
-    /// <param name="arteVersionFinder">Finds further languages of arte programmes.</param>
+    /// <param name="arteVersionFinder">Reads the subtitles of arte.</param>
+    /// <param name="versionFinders">Ask the broadcasters for the versions of their programmes.</param>
     /// <param name="knownVideoFinder">Finds a video that was saved under another name.</param>
     /// <param name="sameTitleResolver">Keeps programmes with the same title apart.</param>
     public SubscriptionProcessor(
@@ -84,6 +87,7 @@ public class SubscriptionProcessor : ISubscriptionProcessor
         IVideoQualitySelector qualitySelector,
         IDownloadJobFactory jobFactory,
         IArteVersionFinder arteVersionFinder,
+        IEnumerable<IVersionFinder> versionFinders,
         IKnownVideoFinder knownVideoFinder,
         ISameTitleResolver sameTitleResolver)
     {
@@ -99,6 +103,7 @@ public class SubscriptionProcessor : ISubscriptionProcessor
         _qualitySelector = qualitySelector;
         _jobFactory = jobFactory;
         _arteVersionFinder = arteVersionFinder;
+        _versionFinders = versionFinders.ToList();
         _knownVideoFinder = knownVideoFinder;
         _sameTitleResolver = sameTitleResolver;
     }
@@ -227,18 +232,25 @@ public class SubscriptionProcessor : ISubscriptionProcessor
         IReadOnlyList<ResultGroupDto> results = await QueryApiAsync(subscription, run, cancellationToken).ToListAsync(cancellationToken).ConfigureAwait(false);
         run.Report(RunStage.Asking, 0, 1);
 
-        // Asking arte takes much longer than what comes after it.
-        var (step, steps) = (0, 1);
-        var (restricted, hidden) = (new HashSet<string>(), 0);
-        if (subscription.Download.SearchArteLanguages == true)
+        // Asking the broadcasters takes much longer than what comes after it.
+        var finders = _versionFinders.Where(finder => finder.IsWanted(subscription.Download)).ToList();
+        var (step, steps) = (9 * finders.Count, Math.Max(1, 10 * finders.Count));
+        var restricted = new Dictionary<string, (string Broadcaster, string Programme)>();
+        for (var i = 0; i < finders.Count; i++)
         {
-            (step, steps) = (9, 10);
-            var completed = await _arteVersionFinder.CompleteAsync(results, keepUnanswered, cancellationToken, (done, total) => run.Report(RunStage.Asking, step * done, steps * total), patience).ConfigureAwait(false);
-            NoteReplaced(results, completed, run);
+            var (finder, before) = (finders[i], i);
+            var completed = await finder.CompleteAsync(results, keepUnanswered, cancellationToken, (done, total) => run.Report(RunStage.Asking, 9 * ((before * total) + done), steps * total), patience / finders.Count).ConfigureAwait(false);
+            NoteReplaced(results, completed, finder, run);
             results = completed;
             if (!keepUnanswered && !subscription.Download.DownloadAgeRestrictedByDay)
             {
-                restricted.UnionWith(results.SelectMany(group => group.Versions).Select(entry => ArteEpisodeUrl.GetProgramme(entry.WebsiteUrl)).OfType<string>().Distinct().Where(_arteVersionFinder.IsAgeRestricted));
+                foreach (var page in results.SelectMany(group => group.Versions).Select(entry => entry.WebsiteUrl).OfType<string>())
+                {
+                    if (finder.GetProgramme(page) is { } programme && finder.IsAgeRestricted(programme))
+                    {
+                        restricted[page] = (finder.Broadcaster, programme);
+                    }
+                }
             }
         }
 
@@ -256,6 +268,7 @@ public class SubscriptionProcessor : ISubscriptionProcessor
         }
 
         var episodes = _groupMerger.Merge(LeaveOutBurnedInDuplicates(keepUnanswered ? groups : await LeaveOutUnansweredAsync(groups, subscription, run).ConfigureAwait(false), run));
+        var hidden = new HashSet<(string Broadcaster, string Programme)>();
         for (var i = 0; i < episodes.Count; i++)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -282,13 +295,13 @@ public class SubscriptionProcessor : ISubscriptionProcessor
                 run.Note(RunTexts.GetOutcome(existing.Reason), entry, RunTexts.Of(existing), existing.Version.Plan);
             }
 
-            if (check.Missing.Count > 0 && group.ArteProgramme is { } programme && restricted.Contains(programme))
+            if (check.Missing.Count > 0 && group.Versions.Select(version => version.Entry.WebsiteUrl).FirstOrDefault(page => page is not null && restricted.ContainsKey(page)) is { } restrictedPage)
             {
-                // Only at night arte tells which languages there are, and what comes by day is in the history for good.
-                hidden++;
+                // Only at night it is known which languages there are, and what comes by day is in the history for good.
+                hidden.Add(restricted[restrictedPage]);
                 foreach (var version in check.Missing)
                 {
-                    run.Note(RunOutcome.Waiting, version.Entry, RunTexts.AgeRestricted);
+                    run.Note(RunOutcome.Waiting, version.Entry, RunTexts.GetAgeRestricted(restricted[restrictedPage].Broadcaster));
                 }
 
                 check = check with { Missing = [] };
@@ -297,10 +310,11 @@ public class SubscriptionProcessor : ISubscriptionProcessor
             yield return check;
         }
 
-        if (hidden > 0)
+        // The versions of a programme can be in several groups.
+        foreach (var (broadcaster, count) in hidden.CountBy(programme => programme.Broadcaster))
         {
-            _logger.LogWarning("Skipping {Count} programmes for subscription '{SubscriptionName}': arte only shows them from 22 to 6 o'clock, so the scheduled task has to run then.", hidden, subscription.Name);
-            run.Warn(RunTexts.GetAgeHint(hidden));
+            _logger.LogWarning("Skipping {Count} programmes for subscription '{SubscriptionName}': {Broadcaster} only shows them from 22 to 6 o'clock, so the scheduled task has to run then.", count, subscription.Name, broadcaster);
+            run.Warn(RunTexts.GetAgeHint(broadcaster, count));
         }
     }
 
@@ -341,7 +355,7 @@ public class SubscriptionProcessor : ISubscriptionProcessor
             {
                 // What was downloaded before needs no answer any more.
                 var (outcome, text) = !subscription.IgnoreHistory && await _duplicateFinder.IsInHistoryAsync(version.Entry, subscription.Id).ConfigureAwait(false) ? (RunOutcome.Existing, RunTexts.InHistory)
-                    : isWaiting ? (RunOutcome.Waiting, RunTexts.NoAnswerFromArte)
+                    : isWaiting ? (RunOutcome.Waiting, RunTexts.GetNoAnswer(_arteVersionFinder.Broadcaster))
                     : (RunOutcome.Failed, RunTexts.GoneFromArte);
                 run.Note(outcome, version.Entry, text);
             }
@@ -390,14 +404,14 @@ public class SubscriptionProcessor : ISubscriptionProcessor
     }
 
     /// <summary>
-    /// Notes the entries that are not looked at any more after arte was asked: its own versions took their place, or it did not
-    /// answer and the programme has to wait.
+    /// Notes the entries that are not looked at any more after a broadcaster was asked: its own versions took their place, or it
+    /// did not answer and the programme has to wait.
     /// </summary>
-    private static void NoteReplaced(IReadOnlyList<ResultGroupDto> listed, IReadOnlyList<ResultGroupDto> completed, SubscriptionRun run)
+    private static void NoteReplaced(IReadOnlyList<ResultGroupDto> listed, IReadOnlyList<ResultGroupDto> completed, IVersionFinder finder, SubscriptionRun run)
     {
-        // Not by value: a version of arte can look like the entry it was made from.
+        // Not by value: a version of the broadcaster can look like the entry it was made from.
         var remaining = completed.SelectMany(group => group.Versions).ToHashSet<ResultItemDto>(ReferenceEqualityComparer.Instance);
-        var answered = remaining.Select(entry => ArteEpisodeUrl.GetProgramme(entry.WebsiteUrl)).ToHashSet();
+        var answered = remaining.Select(entry => finder.GetProgramme(entry.WebsiteUrl)).ToHashSet();
         foreach (var entry in listed.SelectMany(group => group.Versions))
         {
             if (remaining.Remove(entry))
@@ -405,8 +419,8 @@ public class SubscriptionProcessor : ISubscriptionProcessor
                 continue;
             }
 
-            var isAnswered = answered.Contains(ArteEpisodeUrl.GetProgramme(entry.WebsiteUrl));
-            run.Note(isAnswered ? RunOutcome.Skipped : RunOutcome.Waiting, entry, isAnswered ? RunTexts.ReplacedByArte : RunTexts.NoAnswerFromArte, counts: !isAnswered);
+            var isAnswered = answered.Contains(finder.GetProgramme(entry.WebsiteUrl));
+            run.Note(isAnswered ? RunOutcome.Skipped : RunOutcome.Waiting, entry, isAnswered ? RunTexts.GetReplaced(finder.Broadcaster) : RunTexts.GetNoAnswer(finder.Broadcaster), counts: !isAnswered);
         }
     }
 

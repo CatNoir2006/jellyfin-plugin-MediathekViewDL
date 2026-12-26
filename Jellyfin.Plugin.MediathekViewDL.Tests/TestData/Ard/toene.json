@@ -1,0 +1,307 @@
+{
+  "coreAssetType": "EPISODE",
+  "fskRating": "FSK0",
+  "title": "Die leisen und die großen Töne",
+  "widgets": [
+    {
+      "blockedByFsk": false,
+      "mediaCollection": {
+        "embedded": {
+          "meta": {
+            "durationSeconds": 5718
+          },
+          "streams": [
+            {
+              "kind": "main",
+              "media": [
+                {
+                  "url": "https://ctv-videos.daserste.de/de/2026/11/25/DEGSM272483/DEGSM272483_33025_audiodeskription_640x360-50p-1200kbit.mp4",
+                  "mimeType": "video/mp4",
+                  "audios": [
+                    {
+                      "kind": "audio-description",
+                      "languageCode": "deu"
+                    }
+                  ],
+                  "maxHResolutionPx": 640,
+                  "maxVResolutionPx": 360,
+                  "forcedLabel": "SD 360p"
+                },
+                {
+                  "url": "https://ctv-videos.daserste.de/de/2026/11/25/DEGSM272483/DEGSM272483_33025_audiodeskription_1920x1080-50p-5000kbit.mp4",
+                  "mimeType": "video/mp4",
+                  "audios": [
+                    {
+                      "kind": "audio-description",
+                      "languageCode": "deu"
+                    }
+                  ],
+                  "maxHResolutionPx": 1920,
+                  "maxVResolutionPx": 1080,
+                  "forcedLabel": "HD 1080p"
+                },
+                {
+                  "url": "https://universal-vod.daserste.de/i/de/2026/11/25/DEGSM272483/,DEGSM272483_33025_audiodeskription_480x270-50p-700kbit.mp4,DEGSM272483_33025_audiodeskription_640x360-50p-1200kbit.mp4,DEGSM272483_33025_audiodeskription_960x540-50p-1600kbit.mp4,DEGSM272483_33025_audiodeskription_1280x720-50p-3200kbit.mp4,DEGSM272483_33025_audiodeskription_1920x1080-50p-5000kbit.mp4,.csmil/master.m3u8",
+                  "mimeType": "application/vnd.apple.mpegurl",
+                  "audios": [
+                    {
+                      "kind": "audio-description",
+                      "languageCode": "deu"
+                    }
+                  ],
+                  "maxHResolutionPx": 1920,
+                  "maxVResolutionPx": 1080,
+                  "forcedLabel": "Auto"
+                },
+                {
+                  "url": "https://ctv-videos.daserste.de/de/2026/11/25/DEGSM272483/DEGSM272483_33025_audiodeskription_960x540-50p-1600kbit.mp4",
+                  "mimeType": "video/mp4",
+                  "audios": [
+                    {
+                      "kind": "audio-description",
+                      "languageCode": "deu"
+                    }
+                  ],
+                  "maxHResolutionPx": 960,
+                  "maxVResolutionPx": 540,
+                  "forcedLabel": "SD 540p"
+                },
+                {
+                  "url": "https://ctv-videos.daserste.de/de/2026/11/25/DEGSM272483/DEGSM272483_33025_audiodeskription_1280x720-50p-3200kbit.mp4",
+                  "mimeType": "video/mp4",
+                  "audios": [
+                    {
+                      "kind": "audio-description",
+                      "languageCode": "deu"
+                    }
+                  ],
+                  "maxHResolutionPx": 1280,
+                  "maxVResolutionPx": 720,
+                  "forcedLabel": "HD 720p"
+                },
+                {
+                  "url": "https://ctv-videos.daserste.de/de/2026/11/25/DEGSM272483/DEGSM272483_33025_klaresprache_1280x720-50p-3200kbit.mp4",
+                  "mimeType": "video/mp4",
+                  "audios": [
+                    {
+                      "kind": "speech-optimized",
+                      "languageCode": "deu"
+                    }
+                  ],
+                  "maxHResolutionPx": 1280,
+                  "maxVResolutionPx": 720,
+                  "forcedLabel": "HD 720p"
+                },
+                {
+                  "url": "https://ctv-videos.daserste.de/de/2026/11/25/DEGSM272483/DEGSM272483_33025_klaresprache_1920x1080-50p-5000kbit.mp4",
+                  "mimeType": "video/mp4",
+                  "audios": [
+                    {
+                      "kind": "speech-optimized",
+                      "languageCode": "deu"
+                    }
+                  ],
+                  "maxHResolutionPx": 1920,
+                  "maxVResolutionPx": 1080,
+                  "forcedLabel": "HD 1080p"
+                },
+                {
+                  "url": "https://universal-vod.daserste.de/i/de/2026/11/25/DEGSM272483/,DEGSM272483_33025_klaresprache_480x270-50p-700kbit.mp4,DEGSM272483_33025_klaresprache_640x360-50p-1200kbit.mp4,DEGSM272483_33025_klaresprache_960x540-50p-1600kbit.mp4,DEGSM272483_33025_klaresprache_1280x720-50p-3200kbit.mp4,DEGSM272483_33025_klaresprache_1920x1080-50p-5000kbit.mp4,.csmil/master.m3u8",
+                  "mimeType": "application/vnd.apple.mpegurl",
+                  "audios": [
+                    {
+                      "kind": "speech-optimized",
+                      "languageCode": "deu"
+                    }
+                  ],
+                  "maxHResolutionPx": 1920,
+                  "maxVResolutionPx": 1080,
+                  "forcedLabel": "Auto"
+                },
+                {
+                  "url": "https://ctv-videos.daserste.de/de/2026/11/25/DEGSM272483/DEGSM272483_33025_klaresprache_960x540-50p-1600kbit.mp4",
+                  "mimeType": "video/mp4",
+                  "audios": [
+                    {
+                      "kind": "speech-optimized",
+                      "languageCode": "deu"
+                    }
+                  ],
+                  "maxHResolutionPx": 960,
+                  "maxVResolutionPx": 540,
+                  "forcedLabel": "SD 540p"
+                },
+                {
+                  "url": "https://ctv-videos.daserste.de/de/2026/11/25/DEGSM272483/DEGSM272483_33025_klaresprache_640x360-50p-1200kbit.mp4",
+                  "mimeType": "video/mp4",
+                  "audios": [
+                    {
+                      "kind": "speech-optimized",
+                      "languageCode": "deu"
+                    }
+                  ],
+                  "maxHResolutionPx": 640,
+                  "maxVResolutionPx": 360,
+                  "forcedLabel": "SD 360p"
+                },
+                {
+                  "url": "https://ctv-videos.daserste.de/de/2026/11/25/DEGSM272483/DEGSM272483_33025_originalversion_1280x720-50p-3200kbit.mp4",
+                  "mimeType": "video/mp4",
+                  "audios": [
+                    {
+                      "kind": "standard",
+                      "languageCode": "fra"
+                    }
+                  ],
+                  "maxHResolutionPx": 1280,
+                  "maxVResolutionPx": 720,
+                  "forcedLabel": "HD 720p"
+                },
+                {
+                  "url": "https://ctv-videos.daserste.de/de/2026/11/25/DEGSM272483/DEGSM272483_33025_originalversion_1920x1080-50p-5000kbit.mp4",
+                  "mimeType": "video/mp4",
+                  "audios": [
+                    {
+                      "kind": "standard",
+                      "languageCode": "fra"
+                    }
+                  ],
+                  "maxHResolutionPx": 1920,
+                  "maxVResolutionPx": 1080,
+                  "forcedLabel": "HD 1080p"
+                },
+                {
+                  "url": "https://universal-vod.daserste.de/i/de/2026/11/25/DEGSM272483/,DEGSM272483_33025_originalversion_480x270-50p-700kbit.mp4,DEGSM272483_33025_originalversion_640x360-50p-1200kbit.mp4,DEGSM272483_33025_originalversion_960x540-50p-1600kbit.mp4,DEGSM272483_33025_originalversion_1280x720-50p-3200kbit.mp4,DEGSM272483_33025_originalversion_1920x1080-50p-5000kbit.mp4,.csmil/master.m3u8",
+                  "mimeType": "application/vnd.apple.mpegurl",
+                  "audios": [
+                    {
+                      "kind": "standard",
+                      "languageCode": "fra"
+                    }
+                  ],
+                  "maxHResolutionPx": 1920,
+                  "maxVResolutionPx": 1080,
+                  "forcedLabel": "Auto"
+                },
+                {
+                  "url": "https://ctv-videos.daserste.de/de/2026/11/25/DEGSM272483/DEGSM272483_33025_originalversion_640x360-50p-1200kbit.mp4",
+                  "mimeType": "video/mp4",
+                  "audios": [
+                    {
+                      "kind": "standard",
+                      "languageCode": "fra"
+                    }
+                  ],
+                  "maxHResolutionPx": 640,
+                  "maxVResolutionPx": 360,
+                  "forcedLabel": "SD 360p"
+                },
+                {
+                  "url": "https://ctv-videos.daserste.de/de/2026/11/25/DEGSM272483/DEGSM272483_33025_originalversion_960x540-50p-1600kbit.mp4",
+                  "mimeType": "video/mp4",
+                  "audios": [
+                    {
+                      "kind": "standard",
+                      "languageCode": "fra"
+                    }
+                  ],
+                  "maxHResolutionPx": 960,
+                  "maxVResolutionPx": 540,
+                  "forcedLabel": "SD 540p"
+                },
+                {
+                  "url": "https://ctv-videos.daserste.de/de/2026/11/25/DEGSM272483/DEGSM272483_33025_sendeton_640x360-50p-1200kbit.mp4",
+                  "mimeType": "video/mp4",
+                  "audios": [
+                    {
+                      "kind": "standard",
+                      "languageCode": "deu"
+                    }
+                  ],
+                  "maxHResolutionPx": 640,
+                  "maxVResolutionPx": 360,
+                  "forcedLabel": "SD 360p"
+                },
+                {
+                  "url": "https://universal-vod.daserste.de/i/de/2026/11/25/DEGSM272483/,DEGSM272483_33025_sendeton_480x270-50p-700kbit.mp4,DEGSM272483_33025_sendeton_640x360-50p-1200kbit.mp4,DEGSM272483_33025_sendeton_960x540-50p-1600kbit.mp4,DEGSM272483_33025_sendeton_1280x720-50p-3200kbit.mp4,DEGSM272483_33025_sendeton_1920x1080-50p-5000kbit.mp4,.csmil/master.m3u8",
+                  "mimeType": "application/vnd.apple.mpegurl",
+                  "audios": [
+                    {
+                      "kind": "standard",
+                      "languageCode": "deu"
+                    }
+                  ],
+                  "maxHResolutionPx": 1920,
+                  "maxVResolutionPx": 1080,
+                  "forcedLabel": "Auto"
+                },
+                {
+                  "url": "https://ctv-videos.daserste.de/de/2026/11/25/DEGSM272483/DEGSM272483_33025_sendeton_1920x1080-50p-5000kbit.mp4",
+                  "mimeType": "video/mp4",
+                  "audios": [
+                    {
+                      "kind": "standard",
+                      "languageCode": "deu"
+                    }
+                  ],
+                  "maxHResolutionPx": 1920,
+                  "maxVResolutionPx": 1080,
+                  "forcedLabel": "HD 1080p"
+                },
+                {
+                  "url": "https://ctv-videos.daserste.de/de/2026/11/25/DEGSM272483/DEGSM272483_33025_sendeton_1280x720-50p-3200kbit.mp4",
+                  "mimeType": "video/mp4",
+                  "audios": [
+                    {
+                      "kind": "standard",
+                      "languageCode": "deu"
+                    }
+                  ],
+                  "maxHResolutionPx": 1280,
+                  "maxVResolutionPx": 720,
+                  "forcedLabel": "HD 720p"
+                },
+                {
+                  "url": "https://ctv-videos.daserste.de/de/2026/11/25/DEGSM272483/DEGSM272483_33025_sendeton_960x540-50p-1600kbit.mp4",
+                  "mimeType": "video/mp4",
+                  "audios": [
+                    {
+                      "kind": "standard",
+                      "languageCode": "deu"
+                    }
+                  ],
+                  "maxHResolutionPx": 960,
+                  "maxVResolutionPx": 540,
+                  "forcedLabel": "SD 540p"
+                }
+              ]
+            }
+          ],
+          "subtitles": [
+            {
+              "kind": "normal",
+              "languageCode": "deu",
+              "sources": [
+                {
+                  "kind": "ebutt",
+                  "url": "https://api.ardmediathek.de/player-service/subtitle/ebutt/urn:ard:subtitle:54be01d7a84ced8e"
+                },
+                {
+                  "kind": "webvtt",
+                  "url": "https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:54be01d7a84ced8e.vtt"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "synopsis": "Komödie/Drama Frankreich 2024\n\nThibaut Desormeaux (Benjamin Lavernhe) ist ein gefeierter Dirigent und Komponist klassisc",
+      "title": "Die leisen und die großen Töne",
+      "type": "player_ondemand",
+      "show": {
+        "coreAssetType": "SINGLE",
+        "title": "Die leisen und die großen Töne"
+      }
+    }
+  ]
+}

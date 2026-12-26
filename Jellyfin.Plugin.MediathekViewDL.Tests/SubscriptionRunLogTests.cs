@@ -1,4 +1,5 @@
 using System.Net;
+using Broadcasters.Api;
 using Broadcasters.Api.Arte;
 using Jellyfin.Plugin.MediathekViewDL.Api.Controller;
 using Jellyfin.Plugin.MediathekViewDL.Api.Models;
@@ -282,7 +283,7 @@ public sealed class SubscriptionRunLogTests
     {
         // Arrange
         _subscription.Download = new DownloadSettings { SearchArteLanguages = true, DownloadAgeRestrictedByDay = isWantedByDay };
-        _arteMock.Setup(x => x.GetVersionsAsync(It.IsAny<string>(), It.IsAny<CancellationToken>())).ThrowsAsync(new ArteAgeRestrictionException());
+        _arteMock.Setup(x => x.GetVersionsAsync(It.IsAny<string>(), It.IsAny<CancellationToken>())).ThrowsAsync(new AgeRestrictionException());
         _historyMock.Setup(x => x.ContainsAsync(It.IsAny<Guid>(), "VA-STA", It.IsAny<IEnumerable<string>>())).ReturnsAsync(isInHistory);
 
         // Act

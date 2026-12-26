@@ -1,0 +1,178 @@
+{
+  "coreAssetType": "EPISODE",
+  "fskRating": "FSK6",
+  "title": "Schlittenfahrt ins Weihnachtsglück",
+  "widgets": [
+    {
+      "blockedByFsk": false,
+      "mediaCollection": {
+        "embedded": {
+          "meta": {
+            "durationSeconds": 5556,
+            "ovLanguageCode": "fra"
+          },
+          "streams": [
+            {
+              "kind": "main",
+              "media": [
+                {
+                  "url": "https://cdn-storage.br.de/geo/MUJIuUOVBwQIbtCCBLzGiLC1uwQoNA4p_2ZS/_AiS/_2FG9-vp571S/86e16b6a-7637-46f1-8d0a-07b1326e812a_E.mp4",
+                  "mimeType": "video/mp4",
+                  "audios": [
+                    {
+                      "kind": "standard",
+                      "languageCode": "deu"
+                    }
+                  ],
+                  "maxHResolutionPx": 640,
+                  "maxVResolutionPx": 360,
+                  "forcedLabel": "SD 360p"
+                },
+                {
+                  "url": "https://br-vod.ard-mcdn.de/i/geo/MUJIuUOVBwQIbtCCBLzGiLC1uwQoNA4p_2ZS/_AiS/_2FG9-vp571S/86e16b6a-7637-46f1-8d0a-07b1326e812a_,HD,A,E,X,C,.mp4.csmil/master.m3u8?__b__=200",
+                  "mimeType": "application/vnd.apple.mpegurl",
+                  "audios": [
+                    {
+                      "kind": "standard",
+                      "languageCode": "deu"
+                    }
+                  ],
+                  "maxHResolutionPx": 1920,
+                  "maxVResolutionPx": 1080,
+                  "forcedLabel": "Auto"
+                },
+                {
+                  "url": "https://cdn-storage.br.de/geo/MUJIuUOVBwQIbtCCBLzGiLC1uwQoNA4p_2ZS/_AiS/_2FG9-vp571S/86e16b6a-7637-46f1-8d0a-07b1326e812a_X.mp4",
+                  "mimeType": "video/mp4",
+                  "audios": [
+                    {
+                      "kind": "standard",
+                      "languageCode": "deu"
+                    }
+                  ],
+                  "maxHResolutionPx": 1280,
+                  "maxVResolutionPx": 720,
+                  "forcedLabel": "HD 720p"
+                },
+                {
+                  "url": "https://cdn-storage.br.de/geo/MUJIuUOVBwQIbtCCBLzGiLC1uwQoNA4p_2ZS/_AiS/_2FG9-vp571S/86e16b6a-7637-46f1-8d0a-07b1326e812a_C.mp4",
+                  "mimeType": "video/mp4",
+                  "audios": [
+                    {
+                      "kind": "standard",
+                      "languageCode": "deu"
+                    }
+                  ],
+                  "maxHResolutionPx": 960,
+                  "maxVResolutionPx": 540,
+                  "forcedLabel": "SD 540p"
+                },
+                {
+                  "url": "https://cdn-storage.br.de/geo/MUJIuUOVBwQIbtCCBLzGiLC1uwQoNA4p_2ZS/_AiS/_2FG9-vp571S/86e16b6a-7637-46f1-8d0a-07b1326e812a_HD.mp4",
+                  "mimeType": "video/mp4",
+                  "audios": [
+                    {
+                      "kind": "standard",
+                      "languageCode": "deu"
+                    }
+                  ],
+                  "maxHResolutionPx": 1920,
+                  "maxVResolutionPx": 1080,
+                  "forcedLabel": "HD 1080p"
+                },
+                {
+                  "url": "https://cdn-storage.br.de/geo/1b/28/1b281397-569f-4dbf-831e-3872706f9db6/1b281397-569f-4dbf-831e-3872706f9db6_E.mp4",
+                  "mimeType": "video/mp4",
+                  "audios": [
+                    {
+                      "kind": "standard",
+                      "languageCode": "ov"
+                    }
+                  ],
+                  "maxHResolutionPx": 640,
+                  "maxVResolutionPx": 360,
+                  "forcedLabel": "SD 360p"
+                },
+                {
+                  "url": "https://br-vod.ard-mcdn.de/i/geo/1b/28/1b281397-569f-4dbf-831e-3872706f9db6/1b281397-569f-4dbf-831e-3872706f9db6_,HD,E,A,C,X,.mp4.csmil/master.m3u8?__b__=200",
+                  "mimeType": "application/vnd.apple.mpegurl",
+                  "audios": [
+                    {
+                      "kind": "standard",
+                      "languageCode": "ov"
+                    }
+                  ],
+                  "maxHResolutionPx": 1920,
+                  "maxVResolutionPx": 1080,
+                  "forcedLabel": "Auto"
+                },
+                {
+                  "url": "https://cdn-storage.br.de/geo/1b/28/1b281397-569f-4dbf-831e-3872706f9db6/1b281397-569f-4dbf-831e-3872706f9db6_X.mp4",
+                  "mimeType": "video/mp4",
+                  "audios": [
+                    {
+                      "kind": "standard",
+                      "languageCode": "ov"
+                    }
+                  ],
+                  "maxHResolutionPx": 1280,
+                  "maxVResolutionPx": 720,
+                  "forcedLabel": "HD 720p"
+                },
+                {
+                  "url": "https://cdn-storage.br.de/geo/1b/28/1b281397-569f-4dbf-831e-3872706f9db6/1b281397-569f-4dbf-831e-3872706f9db6_HD.mp4",
+                  "mimeType": "video/mp4",
+                  "audios": [
+                    {
+                      "kind": "standard",
+                      "languageCode": "ov"
+                    }
+                  ],
+                  "maxHResolutionPx": 1920,
+                  "maxVResolutionPx": 1080,
+                  "forcedLabel": "HD 1080p"
+                },
+                {
+                  "url": "https://cdn-storage.br.de/geo/1b/28/1b281397-569f-4dbf-831e-3872706f9db6/1b281397-569f-4dbf-831e-3872706f9db6_C.mp4",
+                  "mimeType": "video/mp4",
+                  "audios": [
+                    {
+                      "kind": "standard",
+                      "languageCode": "ov"
+                    }
+                  ],
+                  "maxHResolutionPx": 960,
+                  "maxVResolutionPx": 540,
+                  "forcedLabel": "SD 540p"
+                }
+              ]
+            }
+          ],
+          "subtitles": [
+            {
+              "kind": "normal",
+              "languageCode": "deu",
+              "sources": [
+                {
+                  "kind": "ebutt",
+                  "url": "https://api.ardmediathek.de/player-service/subtitle/ebutt/urn:ard:subtitle:ed08dec3c2a8c49f"
+                },
+                {
+                  "kind": "webvtt",
+                  "url": "https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:ed08dec3c2a8c49f.vtt"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "synopsis": "Es ist kurz vor Weihnachten, doch die Pariser Juristin Charlotte Marton ist nicht in Festtagsstimmung: Erst kürzlich ist",
+      "title": "Schlittenfahrt ins Weihnachtsglück",
+      "type": "player_ondemand",
+      "show": {
+        "coreAssetType": "SINGLE",
+        "title": "Schlittenfahrt ins Weihnachtsglück"
+      }
+    }
+  ]
+}

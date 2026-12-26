@@ -285,7 +285,7 @@ public static class DownloadPlanner
             return (SkipReason.Interview, "it is an interview");
         }
 
-        return videoInfo is { IsTrailer: false, IsInterview: false, IsShow: false } && !series.SaveGenericExtras
+        return videoInfo is { IsTrailer: false, IsInterview: false, IsShow: false, IsMovie: false } && !series.SaveGenericExtras
             ? (SkipReason.Extra, "it is an extra")
             : null;
     }
@@ -295,7 +295,7 @@ public static class DownloadPlanner
         return videoInfo switch
         {
             { IsShow: true } => PlanKind.Episode,
-            _ when !series.TreatNonEpisodesAsExtras => PlanKind.Movie,
+            _ when videoInfo.IsMovie || !series.TreatNonEpisodesAsExtras => PlanKind.Movie,
             { IsTrailer: true } => PlanKind.Trailer,
             { IsInterview: true } => PlanKind.Interview,
             _ => PlanKind.Extra,
@@ -329,14 +329,14 @@ public static class DownloadPlanner
     private static int? GetSeasonFolder(VideoInfo videoInfo, PlanSettings settings)
     {
         // Extras go into the folder of their season, too, if they name one.
-        var belongsToSeason = videoInfo is { IsShow: true, HasSeasonEpisodeNumbering: true } || settings.Series.TreatNonEpisodesAsExtras;
+        var belongsToSeason = videoInfo is { IsShow: true, HasSeasonEpisodeNumbering: true } || (settings.Series.TreatNonEpisodesAsExtras && !videoInfo.IsMovie);
         return belongsToSeason && !settings.Metadata.KeepOriginalTitle ? videoInfo.SeasonNumber : null;
     }
 
     private static FileType GetFileType(VideoInfo videoInfo, PlanSettings settings)
     {
         var download = settings.Download;
-        var isExtra = settings.Series.TreatNonEpisodesAsExtras && !videoInfo.IsShow;
+        var isExtra = settings.Series.TreatNonEpisodesAsExtras && videoInfo is { IsShow: false, IsMovie: false };
         if (download.UseStreamingUrlFiles || (isExtra && settings.Series.SaveExtrasAsStrm))
         {
             return FileType.Strm;

@@ -48,6 +48,11 @@ public sealed record EpisodeFacts
     public Fact<bool>? IsEpisode { get; init; }
 
     /// <summary>
+    /// Gets a value indicating whether this is a film.
+    /// </summary>
+    public Fact<bool>? IsMovie { get; init; }
+
+    /// <summary>
     /// Gets a value indicating whether this is a trailer.
     /// </summary>
     public Fact<bool>? IsTrailer { get; init; }
@@ -88,6 +93,7 @@ public sealed record EpisodeFacts
             AbsoluteEpisodeNumber = FactMerger.Merge(AbsoluteEpisodeNumber, other.AbsoluteEpisodeNumber),
             PartNumber = FactMerger.Merge(PartNumber, other.PartNumber),
             IsEpisode = FactMerger.Merge(IsEpisode, other.IsEpisode),
+            IsMovie = FactMerger.Merge(IsMovie, other.IsMovie),
             IsTrailer = FactMerger.Merge(IsTrailer, other.IsTrailer),
             IsInterview = FactMerger.Merge(IsInterview, other.IsInterview),
         };

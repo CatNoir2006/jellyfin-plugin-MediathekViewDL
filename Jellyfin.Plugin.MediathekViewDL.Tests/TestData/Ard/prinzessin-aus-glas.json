@@ -1,0 +1,247 @@
+{
+  "coreAssetType": "EPISODE",
+  "fskRating": "FSK6",
+  "title": "Die Prinzessin aus Glas",
+  "widgets": [
+    {
+      "blockedByFsk": false,
+      "mediaCollection": {
+        "embedded": {
+          "meta": {
+            "durationSeconds": 3510
+          },
+          "streams": [
+            {
+              "kind": "main",
+              "media": [
+                {
+                  "url": "https://mdr-progressive.ard-mcdn.de/mdr/video/weltweit/2026/12/11/mdrde-d2e3b086-f55a-4c03-92fc-f8bbd8673dd0.avc1080.mp4",
+                  "mimeType": "video/mp4",
+                  "audios": [
+                    {
+                      "kind": "audio-description",
+                      "languageCode": "deu"
+                    }
+                  ],
+                  "maxHResolutionPx": 1920,
+                  "maxVResolutionPx": 1080,
+                  "forcedLabel": "HD 1080p"
+                },
+                {
+                  "url": "https://vod.unified.mdr.de/i/mdr/video/weltweit/2026/12/11/mdrde-d2e3b086-f55a-4c03-92fc-f8bbd8673dd0.,avc360,avc1080,avc720,avc540,avc270,.mp4.csmil/master.m3u8",
+                  "mimeType": "application/vnd.apple.mpegurl",
+                  "audios": [
+                    {
+                      "kind": "audio-description",
+                      "languageCode": "deu"
+                    }
+                  ],
+                  "maxHResolutionPx": 1920,
+                  "maxVResolutionPx": 1080,
+                  "forcedLabel": "Auto"
+                },
+                {
+                  "url": "https://mdr-progressive.ard-mcdn.de/mdr/video/weltweit/2026/12/11/mdrde-d2e3b086-f55a-4c03-92fc-f8bbd8673dd0.avc540.mp4",
+                  "mimeType": "video/mp4",
+                  "audios": [
+                    {
+                      "kind": "audio-description",
+                      "languageCode": "deu"
+                    }
+                  ],
+                  "maxHResolutionPx": 960,
+                  "maxVResolutionPx": 540,
+                  "forcedLabel": "SD 540p"
+                },
+                {
+                  "url": "https://mdr-progressive.ard-mcdn.de/mdr/video/weltweit/2026/12/11/mdrde-d2e3b086-f55a-4c03-92fc-f8bbd8673dd0.avc720.mp4",
+                  "mimeType": "video/mp4",
+                  "audios": [
+                    {
+                      "kind": "audio-description",
+                      "languageCode": "deu"
+                    }
+                  ],
+                  "maxHResolutionPx": 1280,
+                  "maxVResolutionPx": 720,
+                  "forcedLabel": "HD 720p"
+                },
+                {
+                  "url": "https://mdr-progressive.ard-mcdn.de/mdr/video/weltweit/2026/12/11/mdrde-d2e3b086-f55a-4c03-92fc-f8bbd8673dd0.avc360.mp4",
+                  "mimeType": "video/mp4",
+                  "audios": [
+                    {
+                      "kind": "audio-description",
+                      "languageCode": "deu"
+                    }
+                  ],
+                  "maxHResolutionPx": 640,
+                  "maxVResolutionPx": 360,
+                  "forcedLabel": "SD 360p"
+                },
+                {
+                  "url": "https://mdr-progressive.ard-mcdn.de/mdr/video/weltweit/2026/12/11/mdrde-92fe4632-8a91-4d4e-a0f2-fbaf43f10cdc.avc540.mp4",
+                  "mimeType": "video/mp4",
+                  "audios": [
+                    {
+                      "kind": "standard",
+                      "languageCode": "deu"
+                    }
+                  ],
+                  "maxHResolutionPx": 960,
+                  "maxVResolutionPx": 540,
+                  "forcedLabel": "SD 540p"
+                },
+                {
+                  "url": "https://vod.unified.mdr.de/i/mdr/video/weltweit/2026/12/11/mdrde-92fe4632-8a91-4d4e-a0f2-fbaf43f10cdc.,avc360,avc1080,avc720,avc540,avc270,.mp4.csmil/master.m3u8",
+                  "mimeType": "application/vnd.apple.mpegurl",
+                  "audios": [
+                    {
+                      "kind": "standard",
+                      "languageCode": "deu"
+                    }
+                  ],
+                  "maxHResolutionPx": 1920,
+                  "maxVResolutionPx": 1080,
+                  "forcedLabel": "Auto"
+                },
+                {
+                  "url": "https://mdr-progressive.ard-mcdn.de/mdr/video/weltweit/2026/12/11/mdrde-92fe4632-8a91-4d4e-a0f2-fbaf43f10cdc.avc720.mp4",
+                  "mimeType": "video/mp4",
+                  "audios": [
+                    {
+                      "kind": "standard",
+                      "languageCode": "deu"
+                    }
+                  ],
+                  "maxHResolutionPx": 1280,
+                  "maxVResolutionPx": 720,
+                  "forcedLabel": "HD 720p"
+                },
+                {
+                  "url": "https://mdr-progressive.ard-mcdn.de/mdr/video/weltweit/2026/12/11/mdrde-92fe4632-8a91-4d4e-a0f2-fbaf43f10cdc.avc360.mp4",
+                  "mimeType": "video/mp4",
+                  "audios": [
+                    {
+                      "kind": "standard",
+                      "languageCode": "deu"
+                    }
+                  ],
+                  "maxHResolutionPx": 640,
+                  "maxVResolutionPx": 360,
+                  "forcedLabel": "SD 360p"
+                },
+                {
+                  "url": "https://mdr-progressive.ard-mcdn.de/mdr/video/weltweit/2026/12/11/mdrde-92fe4632-8a91-4d4e-a0f2-fbaf43f10cdc.avc1080.mp4",
+                  "mimeType": "video/mp4",
+                  "audios": [
+                    {
+                      "kind": "standard",
+                      "languageCode": "deu"
+                    }
+                  ],
+                  "maxHResolutionPx": 1920,
+                  "maxVResolutionPx": 1080,
+                  "forcedLabel": "HD 1080p"
+                }
+              ]
+            },
+            {
+              "kind": "sign-language",
+              "media": [
+                {
+                  "url": "https://mdr-progressive.ard-mcdn.de/mdr/video/weltweit/2026/12/11/mdrde-b769db84-82e6-45da-aca2-22cc1738c5df.avc360.mp4",
+                  "mimeType": "video/mp4",
+                  "audios": [
+                    {
+                      "kind": "standard",
+                      "languageCode": "deu"
+                    }
+                  ],
+                  "maxHResolutionPx": 640,
+                  "maxVResolutionPx": 360,
+                  "forcedLabel": "SD 360p"
+                },
+                {
+                  "url": "https://mdr-progressive.ard-mcdn.de/mdr/video/weltweit/2026/12/11/mdrde-b769db84-82e6-45da-aca2-22cc1738c5df.avc540.mp4",
+                  "mimeType": "video/mp4",
+                  "audios": [
+                    {
+                      "kind": "standard",
+                      "languageCode": "deu"
+                    }
+                  ],
+                  "maxHResolutionPx": 960,
+                  "maxVResolutionPx": 540,
+                  "forcedLabel": "SD 540p"
+                },
+                {
+                  "url": "https://vod.unified.mdr.de/i/mdr/video/weltweit/2026/12/11/mdrde-b769db84-82e6-45da-aca2-22cc1738c5df.,avc360,avc1080,avc720,avc540,avc270,.mp4.csmil/master.m3u8",
+                  "mimeType": "application/vnd.apple.mpegurl",
+                  "audios": [
+                    {
+                      "kind": "standard",
+                      "languageCode": "deu"
+                    }
+                  ],
+                  "maxHResolutionPx": 1920,
+                  "maxVResolutionPx": 1080,
+                  "forcedLabel": "Auto"
+                },
+                {
+                  "url": "https://mdr-progressive.ard-mcdn.de/mdr/video/weltweit/2026/12/11/mdrde-b769db84-82e6-45da-aca2-22cc1738c5df.avc1080.mp4",
+                  "mimeType": "video/mp4",
+                  "audios": [
+                    {
+                      "kind": "standard",
+                      "languageCode": "deu"
+                    }
+                  ],
+                  "maxHResolutionPx": 1920,
+                  "maxVResolutionPx": 1080,
+                  "forcedLabel": "HD 1080p"
+                },
+                {
+                  "url": "https://mdr-progressive.ard-mcdn.de/mdr/video/weltweit/2026/12/11/mdrde-b769db84-82e6-45da-aca2-22cc1738c5df.avc720.mp4",
+                  "mimeType": "video/mp4",
+                  "audios": [
+                    {
+                      "kind": "standard",
+                      "languageCode": "deu"
+                    }
+                  ],
+                  "maxHResolutionPx": 1280,
+                  "maxVResolutionPx": 720,
+                  "forcedLabel": "HD 720p"
+                }
+              ]
+            }
+          ],
+          "subtitles": [
+            {
+              "kind": "normal",
+              "languageCode": "deu",
+              "sources": [
+                {
+                  "kind": "ebutt",
+                  "url": "https://api.ardmediathek.de/player-service/subtitle/ebutt/urn:ard:subtitle:b8c9535b652fba0d"
+                },
+                {
+                  "kind": "webvtt",
+                  "url": "https://api.ardmediathek.de/player-service/subtitle/webvtt/urn:ard:subtitle:b8c9535b652fba0d.vtt"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "synopsis": "Als Prinzessin Anna den Heiratsantrag des mächtigen Herzogs zurückweist, rächt dieser sich grausam: Er entführt sie und ",
+      "title": "Die Prinzessin aus Glas",
+      "type": "player_ondemand",
+      "show": {
+        "coreAssetType": "INFINITE_SERIES",
+        "title": "Märchen in der ARD"
+      }
+    }
+  ]
+}
