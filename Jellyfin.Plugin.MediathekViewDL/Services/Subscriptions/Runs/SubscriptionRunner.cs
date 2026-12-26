@@ -232,7 +232,7 @@ public sealed class SubscriptionRunner : ISubscriptionRunner, IDisposable
         lock (_lock)
         {
             _runs.Remove(known);
-            known.Cancellation.Dispose();
+            known.Release();
         }
     }
 
@@ -252,13 +252,16 @@ public sealed class SubscriptionRunner : ISubscriptionRunner, IDisposable
             foreach (var old in ended.Skip(MaxRunsPerSubscription))
             {
                 _runs.Remove(old);
-                old.Cancellation.Dispose();
+                old.Release();
             }
         }
     }
 
     private sealed class ActiveRun(SubscriptionRun run, CancellationTokenSource cancellation, Task turn)
     {
+        private readonly List<Task> _cancelling = [];
+        private bool _isReleased;
+
         public SubscriptionRun Run { get; } = run;
 
         public CancellationTokenSource Cancellation { get; } = cancellation;
@@ -270,8 +273,31 @@ public sealed class SubscriptionRunner : ISubscriptionRunner, IDisposable
 
         public bool IsAbandoned { get; private set; }
 
-        // In the background: whoever waits for the token would otherwise go on right here, with the lock.
-        public void Cancel() => _ = Cancellation.CancelAsync();
+        /// <summary>
+        /// Ends it in the background: whoever waits for the token would otherwise go on right here, with the lock.
+        /// </summary>
+        public void Cancel()
+        {
+            lock (_cancelling)
+            {
+                if (!_isReleased)
+                {
+                    _cancelling.Add(Cancellation.CancelAsync());
+                }
+            }
+        }
+
+        /// <summary>
+        /// Frees the token, but not before everybody who waits for it knows that it was cancelled.
+        /// </summary>
+        public void Release()
+        {
+            lock (_cancelling)
+            {
+                _isReleased = true;
+                _ = Task.WhenAll(_cancelling).ContinueWith(_ => Cancellation.Dispose(), CancellationToken.None, TaskContinuationOptions.None, TaskScheduler.Default);
+            }
+        }
 
         /// <summary>
         /// Ends it because the one who waits for it has gone, not because nobody wants it.
