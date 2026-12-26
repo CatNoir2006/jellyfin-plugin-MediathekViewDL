@@ -25,10 +25,16 @@ public partial class ArteClient : IArteClient
 {
     private const string German = "de";
 
+    // "ERROR_AGE_RESTRICTION_16" by day. At night it is only a warning, and the versions are there.
+    private const string AgeRestriction = "ERROR_AGE_RESTRICTION";
+
     private static readonly string[] _pages = [German, "fr"];
 
     // What can be watched before the programme is available: an excerpt or the trailer.
     private static readonly string[] _previews = ["CLIP", "TRAILER"];
+
+    // What arte asks for itself.
+    private static readonly TimeSpan _defaultRetryAfter = TimeSpan.FromSeconds(60);
 
     private readonly HttpClient _httpClient;
     private readonly ILogger<ArteClient> _logger;
@@ -54,6 +60,7 @@ public partial class ArteClient : IArteClient
     {
         var versions = new List<ArteProgrammeVersion>();
         ArtePage? german = null;
+        var isRestricted = false;
         foreach (var page in _pages)
         {
             try
@@ -67,9 +74,15 @@ public partial class ArteClient : IArteClient
                     continue;
                 }
 
+                if (response.StatusCode == HttpStatusCode.TooManyRequests)
+                {
+                    throw new ArteBusyException(response.Headers.RetryAfter?.Delta is { } delta && delta > TimeSpan.Zero ? delta : _defaultRetryAfter);
+                }
+
                 response.EnsureSuccessStatusCode();
                 var answer = await response.Content.ReadFromJsonAsync<PlayerAnswer>(timeout.Token).ConfigureAwait(false);
                 versions.AddRange(ReadVersions(answer?.Data?.Attributes, programme, page));
+                isRestricted |= answer?.Data?.Attributes?.Error?.Code?.StartsWith(AgeRestriction, StringComparison.Ordinal) == true;
                 if (page == German && versions.Count == 0)
                 {
                     german = ReadPage(answer?.Data?.Attributes?.Metadata, programme, page);
@@ -80,6 +93,11 @@ public partial class ArteClient : IArteClient
                 _logger.LogWarning("Could not ask arte for the languages of programme {Programme}: {Error}", programme, ex.Message);
                 return null;
             }
+        }
+
+        if (isRestricted && versions.Count == 0)
+        {
+            throw new ArteAgeRestrictionException();
         }
 
         return german is null ? versions : versions.ConvertAll(version => version with { GermanPage = german });
@@ -255,7 +273,7 @@ public partial class ArteClient : IArteClient
 
     private sealed record PlayerData(PlayerAttributes? Attributes);
 
-    private sealed record PlayerAttributes(PlayerMetadata? Metadata, bool? Live, IReadOnlyList<PlayerStream>? Streams, IReadOnlyList<PlayerSticker>? Stickers);
+    private sealed record PlayerAttributes(PlayerMetadata? Metadata, bool? Live, IReadOnlyList<PlayerStream>? Streams, IReadOnlyList<PlayerSticker>? Stickers, PlayerError? Error);
 
     private sealed record PlayerMetadata(string? ProviderId, string? Title, string? Subtitle, string? Description, PlayerLink? Link, PlayerDuration? Duration);
 
@@ -268,4 +286,6 @@ public partial class ArteClient : IArteClient
     private sealed record PlayerVersion(string? Code, string? AudioLanguage);
 
     private sealed record PlayerSticker(string? Code);
+
+    private sealed record PlayerError(string? Code);
 }

@@ -332,6 +332,12 @@ function updateDate(target, field, value) {
                         </select>
                         <p class="field-desc">Lädt normale Untertitel, die für Hörgeschädigte (<code>.sdh</code>) und die für fremdsprachige Stellen (<code>.forced</code>), wenn in den Einstellungen „Untertitel herunterladen“ an ist. Manche Sendungen haben über 20 Sprachen.</p>
                     </div>
+                    <div v-if="editedSub.Download.SearchArteLanguages" class="checkbox-field">
+                        <label>
+                            <input v-model="editedSub.Download.DownloadAgeRestrictedByDay" type="checkbox"> Sendungen ab 16 auch tagsüber laden
+                        </label>
+                        <p class="field-desc">arte gibt sie nur von 22 bis 6 Uhr frei. Ist die Einstellung aus, überspringt das Abo sie tagsüber und lädt sie, wenn die geplante Aufgabe „Mediathek Abo-Downloader“ in dieser Zeit läuft. Ist sie an, lädt es tagsüber das, was MediathekView nennt. Originalfassungen haben dann keine bekannte Sprache (<code>und</code>).</p>
+                    </div>
                     <div class="checkbox-field">
                         <label>
                             <input v-model="editedSub.Download.AlwaysCreateSubfolder" type="checkbox"> Unterordner für dieses Abo erstellen

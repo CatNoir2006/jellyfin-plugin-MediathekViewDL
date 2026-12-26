@@ -40,6 +40,8 @@ public partial class ArteVersionFinder : IArteVersionFinder
     // In place of a programme: arte did not answer at all
     private const string Everything = "*";
 
+    private const string BusyKey = "MediathekViewDL.arte.busy";
+
     // The same playlist has 1080p, 720p and 432p. So it fits every subscription, and the download takes the track it wants, see
     // VideoTrack. Only a player that opens a link chooses by itself. MediathekView lists the playlists of arte only with the second one.
     private static readonly int[] _playlistQualities = [3, 2, 1];
@@ -50,6 +52,9 @@ public partial class ArteVersionFinder : IArteVersionFinder
 
     // Announced programmes are listed before they can be watched.
     private static readonly TimeSpan _lifetimeWithoutVersions = TimeSpan.FromHours(1);
+
+    // At night there is another answer, and the first run then must not miss it.
+    private static readonly TimeSpan _lifetimeOfRestriction = TimeSpan.FromMinutes(5);
 
     // An old answer is better than none, if arte cannot be asked again.
     private static readonly TimeSpan _maxLifetime = TimeSpan.FromDays(7);
@@ -78,12 +83,12 @@ public partial class ArteVersionFinder : IArteVersionFinder
     }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<ResultGroupDto>> CompleteAsync(IReadOnlyList<ResultGroupDto> groups, bool keepUnanswered, CancellationToken cancellationToken, Action<int, int>? report = null)
+    public async Task<IReadOnlyList<ResultGroupDto>> CompleteAsync(IReadOnlyList<ResultGroupDto> groups, bool keepUnanswered, CancellationToken cancellationToken, Action<int, int>? report = null, TimeSpan? patience = null)
     {
         ArgumentNullException.ThrowIfNull(groups);
 
         var listed = groups.SelectMany(group => group.Versions).ToLookup(entry => ArteEpisodeUrl.GetProgramme(entry.WebsiteUrl));
-        var answers = await GetAnswersAsync(listed.Select(entries => entries.Key).OfType<string>().ToList(), report, cancellationToken).ConfigureAwait(false);
+        var answers = await GetAnswersAsync(listed.Select(entries => entries.Key).OfType<string>().ToList(), report, patience, cancellationToken).ConfigureAwait(false);
         var completed = new List<ResultGroupDto>();
         var done = new HashSet<string>();
         var waiting = new HashSet<string>();
@@ -138,6 +143,9 @@ public partial class ArteVersionFinder : IArteVersionFinder
 
         return completed;
     }
+
+    /// <inheritdoc />
+    public bool IsAgeRestricted(string programme) => _cache.Get<Answer>(GetKey(programme))?.IsAgeRestricted == true;
 
     /// <inheritdoc />
     public async Task<ResultItemDto?> AddSubtitlesAsync(ResultItemDto entry, IReadOnlySet<string>? languages, CancellationToken cancellationToken)
@@ -253,10 +261,10 @@ public partial class ArteVersionFinder : IArteVersionFinder
     /// <summary>
     /// Gets what arte answered for the programmes. Those it could not be asked about are missing, at most for a day.
     /// </summary>
-    private async Task<Dictionary<string, Answer>> GetAnswersAsync(List<string> programmes, Action<int, int>? report, CancellationToken cancellationToken)
+    private async Task<Dictionary<string, Answer>> GetAnswersAsync(List<string> programmes, Action<int, int>? report, TimeSpan? patience, CancellationToken cancellationToken)
     {
         var now = _timeProvider.GetUtcNow();
-        var known = programmes.ToDictionary(programme => programme, programme => _cache.Get<Answer>(GetKey(programme)));
+        var known = programmes.ToDictionary(programme => programme, GetKnownAnswer);
 
         // Those without an answer first, then the oldest: with many programmes, every one of them has its turn. But one that
         // always fails must not keep the others from it.
@@ -268,18 +276,33 @@ public partial class ArteVersionFinder : IArteVersionFinder
             .Take(MaxRequestedProgrammes)
             .ToList();
 
-        var (failures, done) = (0, 0);
+        var (failures, done) = (_cache.TryGetValue(BusyKey, out _) ? MaxFailures : 0, 0);
         var reporting = new Lock();
         var answers = new ConcurrentDictionary<string, Answer>();
-        var options = new ParallelOptions { MaxDegreeOfParallelism = ParallelRequests, CancellationToken = cancellationToken };
-        await Parallel.ForEachAsync(outdated, options, async (programme, token) =>
+        using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        limit.CancelAfter(patience ?? Timeout.InfiniteTimeSpan);
+        var options = new ParallelOptions { MaxDegreeOfParallelism = ParallelRequests, CancellationToken = limit.Token };
+        try
         {
-            await AskAsync(programme, token).ConfigureAwait(false);
-            lock (reporting)
+            await Parallel.ForEachAsync(outdated, options, async (programme, token) =>
             {
-                report?.Invoke(++done, outdated.Count);
-            }
-        }).ConfigureAwait(false);
+                await AskAsync(programme, token).ConfigureAwait(false);
+                lock (reporting)
+                {
+                    report?.Invoke(++done, outdated.Count);
+                }
+            }).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+        {
+            _logger.LogDebug("Asking arte took too long, {Count} programmes have to wait.", outdated.Count - done);
+        }
+
+        // If other subscriptions always ask too often before this one, its programmes must not wait for ever.
+        if (_cache.TryGetValue(BusyKey, out _))
+        {
+            outdated.Where(programme => !answers.ContainsKey(programme)).ToList().ForEach(programme => Remember(GetWaitingKey(programme), now));
+        }
 
         var nothing = new Answer(now, []);
         return known
@@ -295,7 +318,30 @@ public partial class ArteVersionFinder : IArteVersionFinder
                 return;
             }
 
-            if (await _arteClient.GetVersionsAsync(programme, token).ConfigureAwait(false) is not { } versions)
+            IReadOnlyList<ArteProgrammeVersion>? versions;
+            var isAgeRestricted = false;
+            try
+            {
+                versions = await _arteClient.GetVersionsAsync(programme, token).ConfigureAwait(false);
+            }
+            catch (ArteAgeRestrictionException)
+            {
+                (versions, isAgeRestricted) = ([], true);
+            }
+            catch (ArteBusyException ex)
+            {
+                // The programme is not to blame. The next run goes on with it.
+                if (Interlocked.Exchange(ref failures, MaxFailures) < MaxFailures)
+                {
+                    _logger.LogWarning("arte wants to be asked less often. It is left alone for {Seconds:0} seconds, the next run goes on with the other programmes.", ex.RetryAfter.TotalSeconds);
+                }
+
+                _cache.Set(BusyKey, true, ex.RetryAfter);
+                RememberFailure(Everything, now);
+                return;
+            }
+
+            if (versions is null)
             {
                 Interlocked.Increment(ref failures);
                 RememberFailure(programme, now);
@@ -305,8 +351,15 @@ public partial class ArteVersionFinder : IArteVersionFinder
 
             Interlocked.Exchange(ref failures, 0);
             _cache.Remove(GetFailureKey(programme));
+            _cache.Remove(GetWaitingKey(programme));
             _cache.Remove(GetFailureKey(Everything));
-            answers[programme] = _cache.Set(GetKey(programme), new Answer(now, versions), _maxLifetime);
+            answers[programme] = _cache.Set(GetKey(programme), new Answer(now, versions, isAgeRestricted), _maxLifetime);
+        }
+
+        Answer? GetKnownAnswer(string programme)
+        {
+            var answer = _cache.Get<Answer>(GetKey(programme));
+            return answer is { IsAgeRestricted: true } && now - answer.Time >= _lifetimeOfRestriction ? null : answer;
         }
     }
 
@@ -314,18 +367,22 @@ public partial class ArteVersionFinder : IArteVersionFinder
 
     private static string GetFailureKey(string programme) => $"{GetKey(programme)}.failing";
 
-    // Keeps the time of the first failure.
-    private void RememberFailure(string programme, DateTimeOffset now) => _cache.GetOrCreate(GetFailureKey(programme), entry =>
+    private static string GetWaitingKey(string programme) => $"{GetKey(programme)}.waiting";
+
+    private void RememberFailure(string programme, DateTimeOffset now) => Remember(GetFailureKey(programme), now);
+
+    // Keeps the first time.
+    private void Remember(string key, DateTimeOffset now) => _cache.GetOrCreate(key, entry =>
     {
         entry.AbsoluteExpirationRelativeToNow = _maxLifetime;
         return now;
     });
 
-    private bool HasWaitedLongEnough(string programme, DateTimeOffset now) => new[] { programme, Everything }
-        .Any(key => _cache.TryGetValue(GetFailureKey(key), out DateTimeOffset since) && now - since >= _maxWait);
+    private bool HasWaitedLongEnough(string programme, DateTimeOffset now) => new[] { GetFailureKey(programme), GetWaitingKey(programme), GetFailureKey(Everything) }
+        .Any(key => _cache.TryGetValue(key, out DateTimeOffset since) && now - since >= _maxWait);
 
     [GeneratedRegex("(?<=/Generate/)[^/]+")]
     private static partial Regex StreamId();
 
-    private sealed record Answer(DateTimeOffset Time, IReadOnlyList<ArteProgrammeVersion> Versions);
+    private sealed record Answer(DateTimeOffset Time, IReadOnlyList<ArteProgrammeVersion> Versions, bool IsAgeRestricted = false);
 }

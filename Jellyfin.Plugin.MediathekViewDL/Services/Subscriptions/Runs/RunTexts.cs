@@ -30,6 +30,11 @@ public static class RunTexts
     public const string NoAnswerFromArte = "arte hat noch nicht geantwortet, der nächste Lauf versucht es wieder";
 
     /// <summary>
+    /// A programme arte does not show by day.
+    /// </summary>
+    public const string AgeRestricted = "Erst ab 16: arte gibt die Sendung nur von 22 bis 6 Uhr frei, ein Lauf in dieser Zeit lädt sie";
+
+    /// <summary>
     /// An entry of MediathekView that arte's own versions were put in place of.
     /// </summary>
     public const string ReplacedByArte = "Stattdessen zählen die Fassungen, die arte selbst nennt";
@@ -69,6 +74,14 @@ public static class RunTexts
         ArgumentNullException.ThrowIfNull(plan);
         return EpisodeLabel.AddTo(VersionLabel.AddTo(plan), plan.SeasonNumber, plan.EpisodeNumber, plan.AbsoluteEpisodeNumber, plan.PartNumber);
     }
+
+    /// <summary>
+    /// Tells what to do about programmes that arte does not show by day.
+    /// </summary>
+    /// <param name="count">How many there are.</param>
+    /// <returns>The hint.</returns>
+    public static string GetAgeHint(int count) =>
+        $"{(count == 1 ? "Eine Sendung" : $"{count} Sendungen")} ab 16 übersprungen, arte gibt sie nur von 22 bis 6 Uhr frei. Die geplante Aufgabe „Mediathek Abo-Downloader“ muss in dieser Zeit laufen, z. B. um 23 Uhr.";
 
     /// <summary>
     /// Tells why the subscription does not want a version.

@@ -263,6 +263,27 @@ public sealed class SubscriptionRunLogTests
         Assert.Equal(["Waiting: arte hat noch nicht geantwortet, der nächste Lauf versucht es wieder", "New: Das Brot.mkv"], run.GetLog().Select(entry => $"{entry.Outcome}: {entry.Text}"));
     }
 
+    [Theory]
+    [InlineData(false, false, "Waiting: Erst ab 16: arte gibt die Sendung nur von 22 bis 6 Uhr frei, ein Lauf in dieser Zeit lädt sie", true)]
+    [InlineData(true, false, "New: Das Brot.mkv", false)]
+    [InlineData(false, true, "Existing: Steht schon im Download-Verlauf", false)]
+    public async Task ProcessSubscriptionAsync_ShouldSkipByDay_WhatArteOnlyShowsAtNight(bool isWantedByDay, bool isInHistory, string expected, bool isHintExpected)
+    {
+        // Arrange
+        _subscription.Download = new DownloadSettings { SearchArteLanguages = true, DownloadAgeRestrictedByDay = isWantedByDay };
+        _arteMock.Setup(x => x.GetVersionsAsync(It.IsAny<string>(), It.IsAny<CancellationToken>())).ThrowsAsync(new ArteAgeRestrictionException());
+        _historyMock.Setup(x => x.ContainsAsync(It.IsAny<Guid>(), "VA-STA", It.IsAny<IEnumerable<string>>())).ReturnsAsync(isInHistory);
+
+        // Act
+        var (_, run) = await RunAsync(CreateArteEntry("VA-STA", "de"), CreateArteEntry("VFAUD", "fr"), CreateEntry("Der Hut"));
+
+        // Assert: other broadcasters are not affected, and what the subscription does not want is not missing
+        Assert.Equal(new[] { expected, "New: Der Hut.mkv", "Skipped: Fassung mit Audiodeskription, im Abo ausgeschaltet" }.Order(), run.GetLog().Select(entry => $"{entry.Outcome}: {entry.Text}").Order());
+        Assert.Equal(
+            isHintExpected ? "Eine Sendung ab 16 übersprungen, arte gibt sie nur von 22 bis 6 Uhr frei. Die geplante Aufgabe „Mediathek Abo-Downloader“ muss in dieser Zeit laufen, z. B. um 23 Uhr." : null,
+            run.ErrorMessage);
+    }
+
     [Fact]
     public async Task ProcessSubscriptionAsync_ShouldExplainTheVersions_OfAnArteProgramme()
     {

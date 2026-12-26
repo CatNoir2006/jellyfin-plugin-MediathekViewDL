@@ -36,4 +36,22 @@ describe('SubscriptionEditor', () => {
         expect(saved.Download.SubtitleLanguages).toBe(expectedSubtitles)
         wrapper.unmount()
     })
+
+    it('Save_ShouldKeepWhetherToLoadAgeRestrictedProgrammesByDay', async () => {
+        // Arrange
+        const wrapper = await openEditor({ SearchArteLanguages: true })
+        await wrapper.find('[data-tour="editor-tab-download"]').trigger('click')
+        const option = wrapper.findAll('.checkbox-field').find(field => field.text().startsWith('Sendungen ab 16 auch tagsüber laden')).find('input')
+        const before = option.element.checked
+
+        // Act
+        await option.setValue(true)
+        await wrapper.find('[data-tour="editor-save"]').trigger('click')
+        await flushPromises()
+
+        // Assert: skipping them by day is the default
+        expect(before).toBe(false)
+        expect(wrapper.emitted('save')[0][0].Download.DownloadAgeRestrictedByDay).toBe(true)
+        wrapper.unmount()
+    })
 })

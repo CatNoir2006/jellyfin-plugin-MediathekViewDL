@@ -33,6 +33,13 @@ public record BaseDownloadSettings
     public bool? SearchArteLanguages { get; init; }
 
     /// <summary>
+    /// Gets a value indicating whether to load a programme of arte by day, too, that arte only shows from 22 to 6 o'clock. Then it
+    /// comes as MediathekView lists it, without the language of the original. Only with <see cref="SearchArteLanguages"/>, as
+    /// nobody else tells that it is one.
+    /// </summary>
+    public bool DownloadAgeRestrictedByDay { get; init; }
+
+    /// <summary>
     /// Gets the languages of the subtitles that are loaded for a programme of arte.
     /// </summary>
     public SubtitleLanguageSelection SubtitleLanguages { get; init; } = SubtitleLanguageSelection.GermanAndAudio;

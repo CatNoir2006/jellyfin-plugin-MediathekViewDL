@@ -28,13 +28,14 @@ public sealed class HistoryMigrationTests : IDisposable
 
     private readonly Guid _subscriptionId = Guid.NewGuid();
     private readonly HistoryDatabase _database = new();
+    private readonly Mock<ILogger<DatabaseMigrator>> _loggerMock = new();
     private readonly DatabaseMigrator _migrator;
     private readonly DbDownloadHistoryRepository _repository;
     private int _rows;
 
     public HistoryMigrationTests()
     {
-        _migrator = new DatabaseMigrator(_database, Mock.Of<ILogger<DatabaseMigrator>>());
+        _migrator = new DatabaseMigrator(_database, _loggerMock.Object);
         _repository = new DbDownloadHistoryRepository(_database);
         using var context = _database.CreateDbContext();
         context.GetService<IMigrator>().Migrate(LastOldMigration);
@@ -247,8 +248,11 @@ public sealed class HistoryMigrationTests : IDisposable
         // Act
         await _migrator.EnsureMigratedAsync();
 
-        // Assert
+        // Assert: the user has to know that there is no way back
         Assert.Single(await _repository.GetRecentAsync(10));
+        _loggerMock.Verify(
+            x => x.Log(LogLevel.Error, It.IsAny<EventId>(), It.Is<It.IsAnyType>((state, _) => $"{state}".Contains("There is NO copy of the database", StringComparison.Ordinal)), It.IsAny<Exception?>(), It.IsAny<Func<It.IsAnyType, Exception?, string>>()),
+            Times.Once);
     }
 
     [Fact]
