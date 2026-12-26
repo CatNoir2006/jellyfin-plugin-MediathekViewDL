@@ -106,9 +106,10 @@ public class ZdfClient : IZdfClient
                 .ToList()))
         .ToList();
 
-    // The same as MediathekView's: HD, standard and small. "uhd" is HDR, which not every device can show.
+    // The same as MediathekView's: HD, standard and small. It does not know the one above, 4K with HDR.
     private static int? GetQuality(string? quality) => quality switch
     {
+        "uhd" => 4,
         "fhd" => 3,
         "hd" => 2,
         "high" => 1,

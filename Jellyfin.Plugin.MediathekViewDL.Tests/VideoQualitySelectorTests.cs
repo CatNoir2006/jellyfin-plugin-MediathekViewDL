@@ -56,6 +56,22 @@ namespace Jellyfin.Plugin.MediathekViewDL.Tests
             await Assert.ThrowsAnyAsync<OperationCanceledException>(act);
         }
 
+        [Theory]
+        [InlineData(null, "http://uhd.mp4")]
+        [InlineData(2160, "http://uhd.mp4")]
+        [InlineData(1080, "http://hd.mp4")]
+        public async Task GetOrderedCandidatesAsync_ShouldLeave4KToTheMaximum(int? maximum, string expected)
+        {
+            // Arrange
+            var settings = new BaseDownloadSettings { MaxHeight = maximum, SkipVideoQualityProbing = true };
+
+            // Act
+            var result = await _selector.GetOrderedCandidatesAsync([.. CreateStreams(), new VideoUrlDto { Url = "http://uhd.mp4", Quality = 4 }], settings, CancellationToken.None);
+
+            // Assert
+            Assert.Equal(expected, result[0].Url);
+        }
+
         [Fact]
         public async Task GetOrderedCandidatesAsync_ShouldOrderByProbedHeightDescending_WithoutHeightRange()
         {

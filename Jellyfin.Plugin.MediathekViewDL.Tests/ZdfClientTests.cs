@@ -25,7 +25,7 @@ public class ZdfClientTests
         // Act
         var programme = await _client.GetProgrammeAsync("bieke-100", CancellationToken.None);
 
-        // Assert: the second server and HDR are left out
+        // Assert: the second server is left out
         Assert.Equal(("Bieke", null, 3, 4), (programme!.Title, programme.Type, programme.Season, programme.Episode));
         Assert.Equal(["deu", "deu ad", "nld ov"], programme.Versions.Select(Describe).Order(StringComparer.Ordinal));
         Assert.All(programme.Versions, version => Assert.Equal([3, 2, 1], version.VideoUrls.Select(video => video.Quality)));
@@ -33,6 +33,20 @@ public class ZdfClientTests
         var subtitle = Assert.Single(programme.Subtitles);
         Assert.Equal((SubtitleType.WEBVTT, "deu", SubtitleKind.HearingImpaired), (subtitle.Type, subtitle.Language, subtitle.Kind));
         Assert.Equal("/mediathekV2/document/bieke-100", Assert.Single(_zdf.Requests));
+    }
+
+    [Fact]
+    public async Task GetProgrammeAsync_ShouldPut4KFirst()
+    {
+        // Arrange
+        _zdf.Change = answer => answer.Replace("\"veryhigh\"", "\"uhd\"", StringComparison.Ordinal);
+
+        // Act
+        var programme = await _client.GetProgrammeAsync("bieke-100", CancellationToken.None);
+
+        // Assert
+        Assert.Equal(3, programme!.Versions.Count);
+        Assert.All(programme.Versions, version => Assert.Equal([4, 3, 2, 1], version.VideoUrls.Select(video => video.Quality)));
     }
 
     [Theory]

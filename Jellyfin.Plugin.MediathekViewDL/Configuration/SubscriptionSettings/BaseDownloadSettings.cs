@@ -83,7 +83,7 @@ public record BaseDownloadSettings
     /// <summary>
     /// Gets a value indicating whether to exclude streams whose resolution could not be determined
     /// when a height range is configured. If <see langword="false"/>, a fallback estimate based on
-    /// the quality index (3→1080p, 2→720p, 1→480p) is used instead.
+    /// the quality index (4→2160p, 3→1080p, 2→720p, 1→480p) is used instead.
     /// </summary>
     public bool StrictResolution { get; init; }
 
