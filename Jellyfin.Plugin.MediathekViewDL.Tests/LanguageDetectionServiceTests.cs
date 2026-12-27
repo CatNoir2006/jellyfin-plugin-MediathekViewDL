@@ -33,6 +33,12 @@ public class LanguageDetectionServiceTests
     [InlineData("Prudence (S01/E06) (Französisch)", "fra", "Prudence (S01/E06)")]
     [InlineData("Gwen (S01/E05) (Französisch)", "fra", "Gwen (S01/E05)")]
     [InlineData("Quentin (S01/E04) (Französisch)", "fra", "Quentin (S01/E04)")]
+    [InlineData("Bieke (S03/E04)(nld)", "nld", "Bieke (S03/E04)")]
+    [InlineData("Freier Fall (S02/E06)(swe)", "swe", "Freier Fall (S02/E06)")]
+    [InlineData("The Innocents - Spielfilm, Norwegen/Schweden/Dänemark/Finnland/(nor)", "nor", "The Innocents - Spielfilm, Norwegen/Schweden/Dänemark/Finnland/")]
+    [InlineData("S03E04 - Bieke (nld).mkv", "nld", "S03E04 - Bieke .mkv")] // saved by an earlier version
+    [InlineData("Wahl im Herbst (FRA)", "deu", "Wahl im Herbst (FRA)")]
+    [InlineData("Drei Buchstaben (abc)", "deu", "Drei Buchstaben (abc)")]
     [InlineData("S02E14 - Opfer.eng.strm", "eng", "S02E14 - Opfer.strm")]
     [InlineData("S02E14 - Opfer.en.strm", "eng", "S02E14 - Opfer.strm")]
     [InlineData("S02E14 - Opfer.de.mkv", "deu", "S02E14 - Opfer.mkv")]

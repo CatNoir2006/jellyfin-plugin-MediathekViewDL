@@ -124,9 +124,8 @@ public class LanguageDetectionService : ILanguageDetectionService
                 // "Instantly return" with "und" code if an OV tag was found.
                 return new LanguageDetectionResult { LanguageCode = "und", MatchedIdentifier = content, CleanedTitle = cleanedTitle };
             }
-            else if (_languageDataList.Any(ld => ld.LanguageNames.Contains(content)))
+            else if (_languageDataList.Find(ld => ld.LanguageNames.Contains(content) || IsCode(ld, content)) is { } langData)
             {
-                var langData = _languageDataList.First(ld => ld.LanguageNames.Contains(content));
                 string cleanedTitle = GetCleandRegexMatch(title, match, remaining);
 
                 return new LanguageDetectionResult
@@ -158,6 +157,10 @@ public class LanguageDetectionService : ILanguageDetectionService
         // Return the default if no language was detected.
         return new LanguageDetectionResult { LanguageCode = defaultLanguage, CleanedTitle = title };
     }
+
+    // The ZDF writes "Bieke (S03/E04)(nld)". Languages without a short code are rare ones, whose long code can be any word.
+    private static bool IsCode(LanguageData language, string content) =>
+        language.TwoLetterISOLanguageName.Length == 2 && string.Equals(language.ThreeLetterIsoName, content, StringComparison.Ordinal);
 
     /// <summary>
     /// Extracts a potential language extension from the title.
