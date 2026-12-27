@@ -64,9 +64,32 @@ internal static class TempFileHelper
             tempDir = appPaths.TempDirectory;
         }
 
-        // Add custom extension Part to the file so we can detect our temp files Later.
-        var tempFileName = $"{Guid.NewGuid()}{extension}.mvdl-tmp";
-        return Path.Combine(tempDir, tempFileName);
+        return GetTempFilePath(tempDir, extension);
+    }
+
+    /// <summary>
+    /// Moves a finished file to its place. To another drive it is copied, and if that breaks off, half a file stays there. Under
+    /// its final name it would count as downloaded for ever, so it only gets that name once it is complete.
+    /// </summary>
+    /// <param name="tempPath">The temporary file.</param>
+    /// <param name="destinationPath">Where it belongs. The folder has to exist.</param>
+    /// <param name="logger">The logger.</param>
+    /// <param name="overwrite">Whether to replace a file that is already there.</param>
+    /// <param name="move">Moves the file to the other folder, null for the normal way.</param>
+    /// <returns>A task that ends when the file is in its place.</returns>
+    public static async Task MoveAsync(string tempPath, string destinationPath, ILogger logger, bool overwrite = false, Action<string, string>? move = null)
+    {
+        var arrived = GetTempFilePath(Path.GetDirectoryName(destinationPath) ?? string.Empty, Path.GetExtension(destinationPath));
+        try
+        {
+            // On the same drive, both only change the name.
+            (move ?? File.Move)(tempPath, arrived);
+            File.Move(arrived, destinationPath, overwrite);
+        }
+        finally
+        {
+            await DeleteAsync(arrived, logger).ConfigureAwait(false);
+        }
     }
 
     /// <summary>
@@ -101,4 +124,7 @@ internal static class TempFileHelper
             }
         }
     }
+
+    // The cleanup task finds the files by this extension.
+    private static string GetTempFilePath(string directory, string? extension) => Path.Combine(directory, $"{Guid.NewGuid()}{extension}.mvdl-tmp");
 }
