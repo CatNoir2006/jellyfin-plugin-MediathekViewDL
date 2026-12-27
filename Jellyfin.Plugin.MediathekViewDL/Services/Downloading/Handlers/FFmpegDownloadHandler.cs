@@ -61,7 +61,7 @@ public class FFmpegDownloadHandler : IDownloadHandler
                 return false;
             }
 
-            File.Move(tempPath, item.DestinationPath);
+            await TempFileHelper.MoveAsync(tempPath, item.DestinationPath, _logger).ConfigureAwait(false);
             return true;
         }
         catch (Exception ex)

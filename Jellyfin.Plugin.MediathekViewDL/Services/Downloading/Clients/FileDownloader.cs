@@ -205,7 +205,7 @@ public class FileDownloader : IFileDownloader
                 return false;
             }
 
-            File.Move(partialPath, destinationPath, overwrite: true);
+            await TempFileHelper.MoveAsync(partialPath, destinationPath, _logger, overwrite: true).ConfigureAwait(false);
             _logger.LogInformation("Successfully downloaded '{DestinationPath}'.", destinationPath);
             return true;
         }

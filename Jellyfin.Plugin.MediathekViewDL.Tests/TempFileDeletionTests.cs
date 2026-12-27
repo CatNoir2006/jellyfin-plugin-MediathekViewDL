@@ -122,6 +122,67 @@ public sealed class TempFileDeletionTests : IDisposable
         VerifyWarnings(Times.Never());
     }
 
+    [Theory]
+    [InlineData(false, "old", false)]
+    [InlineData(false, null, true)]
+    [InlineData(true, "old", true)]
+    public async Task MoveAsync_ShouldOnlyReplaceAFile_WhenItIsTold(bool overwrite, string? existing, bool isMoved)
+    {
+        // Arrange
+        var source = Path.Combine(_folder.CreateSubdirectory("temp").FullName, "x.mkv.mvdl-tmp");
+        var library = _folder.CreateSubdirectory("library");
+        var destination = Path.Combine(library.FullName, "Film.mkv");
+        await File.WriteAllTextAsync(source, "new");
+        if (existing is not null)
+        {
+            await File.WriteAllTextAsync(destination, existing);
+        }
+
+        // Act
+        var exception = await Record.ExceptionAsync(() => TempFileHelper.MoveAsync(source, destination, _loggerMock.Object, overwrite));
+
+        // Assert
+        Assert.Equal(isMoved, exception is null);
+        Assert.Equal(isMoved ? "new" : "old", await File.ReadAllTextAsync(destination));
+        Assert.Single(library.GetFiles());
+    }
+
+    [Fact]
+    public async Task MoveAsync_ShouldLeaveNothing_WhenTheCopyBreaksOff()
+    {
+        // Arrange: to another drive, .NET copies the file, and half of it stays there when the drive is full
+        var source = Path.Combine(_folder.FullName, "x.mkv.mvdl-tmp");
+        var library = _folder.CreateSubdirectory("library");
+        await File.WriteAllTextAsync(source, "a whole video");
+
+        // Act
+        var act = () => TempFileHelper.MoveAsync(source, Path.Combine(library.FullName, "Film.mkv"), _loggerMock.Object, move: (_, target) =>
+        {
+            File.WriteAllText(target, "a whole");
+            throw new IOException("No space left on device");
+        });
+
+        // Assert
+        await Assert.ThrowsAsync<IOException>(act);
+        Assert.Empty(library.GetFiles());
+    }
+
+    [Fact]
+    public async Task MoveAsync_ShouldMoveToAnotherDrive()
+    {
+        // Arrange: on Linux, this is a drive of its own
+        var source = Path.Combine(Directory.Exists("/dev/shm") ? "/dev/shm" : _folder.CreateSubdirectory("temp").FullName, $"{Guid.NewGuid()}.mkv.mvdl-tmp");
+        var destination = Path.Combine(_folder.FullName, "Film.mkv");
+        await File.WriteAllBytesAsync(source, new byte[3_000_000]);
+
+        // Act
+        await TempFileHelper.MoveAsync(source, destination, _loggerMock.Object);
+
+        // Assert
+        Assert.False(File.Exists(source));
+        Assert.Equal(3_000_000, Assert.Single(_folder.GetFiles()).Length);
+    }
+
     // Elsewhere, an open file can be deleted, but not from a folder without write permission.
     private static IDisposable Lock(string path)
     {
