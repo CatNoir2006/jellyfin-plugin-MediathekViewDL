@@ -158,6 +158,24 @@ public class DownloadJobFactoryTests
         Assert.Equal($"S02E05 - Zerrissen.{language}.vtt", Path.GetFileName(result.Job.DownloadItems.Last().DestinationPath));
     }
 
+    [Fact]
+    public async Task CreateAsync_ShouldKeepBothFormatsOfTheArd_ApartForTheOriginal()
+    {
+        // Arrange: only next to the original, the language of the German subtitles is named
+        _videoInfo.Language = "fra";
+        var entry = _entry with { SubtitleUrls = _entry.SubtitleUrls.Select(subtitle => subtitle with { Language = "deu" }).ToList() };
+        var subscription = new Subscription { Name = "Tatort", Download = new DownloadSettings { DownloadFullVideoForSecondaryAudio = true } };
+        var version = new PlannedVersion(entry, DownloadPlanner.CreatePlan(_videoInfo, PlanSettings.Of(subscription)));
+
+        // Act
+        var result = await _factory.CreateAsync(version, JobSettings.ForSubscription(subscription, true), CancellationToken.None);
+
+        // Assert
+        Assert.Equal(
+            ["video.mp4 > S02E05 - Zerrissen.fra.mkv", "sub.xml > S02E05 - Zerrissen.fra.deu.ttml", "sub.vtt > S02E05 - Zerrissen.fra.deu.vtt"],
+            result.Job!.DownloadItems.Select(item => $"{Path.GetFileName(item.SourceUrl)} > {Path.GetFileName(item.DestinationPath)}"));
+    }
+
     [Theory]
     [InlineData("Eigener Untertitel.vtt", "Eigener Untertitel.vtt")]
     [InlineData("a/b.vtt", "a_b.vtt")]

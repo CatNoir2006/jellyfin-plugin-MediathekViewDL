@@ -79,7 +79,10 @@ public class FileNameBuilderService : IFileNameBuilderService
             SubtitleKind.HearingImpaired => ".sdh",
             _ => string.Empty,
         };
-        return Path.Combine(paths.DirectoryPath, $"{name}.{subtitle.Language}{kind}.vtt");
+
+        // The ARD has both formats. With the same name, the second one would count as already there.
+        var extension = subtitle.Type == SubtitleType.TTML ? ".ttml" : ".vtt";
+        return Path.Combine(paths.DirectoryPath, $"{name}.{subtitle.Language}{kind}{extension}");
     }
 
     /// <inheritdoc />
