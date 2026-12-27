@@ -53,7 +53,14 @@ public class DiskSpaceGuard : IDiskSpaceGuard
     public string? FindShortage(DownloadItem item, long? size)
     {
         ArgumentNullException.ThrowIfNull(item);
-        return FindShortage(GetDirectories(item), size)?.Reason;
+        var directories = GetDirectories(item);
+        if (_configurationProvider.ConfigurationOrNull?.Maintenance.AllowDownloadOnUnknownDiskSpace != true
+            && Array.Find(directories, directory => GetFreeSpace(directory) is null) is { } unknown)
+        {
+            return DescribeUnknownSpace(unknown);
+        }
+
+        return FindShortage(directories, size)?.Reason;
     }
 
     /// <inheritdoc />
@@ -79,6 +86,14 @@ public class DiskSpaceGuard : IDiskSpaceGuard
             CheckInterval,
             cancellationToken);
     }
+
+    /// <summary>
+    /// Tells the user why nothing is saved to a drive whose free space is unknown.
+    /// </summary>
+    /// <param name="directory">The folder.</param>
+    /// <returns>The reason.</returns>
+    internal static string DescribeUnknownSpace(string? directory) =>
+        $"Der freie Speicherplatz in '{directory}' lässt sich nicht ermitteln. Unter „Einstellungen“, „Wartung“ lassen sich Downloads für diesen Fall erlauben.";
 
     /// <summary>
     /// Gets the free disk space.

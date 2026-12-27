@@ -876,7 +876,7 @@ defineExpose({ save: saveConfig })
           </div>
           <div class="checkbox-field">
             <label><input v-model="allowDownloadOnUnknownDiskSpace" type="checkbox"> Download bei unbekanntem Speicherplatz erlauben</label>
-            <p class="field-desc">Ermöglicht den Download auch dann, wenn der verfügbare Speicherplatz nicht ermittelt werden kann (z.B. bei manchen Netzwerkfreigaben).</p>
+            <p class="field-desc">Lädt Videos und Untertitel auch dann, wenn sich der freie Speicherplatz nicht ermitteln lässt (z.B. bei manchen Netzwerkfreigaben). Ist die Option aus, schlagen solche Downloads fehl.</p>
           </div>
         </div>
       </details>

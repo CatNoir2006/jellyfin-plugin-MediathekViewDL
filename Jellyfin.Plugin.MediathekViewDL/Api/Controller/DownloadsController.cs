@@ -9,6 +9,7 @@ using Jellyfin.Plugin.MediathekViewDL.Api.Models.Enums;
 using Jellyfin.Plugin.MediathekViewDL.Configuration;
 using Jellyfin.Plugin.MediathekViewDL.Data;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Clients;
+using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Helpers;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Models;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Queue;
 using Jellyfin.Plugin.MediathekViewDL.Services.Enrichment;
@@ -309,8 +310,15 @@ public class DownloadsController : ControllerBase
 
         var directory = Path.GetDirectoryName(job.DownloadItems.First().DestinationPath)!;
 #pragma warning disable CA3003 // A path chosen by the user was validated before
-        if (FileDownloader.GetDiskSpace(directory) < config.Download.MinFreeDiskSpaceBytes)
+        var free = FileDownloader.GetDiskSpace(directory);
 #pragma warning restore CA3003
+        if (free is null && !config.Maintenance.AllowDownloadOnUnknownDiskSpace)
+        {
+            _logger.LogError("The free disk space at {Path} is unknown, not starting the download for item: {Title}", directory, item.Title);
+            return BadRequest(new ApiErrorDto(ApiErrorId.InsufficientDiskSpace, DiskSpaceGuard.DescribeUnknownSpace(directory)));
+        }
+
+        if (free < config.Download.MinFreeDiskSpaceBytes)
         {
             _logger.LogError("Not enough free disk space to start download for item: {Title} at {Path}", item.Title, directory);
             return BadRequest(new ApiErrorDto(ApiErrorId.InsufficientDiskSpace, "Nicht genügend freier Speicherplatz, um den Download zu starten."));

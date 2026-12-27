@@ -13,7 +13,7 @@ public interface IDiskSpaceGuard
     /// </summary>
     /// <param name="item">The file to download.</param>
     /// <param name="size">Its size in bytes, if known.</param>
-    /// <returns>What is missing, in words for the user, or null if there is enough space or it is unknown.</returns>
+    /// <returns>What is missing, in words for the user, or null if there is enough space, or if it is unknown and the user allows that.</returns>
     string? FindShortage(DownloadItem item, long? size);
 
     /// <summary>

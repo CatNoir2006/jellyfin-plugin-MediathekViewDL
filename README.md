@@ -148,8 +148,8 @@ Hier konfigurieren Sie das globale Verhalten des Plugins. Die Einstellungen sind
 | **Wartung** | Aktiviert die automatische Bereinigung ungültiger `.strm`-Dateien (Link-Check). |
 | **Suchtiefe & Seitengröße** | Konfigurieren Sie, wie viele Ergebnisse pro API-Anfrage geladen werden und wie viele Seiten maximal durchsucht werden sollen (optimiert die Geschwindigkeit vs. Vollständigkeit). Standard: 500 Ergebnisse auf höchstens 10 Seiten. |
 | **Untertitel herunterladen** | Aktiviert den automatischen Untertitel-Download. |
-| **Minimaler freier Speicherplatz** | So viel Platz bleibt immer frei: Ein Download startet nur, wenn das Video noch hineinpasst, und wird abgebrochen, wenn der Platz unterwegs knapp wird. |
-| **Maximale Bandbreite** | Begrenzung in MBit/s (0 = unbegrenzt). |
+| **Minimaler freier Speicherplatz** | So viel Platz bleibt immer frei: Ein Download startet nur, wenn das Video noch hineinpasst, und wird abgebrochen, wenn der Platz unterwegs knapp wird. Lässt sich der freie Platz nicht ermitteln (z. B. bei manchen Netzwerkfreigaben), startet kein Download, außer *Wartung → Download bei unbekanntem Speicherplatz erlauben* ist an. |
+| **Download-Geschwindigkeit** | Vielfaches der normalen Abspielgeschwindigkeit: `1` lädt so schnell, wie das Video läuft, `10` zehnmal so schnell (0 = unbegrenzt). Gilt für Videos und Tonspuren. |
 | **Parallele Downloads** | Anzahl der gleichzeitig laufenden Downloads (1–10, Standard: 1). |
 | **Bibliotheks-Scan** | Aktualisiert die Jellyfin-Bibliothek automatisch nach fertigen Downloads. |
 | **MediathekViewWeb API Base-URL** | Basis-URL des MediathekViewWeb Servers (ohne `/api`, die wird automatisch ergänzt). Leer lassen für den Standard (`https://mediathekviewweb.de`). Kann z. B. auf einen lokalen Testserver (`http://localhost:8000`) gesetzt werden, um neue Backend-Features von MediathekViewWeb zu testen. Über den 🔌-Button neben dem Feld wird die Verbindung geprüft (`<Base-URL>/stats` muss mit 200 und "Server is up and running" antworten). |
