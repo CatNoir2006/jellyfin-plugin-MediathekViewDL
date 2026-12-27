@@ -24,8 +24,9 @@ public static class DownloadPlanner
     /// </summary>
     /// <param name="group">The group with everything that is known about it.</param>
     /// <param name="subscription">The subscription.</param>
+    /// <param name="hasGermanElsewhere">Tells whether another group of the search has it in German, null if there is none.</param>
     /// <returns>The plan.</returns>
-    public static GroupPlan Plan(EnrichedGroup group, Subscription subscription)
+    public static GroupPlan Plan(EnrichedGroup group, Subscription subscription, Predicate<EnrichedGroup>? hasGermanElsewhere = null)
     {
         ArgumentNullException.ThrowIfNull(group);
         ArgumentNullException.ThrowIfNull(subscription);
@@ -49,8 +50,25 @@ public static class DownloadPlanner
             }
         }
 
-        AddPictures(group, planned, subscription);
+        // Without German, there would be no picture at all. Most originals only stand next to a German version, in an entry of their own.
+        if (group.ArteProgramme is not null || !(HasGerman(group) || hasGermanElsewhere?.Invoke(group) == true))
+        {
+            AddPictures(planned, subscription);
+        }
+
         return new GroupPlan(group.Key, planned, skipped);
+    }
+
+    /// <summary>
+    /// Finds out which episodes and films of a search are there in German. MediathekView has an entry for every version and does not
+    /// say which ones belong together, but they have the same title or number.
+    /// </summary>
+    /// <param name="groups">All groups of the search.</param>
+    /// <returns>Tells whether an episode or film is there in German.</returns>
+    public static Predicate<EnrichedGroup> FindGerman(IEnumerable<EnrichedGroup> groups)
+    {
+        var german = groups.Where(HasGerman).SelectMany(GetNames).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        return group => GetNames(group).Any(german.Contains);
     }
 
     /// <summary>
@@ -173,20 +191,32 @@ public static class DownloadPlanner
         return videoInfo;
     }
 
+    private static bool HasGerman(EnrichedGroup group) => group.Versions.Any(version =>
+        group.ToVideoInfo(version.Entry) is { Language: German, HasAudiodescription: false, HasClearLanguage: false, HasSignLanguage: false });
+
+    private static IEnumerable<string> GetNames(EnrichedGroup group)
+    {
+        var episode = group.Episode;
+        if (episode.Title?.Value is { Length: > 0 } title)
+        {
+            yield return $"{episode.PartNumber?.Value} {title}";
+        }
+
+        if (episode is { SeasonNumber.Value: { } season, EpisodeNumber.Value: { } number })
+        {
+            yield return $"S{season}E{number}";
+        }
+    }
+
     /// <summary>
-    /// Decides which versions of an arte programme are saved with their picture, although they are not German.
+    /// Decides which versions of a programme without a German version are saved with their picture, and which ones of arte.
     /// </summary>
     /// <remarks>
     /// Many programmes are only shown in the original, in French or in another language, and never get a German version. And
     /// some languages have a cut of their own: next to the picture of another one their sound would be out of sync.
     /// </remarks>
-    private static void AddPictures(EnrichedGroup group, List<PlannedVersion> planned, Subscription subscription)
+    private static void AddPictures(List<PlannedVersion> planned, Subscription subscription)
     {
-        if (group.ArteProgramme is null)
-        {
-            return;
-        }
-
         // With all pictures or none, there is nothing to decide.
         if (planned.Exists(version => version.Plan.FileType == FileType.Strm) || subscription.Download.DownloadFullVideoForSecondaryAudio)
         {

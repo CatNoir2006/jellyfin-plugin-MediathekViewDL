@@ -231,6 +231,7 @@ public class SubscriptionProcessor : ISubscriptionProcessor
         // Collected up front: which groups belong together and whether an item is a burned-in duplicate
         // depends on the other results.
         IReadOnlyList<ResultGroupDto> results = await QueryApiAsync(subscription, run, cancellationToken).ToListAsync(cancellationToken).ConfigureAwait(false);
+        var listed = results;
         run.Report(RunStage.Asking, 0, 1);
 
         // Asking the broadcasters takes much longer than what comes after it. One without any entry must not cost the others their time.
@@ -270,13 +271,26 @@ public class SubscriptionProcessor : ISubscriptionProcessor
         }
 
         var episodes = _groupMerger.Merge(LeaveOutBurnedInDuplicates(keepUnanswered ? groups : await LeaveOutUnansweredAsync(groups, subscription, run).ConfigureAwait(false), run));
+        // Also in what has to wait for its broadcaster: the German version is there, it only comes later. But an entry whose broadcaster
+        // named other versions only looked like German.
+        var answered = finders.SelectMany(finder => results.SelectMany(group => group.Versions).Select(entry => (finder, finder.GetProgramme(entry.WebsiteUrl)))).ToHashSet();
+        var waiting = listed.SelectMany(group => group.Versions)
+            .Where(entry => ArteEpisodeUrl.GetProgramme(entry.WebsiteUrl) is null
+                && finders.Exists(finder => finder.GetProgramme(entry.WebsiteUrl) is { } programme && !answered.Contains((finder, programme))));
+        var others = new List<EnrichedGroup>();
+        foreach (var entry in waiting)
+        {
+            others.AddRange(await _enrichmentService.EnrichAsync(ResultGroupDto.FromSingleVersion(entry), subscription.Name, cancellationToken).ConfigureAwait(false));
+        }
+
+        var hasGerman = DownloadPlanner.FindGerman(episodes.Concat(others));
         var hidden = new HashSet<(string Broadcaster, string Programme, int Age)>();
         for (var i = 0; i < episodes.Count; i++)
         {
             cancellationToken.ThrowIfCancellationRequested();
             run.Report(RunStage.Checking, i, episodes.Count);
             var group = episodes[i];
-            var plan = DownloadPlanner.Plan(group, subscription);
+            var plan = DownloadPlanner.Plan(group, subscription, hasGerman);
             foreach (var skipped in plan.Skipped)
             {
                 _logger.LogDebug("Skipping '{Title}' (ID: {Id}) for subscription '{SubscriptionName}': {Reason}.", skipped.Entry.Title, skipped.Entry.Id, subscription.Name, skipped.Text);

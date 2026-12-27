@@ -303,6 +303,43 @@ public sealed class ArdVersionFinderTests : IDisposable
         Assert.Equal([expected], plans.Select(plan => $"{plan.FileNumber} {plan.Title}").Distinct());
     }
 
+    [Theory]
+    [InlineData(true, ".mkv")] // the title does not say that it is French
+    [InlineData(false, ".mkv; .fra.mka")]
+    public async Task Subscription_ShouldLoadTheWholeOriginal_WhenTheArdHasNoGermanVersion(bool isOnlyFrench, string expected)
+    {
+        // Arrange
+        var client = new Mock<IArdClient>();
+        client.Setup(x => x.GetProgrammeAsync(Page, It.IsAny<CancellationToken>())).Returns(async (string page, CancellationToken token) =>
+        {
+            var answer = (await _client.GetProgrammeAsync(page, token))!;
+            return isOnlyFrench ? answer with { Versions = answer.Versions.Where(version => version.Language == "fra").ToList() } : answer;
+        });
+
+        // Act
+        var jobs = await CreateProcessor([CreateEntry("normal", Sounds)], client.Object).GetJobsForSubscriptionAsync(_subscription, false, CancellationToken.None);
+
+        // Assert
+        Assert.Equal(expected, string.Join("; ", jobs.Select(job => Path.GetFileName(job.DownloadItems.First().DestinationPath)[Sounds.Length..])));
+    }
+
+    [Theory]
+    [InlineData(true, ".und.mka")] // the German version is there, but has to wait
+    [InlineData(false, ".mkv")]
+    public async Task Subscription_ShouldNotTakeTheOriginalForTheVideo_WhileTheGermanVersionWaits(bool hasGerman, string expected)
+    {
+        // Arrange: two pages, and the ARD only answers for that of the original
+        var client = new Mock<IArdClient>();
+        client.Setup(x => x.GetProgrammeAsync("b3JpZ2luYWw", It.IsAny<CancellationToken>())).ReturnsAsync(BroadcasterProgramme.NotFound);
+        var original = CreateEntry("original", "Die Stille (Originalversion)", "b3JpZ2luYWw");
+
+        // Act
+        var jobs = await CreateProcessor(hasGerman ? [CreateEntry("silent", "Die Stille", "c2lsZW50"), original] : [original], client.Object).GetJobsForSubscriptionAsync(_subscription, false, CancellationToken.None);
+
+        // Assert
+        Assert.Equal("Die Stille" + expected, Path.GetFileName(Assert.Single(jobs).DownloadItems.First().DestinationPath));
+    }
+
     [Fact]
     public async Task Run_ShouldExplainEveryEntry_AndWhatWaits()
     {

@@ -218,6 +218,26 @@ public class DownloadPlannerTests
     }
 
     [Theory]
+    [InlineData("Zerrissen (OmU)", "", FileType.Video, true)]
+    [InlineData("Zerrissen (Englisch)", "Ein anderer Film", FileType.Video, true)]
+    [InlineData("Zerrissen (Englisch)", "Zerrissen", FileType.Audio, false)]
+    [InlineData("Torn (S02/E05) (Englisch)", "Zerrissen (S02/E05)", FileType.Audio, false)] // the number is enough
+    [InlineData("Zerrissen (Englisch)", "Zerrissen (Audiodeskription)", FileType.Video, true)] // not wanted, and without a picture
+    [InlineData("Zerrissen (Englisch)", "Zerrissen (Gebärdensprache)", FileType.Video, true)]
+    public async Task Plan_ShouldTakeTheWholeOriginal_WhenThereIsNoGermanVersion(string title, string other, FileType expected, bool isMainVideo)
+    {
+        // Arrange: MediathekView has an entry for every version
+        var group = await EnrichAsync(CreateEntry(title));
+        EnrichedGroup[] search = other.Length == 0 ? [group] : [group, await EnrichAsync(CreateEntry(other))];
+
+        // Act
+        var plan = Assert.Single(DownloadPlanner.Plan(group, new Subscription { Name = "Tatort" }, DownloadPlanner.FindGerman(search)).Versions).Plan;
+
+        // Assert
+        Assert.Equal((expected, isMainVideo), (plan.FileType, plan.IsMainVideo));
+    }
+
+    [Theory]
     [InlineData("Zerrissen (S02/E05) (Englisch) (Audiodeskription)", PlanKind.Episode)]
     [InlineData("Trailer: Zerrissen", PlanKind.Movie)]
     [InlineData("Interview zu Folge 5", PlanKind.Movie)]
@@ -235,7 +255,8 @@ public class DownloadPlannerTests
         Assert.Equal((expectedKind, "Tatort", FileType.Video), (plan.Kind, plan.SeriesName, plan.FileType));
     }
 
-    private static DownloadPlan GetPlan(EnrichedGroup group, Subscription subscription) => Assert.Single(DownloadPlanner.Plan(group, subscription).Versions).Plan;
+    // Next to a German version
+    private static DownloadPlan GetPlan(EnrichedGroup group, Subscription subscription) => Assert.Single(DownloadPlanner.Plan(group, subscription, _ => true).Versions).Plan;
 
     private async Task<EnrichedGroup> EnrichAsync(params ResultItemDto[] entries) =>
         Assert.Single(await _enrichmentService.EnrichAsync(new ResultGroupDto { Versions = entries }, "Tatort", CancellationToken.None));
