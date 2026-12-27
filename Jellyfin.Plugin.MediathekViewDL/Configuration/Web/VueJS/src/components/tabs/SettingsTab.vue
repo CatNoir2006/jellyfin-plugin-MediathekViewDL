@@ -10,6 +10,7 @@ const emit = defineEmits(['config-saved'])
 
 // --- State ---
 const loading = ref(false)
+const loadFailed = ref(false)
 const saving = ref(false)
 const lastRun = ref(null)
 
@@ -119,6 +120,7 @@ const searchTotalItems = computed(() => {
 // --- API ---
 async function loadConfig() {
   loading.value = true
+  loadFailed.value = false
   try {
     const config = await ApiService.getPluginConfig(PLUGIN_ID)
 
@@ -204,12 +206,15 @@ async function loadConfig() {
 
   } catch (e) {
     console.error('Failed to load config', e)
+    loadFailed.value = true
   } finally {
     loading.value = false
   }
 }
 
 async function saveConfig() {
+  // The fields are empty then, saving would overwrite the folders and everything else with that.
+  if (loading.value || loadFailed.value) return false
   saving.value = true
   try {
     const config = await ApiService.getPluginConfig(PLUGIN_ID)
@@ -477,6 +482,11 @@ defineExpose({ save: saveConfig })
 <template>
   <div class="card settings-card">
     <div v-if="loading" class="state-msg"><div class="spinner"></div> Einstellungen werden geladen...</div>
+
+    <div v-else-if="loadFailed" class="state-msg" role="alert">
+      <p>Die Einstellungen konnten nicht geladen werden.</p>
+      <button type="button" class="btn btn-secondary" @click="loadConfig">Erneut versuchen</button>
+    </div>
 
     <form v-else @submit.prevent="saveConfig">
 
