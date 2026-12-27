@@ -94,6 +94,7 @@ namespace Jellyfin.Plugin.MediathekViewDL
             serviceCollection.AddHttpClient<IArdClient, ArdClient>();
             serviceCollection.AddHttpClient<IZdfClient, ZdfClient>();
             serviceCollection.AddHttpClient<IKikaClient, KikaClient>();
+            serviceCollection.AddSingleton<IOutageLog, OutageLog>();
             serviceCollection.AddTransient<IArteVersionFinder, ArteVersionFinder>();
             serviceCollection.AddTransient<IVersionFinder>(services => services.GetRequiredService<IArteVersionFinder>());
             serviceCollection.AddTransient<IVersionFinder, ArdVersionFinder>();

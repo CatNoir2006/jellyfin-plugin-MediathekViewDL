@@ -48,9 +48,13 @@ public abstract class VersionFinder<T> : IVersionFinder
     // Then the entries of MediathekView are better than nothing.
     private static readonly TimeSpan _maxWait = TimeSpan.FromDays(1);
 
+    // One that was not asked for longer than that says nothing about today.
+    private static readonly TimeSpan _maxOutage = TimeSpan.FromDays(30);
+
     private readonly IMemoryCache _cache;
     private readonly ILogger _logger;
     private readonly TimeProvider _timeProvider;
+    private readonly IOutageLog? _outages;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="VersionFinder{T}"/> class.
@@ -58,8 +62,10 @@ public abstract class VersionFinder<T> : IVersionFinder
     /// <param name="cache">Jellyfin's cache.</param>
     /// <param name="logger">The logger.</param>
     /// <param name="timeProvider">The clock, null for the one of the system.</param>
-    protected VersionFinder(IMemoryCache cache, ILogger logger, TimeProvider? timeProvider)
+    /// <param name="outages">Remembers an outage after a restart, null to only do so until then.</param>
+    protected VersionFinder(IMemoryCache cache, ILogger logger, TimeProvider? timeProvider, IOutageLog? outages)
     {
+        _outages = outages;
         _cache = cache;
         _logger = logger;
         _timeProvider = timeProvider ?? TimeProvider.System;
@@ -207,6 +213,7 @@ public abstract class VersionFinder<T> : IVersionFinder
             outdated.Where(programme => !answers.ContainsKey(programme)).ToList().ForEach(programme => Remember(GetWaitingKey(programme), now));
         }
 
+        NoteOutage(!answers.IsEmpty, now);
         var nothing = new Answer(now, []);
         return known
             .Select(pair => (pair.Key, Value: answers.GetValueOrDefault(pair.Key) ?? pair.Value ?? (HasWaitedLongEnough(pair.Key, now) ? nothing : null)))
@@ -274,6 +281,18 @@ public abstract class VersionFinder<T> : IVersionFinder
 
     private void RememberFailure(string programme, DateTimeOffset now) => Remember(GetFailureKey(programme), now);
 
+    /// <summary>
+    /// Keeps since when the broadcaster does not answer at all. A server that is restarted every day would wait for ever otherwise.
+    /// </summary>
+    private void NoteOutage(bool hasAnswered, DateTimeOffset now)
+    {
+        DateTimeOffset? failing = _cache.TryGetValue(GetFailureKey(Everything), out DateTimeOffset since) ? since : null;
+        if (hasAnswered || (failing is not null && !(_outages?.GetStart(Broadcaster) is { } start && now - start < _maxOutage)))
+        {
+            _outages?.SetStart(Broadcaster, failing);
+        }
+    }
+
     // Keeps the first time.
     private void Remember(string key, DateTimeOffset now) => _cache.GetOrCreate(key, entry =>
     {
@@ -282,7 +301,8 @@ public abstract class VersionFinder<T> : IVersionFinder
     });
 
     private bool HasWaitedLongEnough(string programme, DateTimeOffset now) => new[] { GetFailureKey(programme), GetWaitingKey(programme), GetFailureKey(Everything) }
-        .Any(key => _cache.TryGetValue(key, out DateTimeOffset since) && now - since >= _maxWait);
+        .Any(key => _cache.TryGetValue(key, out DateTimeOffset since) && now - since >= _maxWait)
+        || (_cache.TryGetValue(GetFailureKey(Everything), out _) && now - _outages?.GetStart(Broadcaster) >= _maxWait);
 
     private sealed record Answer(DateTimeOffset Time, IReadOnlyList<T> Versions, int? MinimumAge = null);
 }

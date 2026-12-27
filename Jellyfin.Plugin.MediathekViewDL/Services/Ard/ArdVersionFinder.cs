@@ -32,8 +32,9 @@ public class ArdVersionFinder : ProgrammeVersionFinder
     /// <param name="cache">Jellyfin's cache.</param>
     /// <param name="logger">The logger.</param>
     /// <param name="timeProvider">The clock, null for the one of the system.</param>
-    public ArdVersionFinder(IArdClient ardClient, IVideoParser videoParser, IMemoryCache cache, ILogger<ArdVersionFinder> logger, TimeProvider? timeProvider = null)
-        : base(videoParser, cache, logger, timeProvider) => _ardClient = ardClient;
+    /// <param name="outages">Remembers an outage after a restart.</param>
+    public ArdVersionFinder(IArdClient ardClient, IVideoParser videoParser, IMemoryCache cache, ILogger<ArdVersionFinder> logger, TimeProvider? timeProvider = null, IOutageLog? outages = null)
+        : base(videoParser, cache, logger, timeProvider, outages) => _ardClient = ardClient;
 
     /// <inheritdoc />
     public override string Broadcaster => "ARD";

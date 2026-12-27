@@ -31,8 +31,9 @@ public abstract class ProgrammeVersionFinder : VersionFinder<BroadcasterProgramm
     /// <param name="cache">Jellyfin's cache.</param>
     /// <param name="logger">The logger.</param>
     /// <param name="timeProvider">The clock, null for the one of the system.</param>
-    protected ProgrammeVersionFinder(IVideoParser videoParser, IMemoryCache cache, ILogger logger, TimeProvider? timeProvider)
-        : base(cache, logger, timeProvider) => _videoParser = videoParser;
+    /// <param name="outages">Remembers an outage after a restart.</param>
+    protected ProgrammeVersionFinder(IVideoParser videoParser, IMemoryCache cache, ILogger logger, TimeProvider? timeProvider, IOutageLog? outages)
+        : base(cache, logger, timeProvider, outages) => _videoParser = videoParser;
 
     /// <summary>
     /// Gets how many programmes the broadcaster is asked about in one run. It has more of them than arte, and one or two short requests are enough.

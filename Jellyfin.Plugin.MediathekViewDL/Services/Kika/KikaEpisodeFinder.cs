@@ -58,8 +58,9 @@ public class KikaEpisodeFinder : VersionFinder<KikaNumber>
     /// <param name="cache">Jellyfin's cache.</param>
     /// <param name="logger">The logger.</param>
     /// <param name="timeProvider">The clock, null for the one of the system.</param>
-    public KikaEpisodeFinder(IKikaClient kikaClient, IArdClient ardClient, IMediathekViewApiClient apiClient, IVideoParser videoParser, IMemoryCache cache, ILogger<KikaEpisodeFinder> logger, TimeProvider? timeProvider = null)
-        : base(cache, logger, timeProvider)
+    /// <param name="outages">Remembers an outage after a restart.</param>
+    public KikaEpisodeFinder(IKikaClient kikaClient, IArdClient ardClient, IMediathekViewApiClient apiClient, IVideoParser videoParser, IMemoryCache cache, ILogger<KikaEpisodeFinder> logger, TimeProvider? timeProvider = null, IOutageLog? outages = null)
+        : base(cache, logger, timeProvider, outages)
     {
         _kikaClient = kikaClient;
         _ardClient = ardClient;

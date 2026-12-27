@@ -4,6 +4,7 @@ using Jellyfin.Plugin.MediathekViewDL.Configuration;
 using Jellyfin.Plugin.MediathekViewDL.Configuration.SubscriptionSettings;
 using Jellyfin.Plugin.MediathekViewDL.Data;
 using Jellyfin.Plugin.MediathekViewDL.Services.Arte;
+using Jellyfin.Plugin.MediathekViewDL.Services.Broadcasters;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Clients;
 using Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Models;
 using Jellyfin.Plugin.MediathekViewDL.Services.Grouping;
@@ -11,10 +12,12 @@ using Jellyfin.Plugin.MediathekViewDL.Services.Library;
 using Jellyfin.Plugin.MediathekViewDL.Services.Media;
 using Jellyfin.Plugin.MediathekViewDL.Services.Subscriptions;
 using Jellyfin.Plugin.MediathekViewDL.Services.Subscriptions.Runs;
+using MediaBrowser.Controller;
 using MediathekView.Api.External;
 using MediathekView.Api.Models;
 using MediathekView.Api.Models.ResourceItem;
 using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Moq;
 
@@ -747,6 +750,74 @@ public sealed class ArteVersionFinderTests : IDisposable
         // Assert
         Assert.Equal(expected, completed.Count);
         Assert.Equal(6, afterwards.Count);
+    }
+
+    [Theory]
+    [InlineData("- 12 -", 0)] // twelve hours are not enough
+    [InlineData("- 12 - 12 -", 1)]
+    [InlineData("- 12 + 12 - 12 -", 0)] // it answered in between
+    [InlineData("- 168 -", 1)] // a run once a week
+    [InlineData("- 960 -", 0)] // that long ago, it says nothing about today
+    public async Task CompleteAsync_ShouldNotWaitForever_WhenTheServerIsRestartedBeforeEveryRun(string runs, int expected)
+    {
+        // Arrange
+        var folder = Directory.CreateTempSubdirectory("outage");
+        IReadOnlyList<ResultGroupDto> groups = [ResultGroupDto.FromSingleVersion(_german)];
+        var client = new Mock<IArteClient>();
+        IReadOnlyList<ResultGroupDto> completed = [];
+
+        // Act: hours between runs, "+" if arte answers
+        foreach (var step in runs.Split(' '))
+        {
+            if (int.TryParse(step, out var hours))
+            {
+                _clock.Now += TimeSpan.FromHours(hours);
+                continue;
+            }
+
+            client.Setup(x => x.GetVersionsAsync("129848-012-A", It.IsAny<CancellationToken>())).ReturnsAsync(step == "+" ? [] : null);
+            using var cache = new MemoryCache(new MemoryCacheOptions());
+            var outages = new OutageLog(Mock.Of<ILogger<OutageLog>>()) { Folder = folder.FullName };
+            completed = await new ArteVersionFinder(client.Object, cache, Mock.Of<ILogger<ArteVersionFinder>>(), _clock, outages).CompleteAsync(groups, keepUnanswered: false, CancellationToken.None);
+        }
+
+        // Assert
+        Assert.Equal(expected, completed.Count);
+        folder.Delete(recursive: true);
+    }
+
+    [Theory]
+    [InlineData("{\"arte\":")]
+    [InlineData("null")]
+    public void OutageLog_ShouldStartAnew_WhenItsFileIsDamaged(string content)
+    {
+        // Arrange
+        var folder = Directory.CreateTempSubdirectory("outage");
+        File.WriteAllText(Path.Combine(folder.FullName, "outages.json"), content);
+        var log = new OutageLog(Mock.Of<ILogger<OutageLog>>()) { Folder = folder.FullName };
+
+        // Act
+        var before = log.GetStart("arte");
+        log.SetStart("arte", _clock.Now);
+        var afterRestart = new OutageLog(Mock.Of<ILogger<OutageLog>>()) { Folder = folder.FullName }.GetStart("arte");
+
+        // Assert
+        Assert.Null(before);
+        Assert.Equal(_clock.Now, afterRestart);
+        folder.Delete(recursive: true);
+    }
+
+    [Fact]
+    public void RegisterServices_ShouldShareTheOutageLog()
+    {
+        // Arrange
+        var services = new ServiceCollection();
+
+        // Act
+        new ServiceRegistrator().RegisterServices(services, Mock.Of<IServerApplicationHost>());
+
+        // Assert: the finders work without it, but would forget the time
+        Assert.Equal(ServiceLifetime.Singleton, Assert.Single(services, service => service.ServiceType == typeof(IOutageLog)).Lifetime);
     }
 
     [Fact]

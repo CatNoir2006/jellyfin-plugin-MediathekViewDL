@@ -34,8 +34,9 @@ public partial class ZdfVersionFinder : ProgrammeVersionFinder
     /// <param name="cache">Jellyfin's cache.</param>
     /// <param name="logger">The logger.</param>
     /// <param name="timeProvider">The clock, null for the one of the system.</param>
-    public ZdfVersionFinder(IZdfClient zdfClient, IVideoParser videoParser, IMemoryCache cache, ILogger<ZdfVersionFinder> logger, TimeProvider? timeProvider = null)
-        : base(videoParser, cache, logger, timeProvider) => _zdfClient = zdfClient;
+    /// <param name="outages">Remembers an outage after a restart.</param>
+    public ZdfVersionFinder(IZdfClient zdfClient, IVideoParser videoParser, IMemoryCache cache, ILogger<ZdfVersionFinder> logger, TimeProvider? timeProvider = null, IOutageLog? outages = null)
+        : base(videoParser, cache, logger, timeProvider, outages) => _zdfClient = zdfClient;
 
     /// <inheritdoc />
     public override string Broadcaster => "ZDF";
