@@ -49,6 +49,11 @@ public class FileDownloader : IFileDownloader
     }
 
     /// <summary>
+    /// Gets how long to wait for the next piece of a file. The limit of the HTTP client ends with the headers.
+    /// </summary>
+    internal TimeSpan ReadTimeout { get; init; } = TimeSpan.FromSeconds(30);
+
+    /// <summary>
     /// Downloads a file from a URL to a specified destination path.
     /// </summary>
     /// <param name="fileUrl">The URL of the file to download.</param>
@@ -175,13 +180,17 @@ public class FileDownloader : IFileDownloader
 #pragma warning disable CA2007 // Do not await a Task
             await using (var fileStream = new FileStream(partialPath, FileMode.Create, FileAccess.Write, FileShare.None))
             {
+                // A connection that breaks off silently would block the queue for ever.
+                using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
                 var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
 
                 await using (stream)
                 {
                     while (true)
                     {
-                        var read = await stream.ReadAsync(buffer, cancellationToken).ConfigureAwait(false);
+                        timeout.CancelAfter(ReadTimeout);
+                        var read = await stream.ReadAsync(buffer, timeout.Token).ConfigureAwait(false);
+                        timeout.CancelAfter(Timeout.InfiniteTimeSpan);
                         if (read == 0)
                         {
                             break;
@@ -217,6 +226,11 @@ public class FileDownloader : IFileDownloader
         catch (IOException ex)
         {
             _logger.LogError(ex, "File system error during download of '{FileUrl}' to '{DestinationPath}': {Message}", fileUrl, destinationPath, ex.Message);
+            return false;
+        }
+        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+        {
+            _logger.LogError("Download of '{FileUrl}' failed: the server stopped sending.", fileUrl);
             return false;
         }
         catch (OperationCanceledException)
