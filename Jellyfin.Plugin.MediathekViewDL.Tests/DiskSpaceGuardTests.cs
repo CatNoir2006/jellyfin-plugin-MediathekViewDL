@@ -17,6 +17,7 @@ public sealed class DiskSpaceGuardTests : IDisposable
     private readonly string _temporary;
     private readonly TestGuard _guard;
     private readonly DownloadItem _item;
+    private readonly PluginConfiguration _configuration;
 
     public DiskSpaceGuardTests()
     {
@@ -24,9 +25,9 @@ public sealed class DiskSpaceGuardTests : IDisposable
         _temporary = _root.CreateSubdirectory("temporary").FullName;
         _item = new DownloadItem { DestinationPath = Path.Combine(_library, "Film.mkv") };
 
-        var configuration = new PluginConfiguration { Paths = { TempDownloadPath = _temporary }, Download = { MinFreeDiskSpaceBytes = 2 * GB } };
+        _configuration = new PluginConfiguration { Paths = { TempDownloadPath = _temporary }, Download = { MinFreeDiskSpaceBytes = 2 * GB } };
         var configurationMock = new Mock<IConfigurationProvider>();
-        configurationMock.Setup(x => x.ConfigurationOrNull).Returns(configuration);
+        configurationMock.Setup(x => x.ConfigurationOrNull).Returns(_configuration);
         _guard = new TestGuard(configurationMock.Object) { CheckInterval = TimeSpan.FromMilliseconds(10), TimeToRecover = TimeSpan.FromHours(1) };
     }
 
@@ -39,11 +40,12 @@ public sealed class DiskSpaceGuardTests : IDisposable
     [InlineData(10.0, 6.9, 5.0, "temporary")] // another drive
     [InlineData(2.0, 2.0, null, null)] // size unknown, only the reserve counts
     [InlineData(1.9, 10.0, null, "library")]
-    [InlineData(null, null, 5.0, null)] // nothing known about the drive: as before, no check
+    [InlineData(null, null, 5.0, null)] // nothing known about the drive, and the user allows that
     [InlineData(null, 1.0, 5.0, "temporary")]
     public void FindShortage_ShouldKeepTheReserveFree(double? library, double? temporary, double? size, string? expectedDirectory)
     {
         // Arrange
+        _configuration.Maintenance.AllowDownloadOnUnknownDiskSpace = true;
         _guard.Free[_library] = ToBytes(library);
         _guard.Free[_temporary] = ToBytes(temporary);
 
@@ -59,6 +61,23 @@ public sealed class DiskSpaceGuardTests : IDisposable
         {
             Assert.Contains(Path.Combine(_root.FullName, expectedDirectory), shortage, StringComparison.Ordinal);
         }
+    }
+
+    [Theory]
+    [InlineData(null, 10.0, "library")]
+    [InlineData(10.0, null, "temporary")]
+    [InlineData(10.0, 10.0, null)]
+    public void FindShortage_ShouldRefuseADriveWithUnknownSpace_UnlessTheUserAllowsIt(double? library, double? temporary, string? expectedDirectory)
+    {
+        // Arrange
+        _guard.Free[_library] = ToBytes(library);
+        _guard.Free[_temporary] = ToBytes(temporary);
+
+        // Act
+        var shortage = _guard.FindShortage(_item, GB);
+
+        // Assert
+        Assert.Equal(expectedDirectory is null ? null : DiskSpaceGuard.DescribeUnknownSpace(Path.Combine(_root.FullName, expectedDirectory)), shortage);
     }
 
     [Fact]
