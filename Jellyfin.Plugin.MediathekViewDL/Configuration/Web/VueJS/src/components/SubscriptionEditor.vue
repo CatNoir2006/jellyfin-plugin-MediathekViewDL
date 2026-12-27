@@ -61,6 +61,7 @@ async function loadAutocompleteData() {
 
 loadAutocompleteData()
 
+// Not deep: the list behind the editor updates its subscriptions when a run ends. That must not discard what was entered here.
 watch(() => props.subscription, (newVal) => {
     if (newVal) {
         // Deep copy
@@ -96,7 +97,7 @@ watch(() => props.subscription, (newVal) => {
     } else {
         editedSub.value = null
     }
-}, {immediate: true, deep: true})
+}, {immediate: true})
 
 function addQuery() {
     editedSub.value.Search.Criteria.push({
