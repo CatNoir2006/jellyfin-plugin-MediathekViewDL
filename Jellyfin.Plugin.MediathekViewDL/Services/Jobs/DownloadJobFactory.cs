@@ -66,10 +66,12 @@ public class DownloadJobFactory : IDownloadJobFactory
             return version;
         }
 
-        // In this order: once it is no longer pending, the file is there.
+        // In this order: once it is no longer pending, the file is there. Another entry of the very same video need not wait: if
+        // the first one is broken, it would do so in every run.
         if (_queue.IsPending(mainVideo))
         {
-            return null;
+            return isNormal && plan.IsMainVideo && _queue.FindPending(mainVideo) is { } first && first.ItemInfo.Language == plan.Language
+                && !(Programme.Of(first.MediaMetadata) is { } pending && Programme.Of(version)?.IsOther(pending) == true) ? version : null;
         }
 
         if (!File.Exists(mainVideo))

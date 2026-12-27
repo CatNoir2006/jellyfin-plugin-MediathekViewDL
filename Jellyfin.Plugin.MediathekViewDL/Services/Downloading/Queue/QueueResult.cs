@@ -16,6 +16,11 @@ public enum QueueResult
     AlreadyQueued,
 
     /// <summary>
+    /// It is in the queue, but another entry already loads the same file. It is only needed if that one fails.
+    /// </summary>
+    QueuedAsFallback,
+
+    /// <summary>
     /// The queue has a video in another language with the same file name.
     /// </summary>
     NameTaken,

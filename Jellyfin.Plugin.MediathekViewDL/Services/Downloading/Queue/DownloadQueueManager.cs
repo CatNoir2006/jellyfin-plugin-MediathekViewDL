@@ -109,30 +109,74 @@ public sealed class DownloadQueueManager : IDownloadQueueManager, IDisposable
                 return QueueResult.NameTaken;
             }
 
-            var activeDownload = new ActiveDownload { Job = job, Status = DownloadStatus.Queued, SubscriptionId = subscriptionId };
-
-            if (_activeDownloads.TryAdd(activeDownload.Id, activeDownload))
+            // Some episodes are listed twice. Side by side, both would load the whole video. One after the other, the second one
+            // finds the file, or takes the place of the first one if that could not be loaded.
+            var first = MainPaths(job).Select(FindPendingDownload).FirstOrDefault(found => found is not null);
+            var activeDownload = new ActiveDownload { Job = job, Status = DownloadStatus.Queued, SubscriptionId = subscriptionId, WaitsFor = first };
+            _activeDownloads.TryAdd(activeDownload.Id, activeDownload);
+            if (first is not null)
             {
-                if (_queueChannel.Writer.TryWrite(activeDownload))
-                {
-                    _logger.LogInformation("Queued download job '{Title}' (ID: {Id}).", job.Title, activeDownload.Id);
-                }
-                else
-                {
-                    _logger.LogError("Failed to write download job '{Title}' (ID: {Id}) to channel.", job.Title, activeDownload.Id);
-                    SetStatus(activeDownload, DownloadStatus.Failed);
-                    activeDownload.ErrorMessage = "Internal error: Queue full or closed.";
-                }
+                _logger.LogInformation("'{Title}' (ID: {Id}) is only downloaded if the job that loads the same file fails (ID: {FirstId}).", job.Title, activeDownload.Id, first.Id);
+                return QueueResult.QueuedAsFallback;
             }
 
+            WriteToChannel(activeDownload);
             return QueueResult.Queued;
         }
     }
 
+    private void WriteToChannel(ActiveDownload download)
+    {
+        if (_queueChannel.Writer.TryWrite(download))
+        {
+            _logger.LogInformation("Queued download job '{Title}' (ID: {Id}).", download.Job.Title, download.Id);
+            return;
+        }
+
+        _logger.LogError("Failed to write download job '{Title}' (ID: {Id}) to channel.", download.Job.Title, download.Id);
+        SetStatus(download, DownloadStatus.Failed);
+        download.ErrorMessage = "Internal error: Queue full or closed.";
+    }
+
+    // Whoever waits for one that never starts waits for the job before it instead: the cancelled one can leave the list any time.
+    private void PassOn(ActiveDownload cancelled)
+    {
+        lock (_queueLock)
+        {
+            if (cancelled.WaitsFor is not { } first)
+            {
+                return;
+            }
+
+            foreach (var next in _activeDownloads.Values.Where(download => download.WaitsFor == cancelled))
+            {
+                next.WaitsFor = first;
+            }
+        }
+    }
+
+    // However it ended: if the file is there, the next one only adds its entry to the history.
+    private void QueueNext(ActiveDownload ended)
+    {
+        lock (_queueLock)
+        {
+            foreach (var next in _activeDownloads.Values.Where(download => download.WaitsFor == ended).ToList())
+            {
+                next.WaitsFor = null;
+                WriteToChannel(next);
+            }
+        }
+    }
+
     /// <inheritdoc />
-    public bool IsPending(string path) => _activeDownloads.Values.Any(download =>
-        download.Status is DownloadStatus.Queued or DownloadStatus.Downloading or DownloadStatus.Processing
-        && PlannedPaths(download.Job).Contains(path));
+    public bool IsPending(string path) => FindPendingDownload(path) is not null;
+
+    /// <inheritdoc />
+    public DownloadJob? FindPending(string path) => FindPendingDownload(path)?.Job;
+
+    private ActiveDownload? FindPendingDownload(string path) => _activeDownloads.Values
+        .Where(download => !HasEnded(download) && PlannedPaths(download.Job).Contains(path))
+        .MaxBy(download => download.CreatedAt);
 
     /// <summary>
     /// The files a job writes (or replaces). Two jobs for the same item write the same files; jobs
@@ -183,6 +227,7 @@ public sealed class DownloadQueueManager : IDownloadQueueManager, IDisposable
                 download.Status = DownloadStatus.Cancelled;
             }
 
+            PassOn(download);
             download.Cts.Cancel();
             _logger.LogInformation("Cancelled download job '{Title}' (ID: {Id}).", download.Job.Title, id);
         }
@@ -324,6 +369,7 @@ public sealed class DownloadQueueManager : IDownloadQueueManager, IDisposable
                 {
                     if (download.Status == DownloadStatus.Cancelled)
                     {
+                        QueueNext(download);
                         QueueLibraryScanIfDone();
                         continue;
                     }
@@ -333,6 +379,7 @@ public sealed class DownloadQueueManager : IDownloadQueueManager, IDisposable
                     if (download.Status == DownloadStatus.Cancelled)
                     {
                         GetSemaphore().Release();
+                        QueueNext(download);
                         QueueLibraryScanIfDone();
                         continue;
                     }
@@ -353,6 +400,7 @@ public sealed class DownloadQueueManager : IDownloadQueueManager, IDisposable
                                 GetSemaphore().Release();
                             }
 
+                            QueueNext(download);
                             QueueLibraryScanIfDone();
                         },
                         _shutdownCts.Token);
