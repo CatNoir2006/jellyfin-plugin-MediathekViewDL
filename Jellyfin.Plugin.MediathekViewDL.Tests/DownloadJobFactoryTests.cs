@@ -22,6 +22,7 @@ public class DownloadJobFactoryTests
     private readonly PluginConfiguration _configuration = new() { Paths = { DefaultSubscriptionShowPath = "/abo", DefaultManualShowPath = "/manuell" } };
     private readonly Mock<IVideoQualitySelector> _qualitySelectorMock = new();
     private readonly Mock<IEmbeddedMetadataReader> _metadataReaderMock = new();
+    private readonly Mock<IDownloadQueueManager> _queueMock = new();
     private readonly DownloadJobFactory _factory;
 
     private readonly ResultItemDto _entry = new()
@@ -53,7 +54,8 @@ public class DownloadJobFactoryTests
         _factory = SubscriptionProcessorFactory.CreateJobFactory(
             new FileNameBuilderService(Mock.Of<ILogger<FileNameBuilderService>>(), configurationMock.Object, Mock.Of<ILibraryManager>()),
             _qualitySelectorMock.Object,
-            _metadataReaderMock.Object);
+            _metadataReaderMock.Object,
+            _queueMock.Object);
     }
 
     [Theory]
@@ -74,6 +76,33 @@ public class DownloadJobFactoryTests
         Assert.Equal(("https://example.org/video.mp4", expectedType), (item.SourceUrl, item.JobType));
         Assert.Same(subscription.Download, item.Quality);
         Assert.Equal("/abo/Tatort/Staffel 2/S02E05 - Zerrissen" + expectedExtension, item.DestinationPath.Replace('\\', '/'));
+    }
+
+    [Theory]
+    [InlineData("deu", "https://ard.de/1", 5400, true)] // the same video, listed twice
+    [InlineData("eng", "https://ard.de/1", 5400, false)]
+    [InlineData("deu", "https://ard.de/2", 1500, false)] // another programme with the same title
+    public async Task PlaceAsync_ShouldOnlyWaitForThePendingVideo_WhenItIsAnotherOne(string language, string page, int seconds, bool isPlaced)
+    {
+        // Arrange: a film, whose first entry is still in the queue
+        var subscription = new Subscription { Name = "Filme" };
+        _videoInfo.SeasonNumber = _videoInfo.EpisodeNumber = null;
+        var version = new PlannedVersion(
+            _entry with { WebsiteUrl = "https://ard.de/1", Duration = TimeSpan.FromMinutes(90) },
+            DownloadPlanner.CreatePlan(_videoInfo, PlanSettings.Of(subscription)));
+        _queueMock.Setup(x => x.IsPending(It.IsAny<string>())).Returns(true);
+        _queueMock.Setup(x => x.FindPending(It.IsAny<string>())).Returns(new DownloadJob
+        {
+            ItemId = "first",
+            ItemInfo = new VideoInfo { Title = "Zerrissen", Language = language },
+            MediaMetadata = new MediaMetadata { Id = "first", Channel = "ARD", Language = language, WebsiteUrl = page, DurationSeconds = seconds },
+        });
+
+        // Act
+        var placed = await _factory.PlaceAsync(version, JobSettings.ForSubscription(subscription, false), CancellationToken.None);
+
+        // Assert
+        Assert.Equal(isPlaced ? version : null, placed);
     }
 
     [Fact]

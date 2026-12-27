@@ -25,6 +25,13 @@ public interface IDownloadQueueManager
     bool IsPending(string path);
 
     /// <summary>
+    /// Gets the job that is still to write a file.
+    /// </summary>
+    /// <param name="path">The path.</param>
+    /// <returns>The last one that was queued, or null if there is none.</returns>
+    DownloadJob? FindPending(string path);
+
+    /// <summary>
     /// Holds back the library scan that follows the last download. For whoever queues one job after another: the queue can be empty
     /// in between.
     /// </summary>

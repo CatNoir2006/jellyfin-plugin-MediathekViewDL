@@ -45,6 +45,11 @@ public static class RunTexts
     public const string Loading = "Ist schon in der Download-Warteschlange";
 
     /// <summary>
+    /// An episode that is listed twice.
+    /// </summary>
+    public const string IsFallback = "Lädt schon von einem anderen Eintrag, dieser springt nur ein, wenn das scheitert";
+
+    /// <summary>
     /// A video whose file name is needed for another language that still loads.
     /// </summary>
     public const string NameTaken = "Unter demselben Namen lädt noch eine andere Sprache, der nächste Lauf versucht es wieder";

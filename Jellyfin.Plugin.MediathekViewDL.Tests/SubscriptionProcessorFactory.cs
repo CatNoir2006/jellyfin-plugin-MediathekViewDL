@@ -90,10 +90,10 @@ internal static class SubscriptionProcessorFactory
     /// <summary>
     /// Creates a factory for jobs with the real services.
     /// </summary>
-    public static DownloadJobFactory CreateJobFactory(IFileNameBuilderService fileNameBuilder, IVideoQualitySelector? qualitySelector = null, IEmbeddedMetadataReader? metadataReader = null)
+    public static DownloadJobFactory CreateJobFactory(IFileNameBuilderService fileNameBuilder, IVideoQualitySelector? qualitySelector = null, IEmbeddedMetadataReader? metadataReader = null, IDownloadQueueManager? queue = null)
     {
         metadataReader ??= Mock.Of<IEmbeddedMetadataReader>();
-        var queue = Mock.Of<IDownloadQueueManager>();
+        queue ??= Mock.Of<IDownloadQueueManager>();
         return new DownloadJobFactory(fileNameBuilder, qualitySelector ?? CreateQualitySelector(), metadataReader, queue, new SameTitleResolver(fileNameBuilder, metadataReader, queue));
     }
 

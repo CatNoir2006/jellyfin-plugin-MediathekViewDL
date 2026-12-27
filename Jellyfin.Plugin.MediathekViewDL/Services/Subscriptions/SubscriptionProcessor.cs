@@ -145,6 +145,7 @@ public class SubscriptionProcessor : ISubscriptionProcessor
             var (outcome, text) = result switch
             {
                 QueueResult.AlreadyQueued => (RunOutcome.Existing, RunTexts.Loading),
+                QueueResult.QueuedAsFallback => (RunOutcome.Existing, RunTexts.IsFallback),
                 QueueResult.NameTaken => (RunOutcome.Waiting, RunTexts.NameTaken),
                 _ => (RunOutcome.New, Path.GetFileName(job.DownloadItems.First().DestinationPath)),
             };

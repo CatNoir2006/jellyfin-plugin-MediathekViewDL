@@ -55,4 +55,10 @@ public class ActiveDownload
     /// </summary>
     [JsonIgnore]
     public CancellationTokenSource Cts { get; } = new();
+
+    /// <summary>
+    /// Gets or sets the download of the same file this one waits for. It is only needed if that one fails.
+    /// </summary>
+    [JsonIgnore]
+    internal ActiveDownload? WaitsFor { get; set; }
 }

@@ -126,11 +126,11 @@ public class DownloadQueueManagerTests : IDisposable
 
     private static DownloadJobResult CreateResult(bool success) => new() { Success = success, ItemResults = [new DownloadItemResult { Success = success }] };
 
-    private static DownloadJob CreateJob(string title)
+    private static DownloadJob CreateJob(string title, string itemId = "test-item")
     {
         return new DownloadJob
         {
-            ItemId = "test-item",
+            ItemId = itemId,
             ItemInfo = new VideoInfo { Title = title },
             Title = title
         };
@@ -494,10 +494,10 @@ public class DownloadQueueManagerTests : IDisposable
     }
 
     [Theory]
-    [InlineData("fra", "/filme/Die Otter.mkv", 1)] // the main video has no language in its name: it would count as downloaded
-    [InlineData("deu", "/filme/Die Otter.mkv", 2)] // the same version once more, as always
-    [InlineData("fra", "/filme/Die Otter.fra.mkv", 2)]
-    public async Task QueueJob_ShouldLetAnotherLanguageWait_WhenItHasTheSameFileName(string language, string path, int expected)
+    [InlineData("fra", "/filme/Die Otter.mkv", QueueResult.NameTaken)] // the main video has no language in its name: it would count as downloaded
+    [InlineData("deu", "/filme/Die Otter.mkv", QueueResult.QueuedAsFallback)] // the same version once more
+    [InlineData("fra", "/filme/Die Otter.fra.mkv", QueueResult.Queued)]
+    public async Task QueueJob_ShouldLetAnotherLanguageWait_WhenItHasTheSameFileName(string language, string path, QueueResult expected)
     {
         // Arrange
         var manager = CreateManager(maxParallelDownloads: 1);
@@ -520,7 +520,7 @@ public class DownloadQueueManagerTests : IDisposable
         var result = manager.QueueJob(Create("2", language, path));
 
         // Assert
-        Assert.Equal((expected, expected == 2 ? QueueResult.Queued : QueueResult.NameTaken), (manager.GetActiveDownloads().Count(), result));
+        Assert.Equal((expected == QueueResult.NameTaken ? 1 : 2, expected), (manager.GetActiveDownloads().Count(), result));
         jobs.FinishA.SetResult();
     }
 
@@ -541,6 +541,63 @@ public class DownloadQueueManagerTests : IDisposable
         Assert.Single(manager.GetActiveDownloads());
 
         jobs.FinishA.SetResult();
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task QueueJob_ShouldLetASecondEntryOfTheSameFileWait_UntilTheFirstOneHasEnded(bool isCancelled)
+    {
+        // Arrange: an episode that is listed twice, and there is room for two downloads
+        var manager = CreateManager(maxParallelDownloads: 2);
+        var jobs = SetupBlockingJobs();
+        jobs.FailA = true;
+        const string Video = "/media/Show/S01E01.mkv";
+        manager.QueueJob(CreateJobWithFile("A", Video));
+        await jobs.StartedA.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        var second = CreateJobWithFile("B", Video, "other-item");
+
+        // Act
+        var result = manager.QueueJob(second);
+        await Task.Delay(100);
+        var startedTooEarly = jobs.StartedB.Task.IsCompleted;
+        if (isCancelled)
+        {
+            manager.CancelJob(manager.GetActiveDownloads().Single(download => download.Job == second).Id);
+        }
+
+        jobs.FinishA.SetResult();
+        jobs.FinishB.SetResult();
+        await WaitForConditionAsync(() => manager.GetActiveDownloads().All(d => d.Status is DownloadStatus.Finished or DownloadStatus.Failed or DownloadStatus.Cancelled), TimeSpan.FromSeconds(10), "both ended");
+
+        // Assert
+        Assert.Equal(QueueResult.QueuedAsFallback, result);
+        Assert.False(startedTooEarly);
+        Assert.Equal(isCancelled ? DownloadStatus.Cancelled : DownloadStatus.Finished, manager.GetActiveDownloads().Single(download => download.Job == second).Status);
+    }
+
+    [Fact]
+    public async Task QueueJob_ShouldStillStartTheThirdEntry_WhenTheSecondOneIsCancelledAndCleared()
+    {
+        // Arrange
+        var manager = CreateManager(maxParallelDownloads: 1);
+        var jobs = SetupBlockingJobs();
+        jobs.FailA = true;
+        const string Video = "/media/Show/S01E01.mkv";
+        manager.QueueJob(CreateJobWithFile("A", Video));
+        await jobs.StartedA.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        var second = CreateJobWithFile("second", Video, "second");
+        manager.QueueJob(second);
+        manager.QueueJob(CreateJobWithFile("B", Video, "third"));
+
+        // Act
+        manager.CancelJob(manager.GetActiveDownloads().Single(download => download.Job == second).Id);
+        manager.ClearInactiveJobs();
+        jobs.FinishA.SetResult();
+
+        // Assert
+        await jobs.StartedB.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        jobs.FinishB.SetResult();
     }
 
     [Fact]
@@ -620,9 +677,9 @@ public class DownloadQueueManagerTests : IDisposable
         Assert.False(overlaps);
     }
 
-    private static DownloadJob CreateJobWithFile(string title, string destinationPath)
+    private static DownloadJob CreateJobWithFile(string title, string destinationPath, string itemId = "test-item")
     {
-        var job = CreateJob(title);
+        var job = CreateJob(title, itemId);
         job.DownloadItems.Add(new DownloadItem { SourceUrl = "https://example.org/video.mp4", DestinationPath = destinationPath });
         return job;
     }
