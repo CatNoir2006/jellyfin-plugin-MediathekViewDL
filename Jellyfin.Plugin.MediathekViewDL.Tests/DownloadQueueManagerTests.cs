@@ -601,6 +601,32 @@ public class DownloadQueueManagerTests : IDisposable
     }
 
     [Fact]
+    public async Task Dispose_ShouldEndRunningDownloads()
+    {
+        // Arrange
+        var cancelled = new TaskCompletionSource();
+        _downloadManagerMock
+            .Setup(m => m.ExecuteJobAsync(It.IsAny<DownloadJob>(), It.IsAny<IProgress<double>>(), It.IsAny<CancellationToken>()))
+            .Returns(async (DownloadJob _, IProgress<double> _, CancellationToken token) =>
+            {
+                token.Register(cancelled.SetResult);
+                await cancelled.Task;
+                return CreateResult(false);
+            });
+        var manager = CreateManager(maxParallelDownloads: 1);
+        manager.QueueJob(CreateJob("A"));
+        await WaitForConditionAsync(() => manager.GetActiveDownloads().Single().Status == DownloadStatus.Downloading, TimeSpan.FromSeconds(10), "it runs");
+        await Task.Delay(50);
+
+        // Act: Jellyfin restarts, but its process goes on
+        manager.Dispose();
+        _manager = null;
+
+        // Assert
+        await cancelled.Task.WaitAsync(TimeSpan.FromSeconds(10));
+    }
+
+    [Fact]
     public async Task IsPending_ShouldBeTrue_UntilTheDownloadHasEnded()
     {
         // Arrange

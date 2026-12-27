@@ -12,17 +12,6 @@ namespace Jellyfin.Plugin.MediathekViewDL.Services.Downloading.Clients;
 public interface IFFmpegService
 {
     /// <summary>
-    /// Extracts the audio track from a video file and saves it as an MKA file.
-    /// </summary>
-    /// <param name="tempVideoPath">The path to the temporary input video file.</param>
-    /// <param name="outputAudioPath">The path for the output MKA audio file.</param>
-    /// <param name="languageCode">The 3-letter language code (e.g., 'eng') to set in the metadata.</param>
-    /// <param name="progress">The progress reporter.</param>
-    /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>True if the extraction was successful, otherwise false.</returns>
-    Task<bool> ExtractAudioAsync(string tempVideoPath, string outputAudioPath, string languageCode, IProgress<double> progress, CancellationToken cancellationToken);
-
-    /// <summary>
     /// Extracts the audio track from a url and saves it as an MKA file.
     /// </summary>
     /// <param name="videoUrl">The path to the temporary input video file.</param>
@@ -57,7 +46,7 @@ public interface IFFmpegService
     /// <param name="metadata">Optional metadata that will be embedded in the output container under the key <c>MediathekViewDL</c>.</param>
     /// <param name="quality">The quality settings, for a playlist with several resolutions. Null takes the best one.</param>
     /// <returns>True if the download was successful, otherwise false.</returns>
-    Task<bool> DownloadFileAsync(string url, string outputPath, int readRate, IProgress<double> progress, CancellationToken cancellationToken, Metadata.MediaMetadata? metadata = null, BaseDownloadSettings? quality = null);
+    Task<bool> DownloadFileAsync(string url, string outputPath, double readRate, IProgress<double> progress, CancellationToken cancellationToken, Metadata.MediaMetadata? metadata = null, BaseDownloadSettings? quality = null);
 
     /// <summary>
     /// Executes FFmpeg with the specified arguments.

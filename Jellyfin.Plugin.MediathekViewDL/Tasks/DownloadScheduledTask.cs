@@ -85,12 +85,14 @@ public class DownloadScheduledTask : IScheduledTask
 
         for (int i = 0; i < subscriptions.Count; i++)
         {
-            var subscription = subscriptions[i];
+            // The one of now: the others before it can take many minutes, and the user can have changed or deleted it meanwhile.
+            var id = subscriptions[i].Id;
+            var subscription = _configurationProvider.ConfigurationOrNull?.Subscriptions.ToList().Find(current => current.Id == id);
 
             // Virtual ones are not downloaded, their items are served through the channel.
-            if (!subscription.IsEnabled || subscription.IsVirtual)
+            if (subscription is not { IsEnabled: true, IsVirtual: false })
             {
-                _logger.LogDebug("Skipping disabled or virtual subscription '{SubscriptionName}'.", subscription.Name);
+                _logger.LogDebug("Skipping disabled, virtual or deleted subscription '{SubscriptionName}'.", subscriptions[i].Name);
                 progress.Report((double)(i + 1) * subscriptionProgressShare);
                 continue;
             }

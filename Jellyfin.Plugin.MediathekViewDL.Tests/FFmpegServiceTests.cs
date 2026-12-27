@@ -90,6 +90,19 @@ public class FFmpegServiceTests
     }
 
     [Theory]
+    [InlineData(0, null)]
+    [InlineData(1.5, "1.5")]
+    public void Arguments_ShouldLimitTheSpeed_OfVideosAndSoundtracks(double readRate, string? expected)
+    {
+        // Act
+        var video = FFmpegService.CreateDownloadArguments("https://example.org/a.mp4", "/tmp/a.mkv", readRate, null);
+        var sound = FFmpegService.CreateAudioArguments("https://example.org/a.mp4", "/tmp/a.mka", "fra", false, false, null, null, readRate);
+
+        // Assert: before the source it is for
+        Assert.All([video, sound], args => Assert.Equal(expected, args.SkipWhile(arg => arg != "-readrate").TakeWhile(arg => arg != "-i").ElementAtOrDefault(1)));
+    }
+
+    [Theory]
     [InlineData(true, false, null, new[] { "-disposition:a:0", "original" })]
     [InlineData(false, true, null, new[] { "-disposition:a:0", "visual_impaired" })]
     [InlineData(true, true, "Hörfassung", new[] { "-metadata:s:a:0", "title=Hörfassung", "-disposition:a:0", "original+visual_impaired" })]

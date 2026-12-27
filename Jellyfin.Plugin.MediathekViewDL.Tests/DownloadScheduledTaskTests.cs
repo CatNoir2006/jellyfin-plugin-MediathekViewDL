@@ -77,6 +77,25 @@ public class DownloadScheduledTaskTests
     }
 
     [Fact]
+    public async Task ExecuteAsync_ShouldUseTheSettingsOfNow_WhenTheyChangeDuringARun()
+    {
+        // Arrange: while the first one runs, the user deletes the second and changes the third, which replaces the whole configuration
+        var changed = new PluginConfiguration();
+        changed.Subscriptions.Add(_configuration.Subscriptions[0]);
+        changed.Subscriptions.Add(_configuration.Subscriptions[2] with { Name = "Trailer" });
+        _processorMock
+            .Setup(x => x.ProcessSubscriptionAsync(_configuration.Subscriptions[0], It.IsAny<SubscriptionRun>(), It.IsAny<CancellationToken>()))
+            .Callback(() => _configuration = changed)
+            .ReturnsAsync(0);
+
+        // Act
+        await _task.ExecuteAsync(new Progress<double>(), CancellationToken.None);
+
+        // Assert
+        Assert.Equal(["Trailer"], _processed);
+    }
+
+    [Fact]
     public async Task ExecuteAsync_ShouldShowHowFarTheSubscriptionIs()
     {
         // Arrange

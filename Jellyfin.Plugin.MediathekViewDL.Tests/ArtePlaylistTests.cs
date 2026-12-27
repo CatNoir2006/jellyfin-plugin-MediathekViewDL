@@ -174,7 +174,7 @@ public class ArtePlaylistTests
 
         // Assert
         Assert.Empty(jobs);
-        Assert.Equal((RunOutcome.Failed, "Das Video ist bei arte nicht mehr erreichbar"), (Assert.Single(run.GetLog()).Outcome, run.GetLog()[0].Text));
+        Assert.Equal((RunOutcome.Skipped, "Bei arte gibt es dazu gerade kein Video"), (Assert.Single(run.GetLog()).Outcome, run.GetLog()[0].Text));
     }
 
     [Theory]

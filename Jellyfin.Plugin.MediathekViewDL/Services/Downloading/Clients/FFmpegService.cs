@@ -51,24 +51,6 @@ public class FFmpegService : IFFmpegService
     }
 
     /// <inheritdoc />
-    public async Task<bool> ExtractAudioAsync(string tempVideoPath, string outputAudioPath, string languageCode, IProgress<double> progress, CancellationToken cancellationToken)
-    {
-        _logger.LogInformation("Extracting audio from '{Input}' to '{Output}' with language '{Lang}'", tempVideoPath, outputAudioPath, languageCode);
-        if (string.IsNullOrWhiteSpace(_mediaEncoder.EncoderPath))
-        {
-            _logger.LogError("FFmpeg encoder path is not configured.");
-            return false;
-        }
-
-        // Build ffmpeg arguments
-        string[] args = ["-i", tempVideoPath, "-vn", "-acodec", "copy", "-metadata:s:a:0", $"language={languageCode}", "-f", "matroska", "-y", outputAudioPath];
-        // Execute ffmpeg
-        var res = await ExecuteFFmpegAsync(args, cancellationToken, false, progress).ConfigureAwait(false);
-
-        return res.ExitCode == 0;
-    }
-
-    /// <inheritdoc />
     public async Task<bool> ExtractAudioFromWebAsync(string videoUrl, string outputAudioPath, string languageCode, bool setOriginalLanguageTag, bool isAudioDescription, string? trackTitle, Metadata.MediaMetadata? metadata, IProgress<double> progress, CancellationToken cancellationToken)
     {
         try
@@ -87,7 +69,7 @@ public class FFmpegService : IFFmpegService
 
         _logger.LogInformation("Extracting audio from '{Input}' to '{Output}' with language '{Lang}'", videoUrl, outputAudioPath, languageCode);
 
-        var args = CreateAudioArguments(videoUrl, outputAudioPath, languageCode, setOriginalLanguageTag, isAudioDescription, trackTitle, metadata);
+        var args = CreateAudioArguments(videoUrl, outputAudioPath, languageCode, setOriginalLanguageTag, isAudioDescription, trackTitle, metadata, _configurationProvider.ConfigurationOrNull?.Download.ReadRate ?? 0);
         var res = await ExecuteFFmpegAsync(args, cancellationToken, false, progress).ConfigureAwait(false);
         return res.ExitCode == 0 && IsCompleteTransfer(res.Error, videoUrl);
     }
@@ -224,7 +206,7 @@ public class FFmpegService : IFFmpegService
     }
 
     /// <inheritdoc />
-    public async Task<bool> DownloadFileAsync(string url, string outputPath, int readRate, IProgress<double> progress, CancellationToken cancellationToken, Metadata.MediaMetadata? metadata = null, BaseDownloadSettings? quality = null)
+    public async Task<bool> DownloadFileAsync(string url, string outputPath, double readRate, IProgress<double> progress, CancellationToken cancellationToken, Metadata.MediaMetadata? metadata = null, BaseDownloadSettings? quality = null)
     {
         try
         {
@@ -288,7 +270,7 @@ public class FFmpegService : IFFmpegService
     /// <param name="metadata">The metadata to embed, or null for none.</param>
     /// <param name="tracks">The tracks to take, or null for those ffmpeg takes by itself: the best video and the default sound.</param>
     /// <returns>The arguments.</returns>
-    internal static IReadOnlyList<string> CreateDownloadArguments(string url, string outputPath, int readRate, Metadata.MediaMetadata? metadata, IReadOnlyList<int>? tracks = null)
+    internal static IReadOnlyList<string> CreateDownloadArguments(string url, string outputPath, double readRate, Metadata.MediaMetadata? metadata, IReadOnlyList<int>? tracks = null)
     {
         var args = new List<string>();
 
@@ -299,11 +281,7 @@ public class FFmpegService : IFFmpegService
             args.Add("file,http,https,tcp,tls");
         }
 
-        if (readRate > 0)
-        {
-            args.Add("-readrate");
-            args.Add(readRate.ToString(CultureInfo.InvariantCulture));
-        }
+        AddReadRate(args, readRate);
 
         args.AddRange(FFmpegTransfer.ReconnectArguments(url));
         args.Add("-i");
@@ -349,11 +327,15 @@ public class FFmpegService : IFFmpegService
     /// <param name="isAudioDescription">Whether to mark it as an audio description.</param>
     /// <param name="trackTitle">The title of the sound track, or null for none.</param>
     /// <param name="metadata">The metadata to embed, or null for none.</param>
+    /// <param name="readRate">The speed limit as a multiple of the playback speed, 0 for none.</param>
     /// <returns>The arguments.</returns>
-    internal static IReadOnlyList<string> CreateAudioArguments(string videoUrl, string outputAudioPath, string languageCode, bool setOriginalLanguageTag, bool isAudioDescription, string? trackTitle, Metadata.MediaMetadata? metadata)
+    internal static IReadOnlyList<string> CreateAudioArguments(string videoUrl, string outputAudioPath, string languageCode, bool setOriginalLanguageTag, bool isAudioDescription, string? trackTitle, Metadata.MediaMetadata? metadata, double readRate = 0)
     {
-        var args = new List<string>(FFmpegTransfer.ReconnectArguments(videoUrl))
-        {
+        var args = new List<string>();
+        AddReadRate(args, readRate);
+        args.AddRange(FFmpegTransfer.ReconnectArguments(videoUrl));
+        args.AddRange(
+        [
             "-i",
             videoUrl,
             "-vn",
@@ -362,7 +344,7 @@ public class FFmpegService : IFFmpegService
             "copy",
             "-metadata:s:a:0",
             $"language={languageCode}"
-        };
+        ]);
 
         AddMetadata(args, metadata);
         if (!string.IsNullOrWhiteSpace(trackTitle))
@@ -393,6 +375,16 @@ public class FFmpegService : IFFmpegService
         args.Add("-y"); // Force overwrite Temp Path.
         args.Add(outputAudioPath);
         return args;
+    }
+
+    // For an MP4 file, even the sound alone means to read all of it.
+    private static void AddReadRate(List<string> args, double readRate)
+    {
+        if (readRate > 0)
+        {
+            args.Add("-readrate");
+            args.Add(readRate.ToString(CultureInfo.InvariantCulture));
+        }
     }
 
     private static void AddMetadata(List<string> args, Metadata.MediaMetadata? metadata)

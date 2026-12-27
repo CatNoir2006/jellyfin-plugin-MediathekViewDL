@@ -149,8 +149,9 @@ function getItemResult(dl, destinationPath) {
 }
 
 onMounted(async () => {
-  await Promise.all([fetchActiveDownloads(), fetchHistory()])
+  // Before the first answer: whoever leaves the tab until then would never stop it.
   refreshInterval = setInterval(fetchActiveDownloads, 3000)
+  await Promise.all([fetchActiveDownloads(), fetchHistory()])
 })
 
 onUnmounted(() => {

@@ -5,6 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Jellyfin.Extensions;
 using Jellyfin.Plugin.MediathekViewDL.Api.Models;
+using Jellyfin.Plugin.MediathekViewDL.Api.Models.Enums;
 using Jellyfin.Plugin.MediathekViewDL.Configuration;
 using Jellyfin.Plugin.MediathekViewDL.Data;
 using Jellyfin.Plugin.MediathekViewDL.Services.Subscriptions;
@@ -165,6 +166,11 @@ public class SubscriptionsController : ControllerBase
 
         if (_configurationProvider.TrySave())
         {
+            foreach (var run in _subscriptionRunner.GetRuns().Where(run => run.SubscriptionId == id))
+            {
+                _subscriptionRunner.Cancel(run.Id);
+            }
+
             return NoContent();
         }
 
@@ -212,6 +218,11 @@ public class SubscriptionsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<int>> ProcessSubscription(Guid id, CancellationToken cancellationToken)
     {
+        if (Plugin.Instance?.InitializationException is { } error)
+        {
+            return StatusCode(StatusCodes.Status503ServiceUnavailable, new ApiErrorDto(ApiErrorId.InitializationError, error.Message));
+        }
+
         var subscription = _configurationProvider.Configuration.Subscriptions.FirstOrDefault(s => id == s.Id);
 
         if (subscription == null)
@@ -234,6 +245,11 @@ public class SubscriptionsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public ActionResult<SubscriptionRunDto> StartRun(Guid id)
     {
+        if (Plugin.Instance?.InitializationException is { } error)
+        {
+            return StatusCode(StatusCodes.Status503ServiceUnavailable, new ApiErrorDto(ApiErrorId.InitializationError, error.Message));
+        }
+
         var subscription = _configurationProvider.Configuration.Subscriptions.FirstOrDefault(s => id == s.Id);
         return subscription is null ? NotFound("Subscription not found") : Accepted(SubscriptionRunDto.Of(_subscriptionRunner.Start(subscription)));
     }
@@ -246,6 +262,11 @@ public class SubscriptionsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<ActionResult<IEnumerable<SubscriptionRunDto>>> GetRuns()
     {
+        if (Plugin.Instance?.InitializationException is { } error)
+        {
+            return StatusCode(StatusCodes.Status503ServiceUnavailable, new ApiErrorDto(ApiErrorId.InitializationError, error.Message));
+        }
+
         // In this order: a run is only forgotten once it is in the database.
         var active = _subscriptionRunner.GetRuns();
         var ended = await _runRepository.GetLatestAsync().ConfigureAwait(false);

@@ -21,7 +21,7 @@ public record DownloadOptions
     /// 0 means unlimited (no -readrate argument is passed to FFmpeg).
     /// Values above 0 slow down the download (e.g. 0.5 = half speed).
     /// </summary>
-    public int ReadRate { get; set; } = 0;
+    public double ReadRate { get; set; }
 
     /// <summary>
     /// Gets or sets the minimum free disk space in bytes required to start a new download.

@@ -1,6 +1,6 @@
 # AGENTS.md — Jellyfin.Plugin.MediathekViewDL
 
-Jellyfin plugin (C# / .NET 9, Vue.js 3 frontend) that searches and downloads German public broadcasting content via MediathekViewWeb API.
+Jellyfin plugin (C# / .NET 10, Vue.js 3 frontend) that searches and downloads German public broadcasting content via MediathekViewWeb API.
 
 ## Upstream / Original Repo
 
@@ -27,7 +27,7 @@ Vue.js frontend can be built standalone:
 cd Jellyfin.Plugin.MediathekViewDL/Configuration/Web/VueJS && npm install && npm run build
 ```
 
-**Prerequisites:** .NET 9 SDK (pinned in `global.json`), Node.js (for Vue build). `TreatWarningsAsErrors=true` — build warnings are failures.
+**Prerequisites:** .NET 10 SDK (pinned in `global.json`), Node.js (for Vue build). `TreatWarningsAsErrors=true` — build warnings are failures.
 
 ## Database Migrations
 

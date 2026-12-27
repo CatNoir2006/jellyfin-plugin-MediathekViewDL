@@ -175,4 +175,21 @@ describe('DownloadsTab', () => {
         expect(titles(wrapper)).toEqual(['Mörderische Zeiten', 'Mörderische Zeiten'])
         wrapper.unmount()
     })
+
+    it('Refresh_ShouldEnd_WhenTheTabIsLeftBeforeTheFirstAnswer', async () => {
+        // Arrange
+        ApiService.getActiveDownloads.mockResolvedValue([])
+        let answer
+        ApiService.getDownloadHistory.mockReturnValue(new Promise(resolve => { answer = resolve }))
+        const wrapper = mount(DownloadsTab)
+
+        // Act
+        wrapper.unmount()
+        answer([])
+        await flushPromises()
+        await vi.advanceTimersByTimeAsync(10_000)
+
+        // Assert
+        expect(ApiService.getActiveDownloads).toHaveBeenCalledTimes(1)
+    })
 })
