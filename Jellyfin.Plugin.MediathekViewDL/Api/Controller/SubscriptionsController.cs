@@ -130,6 +130,9 @@ public class SubscriptionsController : ControllerBase
 
         var oldSubscription = _configurationProvider.Configuration.Subscriptions[existingSubscriptionIndex];
         subscription.Id = id;
+
+        // A run can have ended while it was edited.
+        subscription.LastDownloadedTimestamp = oldSubscription.LastDownloadedTimestamp;
         _configurationProvider.Configuration.Subscriptions[existingSubscriptionIndex] = subscription;
 
         if (_configurationProvider.TrySave())

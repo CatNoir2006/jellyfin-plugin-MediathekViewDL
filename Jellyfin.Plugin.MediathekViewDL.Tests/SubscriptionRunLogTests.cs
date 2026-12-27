@@ -421,6 +421,24 @@ public sealed class SubscriptionRunLogTests
     }
 
     [Fact]
+    public void Controller_ShouldKeepTheTimeOfTheLastDownload_WhenARunEndedWhileTheUserWasEditing()
+    {
+        // Arrange
+        var time = new DateTime(2026, 12, 27, 10, 0, 0, DateTimeKind.Utc);
+        var configuration = new PluginConfiguration();
+        configuration.Subscriptions.Add(new Subscription { Id = _subscription.Id, Name = "Karambolage", LastDownloadedTimestamp = time });
+        var provider = Mock.Of<IConfigurationProvider>(x => x.Configuration == configuration && x.TrySave() == true);
+        var controller = new SubscriptionsController(provider, _historyMock.Object, Mock.Of<ISubscriptionProcessor>(), Mock.Of<ISubscriptionRunner>(), _runRepositoryMock.Object);
+
+        // Act
+        controller.UpdateSubscription(_subscription.Id, new Subscription { Name = "Karambolage neu" });
+
+        // Assert
+        var saved = Assert.Single(configuration.Subscriptions);
+        Assert.Equal(("Karambolage neu", time), (saved.Name, saved.LastDownloadedTimestamp));
+    }
+
+    [Fact]
     public async Task Controller_ShouldAlsoShowTheRuns_ThatHaveEnded()
     {
         // Arrange: one run is still in the memory, although it was saved right now, and one subscription does not exist any more
