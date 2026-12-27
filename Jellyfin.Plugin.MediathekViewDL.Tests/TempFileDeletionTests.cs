@@ -44,8 +44,8 @@ public sealed class TempFileDeletionTests : IDisposable
         }
 
         _ffmpegMock
-            .Setup(x => x.DownloadFileAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<IProgress<double>>(), It.IsAny<CancellationToken>(), It.IsAny<MediaMetadata?>(), It.IsAny<BaseDownloadSettings?>()))
-            .ReturnsAsync((string _, string path, int _, IProgress<double> _, CancellationToken _, MediaMetadata? _, BaseDownloadSettings? _) => SavePartially(path));
+            .Setup(x => x.DownloadFileAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<double>(), It.IsAny<IProgress<double>>(), It.IsAny<CancellationToken>(), It.IsAny<MediaMetadata?>(), It.IsAny<BaseDownloadSettings?>()))
+            .ReturnsAsync((string _, string path, double _, IProgress<double> _, CancellationToken _, MediaMetadata? _, BaseDownloadSettings? _) => SavePartially(path));
         _ffmpegMock
             .Setup(x => x.ExtractAudioFromWebAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<string?>(), It.IsAny<MediaMetadata?>(), It.IsAny<IProgress<double>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((string _, string path, string _, bool _, bool _, string? _, IProgress<double> _, CancellationToken _, MediaMetadata? _) => SavePartially(path));
@@ -73,7 +73,7 @@ public sealed class TempFileDeletionTests : IDisposable
         await CreateHandler(DownloadType.FFmpegDownload).ExecuteAsync(item, job, new Progress<double>(), CancellationToken.None);
 
         // Assert
-        _ffmpegMock.Verify(x => x.DownloadFileAsync(item.SourceUrl, It.IsAny<string>(), It.IsAny<int>(), It.IsAny<IProgress<double>>(), It.IsAny<CancellationToken>(), null, quality), Times.Once);
+        _ffmpegMock.Verify(x => x.DownloadFileAsync(item.SourceUrl, It.IsAny<string>(), It.IsAny<double>(), It.IsAny<IProgress<double>>(), It.IsAny<CancellationToken>(), null, quality), Times.Once);
     }
 
     [Theory]

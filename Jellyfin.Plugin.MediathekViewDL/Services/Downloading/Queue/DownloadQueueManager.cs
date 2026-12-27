@@ -135,15 +135,14 @@ public sealed class DownloadQueueManager : IDownloadQueueManager, IDisposable
         && PlannedPaths(download.Job).Contains(path));
 
     /// <summary>
-    /// The files a job writes (or replaces). Two jobs for the same item write the same files; jobs
+    /// The files a job writes. Two jobs for the same item write the same files; jobs
     /// for the same item with other files (e.g. another audio track) are no duplicates.
     /// </summary>
     /// <param name="job">The job.</param>
     /// <returns>The paths.</returns>
     internal static HashSet<string> PlannedPaths(DownloadJob job) =>
         job.DownloadItems
-            .SelectMany(i => new[] { i.DestinationPath, i.ReplaceFilePath })
-            .OfType<string>()
+            .Select(i => i.DestinationPath)
             .Where(p => p.Length > 0)
             .ToHashSet(StringComparer.Ordinal);
 
@@ -249,6 +248,13 @@ public sealed class DownloadQueueManager : IDownloadQueueManager, IDisposable
     {
         Plugin.ConfigurationSaved -= OnConfigurationSaved;
         _shutdownCts.Cancel();
+
+        // Jellyfin restarts within the same process. Without this, ffmpeg would go on until it is done, for nothing.
+        foreach (var download in _activeDownloads.Values.Where(download => !HasEnded(download)))
+        {
+            download.Cts.Cancel();
+        }
+
         _shutdownCts.Dispose();
         GC.SuppressFinalize(this);
     }

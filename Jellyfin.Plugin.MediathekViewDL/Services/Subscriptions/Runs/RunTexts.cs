@@ -30,9 +30,9 @@ public static class RunTexts
     public const string BurnedInSubtitles = "Dieselbe Fassung gibt es auch ohne eingebrannte Untertitel";
 
     /// <summary>
-    /// An entry whose video cannot be found at arte any more.
+    /// An entry whose video cannot be found at arte: it is gone, or was only announced.
     /// </summary>
-    public const string GoneFromArte = "Das Video ist bei arte nicht mehr erreichbar";
+    public const string NotAtArte = "Bei arte gibt es dazu gerade kein Video";
 
     /// <summary>
     /// A version whose subtitles could not be read.

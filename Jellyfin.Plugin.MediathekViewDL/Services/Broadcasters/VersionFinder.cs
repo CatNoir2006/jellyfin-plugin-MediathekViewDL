@@ -36,8 +36,9 @@ public abstract class VersionFinder<T> : IVersionFinder
 
     private static readonly TimeSpan _lifetime = TimeSpan.FromDays(1);
 
-    // Announced programmes are listed before they can be watched.
+    // Announced programmes are listed before they can be watched. But many old pages are gone for good.
     private static readonly TimeSpan _lifetimeWithoutVersions = TimeSpan.FromHours(1);
+    private static readonly TimeSpan _maxAgeOfNews = TimeSpan.FromDays(7);
 
     // At night there is another answer, and the first run then must not miss it.
     private static readonly TimeSpan _lifetimeOfRestriction = TimeSpan.FromMinutes(5);
@@ -92,7 +93,9 @@ public abstract class VersionFinder<T> : IVersionFinder
         ArgumentNullException.ThrowIfNull(groups);
 
         var listed = groups.SelectMany(group => group.Versions).ToLookup(entry => GetProgramme(entry.WebsiteUrl));
-        var answers = await GetAnswersAsync(listed.Select(entries => entries.Key).OfType<string>().ToList(), report, patience, cancellationToken).ConfigureAwait(false);
+        var now = _timeProvider.GetUtcNow();
+        var isNew = listed.Where(entries => entries.Any(entry => now - entry.Timestamp < _maxAgeOfNews)).Select(entries => entries.Key).ToHashSet();
+        var answers = await GetAnswersAsync(listed.Select(entries => entries.Key).OfType<string>().ToList(), isNew.Contains, report, patience, cancellationToken).ConfigureAwait(false);
         var completed = new List<ResultGroupDto>();
         var done = new HashSet<string>();
         var waiting = new HashSet<string>();
@@ -164,7 +167,7 @@ public abstract class VersionFinder<T> : IVersionFinder
     /// <summary>
     /// Gets what the broadcaster answered for the programmes. Those it could not be asked about are missing, at most for a day.
     /// </summary>
-    private async Task<Dictionary<string, Answer>> GetAnswersAsync(List<string> programmes, Action<int, int>? report, TimeSpan? patience, CancellationToken cancellationToken)
+    private async Task<Dictionary<string, Answer>> GetAnswersAsync(List<string> programmes, Predicate<string> isNew, Action<int, int>? report, TimeSpan? patience, CancellationToken cancellationToken)
     {
         var now = _timeProvider.GetUtcNow();
         var known = programmes.ToDictionary(programme => programme, GetKnownAnswer);
@@ -172,7 +175,7 @@ public abstract class VersionFinder<T> : IVersionFinder
         // Those without an answer first, then the oldest: with many programmes, every one of them has its turn. But one that
         // always fails must not keep the others from it.
         var outdated = known
-            .Where(pair => pair.Value is not { } answer || now - answer.Time >= (answer.Versions.Count > 0 ? _lifetime : _lifetimeWithoutVersions))
+            .Where(pair => pair.Value is not { } answer || now - answer.Time >= (answer.Versions.Count == 0 && isNew(pair.Key) ? _lifetimeWithoutVersions : _lifetime))
             .OrderBy(pair => _cache.TryGetValue(GetFailureKey(pair.Key), out _))
             .ThenBy(pair => pair.Value?.Time)
             .Select(pair => pair.Key)
@@ -180,6 +183,7 @@ public abstract class VersionFinder<T> : IVersionFinder
             .ToList();
 
         var (failures, done) = (_cache.TryGetValue(BusyKey, out _) ? MaxFailures : 0, 0);
+        var isBusy = failures > 0;
         var reporting = new Lock();
         var answers = new ConcurrentDictionary<string, Answer>();
         using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
@@ -215,7 +219,8 @@ public abstract class VersionFinder<T> : IVersionFinder
 
         async Task AskAsync(string programme, CancellationToken token)
         {
-            if (Volatile.Read(ref failures) >= MaxFailures)
+            // An answer to another request resets the failures, but "too many requests" stays true.
+            if (Volatile.Read(ref isBusy) || Volatile.Read(ref failures) >= MaxFailures)
             {
                 // Each further one could take as long as the timeout.
                 return;
@@ -234,7 +239,7 @@ public abstract class VersionFinder<T> : IVersionFinder
             catch (BroadcasterBusyException ex)
             {
                 // The programme is not to blame. The next run goes on with it.
-                if (Interlocked.Exchange(ref failures, MaxFailures) < MaxFailures)
+                if (!Interlocked.Exchange(ref isBusy, true))
                 {
                     _logger.LogWarning("{Broadcaster} wants to be asked less often. It is left alone for {Seconds:0} seconds, the next run goes on with the other programmes.", Broadcaster, ex.RetryAfter.TotalSeconds);
                 }

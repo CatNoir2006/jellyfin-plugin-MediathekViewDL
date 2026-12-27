@@ -262,17 +262,20 @@ public sealed class SubscriptionRunLogTests
         Assert.Equal((expected, 1), (run.ErrorMessage ?? string.Empty, run.Count(RunOutcome.New)));
     }
 
-    [Fact]
-    public async Task ProcessSubscriptionAsync_ShouldTellWhichProgrammesWaitForArte()
+    [Theory]
+    [InlineData(false, "Waiting: arte hat noch nicht geantwortet, der nächste Lauf versucht es wieder")]
+    [InlineData(true, "Existing: Steht schon im Download-Verlauf")] // needs no answer any more
+    public async Task ProcessSubscriptionAsync_ShouldTellWhichProgrammesWaitForArte(bool isInHistory, string expected)
     {
         // Arrange: arte does not answer
+        _historyMock.Setup(x => x.ContainsAsync(It.IsAny<Guid>(), "VA-STA", It.IsAny<IEnumerable<string>>())).ReturnsAsync(isInHistory);
         _subscription.Download = new DownloadSettings { SearchArteLanguages = true };
 
         // Act
         var (_, run) = await RunAsync(CreateArteEntry("VA-STA", "de"), CreateEntry("Das Brot"));
 
         // Assert
-        Assert.Equal(["Waiting: arte hat noch nicht geantwortet, der nächste Lauf versucht es wieder", "New: Das Brot.mkv"], run.GetLog().Select(entry => $"{entry.Outcome}: {entry.Text}"));
+        Assert.Equal([expected, "New: Das Brot.mkv"], run.GetLog().Select(entry => $"{entry.Outcome}: {entry.Text}"));
     }
 
     [Theory]

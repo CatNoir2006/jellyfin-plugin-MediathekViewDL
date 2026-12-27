@@ -321,6 +321,31 @@ public sealed class ArteVersionFinderTests : IDisposable
     }
 
     [Fact]
+    public async Task CompleteAsync_ShouldLeaveArteAlone_EvenIfItStillAnswersAnotherRequest()
+    {
+        // Arrange: the first request is refused while three others are on their way
+        var client = new Mock<IArteClient>();
+        var asked = 0;
+        client.Setup(x => x.GetVersionsAsync(It.IsAny<string>(), It.IsAny<CancellationToken>())).Returns(async () =>
+        {
+            if (Interlocked.Increment(ref asked) == 1)
+            {
+                throw new BroadcasterBusyException(TimeSpan.FromMinutes(1));
+            }
+
+            await Task.Delay(50);
+            return [];
+        });
+        var finder = new ArteVersionFinder(client.Object, _cache, Mock.Of<ILogger<ArteVersionFinder>>(), _clock);
+
+        // Act
+        await finder.CompleteAsync(CreateProgrammes(50).Select(ResultGroupDto.FromSingleVersion).ToList(), keepUnanswered: false, CancellationToken.None);
+
+        // Assert
+        Assert.InRange(asked, 1, 4);
+    }
+
+    [Fact]
     public async Task CompleteAsync_ShouldNotWaitForEver_WhenOthersAlwaysAskBefore()
     {
         // Arrange: another subscription asks too often right before this one, day after day
@@ -383,27 +408,30 @@ public sealed class ArteVersionFinderTests : IDisposable
     }
 
     [Theory]
-    [InlineData(23, true, 0)]
-    [InlineData(24, true, 2)]
-    [InlineData(24 * 8, true, 2)]
-    [InlineData(0.9, false, 0)] // announced, but not to be watched yet
-    [InlineData(1, false, 2)]
-    public async Task CompleteAsync_ShouldAskAgain_WhenTheAnswerIsOld(double hours, bool isKnown, int expected)
+    [InlineData(23, true, 90, 0)]
+    [InlineData(24, true, 90, 2)]
+    [InlineData(24 * 8, true, 90, 2)]
+    [InlineData(0.9, false, 0, 0)] // announced, but not to be watched yet
+    [InlineData(1, false, 0, 2)]
+    [InlineData(23, false, 90, 0)] // an old page that is gone
+    [InlineData(24, false, 90, 2)]
+    public async Task CompleteAsync_ShouldAskAgain_WhenTheAnswerIsOld(double hours, bool isKnown, int daysSinceBroadcast, int expected)
     {
         // Arrange
+        var entry = _german with { Timestamp = _clock.Now - TimeSpan.FromDays(daysSinceBroadcast) };
         var answers = _arte.Answers.ToList();
         if (!isKnown)
         {
             _arte.Answers.Clear();
         }
 
-        await CompleteAsync(_german);
+        await CompleteAsync(entry);
         _arte.Requests.Clear();
         _clock.Now += TimeSpan.FromHours(hours);
         answers.ForEach(answer => _arte.Answers[answer.Key] = answer.Value);
 
         // Act
-        var entries = await CompleteAsync(_german);
+        var entries = await CompleteAsync(entry);
 
         // Assert
         Assert.Equal(expected, _arte.Requests.Count);

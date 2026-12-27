@@ -228,7 +228,7 @@ async function saveConfig() {
     if (!config.Download) config.Download = {}
     config.Download.DownloadSubtitles = downloadSubtitles.value
     config.Download.ScanLibraryAfterDownload = scanLibraryAfterDownload.value
-    config.Download.ReadRate = readRate.value
+    config.Download.ReadRate = Math.max(0, parseFloat(readRate.value) || 0)
     config.Download.MaxParallelDownloads = Math.min(10, Math.max(1, parseInt(maxParallelDownloads.value) || 1))
     const minFree = parseInt(minFreeDiskSpaceMiB.value)
     config.Download.MinFreeDiskSpaceBytes = isNaN(minFree) ? (1.5 * 1024 * 1024 * 1024) : (minFree * 1024 * 1024)

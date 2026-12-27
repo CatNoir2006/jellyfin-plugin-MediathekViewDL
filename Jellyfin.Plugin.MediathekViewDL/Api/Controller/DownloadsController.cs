@@ -317,7 +317,8 @@ public class DownloadsController : ControllerBase
         }
 
         _logger.LogInformation("Manual download requested for item: {Title}", item.Title);
-        _downloadQueueManager.QueueJob(job);
-        return null;
+        return _downloadQueueManager.QueueJob(job) == QueueResult.NameTaken
+            ? BadRequest(new ApiErrorDto(ApiErrorId.InvalidPath, "Unter diesem Namen lädt gerade eine andere Sprache. Bitte versuche es später erneut oder wähle einen anderen Namen."))
+            : null;
     }
 }

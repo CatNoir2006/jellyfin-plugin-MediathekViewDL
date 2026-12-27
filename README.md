@@ -29,7 +29,7 @@ Dieses Plugin integriert die [MediathekViewWeb-API](https://mediathekviewweb.de/
 | Bereich | Funktionen |
 | :--- | :--- |
 | **🔎 Suche & Abos** | • **Automatische Downloads:** Neue Episoden Ihrer Lieblingssendungen werden sofort geladen.<br>• **Manuelle Suche:** Durchsuchen Sie die gesamte Mediathek direkt in Jellyfin.<br>• **Smart Filters:** Filtern nach Thema, Sender oder Titel.<br>• **Protokoll:** Jeder Abo-Lauf zeigt, was er gefunden hat und warum etwas nicht geladen wurde. |
-| **💾 Download-Manager** | • **Zentrale Übersicht:** Neuer Tab für aktive Downloads, Historie und Warteschlange.<br>• **Kontrolle:** Downloads pausieren, abbrechen oder priorisieren.<br>• **Duplikat-Schutz:** Eine lokale Datenbank verhindert doppelte Downloads. |
+| **💾 Download-Manager** | • **Zentrale Übersicht:** Neuer Tab für aktive Downloads, Historie und Warteschlange.<br>• **Kontrolle:** Laufende Downloads mit Fortschritt sehen und abbrechen.<br>• **Duplikat-Schutz:** Eine lokale Datenbank verhindert doppelte Downloads. |
 | **📂 Organisation** | • **Metadaten (NFO):** Generiert NFO-Dateien für perfekte Integration in Jellyfin/Kodi.<br>• **Streaming (.strm):** Optional nur verknüpfen statt herunterladen (spart Speicher).<br>• **Extras:** Separate Steuerung für Trailer, Interviews und Bonusmaterial.<br>• **MediathekViewDL-Metadaten:** Betten einen JSON-Block mit ID, Titel, Serienname, Art, Sprache, Download-URL, Video-URLs, Untertitel-URL, Originaltitel, Original-Topic, Staffel-/Episodennummer (sowie absoluter Episodennummer) Beschreibung, Sender, Sendedatum, Dauer und Website-URL in `.mkv`- und `.mka`-Dateien (Matroska via ffmpeg) bzw. als Kommentar in `.strm`-Dateien ein.<br>• **Metadatenprovider:** MediathekViewWeb lässt sich in den Bibliothekseinstellungen als Metadatenquelle für Serien, Episoden und Filme auswählen – ganz ohne NFO-Dateien.<br>• **Untertitelprovider:** MediathekViewWeb steht als Untertitel-Downloader zur Verfügung und liefert die WebVTT-Untertitel der Sender für Filme und Episoden. |
 
 ---
@@ -90,7 +90,7 @@ Was seit dem Update geladen wurde, fehlt danach im Verlauf. Konnte das Plugin ke
     ```
 3.  **Installieren:**
     *   Erstellen Sie einen Ordner `MediathekViewDL` im `plugins`-Ordner Ihrer Jellyfin-Installation.
-    *   Kopieren Sie **alle Dateien** aus `bin/Debug/net9.0` (oder `Release`) in diesen Ordner.
+    *   Kopieren Sie **alle Dateien** aus `bin/Debug/net10.0` (oder `Release`) in diesen Ordner.
 4.  **Neustart:** Starten Sie den Jellyfin-Server neu.
 </details>
 

@@ -318,7 +318,7 @@ function updateDate(target, field, value) {
                     <div class="field">
                         <label>Nur diese Sprachen laden</label>
                         <input v-model="audioLanguagesText" type="text" class="field-input" placeholder="z.B. deu, eng">
-                        <p class="field-desc">ISO-Codes mit Komma getrennt (<code>deu</code>, <code>eng</code>, <code>fra</code> …; <code>de</code>/<code>en</code> gehen auch). Fassungen in anderen Sprachen werden übersprungen – auch deutsche, wenn <code>deu</code> fehlt. Originalfassungen ohne bekannte Sprache haben den Code <code>und</code>, bei arte steht er für das Original in jeder Sprache. Leer: alle Sprachen.</p>
+                        <p class="field-desc">ISO-Codes mit Komma getrennt (<code>deu</code>, <code>eng</code>, <code>fra</code> …; <code>de</code>/<code>en</code> gehen auch). Fassungen in anderen Sprachen werden übersprungen – auch deutsche, wenn <code>deu</code> fehlt. Originalfassungen ohne bekannte Sprache haben den Code <code>und</code>. Fragt das Abo den Sender ab, steht er für das Original in jeder Sprache. Leer: alle Sprachen.</p>
                     </div>
                     <div class="checkbox-field">
                         <label>

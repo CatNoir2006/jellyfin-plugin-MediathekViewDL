@@ -114,6 +114,11 @@ public class SubscriptionProcessor : ISubscriptionProcessor
     /// </summary>
     internal TimeSpan ChannelPatience { get; set; } = TimeSpan.FromSeconds(5);
 
+    /// <summary>
+    /// Gets how long a test waits for the broadcasters. The browser gets no answer until then, and a proxy in between often gives up after a minute.
+    /// </summary>
+    internal TimeSpan TestPatience { get; init; } = TimeSpan.FromSeconds(40);
+
     /// <inheritdoc/>
     public async Task<int> ProcessSubscriptionAsync(Subscription subscription, SubscriptionRun run, CancellationToken cancellationToken)
     {
@@ -241,7 +246,7 @@ public class SubscriptionProcessor : ISubscriptionProcessor
         {
             var (finder, before) = (finders[i], i);
             var completed = await finder.CompleteAsync(results, keepUnanswered, cancellationToken, (done, total) => run.Report(RunStage.Asking, 9 * ((before * total) + done), steps * total), patience / finders.Count).ConfigureAwait(false);
-            NoteReplaced(results, completed, finder, run);
+            await NoteReplacedAsync(results, completed, finder, subscription, run).ConfigureAwait(false);
             results = completed;
             if (!keepUnanswered && !subscription.Download.DownloadAgeRestrictedByDay)
             {
@@ -357,7 +362,7 @@ public class SubscriptionProcessor : ISubscriptionProcessor
                 // What was downloaded before needs no answer any more.
                 var (outcome, text) = !subscription.IgnoreHistory && await _duplicateFinder.IsInHistoryAsync(version.Entry, subscription.Id).ConfigureAwait(false) ? (RunOutcome.Existing, RunTexts.InHistory)
                     : isWaiting ? (RunOutcome.Waiting, RunTexts.GetNoAnswer(_arteVersionFinder.Broadcaster))
-                    : (RunOutcome.Failed, RunTexts.GoneFromArte);
+                    : (RunOutcome.Skipped, RunTexts.NotAtArte);
                 run.Note(outcome, version.Entry, text);
             }
 
@@ -408,7 +413,7 @@ public class SubscriptionProcessor : ISubscriptionProcessor
     /// Notes the entries that are not looked at any more after a broadcaster was asked: its own versions took their place, or it
     /// did not answer and the programme has to wait.
     /// </summary>
-    private static void NoteReplaced(IReadOnlyList<ResultGroupDto> listed, IReadOnlyList<ResultGroupDto> completed, IVersionFinder finder, SubscriptionRun run)
+    private async Task NoteReplacedAsync(IReadOnlyList<ResultGroupDto> listed, IReadOnlyList<ResultGroupDto> completed, IVersionFinder finder, Subscription subscription, SubscriptionRun run)
     {
         // Not by value: a version of the broadcaster can look like the entry it was made from.
         var remaining = completed.SelectMany(group => group.Versions).ToHashSet<ResultItemDto>(ReferenceEqualityComparer.Instance);
@@ -420,8 +425,15 @@ public class SubscriptionProcessor : ISubscriptionProcessor
                 continue;
             }
 
-            var isAnswered = answered.Contains(finder.GetProgramme(entry.WebsiteUrl));
-            run.Note(isAnswered ? RunOutcome.Skipped : RunOutcome.Waiting, entry, isAnswered ? RunTexts.GetReplaced(finder.Broadcaster) : RunTexts.GetNoAnswer(finder.Broadcaster), counts: !isAnswered);
+            if (answered.Contains(finder.GetProgramme(entry.WebsiteUrl)))
+            {
+                run.Note(RunOutcome.Skipped, entry, RunTexts.GetReplaced(finder.Broadcaster), counts: false);
+                continue;
+            }
+
+            // What was downloaded before does not wait for anything.
+            var isKnown = !subscription.IgnoreHistory && await _duplicateFinder.IsInHistoryAsync(entry, subscription.Id).ConfigureAwait(false);
+            run.Note(isKnown ? RunOutcome.Existing : RunOutcome.Waiting, entry, isKnown ? RunTexts.InHistory : RunTexts.GetNoAnswer(finder.Broadcaster));
         }
     }
 
@@ -615,7 +627,7 @@ public class SubscriptionProcessor : ISubscriptionProcessor
         // We ensure IgnoreLocalFiles is set for this call.
         var testSub = subscription with { IgnoreLocalFiles = true };
 
-        await foreach (var (item, plan) in CheckVersionsAsync(testSub, honorHistory: true, keepUnanswered: true, run, cancellationToken).SelectMany(check => check.Missing).ConfigureAwait(false))
+        await foreach (var (item, plan) in CheckVersionsAsync(testSub, honorHistory: true, keepUnanswered: true, run, cancellationToken, TestPatience).SelectMany(check => check.Missing).ConfigureAwait(false))
         {
             var paths = _fileNameBuilderService.GenerateDownloadPaths(plan, DownloadContext.Subscription);
             string path = paths.MainFilePath;
