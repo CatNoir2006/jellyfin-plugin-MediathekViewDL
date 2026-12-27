@@ -42,8 +42,9 @@ public partial class ArteVersionFinder : VersionFinder<ArteProgrammeVersion>, IA
     /// <param name="cache">Jellyfin's cache.</param>
     /// <param name="logger">The logger.</param>
     /// <param name="timeProvider">The clock, null for the one of the system.</param>
-    public ArteVersionFinder(IArteClient arteClient, IMemoryCache cache, ILogger<ArteVersionFinder> logger, TimeProvider? timeProvider = null)
-        : base(cache, logger, timeProvider)
+    /// <param name="outages">Remembers an outage after a restart.</param>
+    public ArteVersionFinder(IArteClient arteClient, IMemoryCache cache, ILogger<ArteVersionFinder> logger, TimeProvider? timeProvider = null, IOutageLog? outages = null)
+        : base(cache, logger, timeProvider, outages)
     {
         _arteClient = arteClient;
     }
