@@ -38,13 +38,19 @@ public class MediathekChannel : IChannel, IRequiresMediaInfoCallback, IDisposabl
     private const string FolderPrefix = "vsub:";
     private const string ItemPrefix = "vitem:";
 
-    // Only cached items can be played. By default, a subscription finds up to 5000.
+    // An item that is not cached has to be searched for before it plays. By default, a subscription finds up to 5000.
     private const int MaxCacheEntries = 20_000;
 
     // Setup caching Settings
     private static readonly TimeSpan _cacheEntryLifetime = TimeSpan.FromMinutes(30);
     private static readonly MemoryCacheEntryOptions _defaultCacheOptions = new MemoryCacheEntryOptions()
         .SetAbsoluteExpiration(_cacheEntryLifetime)
+        .SetSize(1);
+
+    // How long nobody searches again for an item that is not there. Not longer: MediathekView or a broadcaster can have been
+    // too slow, and the next search has the answers of the last one.
+    private static readonly MemoryCacheEntryOptions _listingCacheOptions = new MemoryCacheEntryOptions()
+        .SetAbsoluteExpiration(TimeSpan.FromMinutes(1))
         .SetSize(1);
 
     // A playlist of arte has a dozen tracks, that alone can take more than four seconds. Without an answer Jellyfin converts the video.
@@ -58,6 +64,8 @@ public class MediathekChannel : IChannel, IRequiresMediaInfoCallback, IDisposabl
 
     // Cache of channel item id -> the API result used to resolve the stream URL on playback.
     private readonly MemoryCache _memoryCache = new(new MemoryCacheOptions { SizeLimit = MaxCacheEntries });
+
+    private readonly SemaphoreSlim _searchLock = new(1);
 
     // The state (DataVersion) the cache was built from; a mismatch invalidates all entries.
     private string? _cacheStateKey;
@@ -186,9 +194,9 @@ public class MediathekChannel : IChannel, IRequiresMediaInfoCallback, IDisposabl
     /// <inheritdoc />
     public async Task<IEnumerable<MediaSourceInfo>> GetChannelItemMediaInfo(string id, CancellationToken cancellationToken)
     {
-        if (!TryGetCache(id, out var entry))
+        if (await FindItemAsync(id, cancellationToken).ConfigureAwait(false) is not { } entry)
         {
-            _logger.LogWarning("No (longer) cached item found for channel item '{Id}'.", id);
+            _logger.LogWarning("The channel item '{Id}' is not listed any more.", id);
             return [];
         }
 
@@ -322,11 +330,48 @@ public class MediathekChannel : IChannel, IRequiresMediaInfoCallback, IDisposabl
             items.Add(channelItem);
         }
 
+        _memoryCache.Set(GetListingKey(subscription), true, _listingCacheOptions);
         return new ChannelItemResult
         {
             Items = items,
             TotalRecordCount = items.Count,
         };
+    }
+
+    private static string GetListingKey(Subscription subscription) => $"listing:{subscription.Id:N}";
+
+    /// <summary>
+    /// Finds the entry of an item. Jellyfin keeps the list for three hours, and what somebody has started to watch for much
+    /// longer, also after a restart. So if the entry is not known any more, its subscription is searched once more.
+    /// </summary>
+    private async Task<ApiResultCacheEntry?> FindItemAsync(string id, CancellationToken cancellationToken)
+    {
+        if (TryGetCache(id, out var entry))
+        {
+            return entry;
+        }
+
+        var subscription = _configurationProvider.ConfigurationOrNull?.Subscriptions
+            .FirstOrDefault(s => s is { IsEnabled: true, IsVirtual: true } && id.StartsWith($"{ItemPrefix}{s.Id:N}-", StringComparison.Ordinal));
+        if (subscription is null)
+        {
+            return null;
+        }
+
+        await _searchLock.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            if (!TryGetCache(id, out entry) && !_memoryCache.TryGetValue(GetListingKey(subscription), out _))
+            {
+                await BuildItemListingAsync(subscription, cancellationToken).ConfigureAwait(false);
+            }
+
+            return TryGetCache(id, out entry) ? entry : null;
+        }
+        finally
+        {
+            _searchLock.Release();
+        }
     }
 
     /// <summary>
@@ -393,6 +438,7 @@ public class MediathekChannel : IChannel, IRequiresMediaInfoCallback, IDisposabl
         {
             // Verwaltete Ressourcen freigeben
             _memoryCache.Dispose();
+            _searchLock.Dispose();
         }
 
         _disposed = true;
