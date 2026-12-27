@@ -273,4 +273,26 @@ describe('SettingsTab', () => {
         expect(wrapper.text()).toContain(`Bis zu ${shown} Medien`)
         wrapper.unmount()
     })
+
+    it('Settings_ShouldNotBeOverwritten_WhenTheyCouldNotBeLoaded', async () => {
+        // Arrange
+        ApiService.getPluginConfig.mockRejectedValueOnce(new Error('server is starting'))
+        const wrapper = mount(SettingsTab, { attachTo: document.body })
+        await flushPromises()
+
+        // Act
+        const saved = await wrapper.vm.save()
+        const hadForm = wrapper.find('form').exists()
+        const message = wrapper.find('[role="alert"]').text()
+        await wrapper.find('[role="alert"] button').trigger('click')
+        await flushPromises()
+
+        // Assert
+        expect(saved).toBe(false)
+        expect(hadForm).toBe(false)
+        expect(message).toContain('konnten nicht geladen werden')
+        expect(ApiService.updatePluginConfig).not.toHaveBeenCalled()
+        expect(findPathRow(wrapper, 'Standard Serien Pfad (Abo)').input.element.value).toBe('/alt/serien')
+        wrapper.unmount()
+    })
 })
