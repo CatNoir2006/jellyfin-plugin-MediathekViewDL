@@ -184,6 +184,28 @@ public sealed class MediathekChannelTests : IDisposable
         Assert.Equal((5000, 5000), (listed.Count, playable));
     }
 
+    [Theory]
+    [InlineData("1", true, true)]
+    [InlineData("2", true, false)] // MediathekView does not list it any more
+    [InlineData("1", false, false)]
+    public async Task GetChannelItemMediaInfo_ShouldSearchOnce_WhenTheServerWasRestarted(string id, bool isVirtual, bool isPlayable)
+    {
+        // Arrange: Jellyfin still has the list, but the channel is new
+        var item = CreateItem(TimeSpan.FromMinutes(1));
+        SetPlan(item, new VideoInfo { Title = item.Title });
+        _subscription.IsVirtual = isVirtual;
+        _processorMock.Setup(x => x.GetStreamUrlAsync(_subscription, item, It.IsAny<CancellationToken>())).ReturnsAsync("https://example.org/video.mp4");
+        var listed = $"vitem:{_subscription.Id:N}-{id}";
+
+        // Act
+        var first = await _channel.GetChannelItemMediaInfo(listed, CancellationToken.None);
+        var second = await _channel.GetChannelItemMediaInfo(listed, CancellationToken.None);
+
+        // Assert
+        Assert.Equal((isPlayable ? 1 : 0, isPlayable ? 1 : 0), (first.Count(), second.Count()));
+        _processorMock.Verify(x => x.GetChannelItemsAsync(_subscription, It.IsAny<CancellationToken>()), isVirtual ? Times.Once() : Times.Never());
+    }
+
     private void SetPlan(ResultItemDto item, VideoInfo videoInfo) => _processorMock
         .Setup(x => x.GetChannelItemsAsync(_subscription, It.IsAny<CancellationToken>()))
         .Returns(new[] { new PlannedVersion(item, DownloadPlanner.CreatePlan(videoInfo, PlanSettings.Of(_subscription))) }.ToAsyncEnumerable());
