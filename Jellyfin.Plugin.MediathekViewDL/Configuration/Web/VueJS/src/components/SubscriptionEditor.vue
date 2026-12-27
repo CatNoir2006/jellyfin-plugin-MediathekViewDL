@@ -312,7 +312,7 @@ function updateDate(target, field, value) {
                             <label>
                                 <input v-model="editedSub.Download.DownloadFullVideoForSecondaryAudio" type="checkbox"> Vollständiges Video für sekundäre Audiosprachen herunterladen
                             </label>
-                            <p class="field-desc">Wenn aktiviert, wird das vollständige Video heruntergeladen, auch wenn es eine andere Audiosprache als Deutsch enthält. Andernfalls wird nur die Audiospur dieser Sprache extrahiert. Bei arte kommt das ganze Video auch ohne diese Einstellung, wenn keine deutsche Fassung geladen wird oder eine Sprache einen eigenen Schnitt hat.</p>
+                            <p class="field-desc">Wenn aktiviert, wird das vollständige Video heruntergeladen, auch wenn es eine andere Audiosprache als Deutsch enthält. Andernfalls wird nur die Audiospur dieser Sprache extrahiert. Gibt es keine deutsche Fassung, kommt das Original immer mit Bild. Bei arte kommt das ganze Video auch, wenn das Abo Deutsch nicht will oder eine Sprache einen eigenen Schnitt hat.</p>
                         </div>
                     </div>
                     <div class="field">

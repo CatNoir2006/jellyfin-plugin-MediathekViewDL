@@ -32,7 +32,7 @@
   number:   season -, episode -, absolute -
   language: und
   flags:    -
-  AudioExtraction: /abo/filme/God Bless Ozzy Osbourne/God Bless Ozzy Osbourne.und.mka
+  FFmpegDownload: /abo/filme/God Bless Ozzy Osbourne/God Bless Ozzy Osbourne.mkv
     from url_video_hd
   metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title='God Bless Ozzy Osbourne', seriesName='Filme', kind='Movie', partNumber=-, language='und', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2020-08-02T00:06:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
@@ -41,7 +41,7 @@
   number:   season -, episode -, absolute -
   language: und
   flags:    -
-  AudioExtraction: /abo/filme/Kriminelle Machenschaften (3_5) - Nach dem Roman _Die dritte Stimme_ von Cilla & Rolf Börjlind/Kriminelle Machenschaften (3_5) - Nach dem Roman _Die dritte Stimme_ von Cilla & Rolf Börjlind.und.mka
+  FFmpegDownload: /abo/filme/Kriminelle Machenschaften (3_5) - Nach dem Roman _Die dritte Stimme_ von Cilla & Rolf Börjlind/Kriminelle Machenschaften (3_5) - Nach dem Roman _Die dritte Stimme_ von Cilla & Rolf Börjlind.mkv
     from url_video_hd
   metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title='Kriminelle Machenschaften (3/5) - Nach dem Roman "Die dritte Stimme" von Cilla & Rolf Börjlind', seriesName='Filme', kind='Movie', partNumber=-, language='und', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2022-11-08T00:35:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
@@ -110,9 +110,9 @@
   number:   season -, episode -, absolute -
   language: eng
   flags:    -
-  AudioExtraction: /abo/filme/God Bless Ozzy Osbourne/God Bless Ozzy Osbourne.eng.mka
+  FFmpegDownload: /abo/filme/God Bless Ozzy Osbourne/God Bless Ozzy Osbourne.mkv
     from url_video_hd
-  nfo:      /abo/filme/God Bless Ozzy Osbourne/God Bless Ozzy Osbourne.eng.nfo
+  nfo:      /abo/filme/God Bless Ozzy Osbourne/God Bless Ozzy Osbourne.nfo
     Title='God Bless Ozzy Osbourne', Description=<description>, Show='', Season=-, Episode=-, IsEpisode='false', Studio=<channel>, Id=<id>, IdSource='MediathekView', AirDate='2020-08-02T00:06:00', RunTime=<duration>, Set=''
   metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title='God Bless Ozzy Osbourne', seriesName='Filme', kind='Movie', partNumber=-, language='eng', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2020-08-02T00:06:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
@@ -121,9 +121,9 @@
   number:   season -, episode -, absolute -
   language: eng
   flags:    -
-  AudioExtraction: /abo/filme/Kriminelle Machenschaften (3_5) - Nach dem Roman _Die dritte Stimme_ von Cilla & Rolf Börjlind/Kriminelle Machenschaften (3_5) - Nach dem Roman _Die dritte Stimme_ von Cilla & Rolf Börjlind.eng.mka
+  FFmpegDownload: /abo/filme/Kriminelle Machenschaften (3_5) - Nach dem Roman _Die dritte Stimme_ von Cilla & Rolf Börjlind/Kriminelle Machenschaften (3_5) - Nach dem Roman _Die dritte Stimme_ von Cilla & Rolf Börjlind.mkv
     from url_video_hd
-  nfo:      /abo/filme/Kriminelle Machenschaften (3_5) - Nach dem Roman _Die dritte Stimme_ von Cilla & Rolf Börjlind/Kriminelle Machenschaften (3_5) - Nach dem Roman _Die dritte Stimme_ von Cilla & Rolf Börjlind.eng.nfo
+  nfo:      /abo/filme/Kriminelle Machenschaften (3_5) - Nach dem Roman _Die dritte Stimme_ von Cilla & Rolf Börjlind/Kriminelle Machenschaften (3_5) - Nach dem Roman _Die dritte Stimme_ von Cilla & Rolf Börjlind.nfo
     Title='Kriminelle Machenschaften (3/5) - Nach dem Roman "Die dritte Stimme" von Cilla & Rolf Börjlind', Description=<description>, Show='', Season=-, Episode=-, IsEpisode='false', Studio=<channel>, Id=<id>, IdSource='MediathekView', AirDate='2022-11-08T00:35:00', RunTime=<duration>, Set=''
   metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title='Kriminelle Machenschaften (3/5) - Nach dem Roman "Die dritte Stimme" von Cilla & Rolf Börjlind', seriesName='Filme', kind='Movie', partNumber=-, language='eng', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2022-11-08T00:35:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
@@ -194,7 +194,7 @@
   number:   season -, episode -, absolute -
   language: und
   flags:    -
-  AudioExtraction: /abo/serien/Filme/extras/God Bless Ozzy Osbourne.und.mka
+  FFmpegDownload: /abo/serien/Filme/extras/God Bless Ozzy Osbourne.mkv
     from url_video_hd
   metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title='God Bless Ozzy Osbourne', seriesName='Filme', kind='Extra', partNumber=-, language='und', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2020-08-02T00:06:00+00:00', duration=<duration>, websiteUrl=<url_website>
 
@@ -203,7 +203,7 @@
   number:   season -, episode -, absolute -
   language: und
   flags:    -
-  AudioExtraction: /abo/serien/Filme/extras/Kriminelle Machenschaften (3_5) - Nach dem Roman _Die dritte Stimme_ von Cilla & Rolf Börjlind.und.mka
+  FFmpegDownload: /abo/serien/Filme/extras/Kriminelle Machenschaften (3_5) - Nach dem Roman _Die dritte Stimme_ von Cilla & Rolf Börjlind.mkv
     from url_video_hd
   metadata: id=<id>, downloadUrl=<url_video_hd>, videoUrls=[<url_video_low>, <url_video>, <url_video_hd>], subtitleUrl=-, originalTitle=<title>, originalTopic=<topic>, title='Kriminelle Machenschaften (3/5) - Nach dem Roman "Die dritte Stimme" von Cilla & Rolf Börjlind', seriesName='Filme', kind='Extra', partNumber=-, language='und', hasAudiodescription='false', hasSignLanguage='false', hasClearLanguage='false', seasonNumber=-, episodeNumber=-, absoluteEpisodeNumber=-, description=<description>, channel=<channel>, timestamp='2022-11-08T00:35:00+00:00', duration=<duration>, websiteUrl=<url_website>
 

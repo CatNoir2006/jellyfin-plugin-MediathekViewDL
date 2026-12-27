@@ -55,7 +55,8 @@ public class DownloadJobFactory : IDownloadJobFactory
         ArgumentNullException.ThrowIfNull(version);
         ArgumentNullException.ThrowIfNull(settings);
 
-        // Only arte's versions can share a video that is not German. The others always have what they are in their name.
+        // Next to a video that is not German, arte's versions depend on it. The others only do so without a German one, as the main
+        // video themselves.
         var (entry, plan) = version;
         var isNormal = plan is { HasAudiodescription: false, HasClearLanguage: false };
         if (settings.Paths is not null
