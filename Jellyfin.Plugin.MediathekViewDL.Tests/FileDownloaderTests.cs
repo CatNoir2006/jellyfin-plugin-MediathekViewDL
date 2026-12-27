@@ -312,10 +312,32 @@ public class FileDownloaderTests : IDisposable
         Assert.Empty(Directory.GetFiles(_tempDir));
     }
 
+    [Fact]
+    public async Task DownloadFileAsync_ShouldFailAndLeaveNoFile_WhenTheServerStopsSending()
+    {
+        // Arrange
+        var config = new PluginConfiguration { Maintenance = new Configuration.Groups.MaintenanceOptions { AllowDownloadOnUnknownDiskSpace = true } };
+        var downloader = new FileDownloader(_loggerMock.Object, _httpClientFactoryMock.Object, Mock.Of<IConfigurationProvider>(provider => provider.ConfigurationOrNull == config), Mock.Of<IServerApplicationPaths>())
+        {
+            ReadTimeout = TimeSpan.FromMilliseconds(100),
+        };
+        var response = new HttpResponseMessage(HttpStatusCode.OK) { Content = new StreamContent(new BreakingStream("WEBVTT\n\n00:00"u8.ToArray(), isSilent: true)) };
+        _httpMessageHandlerMock.Protected()
+            .Setup<Task<HttpResponseMessage>>("SendAsync", ItExpr.Is<HttpRequestMessage>(r => r.RequestUri == new Uri(TestUrl)), ItExpr.IsAny<CancellationToken>())
+            .ReturnsAsync(response);
+
+        // Act
+        var result = await downloader.DownloadFileAsync(TestUrl, Path.Combine(_tempDir, "subtitle.vtt"), null, CancellationToken.None).WaitAsync(TimeSpan.FromSeconds(30));
+
+        // Assert
+        Assert.False(result);
+        Assert.Empty(Directory.GetFiles(_tempDir));
+    }
+
     /// <summary>
-    /// A response body that delivers some bytes and then fails like a dropped connection.
+    /// A response body that delivers some bytes and then fails like a dropped connection, or never sends anything again.
     /// </summary>
-    private sealed class BreakingStream(byte[] firstBytes) : MemoryStream(firstBytes)
+    private sealed class BreakingStream(byte[] firstBytes, bool isSilent = false) : MemoryStream(firstBytes)
     {
         public override int Read(byte[] buffer, int offset, int count)
         {
@@ -323,10 +345,15 @@ public class FileDownloaderTests : IDisposable
             return read > 0 ? read : throw new IOException("Connection reset by peer");
         }
 
-        public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
+        public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
         {
             var read = base.Read(buffer.Span);
-            return read > 0 ? ValueTask.FromResult(read) : throw new IOException("Connection reset by peer");
+            if (read == 0 && isSilent)
+            {
+                await Task.Delay(Timeout.Infinite, cancellationToken);
+            }
+
+            return read > 0 ? read : throw new IOException("Connection reset by peer");
         }
 
         public override Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken)
